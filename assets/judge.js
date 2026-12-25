@@ -1,4 +1,4 @@
-/* Runs the learner's answer on all tests of a question. Everything happens in the browser: Python, JavaScript and SQL. */
+/* Runs the learner's answer on all tests of a question. Everything happens in the browser: Python, JavaScript, SQL, and with typed.js and native.js also Java, C++ and C. */
 (function () {
   function same(a, b, kind) {
     if (kind === 'float') return typeof a === 'number' && Math.abs(a - b) < 1e-6;
@@ -43,7 +43,7 @@
   }
   // gives { list: [{ i, ok, got, want, err, line, why }], stop: text or '', prints }
   function check(o) {
-    var q = o.q, run = { python: python, js: js, sql: sql }[o.lang];
+    var q = o.q, run = { python: python, js: js, sql: sql }[o.lang] || function (code, q2, cases, status) { return window.CNTyped.run(o.lang, code, q2, cases, status); };
     return run(o.code, q, o.cases, o.status || function () {}).then(function (r) {
       var stop = '', by = {}; r.rows.forEach(function (x) { if (x.no) stop = r.err.trim() || 'Your code needs a function with the name solve.'; else by[x.i] = x; });
       if (r.err && !r.rows.length) stop = r.err.trim();
@@ -54,7 +54,7 @@
         out.got = x.r; if (q.kind === 'sql') { out.why = sqlSame(x.r, t, q.ordered); out.ok = !out.why; } else { out.ok = same(x.r, t[1], q.cmp); if (!out.ok && x.r === null) out.why = 'Your function gives nothing back. Is there a return?'; }
         return out;
       });
-      return { list: stop ? [] : list, stop: stop, prints: r.prints, err: r.err };
+      return { list: stop ? [] : list, stop: stop, line: r.line || 0, prints: r.prints, err: r.err };
     });
   }
   window.CNJudge = { check: check, same: same, sqlSame: sqlSame };

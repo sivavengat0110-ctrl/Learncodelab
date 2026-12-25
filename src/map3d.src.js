@@ -13,9 +13,9 @@ function rng(s) { return () => ((s = Math.imul(s ^ s >>> 15, 2246822519) + 0x9e3
 
 function start(host) {
   const canvas = document.createElement('canvas'); canvas.className = 'lm-3d'; canvas.setAttribute('aria-hidden', 'true');
-  const R = new T.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'low-power' }); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+  const R = new T.WebGLRenderer({ canvas, antialias: !still || calm, alpha: false, powerPreference: 'low-power' }); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
   const scene = new T.Scene(), cam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 6000); cam.position.set(0, SIN * 2400, COS * 2400); cam.lookAt(0, 0, 0); scene.background = new T.Color('#c6e6b4');
-  scene.add(new T.HemisphereLight('#ffffff', '#a9d79a', 1.9)); const sun = new T.DirectionalLight('#fff3dc', 2.3); sun.position.set(-500, 900, 420); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = 1.2; sun.shadow.radius = 5; scene.add(sun, sun.target);
+  scene.add(new T.HemisphereLight('#ffffff', '#a9d79a', 1.9)); const sun = new T.DirectionalLight('#fff3dc', 2.3); sun.position.set(-500, 900, 420); sun.castShadow = true; sun.shadow.mapSize.setScalar(still && !calm ? 1024 : 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = 1.2; sun.shadow.radius = 5; scene.add(sun, sun.target);
   let world = null, data = null, W = 0, H = 0, S = 1, curve = [], stops = [], total = 0, bus = null, live = [], pos = null, goal = 0, wheels = [], seen = true, raf = 0, last = 0, sig = '', tries = 0, slow = 0, vmax = 210;
 
   const free = () => { if (!world) return; world.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); }); }); scene.remove(world); world = null; };
@@ -76,7 +76,7 @@ function start(host) {
     const ahead = curve[Math.min(total, i + 3)], prev = curve[Math.max(0, i - 2)]; bus.rotation.y = -Math.atan2(ahead.z - prev.z, ahead.x - prev.x); bus.rotation.z = dt ? T.MathUtils.clamp((y - back) * .09, -.35, .35) * (goal >= pos ? 1 : -1) : 0;
   }
   function frame(now) {
-    raf = 0; const real = Math.max(0, now - last || 0), dt = Math.min(.1, real / 1000), t = now / 1000; last = now; if (tries < 14 && ++tries > 3) { slow += real; if (tries === 14 && slow / 11 > 80) { still = true; kick(); return; } }   // a very weak device gets a picture that stands still live.forEach((f) => f(t, dt));
+    raf = 0; const real = Math.max(0, now - last || 0), dt = Math.min(.1, real / 1000), t = now / 1000; last = now; if (tries < 7 && ++tries > 2) { slow += real; if (tries === 7 && slow / 5 > 80) { still = true; kick(); return; } }   // a very weak device gets a picture that stands still live.forEach((f) => f(t, dt));
     if (Math.abs(goal - pos) > .02) { const left = goal - pos, step = Math.sign(left) * Math.min(Math.abs(left), Math.min(vmax, 40 + Math.abs(left) * 9) * S * dt / len(pos)); pos += step; place(dt || .016); wheels.forEach((w) => { w.rotation.z -= step * len(pos) / 7; }); } else if (bus) { bus.rotation.z = 0; bus.scale.y = S * .82 * (1 + Math.sin(t * 9) * .008); }
     R.render(scene, cam); if (!still) run();
   }
@@ -86,8 +86,8 @@ function start(host) {
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); host.classList.remove('d3'); });
   host.prepend(canvas);
   return {
-    set(d) { const s = JSON.stringify([d.w, d.h, d.points, d.states, d.here, d.labels]); d.hover = data ? data.hover : -1; data = d; if (s !== sig) { sig = s; W = d.w; H = d.h; R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); R.setSize(W, H, false); cam.left = -W / 2; cam.right = W / 2; cam.top = H / 2; cam.bottom = -H / 2; cam.updateProjectionMatrix(); build(); } else setGoal(); kick(); },
+    set(d) { const s = JSON.stringify([d.w, d.h, d.points, d.states, d.here, d.labels]); d.hover = data ? data.hover : -1; data = d; if (s !== sig) { sig = s; W = d.w; H = d.h; R.setPixelRatio(still && !calm ? 1 : Math.min(2, devicePixelRatio || 1)); R.setSize(W, H, false); cam.left = -W / 2; cam.right = W / 2; cam.top = H / 2; cam.bottom = -H / 2; cam.updateProjectionMatrix(); build(); } else setGoal(); kick(); },
     hover(i) { if (data) { data.hover = i; kick(); } }
   };
 }
-window.CNMap3D = function (host) { try { return start(host); } catch (e) { return null; } };
+window.CNMap3D = function (host, weak) { if (weak) still = true; try { return start(host); } catch (e) { return null; } };

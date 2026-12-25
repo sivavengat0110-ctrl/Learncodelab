@@ -34,7 +34,7 @@ test('Search opens a result with the keyboard, and Escape closes it', async ({ p
 test('Search understands questions, other words and typing mistakes', async ({ page }) => {
   await page.goto('/index.html'); await page.locator('#hero-search').click(); const q = page.locator('.search input'), one = page.locator('.search li[role=option] a').first();
   for (const [typed, first] of [['how to undo a commit in git', /git\//], ['what is a closure', /closure/], ['jva', /java\/index/], ['gti', /git\/index/], ['remove duplicates sql', /sql\//], ['phishing', /cybersec\/phishing/]]) { await q.fill(typed); await expect(one).toHaveAttribute('href', first); }
-  await q.fill('java'); await expect(page.locator('.sr-rel a').first()).toHaveText('Java Developer');
+  await q.fill('java'); await expect(page.locator('.sr-rel')).toContainText('Online Java Compiler'); await expect(page.locator('.sr-rel')).toContainText('Java Developer');
 });
 test('Search puts the course you are learning first', async ({ page }) => {
   await page.goto('/index.html'); await page.evaluate(() => localStorage.setItem('cn:last', JSON.stringify({ href: location.origin + '/java/loops.html', title: 'x' }))); await page.locator('#hero-search').click(); await page.locator('.search input').fill('loops'); await expect(page.locator('.search li[role=option] small').first()).toContainText('Java');

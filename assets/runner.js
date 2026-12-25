@@ -22,6 +22,12 @@
     return fetch(src).then(function (r) { if (!r.ok) throw new Error('Could not load ' + src); return r.text(); })
       .then(function (t) { new Function('define', 'module', 'exports', t).call(window); });
   }
+  // Java and C++ really run here, in the browser (native.js)
+  function native(lang, code, o, onOut, onStatus) {
+    return (window.CNNative ? Promise.resolve() : loadScript(HERE + 'native.js' + (window.CN_V ? '?v=' + window.CN_V : ''))).then(function () { return window.CNNative[lang](code, o, onStatus); }).then(function (r) {
+      if (r.out) onOut(r.out.slice(-1) === '\n' ? r.out : r.out + '\n'); if (r.err) onOut(r.err + '\n', 'err'); if (!r.out && !r.err) onOut('(the program printed nothing)\n');
+    }).catch(function (e) { onOut(String(e && e.message || e) + '\n', 'err'); });
+  }
   var libs = {};   // languages load once, the first time they are needed
   function once(key, load) { if (!libs[key]) { libs[key] = load(); libs[key].catch(function () { libs[key] = null; }); } return libs[key]; }
   function language(name, key, load, run) {
@@ -143,6 +149,7 @@
       }, function () { onOut('SQL could not be loaded. Check your internet connection and try again.\n', 'err'); });
     },
     remote: function (code, onOut, onStatus, cfg) {
+      if (cfg.runtime === 'java' || cfg.runtime === 'c++') return native(cfg.runtime === 'java' ? 'java' : 'cpp', code, { input: cfg.input }, onOut, onStatus);
       var url = (window.CN_CONFIG || {}).RUNNER_URL;
       if (!url || cfg.runtime === 'none') {
         var right = cfg.expect && new RegExp(cfg.expect.re, cfg.expect.flags || '').test(code);

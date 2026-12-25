@@ -1,31 +1,20 @@
 // Interview practice, the owner page, the college page and the plans section.
 // The questions are NOT in this project: they live in the database, and only people with a plan can open them. One sample is public.
 const LEVELS = ['Easy', 'Intermediate', 'Advanced', 'Expert'];
-// name, kind (s: service company, p: product company), levels, topics that come first, test: [levels of the questions, minutes], what is known about the real test
-const T1 = ['Numbers', 'Strings', 'Arrays', 'Patterns', 'Matrix', 'Hash maps', 'Sorting and searching', 'SQL basics', 'SQL joins', 'SQL groups'];
-const T2 = ['Arrays', 'Hash maps', 'Two pointers', 'Sliding window', 'Stack and queue', 'Linked lists', 'Trees', 'Graphs', 'Dynamic programming', 'Backtracking', 'Heap', 'Design', 'Greedy', 'Matrix', 'Strings', 'Sorting and searching'];
+// Companies with a similar kind of test share one style, so every style shows different questions.
+// [id, name, levels of the coding questions, coding topics, short questions (start of the topic), test: [levels of the coding questions, minutes], short questions in the test, about]
 const SETS = [
-  ['tcs', 'TCS', 's', [1, 2, 3], T1.concat('Dynamic programming', 'Greedy'), [[1, 3], 90], 'Public guides describe two coding questions in 90 minutes for the advanced part.'],
-  ['infosys', 'Infosys', 's', [1, 2, 3], T1.concat('Dynamic programming', 'Greedy', 'Graphs'), [[1, 2, 3], 180], 'Public guides describe three questions in three hours for the specialist roles: easy, medium and hard.'],
-  ['wipro', 'Wipro', 's', [1, 2], T1, [[1, 1], 60], ''],
-  ['cognizant', 'Cognizant', 's', [1, 2], T1.concat('SQL windows'), [[1, 2], 60], ''],
-  ['accenture', 'Accenture', 's', [1, 2], T1, [[1, 2], 45], ''],
-  ['capgemini', 'Capgemini', 's', [1, 2], T1.concat('Stack and queue'), [[1, 2], 45], ''],
-  ['hcltech', 'HCLTech', 's', [1, 2], T1, [[1, 1], 45], ''],
-  ['tech-mahindra', 'Tech Mahindra', 's', [1, 2], T1, [[1, 2], 60], ''],
-  ['ltimindtree', 'LTIMindtree', 's', [1, 2], T1.concat('Stack and queue'), [[1, 2], 60], ''],
-  ['ibm', 'IBM', 's', [1, 2], T1.concat('Stack and queue', 'Two pointers'), [[1, 2], 60], ''],
-  ['deloitte', 'Deloitte', 's', [1, 2], ['SQL basics', 'SQL joins', 'SQL groups', 'Strings', 'Arrays', 'Numbers'], [[1, 2], 60], ''],
-  ['zoho', 'Zoho', 'p', [1, 2, 3], ['Patterns', 'Numbers', 'Strings', 'Arrays', 'Matrix', 'Stack and queue', 'Backtracking', 'Design'], [[1, 1, 2, 2, 3], 180], 'Public guides describe about five problems with patterns, arrays, strings and numbers, and later a bigger small application.'],
-  ['freshworks', 'Freshworks', 'p', [2, 3], T2, [[2, 3], 90], ''],
-  ['amazon', 'Amazon', 'p', [2, 3, 4], T2, [[2, 3], 70], ''],
-  ['microsoft', 'Microsoft', 'p', [2, 3, 4], T2.concat('Bits'), [[2, 3], 75], ''],
-  ['google', 'Google', 'p', [2, 3, 4], T2, [[3, 4], 90], ''],
-  ['flipkart', 'Flipkart', 'p', [2, 3, 4], T2, [[2, 3, 3], 90], ''],
-  ['paytm', 'Paytm', 'p', [2, 3], T2, [[2, 2], 60], ''],
-  ['adobe', 'Adobe', 'p', [2, 3, 4], T2.concat('Bits'), [[2, 3], 75], ''],
-  ['data-analyst', 'Data analyst roles', 'p', [1, 2, 3, 4], ['SQL basics', 'SQL joins', 'SQL groups', 'SQL windows', 'SQL recursion'], [[1, 2, 3], 60], 'Only SQL: joins, groups and window functions.']
-].map((x) => ({ id: x[0], name: x[1], kind: x[2], levels: x[3], topics: x[4], quick: x[2] === 's' || x[0] === 'zoho' ? 10 : 0, test: x[2] === 's' || x[0] === 'zoho' ? [x[5][0], x[5][1] + 10] : x[5], about: x[6] }));   // quick: short questions (aptitude, reasoning, output, English), one minute for each
+  ['tcs', 'TCS', [1, 2, 3], ['Numbers', 'Strings', 'Arrays', 'Sorting and searching', 'Dynamic programming'], ['Aptitude: numbers', 'Aptitude: percent', 'Aptitude: profit', 'Aptitude: time and work', 'Aptitude: speed', 'Aptitude: averages', 'Reasoning: series', 'Reasoning: order', 'Reasoning: puzzles', 'English: grammar'], [[1, 3], 100], 10, 'Number tricks, texts and lists, with a lot of aptitude. Two coding questions.'],
+  ['infosys', 'Infosys', [2, 3], ['Arrays', 'Hash maps', 'Greedy', 'Graphs', 'Dynamic programming', 'Matrix', 'SQL joins', 'SQL groups'], ['Reasoning: puzzles', 'Reasoning: logic', 'Reasoning: codes', 'Reasoning: directions', 'Aptitude: counting', 'Aptitude: equations', 'Output: Python', 'Computer: data structures'], [[1, 2, 3], 190], 10, 'Harder coding and puzzles: one easy, one medium and one hard question.'],
+  ['wipro', 'Wipro, HCLTech, Tech Mahindra', [1], ['Numbers', 'Strings', 'Arrays', 'Patterns', 'SQL basics'], ['Aptitude: percent', 'Aptitude: ratio', 'Aptitude: ages', 'Aptitude: interest', 'Aptitude: averages', 'Reasoning: series', 'Reasoning: odd', 'Reasoning: pairs', 'Reasoning: family', 'English: '], [[1, 1], 70], 10, 'The basics, done well: easy coding, simple aptitude and English.'],
+  ['cognizant', 'Cognizant, Capgemini, LTIMindtree', [1, 2], ['Strings', 'Hash maps', 'Stack and queue', 'Matrix', 'SQL basics', 'SQL joins', 'SQL groups', 'SQL windows'], ['Output: ', 'Computer: databases', 'Computer: web', 'Aptitude: interest', 'Reasoning: codes'], [[1, 2], 70], 10, 'Reading code and SQL count here, next to normal coding.'],
+  ['accenture', 'Accenture, IBM, Deloitte', [1, 2], ['Numbers', 'Arrays', 'Two pointers', 'Sorting and searching', 'SQL basics', 'SQL groups'], ['Computer: ', 'English: at work', 'English: words', 'Reasoning: logic', 'Reasoning: calendar', 'Reasoning: clock', 'Aptitude: areas'], [[1, 2], 70], 10, 'Computer basics, clear English and logic, with two coding questions.'],
+  ['zoho', 'Zoho', [1, 2, 3], ['Patterns', 'Numbers', 'Matrix', 'Recursion', 'Backtracking', 'Design', 'Linked lists', 'Bits'], ['Output: C', 'Output: Java', 'Aptitude: numbers', 'Aptitude: counting', 'Reasoning: puzzles'], [[1, 1, 2, 2, 3], 190], 10, 'Patterns, grids and programs from zero, and reading C code. Five problems.'],
+  ['freshworks', 'Freshworks, Paytm', [1, 2], ['Hash maps', 'Two pointers', 'Sliding window', 'Stack and queue', 'Linked lists', 'Strings'], ['Output: JavaScript'], [[2, 2], 60], 0, 'Medium questions with lists, texts and hash maps.'],
+  ['amazon', 'Amazon, Flipkart', [2, 3], ['Arrays', 'Hash maps', 'Trees', 'Graphs', 'Heap', 'Sliding window', 'Greedy', 'Design', 'Sorting and searching'], [], [[2, 3], 70], 0, 'Data structures: trees, graphs, heaps and fast lists.'],
+  ['google', 'Google, Microsoft, Adobe', [3, 4], ['Dynamic programming', 'Graphs', 'Trees', 'Backtracking', 'Bits', 'Heap', 'Matrix', 'Two pointers', 'Strings', 'Arrays', 'Stack and queue', 'Hash maps', 'Linked lists'], [], [[3, 4], 90], 0, 'The hard ones: advanced and expert problems.'],
+  ['data-analyst', 'Data analyst roles', [1, 2, 3, 4], ['SQL basics', 'SQL joins', 'SQL groups', 'SQL windows', 'SQL recursion'], ['Computer: databases'], [[1, 2, 3], 60], 0, 'Only SQL: joins, groups and window functions.']
+].map((x) => ({ id: x[0], name: x[1], levels: x[2], topics: x[3], pick: x[4], quick: x[6], test: x[5], about: x[7] }));
 // The one public question, so that everybody can see how it feels
 const SAMPLE = {
   slug: 'sample', title: 'Two items for one coupon', level: 1, topic: 'Hash maps', kind: 'code', free: true,
@@ -102,7 +91,7 @@ module.exports = function ({ layout, write, esc, ICON, NUDGE, SITE, crumbsLD, pr
   <ul class="iv-kinds">${KINDS.map(([n, t, d], i) => `<li style="--i:${i}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg><b>${n}</b><p>${t}</p></li>`).join('')}</ul>
   <h3 class="iv-h3">Four levels, one after another</h3>
   <ol class="iv-steps">${[['Easy', 'Numbers, text, lists. A good start for campus tests.'], ['Intermediate', 'Windows, trees, grids, stacks. The step that most students need.'], ['Advanced', 'Dynamic programming, heaps, shortest ways. For product companies.'], ['Expert', 'The questions people talk about for years.']].map(([n, t], i) => `<li style="--i:${i}"><i aria-hidden="true">${[0, 1, 2, 3].map((k) => `<u${k <= i ? ' class="on"' : ''}></u>`).join('')}</i><b>${n}</b><p>${t}</p></li>`).join('')}</ol></div></section>
-<section class="section"><div class="wrap"><div class="sec-head"><h2>Practise in the style of a company</h2><p>Each set mixes the topics and the difficulty that fit such a test. Start a mock test with a clock when you feel ready.</p></div>
+<section class="section"><div class="wrap"><div class="sec-head"><h2>Practise in the style of a company</h2><p>Companies with a similar kind of test are together. Every style has its own mix of topics and difficulty. Start a mock test with a clock when you feel ready.</p></div>
   <div class="iv-sets">${SETS.map((s) => `<div class="iv-set" data-set="${s.id}"><b>${esc(s.name)}</b><span>${s.levels.map((l) => LEVELS[l - 1]).filter((x, i, a) => i === 0 || i === a.length - 1).join(' to ')}</span><small>Mock test: ${s.quick ? s.quick + ' short and ' + s.test[0].length + ' coding questions' : s.test[0].length + ' questions'}, ${s.test[1]} minutes</small></div>`).join('')}</div>
   <p class="iv-note">The names only say which style a set has. All questions are written by ${esc(SITE.name)}. We are not connected with these companies, and real tests can be different.</p></div></section>
 <section class="section tint" id="plan"><div class="wrap"><div class="sec-head"><h2>For colleges and students</h2><p>Help your students get ready for campus interviews.</p></div>${plans()}</div></section>
@@ -110,13 +99,13 @@ module.exports = function ({ layout, write, esc, ICON, NUDGE, SITE, crumbsLD, pr
     }));
     write('practice/solve.html', layout({
       file: 'practice/solve.html', depth: 1, title: `Solve a question | ${SITE.name}`, desc: 'Write your answer, run the tests and watch the idea.', noindex: true, styles: ['practice.css'], ld: [],
-      scripts: ['editor.js', 'runner.js', 'judge.js', 'ideas.js', 'doubts.js', 'preview.js', 'practice.js', 'app.js'],
+      scripts: ['editor.js', 'runner.js', 'native.js', 'typed.js', 'judge.js', 'ideas.js', 'doubts.js', 'preview.js', 'practice.js', 'app.js'],
       body: `<div class="wrap sv"><div class="sv-top"><a class="btn small" href="index.html">${ICON.back}<span>All questions</span></a><div class="sv-mock" id="sv-mock" hidden></div><div class="sv-nav"><button class="btn small" id="sv-prev" type="button" aria-label="The question before" hidden>${ICON.back}</button><button class="btn small" id="sv-next" type="button" hidden><span>Next question</span>${ICON.arrow}</button></div></div>
   <div class="sv-wait" id="sv-wait" role="status">Loading the question\u2026</div>
   <div class="sv-grid" id="sv" hidden><section class="sv-left"><h1 id="sv-t"></h1><p class="sv-chips" id="sv-chips"></p>
     <div class="sv-tabs" role="tablist" aria-label="About this question">${[['ask', 'Question'], ['idea', 'Watch the idea'], ['clue', 'Clues'], ['sol', 'Answer'], ['talk', 'Doubts']].map(([k, n], i) => `<button type="button" role="tab" id="t-${k}" aria-controls="p-${k}" aria-selected="${!i}"${i ? ' tabindex="-1"' : ''}>${n}</button>`).join('')}</div>
     ${['ask', 'idea', 'clue', 'sol', 'talk'].map((k, i) => `<div class="sv-panel" role="tabpanel" id="p-${k}" aria-labelledby="t-${k}"${i ? ' hidden' : ''}></div>`).join('')}</section>
-  <section class="sv-right" aria-label="Your answer"><div class="sv-bar"><div class="sv-langs" role="group" aria-label="Language" id="sv-langs"></div><span id="sv-clock" class="sv-clock" aria-label="Time on this question">0:00</span><button class="btn small ghost" id="sv-reset" type="button">Reset</button></div>
+  <section class="sv-right" aria-label="Your answer"><div class="sv-bar"><label class="sv-langs"><span>Language</span><select id="sv-langs"></select></label><span id="sv-clock" class="sv-clock" aria-label="Time on this question">0:00</span><button class="btn small ghost" id="sv-reset" type="button">Reset</button></div>
     <div id="sv-ed" class="editor" role="group" aria-label="Code editor"></div>
     <div class="sv-run"><span id="sv-status" role="status" aria-live="polite">Loading editor\u2026</span><button class="btn small" id="sv-try" type="button">Run the examples</button><button class="btn small primary" id="sv-send" type="button">Check all tests</button></div>
     <div class="sv-out" id="sv-out" aria-live="polite"></div></section></div></div>

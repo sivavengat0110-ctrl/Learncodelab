@@ -50,7 +50,7 @@
   function evaluate() {   // gives 'ok', 'no', 'example' or '' (nothing to check)
     if (!cfg.expect || !resultEl || (window.CNLevels && window.CNLevels.mode() !== 'open')) return '';   // a locked lesson cannot be finished
     var target = cfg.expect.in === 'code' ? editor.get() : outText;
-    var ok = new RegExp(cfg.expect.re, cfg.expect.flags || '').test(target);
+    var ok = new RegExp(cfg.expect.re, cfg.expect.flags || '').test(target) && !(errText && /^(java|c\+\+)$/.test(cfg.runtime || ''));   // Java and C++ really run: a program with an error is not finished
     if (mine !== null) {   // an example is open: it is not marked. But if somebody writes the answer right here, it counts
       if (editor.get() === exCode) { exPass = ok; return 'example'; }
       var ex = document.getElementById('ex-note');
@@ -136,8 +136,14 @@
     help(evaluate());
   }
 
+  // a Java or C++ program that reads input gets a small box for it
+  function wantsInput() {
+    if (!/^(java|c\+\+)$/.test(cfg.runtime || '') || !/\bcin\s*>>|\bgetline\s*\(|\bscanf\s*\(|\bnew\s+Scanner\b|\bSystem\.in\b/.test(editor.get())) { if (inBox) inBox.hidden = true; return false; }
+    var first = !inBox; if (first) { inBox = document.createElement('label'); inBox.className = 'wb-in'; inBox.innerHTML = '<span>Input for your program. Type it here, then press Run</span><textarea rows="3" spellcheck="false" autocapitalize="off"></textarea>'; $('editor').parentNode.insertBefore(inBox, $('editor').nextSibling); } inBox.hidden = false; if (first) { inBox.lastChild.focus({ preventScroll: true }); statusEl.textContent = 'Your program waits for input'; } return first;
+  }
+  var inBox = null;
   function run() {
-    if (!editor || running) return;
+    if (!editor || running || wantsInput()) return; cfg.input = inBox && !inBox.hidden ? inBox.lastChild.value.replace(/\n?$/, '\n') : '';
     running = true;
     runBtn.disabled = true;
     outText = errText = ''; quiet();

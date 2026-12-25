@@ -6,7 +6,7 @@ test('Interviews: a visitor sees the page and the plan, but no question', async 
   await page.goto('/practice/solve.html?question=double'); await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sign in to open this question');
 });
 test('Interviews: the free question runs in JavaScript, wrong and right', async ({ page }) => {
-  test.slow(); await page.goto('/practice/solve.html?question=sample'); await ready(page); await page.getByRole('button', { name: 'JavaScript' }).click();
+  test.slow(); await page.goto('/practice/solve.html?question=sample'); await ready(page); await page.locator('#sv-langs').selectOption('js');
   await write(page, 'function solve(prices, target) { return [0, 1]; }'); await page.locator('#sv-send').click(); await expect(page.locator('.sv-case')).toContainText('Your answer'); await expect(page.locator('.sv-tiles .no').first()).toBeVisible();
   await write(page, 'function solve(prices, target) { for (let i = 0; i < prices.length; i++) for (let j = i + 1; j < prices.length; j++) if (prices[i] + prices[j] === target) return [i, j]; }'); await page.locator('#sv-send').click(); await expect(page.locator('.sv-win')).toContainText('All 6 tests are green');
   await page.getByRole('tab', { name: 'Watch the idea' }).click(); await page.getByRole('button', { name: 'One step forward' }).click(); await expect(page.locator('.id-num')).toContainText('2 /'); await expect(page.locator('.id-cell.hot')).toHaveCount(1);
@@ -14,7 +14,7 @@ test('Interviews: the free question runs in JavaScript, wrong and right', async 
 test('Interviews: the college code opens the questions, a wrong one does not', async ({ page }) => {
   test.slow(); const db = await accounts(page); await signedIn(page); await page.goto('/practice/index.html'); await page.locator('#iv-has').click(); await page.locator('#c-code').fill('abcd 2345'); await page.locator('#code-form button').click(); await expect(page.locator('#code-form .msg')).toContainText('not right');
   await page.locator('#c-code').fill('kct-test2'); await page.locator('#code-form button').click(); await expect(page.locator('.iv-list li')).toHaveCount(1); await page.locator('.iv-list a').click(); await ready(page); await expect(page.locator('#sv-t')).toHaveText('Twice as much');
-  await page.getByRole('button', { name: 'JavaScript' }).click(); await write(page, 'const solve = (n) => n * 2;'); await page.locator('#sv-send').click(); await expect(page.locator('.sv-win')).toBeVisible(); await expect.poll(() => db.rows.some((x) => x.lesson_id === '@iv/double')).toBe(true);
+  await page.locator('#sv-langs').selectOption('js'); await write(page, 'const solve = (n) => n * 2;'); await page.locator('#sv-send').click(); await expect(page.locator('.sv-win')).toBeVisible(); await expect.poll(() => db.rows.some((x) => x.lesson_id === '@iv/double')).toBe(true);
 });
 test('Interviews: without an account the code waits until after signing in', async ({ page }) => {
   await accounts(page); await page.goto('/practice/index.html'); await page.locator('#iv-has').click(); await page.locator('#c-code').fill('KCTTEST2'); await page.locator('#code-form button').click(); const d = page.locator('.si[open]'); await d.locator('[name=email]').fill('asha@example.com'); await d.locator('[name=pass]').fill('secret12'); await d.getByRole('button', { name: 'Sign in', exact: true }).click(); await expect(page.locator('.iv-list li')).toHaveCount(1, { timeout: 15000 });
@@ -72,4 +72,19 @@ test('The owner bar is only for the owner', async ({ page }) => {
 });
 test('How it works for a college: four steps, a tap stops at one', async ({ page }) => {
   await page.goto('/practice/index.html'); const f = page.locator('.sf'); await f.scrollIntoViewIfNeeded(); await expect(f).toHaveAttribute('data-step', '0'); await expect(f).toHaveAttribute('data-step', '1', { timeout: 8000 }); await f.getByRole('button', { name: /Your students sign in/ }).click(); await page.waitForTimeout(5000); await expect(f).toHaveAttribute('data-step', '2'); await expect(page.locator('main')).not.toContainText('type the code');
+});
+test('One language menu: Python first, and Java, C++ and C have their own first lines', async ({ page }) => {
+  await page.goto('/practice/solve.html?question=sample'); await ready(page); const m = page.locator('#sv-langs'); await expect(m.locator('option')).toHaveText(['Python', 'JavaScript', 'Java', 'C++', 'C']); await expect(m).toHaveValue('python');
+  for (const [l, t] of [['java', 'static int[] solve(int[] prices, int target)'], ['cpp', 'vector<int> solve(vector<int>& prices, int target)'], ['c', 'int* solve(int* prices, int pricesSize, int target, int* returnSize)']]) { await m.selectOption(l); await expect.poll(() => page.evaluate(() => window.monaco ? monaco.editor.getEditors()[0].getValue() : document.querySelector('.fallback-editor').value)).toContain(t); }
+  await page.reload(); await ready(page); await expect(m).toHaveValue('c'); await page.goto('/practice/solve.html?question=sample-aptitude'); await expect(page.locator('#sv-langs')).toBeHidden();
+});
+test('Java really runs: a right and a wrong answer', async ({ page }) => {
+  test.slow(); await page.goto('/practice/solve.html?question=sample'); await ready(page); await page.locator('#sv-langs').selectOption('java'); const code = (x) => 'class Solution { static int[] solve(int[] a, int t) { for (int i = 0; i < a.length; i++) for (int j = i + 1; j < a.length; j++) if (a[i] + a[j] == t' + x + ') return new int[]{i, j}; return new int[0]; } }';
+  await write(page, code('')); await page.locator('#sv-send').click(); await expect(page.locator('.sv-win')).toBeVisible({ timeout: 90000 }); await write(page, code(' + 1')); await page.locator('#sv-send').click(); await expect(page.locator('.sv-case')).toContainText('not right yet', { timeout: 60000 }); await write(page, code('').replace('int[0];', 'int[0]')); await page.locator('#sv-send').click(); await expect(page.locator('.sv-err')).toContainText('Line 1:', { timeout: 60000 });
+});
+test('C++ really runs, also on the compiler page with input', async ({ page }) => {
+  test.slow(); await page.goto('/online-cpp-compiler.html'); await expect(page.locator('#status')).toHaveText('Ready', { timeout: 60000 }); await write(page, '#include <iostream>\nint main() { int a, b; std::cin >> a >> b; std::cout << "Sum " << a + b; }'); await page.locator('#run').click(); await page.locator('.wb-in textarea').fill('4 5'); await page.locator('#run').click(); await expect(page.locator('#console')).toContainText('Sum 9', { timeout: 120000 });
+});
+test('Company styles are all different', async ({ page }) => {
+  await page.goto('/practice/index.html'); const sets = await page.evaluate(() => JSON.parse(document.getElementById('iv-data').textContent).sets.map((s) => JSON.stringify([s.levels, s.topics, s.pick]))); expect(new Set(sets).size).toBe(sets.length); expect(sets.length).toBeGreaterThan(8);
 });

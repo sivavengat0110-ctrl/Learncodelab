@@ -49,8 +49,9 @@
   /* the 3D picture: loaded when the map comes into view. Without it (old phone, no graphics) the flat map stays */
   var M3 = null, shape = null;
   function load3d() {
-    var c = document.createElement('canvas'), gl = null; try { gl = c.getContext('webgl2'); } catch (e) { /* no graphics */ } if (!gl) return; var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext();
-    var s = document.createElement('script'); s.src = root + 'assets/map3d.js?v=' + (window.CN_V || ''); s.onload = function () { (document.fonts && document.fonts.ready || Promise.resolve()).then(function () { M3 = window.CNMap3D && window.CNMap3D(map); if (!M3) return; map.classList.add('d3'); drawMap(next()); }); }; document.head.appendChild(s);
+    var c = document.createElement('canvas'), gl = null, weak = false; try { gl = c.getContext('webgl2', { failIfMajorPerformanceCaveat: true }); if (!gl) { weak = true; gl = document.createElement('canvas').getContext('webgl2'); } } catch (e) { /* no graphics */ } if (!gl) return; var g = gl.getExtension('WEBGL_debug_renderer_info'); if (g && /swiftshader|llvmpipe|software|basic render/i.test(gl.getParameter(g.UNMASKED_RENDERER_WEBGL))) weak = true; var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext();
+    // weak: no graphics card. Then the 3D picture stands still, so the page stays fast
+    var s = document.createElement('script'); s.src = root + 'assets/map3d.js?v=' + (window.CN_V || ''); s.onload = function () { (document.fonts && document.fonts.ready || Promise.resolve()).then(function () { M3 = window.CNMap3D && window.CNMap3D(map, weak && !window.CN_MOVE); if (!M3) return; map.classList.add('d3'); drawMap(next()); }); }; setTimeout(function () { document.head.appendChild(s); }, weak && !window.CN_MOVE ? 2500 : 0);
   }
   if (map) {
     if ('IntersectionObserver' in window && !(navigator.connection && navigator.connection.saveData)) { var eye = new IntersectionObserver(function (e) { if (e[0].isIntersecting && innerWidth) { eye.disconnect(); load3d(); } }, { rootMargin: '200px' }); eye.observe(map); }

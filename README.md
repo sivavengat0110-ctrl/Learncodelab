@@ -121,6 +121,9 @@ Open `https://learncodelab.in/practice/?preview=1` and choose the private questi
 - Microsoft: an app registration in entra.microsoft.com, all accounts, platform "Single-page application", redirect `https://learncodelab.in/connect.html`, permission `Calendars.ReadWrite`. Put the Application (client) ID into `MS_ID`.
 - Without the IDs the page uses the simple way: Google opens with a repeated study time, Outlook takes the file.
 
+### Java, C++ and C in the browser
+`assets/native.js` runs them without a server. C and C++: the real Clang compiler (npm package `browsercc`, about 25 MB, kept by the browser after the first time). Java: the real `javac` with TeaVM (npm package `@live-codes/java-wasm`, about 5 MB). `assets/typed.js` makes the first lines and the hidden test part of a question from its types. Not possible in the browser: threads, files, and in C++ also `try` and `throw`. The lessons in `NO_NATIVE` (src/build.js) are therefore checked, not run. Java needs a browser from 2025 or newer.
+
 ### The 3D level map
 The map on every course page is drawn live with three.js. Source: `src/map3d.src.js`, packed file: `assets/map3d.js`. You never need to pack it for new lessons or new texts. If you change the source: `npm i three@0.170.0 esbuild@0.24.0` in an empty folder, copy the source there as `in.js`, then `npx esbuild in.js --bundle --minify --format=iife --target=es2019 --outfile=map3d.js`. Old phones without 3D graphics see the flat map.
 

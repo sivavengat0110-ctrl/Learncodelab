@@ -817,7 +817,7 @@ const REMOTE_TOOLS = [
 ];
 // These run fully in the browser
 const LIVE_TOOLS = {
-  c: ['c', 'c'], php: ['php', 'php'], ruby: ['ruby', 'ruby'], lua: ['lua', 'lua'], r: ['r', 'r'], mysql: ['mysql', 'mysql'], sass: ['scss', 'scss']
+  java: ['remote', 'java'], cpp: ['remote', 'cpp'], c: ['c', 'c'], php: ['php', 'php'], ruby: ['ruby', 'ruby'], lua: ['lua', 'lua'], r: ['r', 'r'], mysql: ['mysql', 'mysql'], sass: ['scss', 'scss']
 };
 REMOTE_TOOLS.push(
   ['ruby', 'Ruby', 'ruby', 'main.rb', 'Online Ruby Compiler', 'Online Ruby Compiler: Run Ruby Code in Your Browser', '(1..5).each do |i|\n  puts "Number #{i}"\nend\n'],
@@ -826,13 +826,13 @@ REMOTE_TOOLS.push(
   ['mysql', 'MySQL', 'mysql', 'main.sql', 'Online MySQL Editor', 'Online MySQL Editor: Practise MySQL Queries in Your Browser', 'SHOW TABLES;\n\nSELECT city, COUNT(*) AS students, ROUND(AVG(marks), 1) AS average\nFROM students\nGROUP BY city\nORDER BY average DESC;\n'],
   ['sass', 'Sass', 'scss', 'main.scss', 'Online Sass Compiler', 'Online Sass Compiler: Turn SCSS into CSS', '$brand: #2f4fe0;\n\n.button {\n  background: $brand;\n  &:hover { background: darken($brand, 10%); }\n}\n']
 );
-// Java, C#, C++, Go and Rust need a code-runner server. Their compiler pages appear only when RUNNER_URL is set in assets/config.js.
+// C#, Go and Rust need a code-runner server. Java and C++ run in the browser with assets/native.js. Their compiler pages appear only when RUNNER_URL is set in assets/config.js.
 // (On GitHub that file does not exist: Git ignores it, and the value comes from the repository's secrets.)
 const HAS_RUNNER = (() => { const fs = require('fs'), f = require('path').join(__dirname, '../assets/config.js'); return /^https?:/.test(process.env.RUNNER_URL || '') || (fs.existsSync(f) && /RUNNER_URL:\s*['"]https?:/.test(fs.readFileSync(f, 'utf8'))); })();
 REMOTE_TOOLS.filter(([id]) => LIVE_TOOLS[id] || HAS_RUNNER).forEach(([id, name, runtime, file, h1, title, starter]) => {
   const live = LIVE_TOOLS[id];
   const where = live
-    ? (id === 'mysql' ? 'It runs in your browser on a small practice database that understands common MySQL. A table called students is ready for you.' : id === 'c' ? 'It runs in your browser with a small C interpreter that is made for learning, so very large or advanced programs may not work.' : 'It runs in your own browser. Nothing is sent to a server.')
+    ? (id === 'mysql' ? 'It runs in your browser on a small practice database that understands common MySQL. A table called students is ready for you.' : id === 'java' ? 'It runs in your own browser with the real Java compiler, javac. Nothing is sent to a server. The first run downloads about 5 MB. Threads and files do not work here.' : id === 'cpp' ? 'It runs in your own browser with the real Clang compiler and C++20. Nothing is sent to a server. The first run downloads about 25 MB, after that it starts quickly. Exceptions (try, throw) and threads do not work here.' : id === 'c' ? 'It runs in your browser with a small C interpreter that is made for learning, so very large or advanced programs may not work.' : 'It runs in your own browser. Nothing is sent to a server.')
     : 'Your code is compiled and run on a server, and only the output comes back to your browser.';
   COMPILERS.push({
     slug: id === 'mysql' ? 'online-mysql-editor' : `online-${id}-compiler`, name, h1, title,
