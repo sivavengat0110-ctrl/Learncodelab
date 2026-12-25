@@ -29,6 +29,27 @@
   function guest() { return P.enabled ? !P.session() : !!me && !started() && !isOpen(me.id) && !fromInside(); }
   function mode() { return !me ? 'course' : guest() ? 'guest' : isOpen(me.id) ? 'open' : 'locked'; }
 
+  /* ---- the map of the course: stops on a road, only one level is open below it ---- */
+  var map = document.getElementById('level-map'), chosen = 0;
+  function drawMap(n) {
+    if (!map) return; map.hidden = false; map.parentNode.classList.add('mapped'); var here = n ? n.lv : O.levels, now = chosen || here;
+    $$('li[data-lv]', map).forEach(function (li) { var k = +li.getAttribute('data-lv'), v = level(k), b = $('button', li); li.classList.remove('done', 'now', 'locked'); li.classList.add(v.state); li.classList.toggle('here', k === here && !!n); b.setAttribute('aria-pressed', k === now ? 'true' : 'false'); b.setAttribute('aria-label', 'Level ' + k + ': ' + v.first.title + ({ done: ', finished', now: ', open', locked: ', locked' })[v.state]); });
+    $('.lm-end', map).classList.toggle('won', !n); $$('.lvl').forEach(function (s) { s.classList.toggle('show', +s.getAttribute('data-lv') === now); }); road(n ? here : O.levels + 1);
+  }
+  function road(here) {
+    var ol = $('ol', map), li = $$('li', ol), w = ol.clientWidth; if (!w) return; var cols = Math.min(w > 640 ? (li.length === 5 ? 5 : 4) : 3, li.length), far = w > 640 ? 118 : 64;
+    ol.style.gridTemplateColumns = 'repeat(' + cols + ', minmax(0, 1fr))';
+    li.forEach(function (e, i) { var r = Math.floor(i / cols), c = i % cols; e.style.gridRow = r + 1; e.style.gridColumn = (r % 2 ? cols - 1 - c : c) + 1; e.style.setProperty('--dy', (c % 2 ? 14 : 0) + 'px'); });
+    var o = map.getBoundingClientRect(), P2 = li.map(function (e) { var t = $('.lm-t', e).getBoundingClientRect(); return [t.left - o.left + t.width / 2, t.top - o.top + t.height / 2]; });
+    function line(a, z) { var d = ''; for (var i = a; i < z; i++) { var p = P2[i], q = P2[i + 1]; if (!q) break; if (!d) d = 'M' + p; var down = Math.floor((i + 1) / cols) !== Math.floor(i / cols), out = Math.floor(i / cols) % 2 ? -1 : 1; d += down ? 'C' + [p[0] + out * far, p[1] + 6, q[0] + out * far, q[1] - 6, q[0], q[1]] : 'C' + [(p[0] + q[0]) / 2, p[1], (p[0] + q[0]) / 2, q[1], q[0], q[1]]; } return d || 'M0 0'; }
+    var s = $('.lm-road', map); s.setAttribute('viewBox', '0 0 ' + o.width + ' ' + o.height); $('.a', s).setAttribute('d', line(0, li.length - 1)); $('.c', s).setAttribute('d', line(0, li.length - 1)); $('.b', s).setAttribute('d', line(0, here - 1));
+    var me2 = $('.lm-me', map), at = P2[Math.min(here, li.length) - 1]; me2.style.transform = 'translate(' + (at[0] - 20) + 'px,' + (at[1] - 74) + 'px)';
+  }
+  if (map) {
+    map.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; chosen = +b.parentNode.getAttribute('data-lv'); links(); var s = document.getElementById('lvl-' + chosen); s.classList.remove('in'); void s.offsetWidth; s.classList.add('in'); var r = s.getBoundingClientRect(); if (r.top > innerHeight - 160) s.scrollIntoView({ block: 'nearest', behavior: window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+    var w0 = 0; window.addEventListener('resize', function () { if (innerWidth !== w0) { w0 = innerWidth; links(); } }); window.addEventListener('load', function () { links(); }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { links(); });
+  }
+
   /* ---- links to lessons ---- */
   function links() {
     $$('a[data-lesson-id]').forEach(function (a) {
@@ -42,6 +63,7 @@
       var t = $('.lvl-t', s); t.hidden = v.state !== 'done' || O.levels < 4; if (!t.hidden && !t.hasAttribute('aria-expanded')) t.setAttribute('aria-expanded', 'false'); if (t.hidden) t.removeAttribute('aria-expanded');   // finished levels are folded
       $('.lvl-s', s).textContent = v.state === 'done' ? 'Finished' : v.state === 'locked' ? 'Finish level ' + (v.n - 1) + ' first' : v.done ? v.done + ' of ' + v.total + ' done' : 'Open';
     });
+    drawMap(n);
     $$('.path li').forEach(function (li) { var a = $('a', li); li.classList.toggle('next', !!n && a.getAttribute('data-lesson-id') === n.id); });
     var bt = $('[data-badge-text]'); if (bt && !n) bt.textContent = 'You earned this badge. Open it and share it.';
     var sb = $('.side-badge'); if (sb) sb.classList.toggle('won', !n);

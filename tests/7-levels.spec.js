@@ -29,6 +29,6 @@ test('A whole course, lesson by lesson, ends with Course complete and the badge'
 test('Signed in on a new computer: the lesson waits for the saved progress and then opens', async ({ page }) => {
   const db = await accounts(page); await signedIn(page); const l = order('docker'); l.slice(0, 4).forEach((x) => db.rows.push({ lesson_id: x.id, done_at: '2026-12-20T10:00:00Z', user_id: 'u1' })); await page.goto(l[4].href); await expect(page.locator('.lesson-shell')).toBeVisible(); await expect(page.locator('.lock-page')).toHaveCount(0); await page.goto(l[6].href); await expect(page.locator('.lock-page h1')).toHaveText('This lesson is locked');
 });
-test('Finished levels are folded and can be opened', async ({ page }) => {
-  await done(page, 'python', 12); await page.goto('/python/index.html'); const one = page.locator('.lvl').first(); await expect(one.locator('.path')).toBeHidden(); await one.locator('.lvl-t').click(); await expect(one.locator('.path')).toBeVisible();
+test('The map shows one level at a time, and every level can be looked at', async ({ page }) => {
+  await done(page, 'python', 12); await page.goto('/python/index.html'); const map = page.locator('#level-map'), shown = page.locator('.lvl:visible'); await expect(map.locator('li.done').first()).toBeVisible(); await expect(shown).toHaveCount(1); await expect(shown).toHaveClass(/now/); await map.getByRole('button', { name: /^Level 1:/ }).click(); await expect(page.locator('#lvl-1 .path')).toBeVisible(); await expect(shown).toHaveCount(1); await expect(map.getByRole('button', { name: /^Level 1:/ })).toHaveAttribute('aria-pressed', 'true');
 });
