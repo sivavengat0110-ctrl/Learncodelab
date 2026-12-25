@@ -1,0 +1,2427 @@
+@@@ java | - | - | - | - | - | - | extra lessons
+=== collections | Lists and maps | Store many values with ArrayList and HashMap.
+An array has a fixed size. Real programs need lists that grow. Java has them ready in [[java.util]].
+
+~~~
+List<String> names = new ArrayList<>();
+names.add("Asha");
+names.add("Ravi");
+
+Map<String, Integer> marks = new HashMap<>();
+marks.put("Asha", 82);
+System.out.println(marks.get("Asha"));
+~~~
+
+- A **List** keeps the order and allows the same value twice.
+- A **Set** holds every value only once.
+- A **Map** connects a key with a value.
+
+Inside [[< >]] stands the type of the content. This is called a **generic**. It lets Java find mistakes before the program runs.
+
+Write [[List]] on the left side, not [[ArrayList]]. Then you can change the kind of list later without touching the rest.
+--- quiz
+Which collection fits "name to phone number"? ¦ Map ¦ List ¦ Set ¦ A map finds a value by its key.
+--- start
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Map<String, Integer> stock = new HashMap<>();
+        stock.put("lamp", 4);
+
+        System.out.println(stock.get("lamp"));
+        System.out.println(stock.get("desk"));
+    }
+}
+--- task
+<code>desk</code> gives <code>null</code>. Use <code>stock.getOrDefault("desk", 0)</code> in the last line, so it prints <strong>0</strong>.
+--- solve
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Map<String, Integer> stock = new HashMap<>();
+        stock.put("lamp", 4);
+
+        System.out.println(stock.get("lamp"));
+        System.out.println(stock.getOrDefault("desk", 0));
+    }
+}
+--- expect code
+/println\(\s*stock\.getOrDefault\(\s*"desk"\s*,\s*0\s*\)\s*\)/
+=== streams | Records and streams | Filter and change lists in clear steps.
+A **record** is a small class that only holds data. One line replaces thirty:
+
+~~~
+record Student(String name, int marks) {}
+~~~
+
+A **stream** lets a list flow through steps:
+
+~~~
+List<String> good = students.stream()
+    .filter(s -> s.marks() >= 60)
+    .map(Student::name)
+    .toList();
+~~~
+
+- [[filter]] keeps some.
+- [[map]] turns each one into something else.
+- [[toList]] collects the result.
+- [[s -> ...]] is a **lambda**, a small function without a name.
+
+The original list does not change. You read the code from top to bottom like a recipe. For a simple loop that prints things, a normal [[for]] is still fine.
+--- quiz
+What does filter do in a stream? ¦ It keeps only the elements that match ¦ It sorts them ¦ It deletes them from the original list ¦ The original list stays as it is.
+--- start
+import java.util.*;
+
+public class Main {
+    record Student(String name, int marks) {}
+
+    public static void main(String[] args) {
+        List<Student> students = List.of(
+            new Student("Asha", 82), new Student("Ravi", 45), new Student("Meena", 91));
+
+        List<String> passed = students.stream()
+            .map(Student::name)
+            .toList();
+        System.out.println(passed);
+    }
+}
+--- task
+Ravi has 45 marks and did not pass. Add <code>.filter(s -&gt; s.marks() &gt;= 50)</code> before the <code>map</code>.
+--- solve
+import java.util.*;
+
+public class Main {
+    record Student(String name, int marks) {}
+
+    public static void main(String[] args) {
+        List<Student> students = List.of(
+            new Student("Asha", 82), new Student("Ravi", 45), new Student("Meena", 91));
+
+        List<String> passed = students.stream()
+            .filter(s -> s.marks() >= 50)
+            .map(Student::name)
+            .toList();
+        System.out.println(passed);
+    }
+}
+--- expect code
+/\.filter\(\s*(\w+)\s*->\s*\1\.marks\(\)\s*>=\s*50\s*\)\s*\.map\(/
+=== exceptions | Exceptions | Handle errors without crashing the program.
+Things go wrong: a file is missing, a user types letters instead of numbers. Java then throws an **exception**. Without help the program stops.
+
+~~~
+try {
+    int age = Integer.parseInt(text);
+} catch (NumberFormatException e) {
+    System.out.println("Please type a number");
+} finally {
+    System.out.println("done");
+}
+~~~
+
+- Catch the **exact** kind of error. A catch for everything hides real bugs.
+- [[finally]] runs in every case.
+- To report a wrong value yourself: [[throw new IllegalArgumentException("age must be positive")]]
+
+Files and connections must be closed. **try-with-resources** does it for you:
+
+~~~
+try (var reader = Files.newBufferedReader(path)) { ... }
+~~~
+
+Never write an empty [[catch]]. The error is still there, only now nobody knows.
+--- quiz
+What is wrong with an empty catch block? ¦ The error disappears without anyone noticing ¦ It does not compile ¦ It makes the program slow ¦ At least write the error to a log.
+--- start
+public class Main {
+    static int parse(String text) {
+        return Integer.parseInt(text);
+    }
+
+    public static void main(String[] args) {
+        System.out.println(parse("42"));
+        System.out.println(parse("abc"));
+    }
+}
+--- task
+In <code>parse</code>, catch <code>NumberFormatException</code> and return <strong>-1</strong> in that case.
+--- solve
+public class Main {
+    static int parse(String text) {
+        try {
+            return Integer.parseInt(text);
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    public static void main(String[] args) {
+        System.out.println(parse("42"));
+        System.out.println(parse("abc"));
+    }
+}
+--- expect code
+/try\s*\{\s*return Integer\.parseInt\(text\);\s*\}\s*catch\s*\(\s*NumberFormatException\s+\w+\s*\)\s*\{\s*return\s+-1;\s*\}/
+
+@@@ react | - | - | - | - | - | - | extra lessons
+=== effects | Effects: talk to the outside | Run code after drawing with useEffect and clean up after it.
+A component should only turn data into a screen. But sometimes it must talk to the outside: start a timer, listen to the window, load data. That is the job of an **effect**.
+
+~~~
+React.useEffect(() => {
+  const id = setInterval(() => setSeconds((s) => s + 1), 1000);
+  return () => clearInterval(id);
+}, []);
+~~~
+
+- The function runs **after** the screen is drawn.
+- The list at the end says when it runs again. Empty means once. [[[userId]]] means whenever userId changes.
+- The function you **return** cleans up. Without it, the timer goes on when the component is gone.
+
+Notice [[setSeconds((s) => s + 1)]]. It always gets the newest value, even inside an old timer.
+
+Do not use an effect to calculate something from other values. Just calculate it while drawing.
+--- quiz
+What is the returned function in useEffect for? ¦ Cleaning up, for example stopping a timer ¦ Drawing the screen again ¦ Returning data to the parent ¦ It runs before the next effect and when the component leaves the screen.
+--- start
+<div id="root"></div>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.development.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.25.6/babel.min.js"></script>
+<script type="text/babel">
+function Clock() {
+  const [seconds, setSeconds] = React.useState(0);
+
+  return <h1>{seconds} seconds</h1>;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<Clock />);
+</script>
+--- task
+Make the clock count: add <code>React.useEffect</code> with a <code>setInterval</code> that adds one every <code>1000</code> ms, return a function with <code>clearInterval(id)</code>, and use an empty list <code>[]</code>.
+--- solve
+<div id="root"></div>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.development.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.25.6/babel.min.js"></script>
+<script type="text/babel">
+function Clock() {
+  const [seconds, setSeconds] = React.useState(0);
+
+  React.useEffect(() => {
+    const id = setInterval(() => setSeconds((s) => s + 1), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  return <h1>{seconds} seconds</h1>;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<Clock />);
+</script>
+--- expect code
+/useEffect\(\s*\(\)\s*=>\s*\{[\s\S]*?(\w+)\s*=\s*setInterval\([\s\S]*?,\s*1000\s*\)[\s\S]*?return\s*\(\)\s*=>\s*\{?\s*clearInterval\(\s*\1\s*\)[\s\S]*?\}\s*,\s*\[\s*\]\s*\)/
+=== forms | Forms | Keep the text of a field in state and check it.
+In React the field shows what the **state** says. Every key press changes the state, and the state changes the field. This is a **controlled** input.
+
+~~~
+<input value={name} onChange={(e) => setName(e.target.value)} />
+~~~
+
+Because the text is always in the state, you can check it while the person types, switch the button off, or count the letters.
+
+~~~
+function submit(e) {
+  e.preventDefault();       // do not reload the page
+  save(name);
+}
+<form onSubmit={submit}>...</form>
+~~~
+
+Use a real [[form]] with [[onSubmit]]. Then the Enter key works too. And give every field a [[label]].
+
+For large forms teams often use React Hook Form together with Zod, which checks the values.
+--- quiz
+Why do we call e.preventDefault() in onSubmit? ¦ So the browser does not reload the page ¦ To clear the field ¦ To send the form twice ¦ The normal behaviour of a form is to load a new page.
+--- start
+<div id="root"></div>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.development.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.25.6/babel.min.js"></script>
+<script type="text/babel">
+function Join() {
+  const [name, setName] = React.useState("");
+
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); alert("Welcome " + name); }}>
+      <label>Name <input /></label>
+      <button>Join</button>
+    </form>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<Join />);
+</script>
+--- task
+Connect the field with <code>value={name}</code> and <code>onChange={(e) =&gt; setName(e.target.value)}</code>. Then switch the button off while the name is short: <code>disabled={name.length &lt; 2}</code>.
+--- solve
+<div id="root"></div>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.development.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.25.6/babel.min.js"></script>
+<script type="text/babel">
+function Join() {
+  const [name, setName] = React.useState("");
+
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); alert("Welcome " + name); }}>
+      <label>Name <input value={name} onChange={(e) => setName(e.target.value)} /></label>
+      <button disabled={name.length < 2}>Join</button>
+    </form>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<Join />);
+</script>
+--- expect code
+/<input\s+(?=[^/]*value=\{name\})(?=[\s\S]*?onChange=\{\s*\(?(\w+)\)?\s*=>\s*setName\(\s*\1\.target\.value\s*\)\s*\})[\s\S]*<button\s+disabled=\{\s*name(?:\.trim\(\))?\.length\s*<\s*2\s*\}/
+
+@@@ python | - | - | - | - | - | - | extra lessons
+=== generators | Generators | Produce values one by one without filling the memory.
+A list with ten million numbers needs a lot of memory. Often you need only one number at a time. A **generator** makes the next value when you ask for it.
+
+~~~
+def countdown(n):
+    while n > 0:
+        yield n
+        n -= 1
+
+for x in countdown(3):
+    print(x)
+~~~
+
+[[yield]] gives out a value and **pauses** the function. At the next round it goes on from exactly there. All variables are still the same.
+
+A short form looks like a list with round brackets:
+
+~~~
+total = sum(x * x for x in range(1_000_000))
+~~~
+
+Good uses: large files line by line, pages from an API, endless series. One thing to remember: a generator can be used only **once**.
+--- quiz
+What does yield do? ¦ It gives out a value and pauses the function ¦ It ends the program ¦ It makes a list ¦ return ends a function, yield only pauses it.
+--- start
+def even_numbers():
+    n = 0
+    while True:
+        n += 2
+
+
+numbers = even_numbers()
+if numbers:
+    print([next(numbers) for _ in range(5)])
+--- task
+This loop never ends and gives nothing. Add <code>yield n</code> in the loop, so it prints <code>[2, 4, 6, 8, 10]</code>.
+--- solve
+def even_numbers():
+    n = 0
+    while True:
+        n += 2
+        yield n
+
+
+numbers = even_numbers()
+if numbers:
+    print([next(numbers) for _ in range(5)])
+--- expect out
+/\[2, 4, 6, 8, 10\]/
+=== type-hints | Type hints and dataclasses | Say what kind of value you expect and write less code for data.
+Python does not force you to name types. In a big program it helps to do it anyway:
+
+~~~
+def total(prices: list[float], tax: float = 0.18) -> float:
+    return sum(prices) * (1 + tax)
+~~~
+
+Python does **not** check hints when it runs. Your editor does, and tools such as **mypy** or **pyright** do. They find mistakes before anyone starts the program.
+
+- [[str | None]] means text or nothing.
+- [[dict[str, int]]] means text keys with number values.
+
+A **dataclass** writes the boring parts of a class for you:
+
+~~~
+from dataclasses import dataclass
+
+@dataclass
+class Student:
+    name: str
+    marks: int = 0
+~~~
+
+You get [[__init__]], a readable [[print]] and comparison for free.
+--- quiz
+Does Python stop when a value has the wrong type for a hint? ¦ No, hints are only checked by tools and editors ¦ Yes, always ¦ Only for numbers ¦ Hints are information for people and tools.
+--- start
+class Course:
+    def __init__(self, name, lessons):
+        self.name = name
+        self.lessons = lessons
+
+a = Course("Python", 24)
+print(a)
+print(a == Course("Python", 24))
+--- task
+Turn <code>Course</code> into a <code>@dataclass</code> with <code>name: str</code> and <code>lessons: int</code>. The output becomes readable, and equal courses are equal.
+--- solve
+from dataclasses import dataclass
+
+@dataclass
+class Course:
+    name: str
+    lessons: int
+
+a = Course("Python", 24)
+print(a)
+print(a == Course("Python", 24))
+--- expect out
+/Course\(name='Python', lessons=24\)\s+True/
+=== async | Async: wait for many things at once | Do slow waiting jobs together with asyncio.
+Your program asks three websites. Each takes one second. One after the other, that is three seconds, and most of it is **waiting**.
+
+With **async** the program does something else while it waits:
+
+~~~
+import asyncio
+
+async def fetch(name):
+    await asyncio.sleep(1)       # waiting for the network
+    return name + " ready"
+
+async def main():
+    results = await asyncio.gather(fetch("a"), fetch("b"), fetch("c"))
+    print(results)
+
+asyncio.run(main())
+~~~
+
+Now it takes about one second in total.
+
+- [[async def]] makes a function that can pause.
+- [[await]] is the place where it pauses.
+- [[gather]] starts several together and collects the results.
+
+It helps when you **wait** (network, database, AI models). It does not make calculations faster. And never call a blocking function such as [[time.sleep]] inside it, because then everything stands still.
+--- quiz
+What does async make faster? ¦ Many jobs that mostly wait ¦ Long calculations ¦ Printing ¦ While one job waits, another one can go on.
+--- start
+import asyncio, time
+
+async def fetch(name):
+    await asyncio.sleep(0.3)
+    return name
+
+async def main():
+    start = time.perf_counter()
+    a = await fetch("one")
+    b = await fetch("two")
+    c = await fetch("three")
+    print([a, b, c])
+    print("fast" if time.perf_counter() - start < 0.6 else "slow")
+
+asyncio.run(main())
+--- task
+The three jobs run one after the other. Start them together with <code>a, b, c = await asyncio.gather(...)</code>. Then it prints <strong>fast</strong>.
+--- solve
+import asyncio, time
+
+async def fetch(name):
+    await asyncio.sleep(0.3)
+    return name
+
+async def main():
+    start = time.perf_counter()
+    a, b, c = await asyncio.gather(fetch("one"), fetch("two"), fetch("three"))
+    print([a, b, c])
+    print("fast" if time.perf_counter() - start < 0.6 else "slow")
+
+asyncio.run(main())
+--- expect out
+/\['one', 'two', 'three'\]\s+fast/
+
+@@@ dsa | - | - | - | - | - | - | extra lessons
+=== two-pointers | Two pointers | Walk from both ends to avoid a slow double loop.
+You look for two numbers in a **sorted** list that add up to a target. The simple way tries every pair. For 10,000 numbers that is 50 million tries.
+
+With **two pointers** you need at most 10,000 steps. Put one finger at the start and one at the end:
+
+- Sum too small? Move the left finger to the right. The next number is bigger.
+- Sum too big? Move the right finger to the left.
+- Equal? Found.
+
+~~~
+[1, 3, 4, 6, 9]   target 10
+ L           R    1 + 9 = 10
+~~~
+
+Each step throws away a number for good. That is why it is so quick: O(n) instead of O(n²).
+
+The same idea works for palindromes, for removing doubles, and for merging two sorted lists.
+--- quiz
+What must be true for two pointers to find a pair sum? ¦ The list is sorted ¦ The list is short ¦ All numbers are different ¦ Only in a sorted list do you know which finger to move.
+--- start
+def pair(numbers, target):
+    left, right = 0, len(numbers) - 1
+    while left < right:
+        total = numbers[left] + numbers[right]
+        if total == target:
+            return numbers[left], numbers[right]
+        left += 1
+    return None
+
+print(pair([1, 3, 4, 6, 9], 10))
+print(pair([1, 3, 4, 6, 9], 7))
+--- task
+Only the left finger moves, so the second pair is missed. Move <code>left</code> when the total is too small, otherwise move <code>right</code>. The second answer should be <code>(1, 6)</code>.
+--- solve
+def pair(numbers, target):
+    left, right = 0, len(numbers) - 1
+    while left < right:
+        total = numbers[left] + numbers[right]
+        if total == target:
+            return numbers[left], numbers[right]
+        if total < target:
+            left += 1
+        else:
+            right -= 1
+    return None
+
+print(pair([1, 3, 4, 6, 9], 10))
+print(pair([1, 3, 4, 6, 9], 7))
+--- expect out
+/\(1, 9\)\s+\((1, 6|3, 4)\)/
+=== sliding-window | Sliding window | Move a window over the data instead of adding everything again.
+Question: in which three days in a row did the shop earn the most?
+
+The slow way adds three numbers again for every start. With a window of a thousand days that hurts.
+
+The **sliding window** uses the old sum. When the window moves one step, one number comes in and one goes out:
+
+~~~
+new sum = old sum + number that comes in - number that goes out
+~~~
+
+So each step costs the same, however wide the window is.
+
+There is also a window that **grows and shrinks**. A famous interview question: the longest part of a text without a repeated letter. Let the right side grow. When a letter comes twice, move the left side until it is fine again.
+
+Look for this pattern when a task speaks of "in a row", "part of a text" or "last n values".
+--- quiz
+The window moves one step to the right. How do you get the new sum? ¦ Add the new number and subtract the one that left ¦ Add all numbers again ¦ Multiply by the width ¦ That is why it is quick for any window size.
+--- start
+def best(days, width):
+    total = sum(days[:width])
+    top = total
+    for i in range(width, len(days)):
+        total = total + days[i]
+        top = max(top, total)
+    return top
+
+print(best([20, 50, 10, 70, 60, 30], 3))
+--- task
+The sum only grows. Also subtract the day that leaves the window: <code>days[i - width]</code>. The right answer is <strong>160</strong>.
+--- solve
+def best(days, width):
+    total = sum(days[:width])
+    top = total
+    for i in range(width, len(days)):
+        total = total + days[i] - days[i - width]
+        top = max(top, total)
+    return top
+
+print(best([20, 50, 10, 70, 60, 30], 3))
+--- expect out
+/^160\s*$/
+=== merge-sort | Merge sort | Sort quickly by cutting the list in half again and again.
+Bubble sort needs a million steps for a thousand numbers. **Merge sort** needs about ten thousand. Its idea is "divide and conquer":
+
+1. Cut the list in two halves.
+2. Sort each half (with the same function!).
+3. **Merge** the two sorted halves.
+
+Merging is easy: look at the first number of both halves, take the smaller one, and repeat.
+
+~~~
+[2, 7]  [1, 9]   ->  take 1, then 2, then 7, then 9
+~~~
+
+A list with one number is already sorted. That is the base case where the recursion stops.
+
+The cost is O(n log n). [[log n]] is how often you can cut the list in half: for a million numbers only 20 times.
+
+In daily work you use [[sorted()]]. But the idea of dividing a problem in half is one you will use for the rest of your life.
+--- quiz
+Why does merge sort stop at a list with one element? ¦ One element is already sorted ¦ Python cannot cut it ¦ To save memory ¦ This is the base case of the recursion.
+--- start
+def merge(a, b):
+    result = []
+    while a and b:
+        if a[0] < b[0]:
+            result.append(a.pop(0))
+        else:
+            result.append(b.pop(0))
+    return result + a + b
+
+def merge_sort(numbers):
+    if len(numbers) <= 1:
+        return numbers
+    middle = len(numbers) // 2
+    return numbers
+
+print(merge_sort([7, 2, 9, 1, 5, 3]))
+--- task
+Finish <code>merge_sort</code>: sort the left half <code>numbers[:middle]</code> and the right half <code>numbers[middle:]</code> with <code>merge_sort</code>, and return <code>merge(left, right)</code>.
+--- solve
+def merge(a, b):
+    result = []
+    while a and b:
+        if a[0] < b[0]:
+            result.append(a.pop(0))
+        else:
+            result.append(b.pop(0))
+    return result + a + b
+
+def merge_sort(numbers):
+    if len(numbers) <= 1:
+        return numbers
+    middle = len(numbers) // 2
+    left = merge_sort(numbers[:middle])
+    right = merge_sort(numbers[middle:])
+    return merge(left, right)
+
+print(merge_sort([7, 2, 9, 1, 5, 3]))
+--- expect out
+/\[1, 2, 3, 5, 7, 9\]/
+=== heap | Heaps and top-k | Always get the smallest item quickly.
+In a hospital the most urgent patient goes first, not the one who came first. This is a **priority queue**, and it is built with a **heap**.
+
+A heap is a tree in which every parent is smaller than its children. So the smallest is always at the top. Taking it out or adding one costs only O(log n).
+
+~~~
+import heapq
+
+waiting = []
+heapq.heappush(waiting, (3, "headache"))
+heapq.heappush(waiting, (1, "heart"))
+print(heapq.heappop(waiting))        # (1, 'heart')
+~~~
+
+Python compares the pairs by their first value, so put the priority first.
+
+A classic use is **top-k**: the 10 best of a million. You do not have to sort them all:
+
+~~~
+heapq.nlargest(10, numbers)
+~~~
+
+Heaps are also inside Dijkstra's algorithm, which finds the shortest way on a map.
+--- quiz
+What is always at the top of a min-heap? ¦ The smallest item ¦ The newest item ¦ The middle item ¦ Every parent is smaller than its children, so the smallest rises to the top.
+--- start
+import heapq
+
+jobs = []
+heapq.heappush(jobs, (5, "write report"))
+heapq.heappush(jobs, (1, "fix the server"))
+heapq.heappush(jobs, (3, "answer mail"))
+
+for job in jobs:
+    print(job)
+--- task
+A loop does not show the right order. Use <code>while jobs:</code> with <code>heapq.heappop(jobs)</code> and print the jobs from most urgent (1) to least urgent (5).
+--- solve
+import heapq
+
+jobs = []
+heapq.heappush(jobs, (5, "write report"))
+heapq.heappush(jobs, (1, "fix the server"))
+heapq.heappush(jobs, (3, "answer mail"))
+
+while jobs:
+    print(heapq.heappop(jobs))
+--- expect out
+/fix the server[^\n]*\s+[^\n]*answer mail[^\n]*\s+[^\n]*write report/
+=== dynamic-programming | Dynamic programming | Remember small answers to solve a big problem.
+You climb a stair with 40 steps. You may take 1 or 2 steps at a time. How many ways are there?
+
+To reach step 40 you came from step 39 or step 38. So:
+
+~~~
+ways(40) = ways(39) + ways(38)
+~~~
+
+As plain recursion this takes minutes, because the same small question is asked millions of times. **Dynamic programming** has a simple cure: write every answer down and never calculate it twice.
+
+Two styles:
+
+- **Top-down**: keep the recursion and add a memory. In Python: [[@functools.cache]].
+- **Bottom-up**: begin with the smallest answers and fill a list.
+
+How do you find such tasks? Look for "how many ways", "the least cost" or "the longest". Then ask: what was the **last step** before the end? The answer gives you the formula.
+--- quiz
+What is the main idea of dynamic programming? ¦ Save the answers of small problems and use them again ¦ Try random answers ¦ Always use recursion ¦ It turns millions of repeated calls into a few.
+--- start
+def ways(n):
+    table = [1, 1]             # ways for 0 and 1 steps
+    return table[-1]
+
+print(ways(5))
+print(ways(40))
+--- task
+Fill the table: for every step from 2 to <code>n</code> append the <strong>sum of the last two</strong> values. The answers are <strong>8</strong> and <strong>165580141</strong>.
+--- solve
+def ways(n):
+    table = [1, 1]             # ways for 0 and 1 steps
+    for step in range(2, n + 1):
+        table.append(table[-1] + table[-2])
+    return table[-1]
+
+print(ways(5))
+print(ways(40))
+--- expect out
+/^8\s+165580141\s*$/
+
+@@@ sql | - | - | - | - | - | - | extra lessons
+=== null-and-case | Empty values and CASE | Handle NULL correctly and sort values into groups.
+[[NULL]] means "we do not know". It is not zero and not an empty text. That is why this finds **nothing**:
+
+~~~
+SELECT * FROM students WHERE city = NULL;     -- wrong
+SELECT * FROM students WHERE city IS NULL;    -- right
+~~~
+
+[[COALESCE(city, 'unknown')]] takes the first value that is not NULL. That is handy for reports.
+
+[[CASE]] is the "if" of SQL. It turns numbers into words:
+
+~~~
+SELECT name,
+       CASE WHEN marks >= 75 THEN 'great'
+            WHEN marks >= 50 THEN 'pass'
+            ELSE 'try again'
+       END AS result
+FROM students;
+~~~
+
+SQL takes the first line that is true, so begin with the highest value.
+--- quiz
+How do you find rows where the city is missing? ¦ WHERE city IS NULL ¦ WHERE city = NULL ¦ WHERE city = '' ¦ Nothing is ever equal to NULL, not even another NULL.
+--- start
+SELECT name, marks
+FROM students;
+--- task
+Add a column <code>result</code> with <code>CASE</code>: <strong>'great'</strong> for 75 or more, <strong>'pass'</strong> for 50 or more, otherwise <strong>'try again'</strong>.
+--- solve
+SELECT name, marks,
+       CASE WHEN marks >= 75 THEN 'great'
+            WHEN marks >= 50 THEN 'pass'
+            ELSE 'try again'
+       END AS result
+FROM students;
+--- expect out
+/Asha\s*\|\s*82\s*\|\s*great[\s\S]*Ravi\s*\|\s*67\s*\|\s*pass[\s\S]*Suresh\s*\|\s*48\s*\|\s*try again/
+=== subqueries | A query inside a query | Compare rows with a result that you calculate first.
+Who is better than the average? You need two steps: first the average, then the comparison. A **subquery** does both at once:
+
+~~~
+SELECT name, marks
+FROM students
+WHERE marks > (SELECT AVG(marks) FROM students);
+~~~
+
+The query in brackets runs first and gives one number.
+
+It can also give a list:
+
+~~~
+WHERE city IN (SELECT city FROM offices)
+~~~
+
+When it gets longer, give the inner part a name with [[WITH]]. This is a **CTE**, and it reads from top to bottom:
+
+~~~
+WITH city_average AS (
+  SELECT city, AVG(marks) AS average FROM students GROUP BY city
+)
+SELECT * FROM city_average WHERE average > 60;
+~~~
+--- quiz
+In which order does SQL work here: WHERE marks > (SELECT AVG(marks) ...)? ¦ First the average, then the comparison ¦ First the comparison ¦ Both at random ¦ The part in brackets gives the number that every row is compared with.
+--- start
+SELECT name, marks
+FROM students
+ORDER BY marks DESC;
+--- task
+Show only students with marks <strong>above the average</strong> of all students. Use a subquery with <code>AVG(marks)</code>.
+--- solve
+SELECT name, marks
+FROM students
+WHERE marks > (SELECT AVG(marks) FROM students)
+ORDER BY marks DESC;
+--- expect out
+/^(?![\s\S]*(Ravi|Karthik|Suresh))[\s\S]*Meena[\s\S]*Asha[\s\S]*Divya/
+=== indexes | Indexes: why queries are fast | Create an index and see how the plan changes.
+How do you find "Meena" in a phone book with a million names? You do not read it from page 1. The names are sorted, so you jump. An **index** gives a table such a sorted list.
+
+~~~
+CREATE INDEX idx_students_city ON students(city);
+~~~
+
+[[EXPLAIN QUERY PLAN]] shows how the database will work:
+
+- **SCAN**: it reads every row. Slow for big tables.
+- **SEARCH ... USING INDEX**: it jumps to the right place.
+
+An index is not free. It needs room, and every [[INSERT]] must update it too. So make indexes for columns that you often use in [[WHERE]], [[JOIN]] and [[ORDER BY]], not for all.
+
+For two columns the order matters: an index on [[(city, marks)]] helps when you search by city, or by city and marks. It does not help for marks alone.
+--- quiz
+What is the price of an index? ¦ Writing gets a little slower and it needs space ¦ Reading gets slower ¦ The table can no longer change ¦ Each new row must also be added to the index.
+--- start
+EXPLAIN QUERY PLAN
+SELECT * FROM students WHERE city = 'Chennai';
+--- task
+The plan says SCAN. Create an index called <code>idx_city</code> on <code>students(city)</code> before the EXPLAIN. Then the plan says SEARCH.
+--- solve
+CREATE INDEX idx_city ON students(city);
+
+EXPLAIN QUERY PLAN
+SELECT * FROM students WHERE city = 'Chennai';
+--- expect out
+/SEARCH[^\n]*idx_city/
+
+@@@ c | - | - | - | - | - | - | extra lessons
+=== pointers | Pointers | Work with the address of a value.
+Every value lives somewhere in memory, and every place has a number: its **address**. A **pointer** is a variable that holds an address.
+
+~~~
+int age = 20;
+int *p = &age;      // p holds the address of age
+*p = 21;            // go to that address and change the value
+printf("%d", age);  // 21
+~~~
+
+- [[&]] means "the address of".
+- [[*]] in front of a pointer means "the value at this address".
+
+Why do we need them? In C a function gets only a **copy** of its values. If it should change the original, you give it the address. This is why [[scanf]] wants [[&age]].
+
+Two dangers: a pointer that points nowhere ([[NULL]]) crashes the program when you use it, and a pointer to something that is gone gives nonsense. Always set a pointer before you use it.
+--- quiz
+int *p = &age; What does *p mean? ¦ The value of age ¦ The address of age ¦ The address of p ¦ The star follows the address to the value.
+--- start
+#include <stdio.h>
+
+void add_ten(int points) {
+    points = points + 10;
+}
+
+int main() {
+    int score = 5;
+    add_ten(score);
+    printf("%d\n", score);
+    return 0;
+}
+--- task
+It prints 5, because the function changes only a copy. Use a pointer: <code>int *points</code>, <code>*points = *points + 10;</code> and call <code>add_ten(&amp;score);</code>
+--- solve
+#include <stdio.h>
+
+void add_ten(int *points) {
+    *points = *points + 10;
+}
+
+int main() {
+    int score = 5;
+    add_ten(&score);
+    printf("%d\n", score);
+    return 0;
+}
+--- expect out
+/^15\s*$/
+=== structs | Structs | Keep values that belong together in one type.
+A student has a name and marks. Two separate arrays would soon get mixed up. A **struct** keeps them together:
+
+~~~
+struct Student {
+    char name[20];
+    int marks;
+};
+
+struct Student s = {"Asha", 82};
+printf("%s %d", s.name, s.marks);
+~~~
+
+The small practice compiler on this page does not know this short form with curly brackets. So the challenge sets each field on its own, with [[strcpy]] for text. Both ways are normal C.
+
+You reach a field with a dot. If you have a **pointer** to a struct, you use an arrow: [[p->marks]] is short for [[(*p).marks]].
+
+Put structs in an array and you have a small table:
+
+~~~
+struct Student group[3];
+~~~
+
+Structs are the parents of classes. C has no methods, so you write functions that take a pointer to the struct. Most operating systems are built this way.
+--- quiz
+p is a pointer to a struct. How do you read the field marks? ¦ p->marks ¦ p.marks ¦ &p.marks ¦ The arrow follows the pointer and takes the field.
+--- start
+#include <stdio.h>
+#include <string.h>
+
+struct Student {
+    char name[20];
+    int marks;
+};
+
+int main() {
+    struct Student group[3];
+    int i, best = 0;
+
+    strcpy(group[0].name, "Asha");   group[0].marks = 82;
+    strcpy(group[1].name, "Ravi");   group[1].marks = 67;
+    strcpy(group[2].name, "Meena");  group[2].marks = 91;
+
+    for (i = 0; i < 3; i++) {
+        /* remember the position of the highest marks */
+    }
+    printf("%s\n", group[best].name);
+    return 0;
+}
+--- task
+Find the best student: in the loop, if <code>group[i].marks</code> is bigger than <code>group[best].marks</code>, set <code>best = i</code>. It should print <strong>Meena</strong>.
+--- solve
+#include <stdio.h>
+#include <string.h>
+
+struct Student {
+    char name[20];
+    int marks;
+};
+
+int main() {
+    struct Student group[3];
+    int i, best = 0;
+
+    strcpy(group[0].name, "Asha");   group[0].marks = 82;
+    strcpy(group[1].name, "Ravi");   group[1].marks = 67;
+    strcpy(group[2].name, "Meena");  group[2].marks = 91;
+
+    for (i = 0; i < 3; i++) {
+        if (group[i].marks > group[best].marks) best = i;
+    }
+    printf("%s\n", group[best].name);
+    return 0;
+}
+--- expect out
+/^Meena\s*$/
+
+@@@ cpp | - | - | - | - | - | - | extra lessons
+=== smart-pointers | Smart pointers | Let C++ free the memory for you.
+In old C++ you wrote [[new]] to get memory and [[delete]] to give it back. Forget it once and memory leaks. Do it twice and the program crashes.
+
+Modern C++ uses **smart pointers**. They own the memory and give it back by themselves when they go out of use:
+
+~~~
+#include <memory>
+
+auto car = std::make_unique<Car>("red");
+car->drive();
+// no delete needed
+~~~
+
+- [[unique_ptr]]: exactly one owner. Take this one first.
+- [[shared_ptr]]: several owners. The last one cleans up.
+
+The idea behind it is called **RAII**: a resource is taken when an object is made and given back when the object ends. It also works for files and locks. It is one of the best ideas in C++.
+--- quiz
+When does a unique_ptr free its memory? ¦ When it goes out of scope ¦ When you call delete ¦ When the program is compiled ¦ Its destructor does the work at the closing bracket.
+--- start
+#include <iostream>
+#include <memory>
+using namespace std;
+
+struct Lamp {
+    Lamp()  { cout << "on" << endl; }
+    ~Lamp() { cout << "off" << endl; }
+};
+
+int main() {
+    {
+        Lamp* lamp = new Lamp();
+        cout << "reading" << endl;
+    }
+    cout << "end" << endl;
+}
+--- task
+The lamp is never switched off. Replace the line with <code>auto lamp = make_unique&lt;Lamp&gt;();</code>, and "off" appears before "end".
+--- solve
+#include <iostream>
+#include <memory>
+using namespace std;
+
+struct Lamp {
+    Lamp()  { cout << "on" << endl; }
+    ~Lamp() { cout << "off" << endl; }
+};
+
+int main() {
+    {
+        auto lamp = make_unique<Lamp>();
+        cout << "reading" << endl;
+    }
+    cout << "end" << endl;
+}
+--- expect code
+/(?:auto|unique_ptr<Lamp>)\s+lamp\s*=\s*(?:std::)?make_unique<Lamp>\(\s*\)\s*;/
+=== map-and-algorithms | Maps and algorithms | Count words with a map and use ready algorithms.
+The **standard library** is full of tested tools. Use them before you write your own.
+
+~~~
+#include <map>
+map<string, int> count;
+for (const string& w : words) count[w]++;
+~~~
+
+[[count[w]]] makes a new entry with 0 when the word is new. A [[map]] keeps its keys sorted. An [[unordered_map]] is faster, but has no order.
+
+The header [[<algorithm>]] has helpers for vectors:
+
+~~~
+sort(v.begin(), v.end());
+int n = count_if(v.begin(), v.end(), [](int x) { return x > 50; });
+~~~
+
+[[[](int x) { ... }]] is a **lambda**, a small function without a name.
+
+With this loop you can read the pairs of a map: [[for (const auto& [word, n] : count)]].
+--- quiz
+What does count["new"] do when the key is not in the map? ¦ It adds the key with the value 0 ¦ It crashes ¦ It returns -1 ¦ That makes counting very short, but be careful when you only want to look.
+--- start
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+using namespace std;
+
+int main() {
+    vector<string> words = {"red", "blue", "red", "green", "red"};
+    map<string, int> count;
+
+    for (const auto& [word, n] : count) {
+        cout << word << " " << n << endl;
+    }
+}
+--- task
+Before the printing loop, go through <code>words</code> and add one for each word: <code>for (const string&amp; w : words) count[w]++;</code>
+--- solve
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+using namespace std;
+
+int main() {
+    vector<string> words = {"red", "blue", "red", "green", "red"};
+    map<string, int> count;
+    for (const string& w : words) count[w]++;
+
+    for (const auto& [word, n] : count) {
+        cout << word << " " << n << endl;
+    }
+}
+--- expect code
+/for\s*\(\s*(?:const\s+)?(?:std::)?(?:string|auto)\s*&?\s*(\w+)\s*:\s*words\s*\)\s*\{?\s*(?:count\[\1\]\+\+|\+\+count\[\1\]|count\[\1\]\s*\+=\s*1)\s*;/
+
+@@@ csharp | - | - | - | - | - | - | extra lessons
+=== linq | LINQ | Filter, sort and change lists with short, readable steps.
+**LINQ** is what C# developers miss in other languages. It works the same way on lists, databases and files.
+
+~~~
+var good = students
+    .Where(s => s.Marks >= 60)
+    .OrderByDescending(s => s.Marks)
+    .Select(s => s.Name)
+    .ToList();
+~~~
+
+- [[Where]] keeps some.
+- [[OrderBy]] and [[OrderByDescending]] sort.
+- [[Select]] turns each item into something else.
+- [[First]], [[Any]], [[Count]], [[Sum]], [[Average]] and [[GroupBy]] do what their names say.
+
+A **record** is a good partner. It is a data class in one line:
+
+~~~
+record Student(string Name, int Marks);
+~~~
+
+LINQ is lazy: [[Where]] alone does not calculate anything. The work starts with [[ToList()]] or a loop. If you loop twice, it works twice.
+--- quiz
+Which LINQ method turns every student into only a name? ¦ Select ¦ Where ¦ OrderBy ¦ Select changes the shape, Where chooses the rows.
+--- start
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+record Student(string Name, int Marks);
+
+class Program {
+    static void Main() {
+        var students = new List<Student> { new("Asha", 82), new("Ravi", 45), new("Meena", 91) };
+        var passed = students.ToList();
+        Console.WriteLine(string.Join(", ", passed.Select(s => s.Name)));
+    }
+}
+--- task
+Keep only students with 50 marks or more (<code>Where</code>), and put the highest first (<code>OrderByDescending</code>), before <code>ToList()</code>.
+--- solve
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+record Student(string Name, int Marks);
+
+class Program {
+    static void Main() {
+        var students = new List<Student> { new("Asha", 82), new("Ravi", 45), new("Meena", 91) };
+        var passed = students.Where(s => s.Marks >= 50).OrderByDescending(s => s.Marks).ToList();
+        Console.WriteLine(string.Join(", ", passed.Select(s => s.Name)));
+    }
+}
+--- expect code
+/\.Where\(\s*(\w+)\s*=>\s*\1\.Marks\s*>=\s*50\s*\)\s*\.OrderByDescending\(\s*(\w+)\s*=>\s*\2\.Marks\s*\)\s*\.ToList\(\)/
+--- shows
+Meena, Asha
+=== async-await | async and await | Wait for slow work without blocking the program.
+Reading a file or asking a server takes time. If the program simply waits, the window freezes, or a web server can help fewer people. C# made [[async]] and [[await]] famous for this.
+
+~~~
+static async Task<string> LoadAsync(string url) {
+    using var client = new HttpClient();
+    return await client.GetStringAsync(url);
+}
+~~~
+
+- A method with [[await]] inside must be marked [[async]].
+- It returns a [[Task]], or [[Task<string>]] when it gives a text.
+- By habit its name ends with [[Async]].
+
+To do several things together:
+
+~~~
+string[] pages = await Task.WhenAll(LoadAsync(a), LoadAsync(b));
+~~~
+
+Two mistakes to avoid: [[async void]], because nobody can catch its errors, and [[.Result]] or [[.Wait()]], because they can block everything.
+--- quiz
+What does an async method that gives back a number return? ¦ Task<int> ¦ int ¦ void ¦ The Task is a promise that the number will come later.
+--- start
+using System;
+using System.Threading.Tasks;
+
+class Program {
+    static async Task<int> PriceAsync(string item) {
+        await Task.Delay(100);
+        return item.Length * 10;
+    }
+
+    static async Task Main() {
+        Console.WriteLine("asking");
+    }
+}
+--- task
+In <code>Main</code>, get the price of <code>"lamp"</code> with <code>int price = await PriceAsync("lamp");</code> and print it.
+--- solve
+using System;
+using System.Threading.Tasks;
+
+class Program {
+    static async Task<int> PriceAsync(string item) {
+        await Task.Delay(100);
+        return item.Length * 10;
+    }
+
+    static async Task Main() {
+        Console.WriteLine("asking");
+        int price = await PriceAsync("lamp");
+        Console.WriteLine(price);
+    }
+}
+--- expect code
+/(?:int|var)\s+(\w+)\s*=\s*await\s+PriceAsync\(\s*"lamp"\s*\)\s*;\s*Console\.WriteLine\(\s*\1\s*\)/
+--- shows
+asking
+40
+
+@@@ go | - | - | - | - | - | - | extra lessons
+=== structs-and-interfaces | Structs and interfaces | Group data and describe what a type can do.
+Go has no classes. It has **structs** for data and **methods** that you attach to them:
+
+~~~
+type Dog struct {
+	Name string
+}
+
+func (d Dog) Sound() string {
+	return d.Name + " says woof"
+}
+~~~
+
+An **interface** is a list of methods:
+
+~~~
+type Animal interface {
+	Sound() string
+}
+~~~
+
+Every type that has these methods fits by itself. You do not write "implements". So you can use an interface for a type that someone else wrote.
+
+Keep interfaces small. The most famous one, [[io.Reader]], has only one method.
+
+If a method should change the struct, use a pointer: [[func (d *Dog) Rename(n string)]].
+--- quiz
+How does a Go type fulfil an interface? ¦ By having its methods ¦ With the word implements ¦ By inheritance ¦ Go checks it by itself.
+--- start
+package main
+
+import "fmt"
+
+type Animal interface {
+	Sound() string
+}
+
+type Dog struct{}
+
+func (d Dog) Sound() string { return "woof" }
+
+func main() {
+	animals := []Animal{Dog{}}
+	for _, a := range animals {
+		fmt.Println(a.Sound())
+	}
+}
+--- task
+Add a type <code>Cat</code> with a method <code>Sound()</code> that returns <code>"meow"</code>, and put <code>Cat{}</code> into the list.
+--- solve
+package main
+
+import "fmt"
+
+type Animal interface {
+	Sound() string
+}
+
+type Dog struct{}
+
+func (d Dog) Sound() string { return "woof" }
+
+type Cat struct{}
+
+func (c Cat) Sound() string { return "meow" }
+
+func main() {
+	animals := []Animal{Dog{}, Cat{}}
+	for _, a := range animals {
+		fmt.Println(a.Sound())
+	}
+}
+--- expect code
+/func\s*\(\s*(?:\w+\s+)?Cat\s*\)\s*Sound\(\)\s*string\s*\{\s*return\s*"meow"\s*\}[\s\S]*\[\]Animal\{[^\n]*Cat\{\}/
+=== errors | Errors are values | Return and check errors the Go way.
+Many languages throw exceptions. Go does something simpler: a function **returns** the error, and the caller looks at it.
+
+~~~
+result, err := divide(10, 0)
+if err != nil {
+	fmt.Println("problem:", err)
+	return
+}
+fmt.Println(result)
+~~~
+
+You will write [[if err != nil]] very often. At first it looks long. After a while you like it, because every place where something can go wrong is easy to see.
+
+Make your own errors with [[errors.New("...")]] or [[fmt.Errorf]]. With [[%w]] you wrap the original error and add where it happened:
+
+~~~
+return fmt.Errorf("read config: %w", err)
+~~~
+
+Never throw an error away with [[_]] unless you are sure that it does not matter. [[panic]] is only for bugs from which the program cannot recover.
+--- quiz
+What does err == nil mean in Go? ¦ No error happened ¦ An unknown error ¦ The program stops ¦ nil means "nothing", so there was no problem.
+--- start
+package main
+
+import "fmt"
+
+func divide(a, b int) (int, error) {
+	return a / b, nil
+}
+
+func main() {
+	for _, b := range []int{2, 0} {
+		result, err := divide(10, b)
+		if err != nil {
+			fmt.Println("problem:", err)
+			continue
+		}
+		fmt.Println(result)
+	}
+}
+--- task
+The program crashes when b is 0. At the start of <code>divide</code>, if <code>b == 0</code>, return <code>0, fmt.Errorf("cannot divide by zero")</code>.
+--- solve
+package main
+
+import "fmt"
+
+func divide(a, b int) (int, error) {
+	if b == 0 {
+		return 0, fmt.Errorf("cannot divide by zero")
+	}
+	return a / b, nil
+}
+
+func main() {
+	for _, b := range []int{2, 0} {
+		result, err := divide(10, b)
+		if err != nil {
+			fmt.Println("problem:", err)
+			continue
+		}
+		fmt.Println(result)
+	}
+}
+--- expect code
+/if\s+b\s*==\s*0\s*\{\s*return\s+0\s*,\s*(?:fmt\.Errorf|errors\.New)\(\s*"cannot divide by zero"\s*\)\s*\}/
+
+@@@ rust | - | - | - | - | - | - | extra lessons
+=== result | Errors with Result | Handle errors without exceptions.
+Rust has no exceptions and no null. A function that can fail returns a **Result**. It is either [[Ok(value)]] or [[Err(problem)]].
+
+~~~
+fn half(n: i32) -> Result<i32, String> {
+    if n % 2 == 0 { Ok(n / 2) } else { Err(format!("{n} is odd")) }
+}
+
+match half(7) {
+    Ok(v) => println!("{v}"),
+    Err(e) => println!("problem: {e}"),
+}
+~~~
+
+The compiler warns you when you ignore a Result. So errors are not forgotten.
+
+The question mark makes it short. [[?]] means: if it is an error, stop here and give it to the caller.
+
+~~~
+fn quarter(n: i32) -> Result<i32, String> {
+    let h = half(n)?;
+    half(h)
+}
+~~~
+
+[[unwrap()]] takes the value and crashes on an error. That is fine in a quick test, but not in a real program.
+
+**Option** is the little brother: [[Some(value)]] or [[None]].
+--- quiz
+What does the ? do after a Result? ¦ It passes an error on to the caller ¦ It asks the user ¦ It ignores the error ¦ With Ok you get the value, with Err the function returns at once.
+--- start
+fn age(text: &str) -> Result<u32, String> {
+    Ok(0)
+}
+
+fn main() {
+    for t in ["20", "abc"] {
+        match age(t) {
+            Ok(a) => println!("age {a}"),
+            Err(e) => println!("problem: {e}"),
+        }
+    }
+}
+--- task
+Finish <code>age</code>: return <code>text.parse::&lt;u32&gt;().map_err(|_| format!("{text} is not a number"))</code>.
+--- solve
+fn age(text: &str) -> Result<u32, String> {
+    text.parse::<u32>().map_err(|_| format!("{text} is not a number"))
+}
+
+fn main() {
+    for t in ["20", "abc"] {
+        match age(t) {
+            Ok(a) => println!("age {a}"),
+            Err(e) => println!("problem: {e}"),
+        }
+    }
+}
+--- expect code
+/text\.parse::<u32>\(\)\s*\.map_err\(\s*\|_\w*\|\s*format!\(/
+=== traits | Structs and traits | Describe shared behaviour with a trait.
+A **struct** holds data. An [[impl]] block gives it functions. A **trait** says what a type can do, much like an interface.
+
+~~~
+trait Area {
+    fn area(&self) -> f64;
+}
+
+struct Square { side: f64 }
+
+impl Area for Square {
+    fn area(&self) -> f64 { self.side * self.side }
+}
+~~~
+
+[[&self]] borrows the object: the function may read it, but does not own it.
+
+A function can accept everything that has a trait:
+
+~~~
+fn show(shape: &impl Area) {
+    println!("{}", shape.area());
+}
+~~~
+
+Some traits can be written for you: [[#[derive(Debug, Clone, PartialEq)]]] above a struct lets you print it, copy it and compare it.
+--- quiz
+What does &self mean in a method? ¦ The method borrows the object and only reads it ¦ The method owns the object ¦ The object is deleted ¦ With &mut self it could also change the object.
+--- start
+trait Area {
+    fn area(&self) -> f64;
+}
+
+struct Square { side: f64 }
+struct Rect { w: f64, h: f64 }
+
+impl Area for Square {
+    fn area(&self) -> f64 { self.side * self.side }
+}
+
+fn main() {
+    println!("{}", Square { side: 3.0 }.area());
+    println!("{}", Rect { w: 2.0, h: 5.0 }.w);
+}
+--- task
+Implement <code>Area</code> for <code>Rect</code> (<code>self.w * self.h</code>), and print its <code>.area()</code> in the last line instead of <code>.w</code>.
+--- solve
+trait Area {
+    fn area(&self) -> f64;
+}
+
+struct Square { side: f64 }
+struct Rect { w: f64, h: f64 }
+
+impl Area for Square {
+    fn area(&self) -> f64 { self.side * self.side }
+}
+
+impl Area for Rect {
+    fn area(&self) -> f64 { self.w * self.h }
+}
+
+fn main() {
+    println!("{}", Square { side: 3.0 }.area());
+    println!("{}", Rect { w: 2.0, h: 5.0 }.area());
+}
+--- expect code
+/impl\s+Area\s+for\s+Rect\s*\{\s*fn\s+area\(&self\)\s*->\s*f64\s*\{\s*(?:self\.w\s*\*\s*self\.h|self\.h\s*\*\s*self\.w)\s*\}\s*\}[\s\S]*Rect\s*\{[^}]*\}\.area\(\)/
+
+@@@ php | - | - | - | - | - | - | extra lessons
+=== classes | Classes in modern PHP | Write a class with typed properties.
+Modern PHP is a different language from the PHP of twenty years ago. It has types, short classes and good tools.
+
+~~~
+class Product {
+    public function __construct(
+        public readonly string $name,
+        private int $price,
+    ) {}
+
+    public function withTax(float $tax = 0.18): float {
+        return $this->price * (1 + $tax);
+    }
+}
+
+$p = new Product("Lamp", 1000);
+echo $p->withTax();
+~~~
+
+- [[__construct]] runs when the object is made. With [[public]] or [[private]] in front of a parameter, PHP makes the property for you.
+- [[$this]] is the object itself. You reach things with [[->]].
+- [[readonly]] can be set only once.
+
+Put [[declare(strict_types=1);]] at the top of a file, and PHP takes types seriously.
+
+Frameworks such as **Laravel** and **Symfony** are built from classes like this. The tool **Composer** installs them.
+--- quiz
+How do you reach a property of an object in PHP? ¦ $p->name ¦ $p.name ¦ p::name ¦ The arrow is for objects. The double colon is for static things of a class.
+--- start
+<?php
+class Account {
+    public function __construct(private int $balance = 0) {}
+
+    public function balance(): int {
+        return $this->balance;
+    }
+}
+
+$a = new Account(100);
+echo $a->balance();
+--- task
+Add a method <code>deposit(int $amount): void</code> that adds to the balance. Call <code>$a-&gt;deposit(50);</code> before the echo, so it prints <strong>150</strong>.
+--- solve
+<?php
+class Account {
+    public function __construct(private int $balance = 0) {}
+
+    public function balance(): int {
+        return $this->balance;
+    }
+
+    public function deposit(int $amount): void {
+        $this->balance += $amount;
+    }
+}
+
+$a = new Account(100);
+$a->deposit(50);
+echo $a->balance();
+--- expect out
+/^\s*150\s*$/
+
+@@@ testing | - | - | - | - | - | - | extra lessons
+=== mocks | Mocks: replace the outside world | Test code that sends mail or asks a server.
+You want to test an order. But the order sends a real email and charges a real card. In a test you replace these parts with a **mock**: an object that pretends and remembers what was called.
+
+~~~
+from unittest.mock import Mock
+
+mailer = Mock()
+place_order("lamp", mailer)
+mailer.send.assert_called_once_with("Thank you for your lamp")
+~~~
+
+A mock can also answer:
+
+~~~
+api = Mock()
+api.price.return_value = 900
+api.price.side_effect = TimeoutError    # or fail on purpose
+~~~
+
+The last line is the most valuable one. A real server rarely fails when you test. A mock fails whenever you want, so you can see what your code does then.
+
+Do not mock everything. If a test contains only mocks, it tests nothing. Replace what is slow, costs money or lies outside your code.
+--- quiz
+When is a mock useful? ¦ For things that are slow, cost money or lie outside your code ¦ For every function ¦ For adding two numbers ¦ Keep the rest real, so that the test means something.
+--- start
+from unittest.mock import Mock
+
+def show_price(item, api):
+    price = api.price(item)
+    return f"{item}: {price}"
+
+api = Mock()
+api.price.return_value = 900
+print(show_price("lamp", api))
+
+api.price.side_effect = TimeoutError
+try:
+    print(show_price("lamp", api))
+except TimeoutError:
+    print("the page crashed")
+--- task
+When the server does not answer, the page crashes. In <code>show_price</code>, catch the <code>TimeoutError</code> and return <code>"lamp: price is not available"</code>.
+--- solve
+from unittest.mock import Mock
+
+def show_price(item, api):
+    try:
+        price = api.price(item)
+    except TimeoutError:
+        return f"{item}: price is not available"
+    return f"{item}: {price}"
+
+api = Mock()
+api.price.return_value = 900
+print(show_price("lamp", api))
+
+api.price.side_effect = TimeoutError
+try:
+    print(show_price("lamp", api))
+except TimeoutError:
+    print("the page crashed")
+--- expect out
+/lamp: 900\s+lamp: price is not available/
+=== test-plan | Plan your tests | Decide what to test first and at which level.
+You cannot test everything, so choose well.
+
+The **test pyramid** shows the mix:
+
+- many **unit tests**: one function, very fast
+- some **integration tests**: several parts together, for example with a real database
+- few **end-to-end tests**: the whole app in a browser, slow but close to real life
+
+Then think about **risk**: how likely is a mistake here, and how bad would it be? A wrong price is worse than a wrong colour.
+
+Two classic tricks find most bugs with few tests:
+
+- **Groups**: values that behave the same need only one test. For an age from 18 to 60: one below, one inside, one above.
+- **Borders**: mistakes live at the edges. Test 17, 18, 60 and 61.
+
+**Coverage** tells you which lines ran in the tests. It does not tell you whether the tests are any good.
+--- quiz
+A form accepts ages from 18 to 60. Which values find the most bugs? ¦ 17, 18, 60 and 61 ¦ 30, 31 and 32 ¦ Only 25 ¦ Most mistakes are at the borders, for example > instead of >=.
+--- start
+def allowed(age):
+    return age > 18 and age < 60
+
+tests = [(30, True)]
+for age, expected in tests:
+    print(age, "ok" if allowed(age) == expected else "WRONG")
+--- task
+Everything looks fine, but there are two bugs. Add the border tests <code>(17, False), (18, True), (60, True), (61, False)</code>, then fix <code>allowed</code> until all five say ok.
+--- solve
+def allowed(age):
+    return age >= 18 and age <= 60
+
+tests = [(30, True), (17, False), (18, True), (60, True), (61, False)]
+for age, expected in tests:
+    print(age, "ok" if allowed(age) == expected else "WRONG")
+--- expect out
+/^(?![\s\S]*WRONG)(?=[\s\S]*17 ok)(?=[\s\S]*18 ok)(?=[\s\S]*60 ok)(?=[\s\S]*61 ok)/
+
+@@@ playwright | - | - | - | - | - | - | extra lessons
+=== page-objects | Page objects | Keep selectors in one place so tests survive changes.
+Ten tests log in. All ten contain the selector of the password field. Then the designer changes the page, and all ten tests break.
+
+A **page object** is a class for one page. It knows the fields and offers actions in plain words:
+
+~~~
+export class LoginPage {
+  constructor(page) {
+    this.page = page;
+    this.email = page.getByLabel("Email");
+    this.password = page.getByLabel("Password");
+  }
+
+  async login(email, password) {
+    await this.page.goto("/login");
+    await this.email.fill(email);
+    await this.password.fill(password);
+    await this.page.getByRole("button", { name: "Log in" }).click();
+  }
+}
+~~~
+
+Now a test reads like a story: [[await loginPage.login("asha@example.com", "secret")]]. When the page changes, you repair one file.
+
+Leave the checks ([[expect]]) in the test. The page object says **how**, the test says **what** should be true.
+--- quiz
+The label of the email field changes. How many files must you fix with page objects? ¦ One ¦ Every test ¦ None, tests repair themselves ¦ All tests use the same page object.
+--- start
+export class SearchPage {
+  constructor(page) {
+    this.page = page;
+    this.box = page.getByRole("searchbox");
+  }
+}
+--- task
+Add a method <code>async search(text)</code>: go to <code>"/"</code>, fill <code>this.box</code> with the text, and press <code>"Enter"</code> with <code>await this.box.press("Enter")</code>.
+--- solve
+export class SearchPage {
+  constructor(page) {
+    this.page = page;
+    this.box = page.getByRole("searchbox");
+  }
+
+  async search(text) {
+    await this.page.goto("/");
+    await this.box.fill(text);
+    await this.box.press("Enter");
+  }
+}
+--- expect code
+/async search\(\s*(\w+)\s*\)\s*\{\s*await this\.page\.goto\(\s*["']\/["']\s*\);\s*await this\.box\.fill\(\s*\1\s*\);\s*await this\.box\.press\(\s*["']Enter["']\s*\);\s*\}/
+--- shows
+1 passed (1.2s)
+=== stable-tests | Tests that do not flicker | Wait for the right thing and fake slow servers.
+A test that is green, then red, then green again is **flaky**. Soon nobody believes any test. The most common reason is waiting in the wrong way:
+
+~~~
+await page.waitForTimeout(3000);     // bad: too long or too short
+~~~
+
+Playwright already waits by itself. Say **what** you are waiting for:
+
+~~~
+await expect(page.getByText("Order saved")).toBeVisible();
+~~~
+
+More rules for calm tests:
+
+- Each test makes its **own** data. No test depends on another.
+- Choose elements the way a person does: [[getByRole]], [[getByLabel]], [[getByText]].
+- Replace servers you do not own:
+
+~~~
+await page.route("**/api/weather", (route) =>
+  route.fulfill({ json: { temp: 31 } })
+);
+~~~
+
+When a test fails in the pipeline, open the **trace**. It shows every step as a film: [[npx playwright show-trace trace.zip]].
+--- quiz
+What is better than waitForTimeout(3000)? ¦ Waiting for a visible result with expect ¦ waitForTimeout(10000) ¦ Running the test twice ¦ expect goes on the moment the text appears, and fails clearly when it does not.
+--- start
+import { test, expect } from "@playwright/test";
+
+test("save an order", async ({ page }) => {
+  await page.goto("/order");
+  await page.getByRole("button", { name: "Save" }).click();
+  await page.waitForTimeout(3000);
+});
+--- task
+Replace the fixed wait: check with <code>await expect(page.getByText("Order saved")).toBeVisible();</code>
+--- solve
+import { test, expect } from "@playwright/test";
+
+test("save an order", async ({ page }) => {
+  await page.goto("/order");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Order saved")).toBeVisible();
+});
+--- expect code
+/^(?![\s\S]*waitForTimeout)[\s\S]*await expect\(\s*page\.getByText\(\s*["']Order saved["']\s*\)\s*\)\.toBeVisible\(\)/
+--- shows
+1 passed (0.8s)
+
+@@@ cybersec | - | - | - | - | - | - | extra lessons
+=== xss | Cross-site scripting | Stop user text from running as code in a page.
+A visitor writes a comment. Instead of words, the comment is a script. If your page shows it without care, the script runs in the browser of **every** reader. It can do what the reader can do. This is **cross-site scripting** (XSS).
+
+The cure is **escaping**: turn the special letters into harmless ones before they go into HTML.
+
+~~~
+<  becomes  &lt;
+>  becomes  &gt;
+"  becomes  &quot;
+~~~
+
+In Python: [[html.escape(text)]]. In the browser: write [[element.textContent = text]], never [[innerHTML]].
+
+Good frameworks (React, Vue, Django, Laravel) escape by themselves. You open the hole again only with special commands such as [[dangerouslySetInnerHTML]]. The name is a warning.
+
+A second wall is the **Content-Security-Policy** header. It tells the browser which scripts may run at all.
+--- quiz
+Which is the safe way to show user text in the browser? ¦ element.textContent = text ¦ element.innerHTML = text ¦ document.write(text) ¦ textContent treats everything as text and never as HTML.
+--- start
+import html
+
+comment = "Nice! <script>steal()</script>"
+page = "<p>" + comment + "</p>"
+
+print(page)
+--- task
+Escape the comment with <code>html.escape(comment)</code> before it goes into the page.
+--- solve
+import html
+
+comment = "Nice! <script>steal()</script>"
+page = "<p>" + html.escape(comment) + "</p>"
+
+print(page)
+--- expect out
+/<p>Nice! &lt;script&gt;steal\(\)&lt;\/script&gt;<\/p>/
+=== threat-modelling | Think like an attacker | Find the risks of an app before you build it.
+The cheapest time to fix a security problem is before the code exists. **Threat modelling** is a one-hour talk with four questions:
+
+1. What are we building? Draw it: user, server, database.
+2. What can go wrong?
+3. What do we do about it?
+4. Was it enough?
+
+For question 2 the word **STRIDE** helps:
+
+- **S**poofing: pretending to be someone else
+- **T**ampering: changing data
+- **R**epudiation: "It was not me" (and no log to prove it)
+- **I**nformation disclosure: data leaks
+- **D**enial of service: nobody can use it
+- **E**levation of privilege: a guest becomes an admin
+
+Go through every arrow in your drawing and ask the six questions. For each risk you can remove it, make it smaller, give it to someone else (insurance, a payment company), or accept it on purpose.
+--- quiz
+When is the best time for threat modelling? ¦ Before and while you design the app ¦ After an attack ¦ Only for banks ¦ A change on paper costs minutes, a change in a live system costs weeks.
+--- start
+risks = [
+    ("guess a password", "login has no limit on tries"),
+    ("read other orders", "order id is in the address"),
+    ("change the price", "price comes from the browser"),
+]
+FIX = {
+    "guess a password": "limit tries and add two-step login",
+}
+
+for name, reason in risks:
+    print(name, "->", FIX.get(name, "NO ANSWER"))
+--- task
+Two risks have no answer. Add fixes to the dictionary: for <strong>read other orders</strong> <code>"check the owner on the server"</code>, and for <strong>change the price</strong> <code>"take the price from the database"</code>.
+--- solve
+risks = [
+    ("guess a password", "login has no limit on tries"),
+    ("read other orders", "order id is in the address"),
+    ("change the price", "price comes from the browser"),
+]
+FIX = {
+    "guess a password": "limit tries and add two-step login",
+    "read other orders": "check the owner on the server",
+    "change the price": "take the price from the database",
+}
+
+for name, reason in risks:
+    print(name, "->", FIX.get(name, "NO ANSWER"))
+--- expect out
+/read other orders -> check the owner on the server\s+change the price -> take the price from the database/
+
+@@@ aws | - | - | - | - | - | - | extra lessons
+=== network | Networks and security groups | Put servers in the right place and open only the doors you need.
+Your part of the AWS network is called a **VPC**. Inside it are **subnets**:
+
+- A **public** subnet can be reached from the internet. The load balancer lives here.
+- A **private** subnet cannot. Your app and above all your **database** live here.
+
+Around every machine is a **security group**, a list of allowed doors:
+
+~~~
+{
+  "IpProtocol": "tcp",
+  "FromPort": 443,
+  "ToPort": 443,
+  "CidrIp": "0.0.0.0/0"
+}
+~~~
+
+[[0.0.0.0/0]] means "the whole internet". That is right for port 443 of a website. It is a disaster for port 22 (SSH) or 5432 (PostgreSQL). Open databases are found by robots within minutes.
+
+Better: allow the database port only from the **security group of the app**. Then only your own servers can come in.
+--- quiz
+What does the address range 0.0.0.0/0 mean? ¦ Everyone on the internet ¦ Nobody ¦ Only this machine ¦ Zero fixed bits means that every address matches.
+--- start
+{
+  "GroupName": "database",
+  "Rules": [
+    { "IpProtocol": "tcp", "FromPort": 5432, "ToPort": 5432, "CidrIp": "0.0.0.0/0" }
+  ]
+}
+--- task
+The database is open to the world! Allow only the private network <code>10.0.0.0/16</code>.
+--- solve
+{
+  "GroupName": "database",
+  "Rules": [
+    { "IpProtocol": "tcp", "FromPort": 5432, "ToPort": 5432, "CidrIp": "10.0.0.0/16" }
+  ]
+}
+--- expect code
+/^(?![\s\S]*0\.0\.0\.0\/0)[\s\S]*"FromPort":\s*5432[\s\S]*"CidrIp":\s*"10\.0\.0\.0\/16"/
+--- shows
+From the internet        ->  no connection
+From your own servers    ->  connected
+=== choose-a-service | Which service fits? | Match a job with the right AWS service. | mode=python | lang=python
+AWS has more than 200 services. You need about ten of them for most work:
+
+- **EC2**: a whole computer that you look after
+- **ECS / Fargate**: run containers without looking after computers
+- **EKS**: Kubernetes
+- **Lambda**: a small function that runs when something happens
+- **S3**: files of any size
+- **RDS**: PostgreSQL or MySQL, with backups done for you
+- **DynamoDB**: a very fast key-value database
+- **SQS**: a queue between two programs
+- **CloudFront**: copies of your files near your users
+- **CloudWatch**: logs, numbers and alarms
+
+A good rule: start with the service that leaves you the **least work**. Go to a more basic one only when you have a reason.
+
+And look at the price before you start. A forgotten NAT gateway or a big database costs money every hour, even when nobody uses it.
+--- quiz
+You must resize a picture each time one is uploaded. Which service fits best? ¦ Lambda ¦ EC2 ¦ RDS ¦ Short work that starts with an event is exactly what Lambda is made for.
+--- start
+answers = {
+    "store user photos": "?",
+    "run a PostgreSQL database": "?",
+    "resize a photo after upload": "?",
+    "queue between two programs": "?",
+}
+RIGHT = {
+    "store user photos": "S3",
+    "run a PostgreSQL database": "RDS",
+    "resize a photo after upload": "Lambda",
+    "queue between two programs": "SQS",
+}
+score = sum(answers[k] == RIGHT[k] for k in RIGHT)
+print("score:", score, "of 4")
+--- task
+Replace the question marks in <code>answers</code> with the right service names until the score is <strong>4 of 4</strong>. Use the list above.
+--- solve
+answers = {
+    "store user photos": "S3",
+    "run a PostgreSQL database": "RDS",
+    "resize a photo after upload": "Lambda",
+    "queue between two programs": "SQS",
+}
+RIGHT = {
+    "store user photos": "S3",
+    "run a PostgreSQL database": "RDS",
+    "resize a photo after upload": "Lambda",
+    "queue between two programs": "SQS",
+}
+score = sum(answers[k] == RIGHT[k] for k in RIGHT)
+print("score:", score, "of 4")
+--- expect out
+/score: 4 of 4/
+
+@@@ django | - | - | - | - | - | - | extra lessons
+=== orm-queries | Ask the database with the ORM | Filter, sort and avoid the N+1 trap.
+The Django **ORM** writes SQL for you:
+
+~~~
+Course.objects.filter(level="beginner").order_by("title")
+Course.objects.filter(lessons__gte=10, title__icontains="python")
+Course.objects.get(id=3)
+~~~
+
+Two underscores add a comparison: [[__gte]] is "greater or equal", [[__icontains]] is "contains, big or small letters".
+
+You can follow relations in the same way: [[Lesson.objects.filter(course__title="SQL")]].
+
+Now the famous trap:
+
+~~~
+for lesson in Lesson.objects.all():      # 1 query
+    print(lesson.course.title)           # +1 query for each lesson!
+~~~
+
+A hundred lessons mean 101 queries. This is **N+1**. The cure is one word:
+
+- [[select_related("course")]] for "each lesson has one course"
+- [[prefetch_related("lessons")]] for "each course has many lessons"
+
+The Django Debug Toolbar shows the number of queries on every page.
+--- quiz
+What does select_related("course") do? ¦ It loads the courses in the same query ¦ It deletes the courses ¦ It sorts by course ¦ One query with a join replaces many small ones.
+--- start
+from .models import Lesson
+
+def lesson_list():
+    lessons = Lesson.objects.all()
+    return [(l.title, l.course.title) for l in lessons]
+--- task
+Load only lessons with <code>minutes__lte=10</code>, and avoid N+1 with <code>select_related("course")</code>.
+--- solve
+from .models import Lesson
+
+def lesson_list():
+    lessons = Lesson.objects.filter(minutes__lte=10).select_related("course")
+    return [(l.title, l.course.title) for l in lessons]
+--- expect code
+/Lesson\.objects\.(?=[^\n]*filter\(\s*minutes__lte\s*=\s*10\s*\))(?=[^\n]*select_related\(\s*["']course["']\s*\))/
+--- shows
+1 query instead of 101
+=== forms-and-csrf | Forms that are safe | Check input with a form class and protect it with a token.
+Never trust what comes from a form. In Django a **form class** checks it for you:
+
+~~~
+class ContactForm(forms.Form):
+    email = forms.EmailField()
+    message = forms.CharField(max_length=500)
+
+def contact(request):
+    form = ContactForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        send(form.cleaned_data["message"])
+        return redirect("thanks")
+    return render(request, "contact.html", {"form": form})
+~~~
+
+- [[is_valid()]] runs all checks and collects the error texts.
+- [[cleaned_data]] holds the checked values.
+- [[redirect]] after success stops a second sending when someone reloads the page.
+
+In the template you must write [[{% csrf_token %}]] inside the form. It stops **CSRF**: another website that secretly sends your form in the name of a logged-in visitor.
+
+[[@login_required]] above a view lets only logged-in people in.
+--- quiz
+What does the csrf_token protect against? ¦ Other websites sending your form in the visitor's name ¦ Wrong email addresses ¦ Slow pages ¦ A foreign site cannot know the secret token, so its request is refused.
+--- start
+from django import forms
+from django.shortcuts import redirect, render
+
+class JoinForm(forms.Form):
+    pass
+
+def join(request):
+    form = JoinForm(request.POST or None)
+    return render(request, "join.html", {"form": form})
+--- task
+Give the form <code>email = forms.EmailField()</code>. In the view, <code>return redirect("thanks")</code> when <code>request.method == "POST" and form.is_valid()</code>.
+--- solve
+from django import forms
+from django.shortcuts import redirect, render
+
+class JoinForm(forms.Form):
+    email = forms.EmailField()
+
+def join(request):
+    form = JoinForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        return redirect("thanks")
+    return render(request, "join.html", {"form": form})
+--- expect code
+/email\s*=\s*forms\.EmailField\(\s*\)[\s\S]*if\s+request\.method\s*==\s*["']POST["']\s+and\s+form\.is_valid\(\)\s*:\s*return\s+redirect\(\s*["']thanks["']\s*\)/
+--- shows
+"asha@"             ->  Enter a valid email address.
+"asha@example.com"  ->  goes to the thank-you page
+
+@@@ springboot | - | - | - | - | - | - | extra lessons
+=== jpa | Save data with Spring Data JPA | Get a database layer from a small interface.
+With **Spring Data JPA** you write a class for the table and an interface for the access. Spring writes the rest.
+
+~~~
+@Entity
+public class Course {
+    @Id @GeneratedValue
+    private Long id;
+    private String title;
+    private int lessons;
+    // getters and setters
+}
+
+public interface CourseRepository extends JpaRepository<Course, Long> {
+    List<Course> findByLessonsGreaterThan(int lessons);
+}
+~~~
+
+You get [[findAll]], [[findById]], [[save]] and [[deleteById]] for free. Spring reads the **name** of other methods and makes the query from it: [[findByTitleContaining]], [[existsByTitle]].
+
+When something changes in several steps, put [[@Transactional]] on the service method. Then either everything is saved or nothing.
+
+Change tables with **Flyway** or Liquibase, never by hand. Do not let JPA change a live database by itself.
+--- quiz
+How does Spring know the query for findByLessonsGreaterThan? ¦ It reads the name of the method ¦ You must write the SQL ¦ It guesses from the data ¦ The parts of the name become the condition.
+--- start
+public interface StudentRepository extends JpaRepository<Student, Long> {
+}
+--- task
+Add two methods: <code>List&lt;Student&gt; findByCity(String city);</code> and <code>boolean existsByEmail(String email);</code>
+--- solve
+public interface StudentRepository extends JpaRepository<Student, Long> {
+    List<Student> findByCity(String city);
+
+    boolean existsByEmail(String email);
+}
+--- expect code
+/^(?=[\s\S]*List<Student>\s+findByCity\(\s*String\s+\w+\s*\)\s*;)(?=[\s\S]*boolean\s+existsByEmail\(\s*String\s+\w+\s*\)\s*;)/
+--- shows
+select ... from student where city = ?
+select ... from student where email = ? limit 1
+=== validation-and-errors | Checks and clear errors | Refuse bad input and answer errors in one place.
+Check input at the door. Spring does it with small notes on the fields:
+
+~~~
+public record NewCourse(
+    @NotBlank String title,
+    @Min(1) int lessons
+) {}
+
+@PostMapping("/courses")
+public Course add(@Valid @RequestBody NewCourse body) { ... }
+~~~
+
+[[@Valid]] switches the checks on. Without it nothing happens. Forgetting it is a common mistake.
+
+For errors, write **one** class for the whole app:
+
+~~~
+@RestControllerAdvice
+public class ErrorHandler {
+    @ExceptionHandler(CourseNotFound.class)
+    public ProblemDetail notFound(CourseNotFound e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+    }
+}
+~~~
+
+[[ProblemDetail]] is a standard form for errors, so every client can read it. Log the details, but do not send stack traces to the outside.
+--- quiz
+The notes @NotBlank and @Min have no effect. What is probably missing? ¦ @Valid in front of the parameter ¦ A second database ¦ @Service ¦ Only @Valid tells Spring to run the checks.
+--- start
+public record NewStudent(String name, int age) {}
+
+@PostMapping("/students")
+public Student add(@RequestBody NewStudent body) {
+    return service.add(body);
+}
+--- task
+Put <code>@NotBlank</code> before <code>String name</code>, <code>@Min(5)</code> before <code>int age</code>, and <code>@Valid</code> before <code>@RequestBody</code>.
+--- solve
+public record NewStudent(@NotBlank String name, @Min(5) int age) {}
+
+@PostMapping("/students")
+public Student add(@Valid @RequestBody NewStudent body) {
+    return service.add(body);
+}
+--- expect code
+/@NotBlank\s+String\s+name\s*,\s*@Min\(\s*5\s*\)\s*int\s+age[\s\S]*(?:@Valid\s+@RequestBody|@RequestBody\s+@Valid)\s+NewStudent/
+--- shows
+POST {"name": "", "age": 3}  ->  400 Bad Request
+
+@@@ angular | - | - | - | - | - | - | extra lessons
+=== signals-and-services | Signals and services | Share data between components and react to changes.
+A **signal** is a value that tells Angular when it changes.
+
+~~~
+count = signal(0);
+double = computed(() => this.count() * 2);
+
+add() { this.count.update((n) => n + 1); }
+~~~
+
+- Read it with brackets: [[count()]]
+- Change it with [[set(5)]] or [[update((n) => n + 1)]]
+- [[computed]] calculates a value from other signals and stays up to date by itself.
+
+When several components need the same data, put it into a **service**:
+
+~~~
+@Injectable({ providedIn: "root" })
+export class CartService {
+  items = signal<string[]>([]);
+  add(item: string) { this.items.update((list) => [...list, item]); }
+}
+~~~
+
+[[providedIn: "root"]] means one service for the whole app. A component asks for it with [[cart = inject(CartService)]].
+
+Note the [[...list, item]]: we make a **new** list. If you change the old one, the signal does not notice.
+--- quiz
+How do you read the value of a signal called count? ¦ count() ¦ count ¦ count.get ¦ A signal is a function. Calling it also tells Angular that you depend on it.
+--- start
+import { Component, computed, signal } from "@angular/core";
+
+@Component({
+  selector: "app-likes",
+  template: `<button (click)="add()">{{ likes() }} likes</button>`
+})
+export class LikesComponent {
+  likes = signal(0);
+
+  add() {
+  }
+}
+--- task
+In <code>add</code>, raise the signal by one with <code>this.likes.update((n) =&gt; n + 1);</code>
+--- solve
+import { Component, computed, signal } from "@angular/core";
+
+@Component({
+  selector: "app-likes",
+  template: `<button (click)="add()">{{ likes() }} likes</button>`
+})
+export class LikesComponent {
+  likes = signal(0);
+
+  add() {
+    this.likes.update((n) => n + 1);
+  }
+}
+--- expect code
+/add\(\)(?::\s*void)?\s*\{\s*this\.likes\.(?:update\(\s*\(?(\w+)\)?\s*=>\s*\1\s*\+\s*1\s*\)|set\(\s*this\.likes\(\)\s*\+\s*1\s*\))\s*;?\s*\}/
+--- shows
+0 likes  ->  click  ->  1 likes
+=== http-and-routing | Pages and data | Move between pages and load data from an API.
+**Routes** connect addresses with components:
+
+~~~
+export const routes: Routes = [
+  { path: "", component: HomePage },
+  { path: "courses/:id", component: CoursePage },
+  { path: "admin", loadComponent: () => import("./admin").then((m) => m.AdminPage) },
+];
+~~~
+
+[[loadComponent]] loads the code only when someone opens that page. This is **lazy loading**, and it makes the first start faster.
+
+Data comes with [[HttpClient]]:
+
+~~~
+private http = inject(HttpClient);
+courses = toSignal(this.http.get<Course[]>("/api/courses"), { initialValue: [] });
+~~~
+
+[[http.get]] gives an **Observable**, a stream of values. [[toSignal]] turns it into a signal and stops listening by itself when the component is gone.
+
+An **interceptor** adds the login token to every request. A **guard** decides who may open a route. But the real check is always on the server.
+--- quiz
+What is lazy loading? ¦ The code of a page is loaded only when it is opened ¦ The server answers slowly ¦ Pictures are loaded twice ¦ The first page starts faster because less code is needed.
+--- start
+import { Routes } from "@angular/router";
+import { HomePage } from "./home";
+
+export const routes: Routes = [
+  { path: "", component: HomePage },
+];
+--- task
+Add a route with the path <code>"profile"</code> that loads lazily: <code>loadComponent: () =&gt; import("./profile").then((m) =&gt; m.ProfilePage)</code>.
+--- solve
+import { Routes } from "@angular/router";
+import { HomePage } from "./home";
+
+export const routes: Routes = [
+  { path: "", component: HomePage },
+  { path: "profile", loadComponent: () => import("./profile").then((m) => m.ProfilePage) },
+];
+--- expect code
+/\{\s*path:\s*["']profile["']\s*,\s*loadComponent:\s*\(\)\s*=>\s*import\(\s*["']\.\/profile["']\s*\)\.then\(\s*\(?(\w+)\)?\s*=>\s*\1\.ProfilePage\s*\)\s*,?\s*\}/
+--- shows
+/profile opens the profile page. Its code is loaded at that moment.
+
+@@@ nodejs | - | - | - | - | - | - | extra lessons
+=== files-and-settings | Files, paths and settings | Read a file and keep secrets out of the code.
+Node.js can read and write files. Use the version with promises, so the server does not stand still:
+
+~~~
+const fs = require("node:fs/promises");
+const path = require("node:path");
+
+const file = path.join(__dirname, "data", "users.json");
+const users = JSON.parse(await fs.readFile(file, "utf8"));
+~~~
+
+Build paths with [[path.join]]. It uses the right slash on Windows and Linux.
+
+**Settings** that change between your laptop and the server belong in **environment variables**:
+
+~~~
+const port = process.env.PORT ?? 3000;
+~~~
+
+On your laptop put them into a file called [[.env]] and start with [[node --env-file=.env server.js]]. Add [[.env]] to [[.gitignore]]. A password that was once in Git is no longer a secret, even if you delete it later.
+
+If an important setting is missing, stop the program at the start with a clear message.
+--- quiz
+Where do passwords for a Node.js app belong? ¦ In environment variables ¦ In the source code ¦ In the README ¦ Code is copied and shared. Environment variables stay on the machine.
+--- start
+const port = 3000;
+const name = "LearnCodeLab";
+
+console.log(name + " runs on port " + port);
+--- task
+Read the port from <code>process.env.PORT</code> and use 3000 when it is not set: <code>process.env.PORT ?? 3000</code>.
+--- solve
+const port = process.env.PORT ?? 3000;
+const name = "LearnCodeLab";
+
+console.log(name + " runs on port " + port);
+--- expect code
+/port\s*=\s*(?:Number\(\s*)?process\.env\.PORT\s*(?:\?\?|\|\|)\s*3000\s*\)?\s*;/
+
+@@@ excel | - | - | - | - | - | - | extra lessons
+=== sumifs | Add up only what matches | Use SUMIFS and COUNTIFS with several conditions.
+A long list of sales, and the boss asks: "How much did Chennai sell in May?" You do not need a filter and a calculator.
+
+~~~
+=SUMIFS(D2:D500, B2:B500, "Chennai", C2:C500, "May")
+~~~
+
+Read it like this: add up D, where B is Chennai **and** C is May. The column to add comes **first**. Then come pairs of range and condition.
+
+- [[=COUNTIFS(B2:B500, "Chennai")]] counts the rows.
+- [[=AVERAGEIFS(...)]] gives the average.
+- Bigger than: [[">1000"]] in quotes.
+- With a cell: [[">"&F1]]
+
+Do not type the city into the formula. Point to a cell such as [[F2]]. Then you copy the formula down and get all cities at once. Use [[$]] to hold the ranges still: [[$D$2:$D$500]].
+
+For a complete overview use a **pivot table**: Insert, PivotTable, and pull the fields where you need them.
+--- quiz
+What is the first part of SUMIFS? ¦ The column that is added up ¦ The first condition ¦ The name of the sheet ¦ In SUMIFS the sum range comes first, then pairs of range and condition.
+--- start
+=SUM(D2:D500)
+--- task
+Add up <code>D2:D500</code> only where <code>B2:B500</code> is <code>"Chennai"</code> and <code>C2:C500</code> is <code>"May"</code>.
+--- solve
+=SUMIFS(D2:D500, B2:B500, "Chennai", C2:C500, "May")
+--- expect code
+/^\s*=\s*SUMIFS\(\s*D2:D500\s*,\s*(?:B2:B500\s*,\s*"Chennai"\s*,\s*C2:C500\s*,\s*"May"|C2:C500\s*,\s*"May"\s*,\s*B2:B500\s*,\s*"Chennai")\s*\)\s*$/i
+--- shows
+48200
+=== clean-data | Clean messy data | Remove spaces, split names and drop repeated rows.
+Data from other systems is messy: extra spaces, "chennai" and "Chennai", names in one cell. Clean it before you count anything.
+
+- [[=TRIM(A2)]] removes extra spaces.
+- [[=PROPER(A2)]] makes "asha KUMAR" into "Asha Kumar".
+- [[=TEXTBEFORE(A2, " ")]] takes the part before the first space.
+- [[=UNIQUE(A2:A500)]] gives every value once.
+- [[=IFERROR(formula, "not found")]] shows a friendly text instead of [[#N/A]].
+
+You can put functions inside each other. The inner one works first:
+
+~~~
+=PROPER(TRIM(A2))
+~~~
+
+If you get the same messy file every week, use **Power Query** (Data, Get Data). It remembers your steps. Next week you press **Refresh** and all is done. It is also the best bridge to Power BI.
+
+Keep the raw data on its own sheet and never change it. Then you can always start again.
+--- quiz
+Which function removes extra spaces? ¦ TRIM ¦ PROPER ¦ UNIQUE ¦ PROPER changes the size of letters, UNIQUE removes repeated values.
+--- start
+=A2
+--- task
+Clean the name in A2: remove the spaces with <code>TRIM</code> and fix the letters with <code>PROPER</code>, in one formula.
+--- solve
+=PROPER(TRIM(A2))
+--- expect code
+/^\s*=\s*(?:PROPER\(\s*TRIM\(\s*A2\s*\)\s*\)|TRIM\(\s*PROPER\(\s*A2\s*\)\s*\))\s*$/i
+--- shows
+"  asha   KUMAR "  ->  Asha Kumar
+
+@@@ powerbi | - | - | - | - | - | - | extra lessons
+=== time | Compare with last year | Use a date table and time functions in DAX.
+"Sales are 5 million" says little. "Sales are 12 percent above last year" says a lot. For this you need a **date table**: one row for every day, without holes, connected to your sales.
+
+Mark it as a date table. Then DAX can travel in time:
+
+~~~
+Sales = SUM(Sales[Amount])
+
+Sales LY = CALCULATE([Sales], SAMEPERIODLASTYEAR('Date'[Date]))
+
+Growth = DIVIDE([Sales] - [Sales LY], [Sales LY])
+~~~
+
+- [[SAMEPERIODLASTYEAR]] moves the current time back by one year.
+- [[TOTALYTD([Sales], 'Date'[Date])]] adds up from January until now.
+- [[DIVIDE]] is safer than [[/]]. It gives an empty result instead of an error when the lower number is zero.
+
+Build small measures and use them in others. [[Growth]] is easy to read because the other two do the work.
+--- quiz
+Why use DIVIDE instead of a slash? ¦ It does not give an error when dividing by zero ¦ It is shorter ¦ It rounds the number ¦ A new shop has no sales last year, so zero happens often.
+--- start
+Growth =
+([Sales] - [Sales LY]) / [Sales LY]
+--- task
+Rewrite it with <code>DIVIDE</code>: the difference first, then <code>[Sales LY]</code>.
+--- solve
+Growth =
+DIVIDE([Sales] - [Sales LY], [Sales LY])
+--- expect code
+/Growth\s*=\s*DIVIDE\(\s*\(?\s*\[Sales\]\s*-\s*\[Sales LY\]\s*\)?\s*,\s*\[Sales LY\]\s*(?:,\s*[^)]+)?\)/
+--- shows
+2026: 12.0%
+New shop: (empty instead of an error)
+=== row-security | Who sees which rows | Protect data with row-level security.
+The manager in Chennai should see only Chennai. You do not need ten reports. You need one report with **row-level security** (RLS).
+
+In Power BI Desktop: Modeling, Manage roles, New role. Choose the table and write a rule:
+
+~~~
+[Region] = "South"
+~~~
+
+One role per region gets boring. A **dynamic** rule is better. Keep a table with the email of each person and their region, and compare it with the person who is looking:
+
+~~~
+[Email] = USERPRINCIPALNAME()
+~~~
+
+Test it with **View as** before you publish. Then add people to the role in the Power BI service.
+
+Two warnings: hiding a page or a picture is **not** protection, because the data is still in the file. And people who may **edit** the workspace see everything, whatever the role says.
+--- quiz
+What does USERPRINCIPALNAME() give? ¦ The login name of the person who looks at the report ¦ The name of the report ¦ The name of the author ¦ So one rule fits everybody.
+--- start
+[Region] = "South"
+--- task
+Make the rule dynamic: compare the column <code>[Email]</code> with <code>USERPRINCIPALNAME()</code>.
+--- solve
+[Email] = USERPRINCIPALNAME()
+--- expect code
+/^\s*\[Email\]\s*=\s*USERPRINCIPALNAME\(\s*\)\s*$/i
+--- shows
+asha@example.com sees only the rows of her own region.
+
+@@@ css | - | - | - | - | - | - | extra lessons
+=== modern-css | Modern CSS | Use container queries, clamp and nesting.
+CSS has learned a lot in the last years. Three things save you much work:
+
+**Fluid sizes** with [[clamp]]. Smallest, wished, largest:
+
+~~~
+h1 { font-size: clamp(1.5rem, 5vw, 3rem); }
+~~~
+
+The title grows with the screen, but never gets too small or too big. You need no media query.
+
+**Container queries.** A card looks at **its own** space, not at the whole screen. So it fits in a wide page and in a narrow sidebar:
+
+~~~
+.list { container-type: inline-size; }
+@container (min-width: 400px) {
+  .card { display: flex; }
+}
+~~~
+
+**Nesting** works without Sass:
+
+~~~
+.card {
+  padding: 16px;
+  &:hover { background: #f4f4f5; }
+}
+~~~
+
+All current browsers know these three. On caniuse.com you can look up when a feature arrived.
+--- quiz
+What does clamp(1rem, 4vw, 2rem) do? ¦ It keeps the size between 1rem and 2rem ¦ It takes the average ¦ It always gives 4vw ¦ The middle value is used as long as it stays inside the two limits.
+--- start
+<style>
+  body { font-family: system-ui; padding: 16px; }
+  h1 { font-size: 60px; }
+  .card { padding: 16px; border: 1px solid #ddd; border-radius: 12px; }
+</style>
+<h1>Learn to code today</h1>
+<div class="card">Python course</div>
+--- task
+The title is too big on a phone. Use <code>font-size: clamp(1.5rem, 6vw, 3rem)</code>. Then add a nested <code>&amp;:hover</code> rule with a <code>background</code> inside <code>.card</code>.
+--- solve
+<style>
+  body { font-family: system-ui; padding: 16px; }
+  h1 { font-size: clamp(1.5rem, 6vw, 3rem); }
+  .card {
+    padding: 16px; border: 1px solid #ddd; border-radius: 12px;
+    &:hover { background: #f4f4f5; }
+  }
+</style>
+<h1>Learn to code today</h1>
+<div class="card">Python course</div>
+--- expect code
+/font-size:\s*clamp\(\s*1\.5rem\s*,\s*6vw\s*,\s*3rem\s*\)[\s\S]*\.card\s*\{[^}]*&:hover\s*\{[^}]*background/

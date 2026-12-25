@@ -1,0 +1,947 @@
+== java/hello-java
+Hello.java | You write text in a file.
+javac Hello.java | The compiler checks it and makes Hello.class.
+java Hello | The Java machine starts and looks for the method main.
+System.out.println("Hello") | It runs the lines one after another. The screen shows: Hello
+== java/variables-types
+@@trace
+int count = 3;
+double price = 19.5;
+double total = count * price;
+String text = "Total: " + total;
+System.out.println(text);
+---
+1 | count=3 | int holds whole numbers.
+2 | count=3, price=19.5 | double holds decimals.
+3 | count=3, price=19.5, total=58.5 | Java multiplies. The result is a double.
+4 | count=3, price=19.5, total=58.5, text="Total: 58.5" | Text plus number gives text.
+5 | count=3, price=19.5, total=58.5, text="Total: 58.5" | The screen shows it. | Total: 58.5
+@@end
+== java/strings-and-input
+a == b | Asks: is it the same object in memory? Often false, even if the text is the same.
+a.equals(b) | Asks: is the text the same? This is what you want.
+text.substring(0, 3) | The first three letters.
+StringBuilder | Joins many parts quickly, without a new text each time.
+== java/loops
+@@trace
+int sum = 0;
+for (int i = 1; i <= 3; i++) {
+    sum += i;
+}
+System.out.println(sum);
+---
+1 | sum=0 | We begin at 0.
+2 | sum=0, i=1 | Is 1 <= 3? Yes.
+3 | sum=1, i=1 | 0 + 1
+2 | sum=1, i=2 | i++ makes 2. Is 2 <= 3? Yes.
+3 | sum=3, i=2 | 1 + 2
+2 | sum=3, i=3 | Is 3 <= 3? Yes.
+3 | sum=6, i=3 | 3 + 3
+2 | sum=6 | i would be 4. Is 4 <= 3? No, the loop ends.
+5 | sum=6 | The screen shows the sum. | 6
+@@end
+== java/methods
+@@trace
+static int area(int width, int height) {
+    return width * height;
+}
+
+int room = area(4, 5);
+System.out.println(room);
+---
+5 | - | Java calls area with 4 and 5.
+1 | width=4, height=5 | The values arrive in the parameters.
+2 | width=4, height=5 | 4 * 5 is 20. return sends it back.
+5 | room=20 | room gets the result.
+6 | room=20 | The screen shows it. | 20
+@@end
+== java/classes
+class Dog { String name; } | The plan. There is no dog yet.
+new Dog("Tommy") | The constructor builds one.
+new Dog("Bella") | A second one, with its own name.
+tommy.speak() | The method uses the name of this one dog.
+== java/inheritance-and-interfaces
+interface Payment { void pay(int sum); } | A promise: whoever is a Payment can pay.
+class Card implements Payment | Keeps the promise in its own way.
+class Cash implements Payment | And another way.
+Payment p = new Card(); p.pay(500); | The code only knows the promise. Java runs the method of Card.
+== java/collections
+@@trace
+Map<String, Integer> count = new HashMap<>();
+for (String word : List.of("a", "b", "a")) {
+    count.merge(word, 1, Integer::sum);
+}
+System.out.println(count);
+---
+1 | count={} | An empty map.
+3 | count={a=1}, word="a" | a is new: put 1.
+3 | count={a=1, b=1}, word="b" | b is new: put 1.
+3 | count={a=2, b=1}, word="a" | a is there already: 1 + 1.
+5 | count={a=2, b=1} | The screen shows the map. | {a=2, b=1}
+@@end
+== java/generics-and-lambdas
+List<String> | Only text goes in. The compiler refuses a number.
+<T> T first(List<T> list) | T is a placeholder: works for every type.
+(a, b) -> a.length() - b.length() | A small function without a name.
+words.sort(...) | sort gets this function as a value and calls it for each comparison.
+== java/optional-and-enums
+enum Size { S, M, L } | Only these three exist. No typing mistakes.
+Optional<User> find(int id) | Says honestly: perhaps nobody is found.
+.map(User::name) | Goes on only if there is somebody.
+.orElse("unknown") | Otherwise this value. No NullPointerException.
+== java/files-and-dates
+Files.readAllLines(path) | All lines as a list.
+try (var in = ...) { } | The file is closed at the end, also after an error.
+LocalDate.of(2026, 1, 31).plusMonths(1) | 2026-02-28. Java knows the calendar.
+ChronoUnit.DAYS.between(a, b) | The days between two dates.
+== java/streams
+@@steps
+List.of(5, 12, 8, 20) | The start.
+.filter(n -> n > 6) | 12, 8, 20 go on.
+.map(n -> n * 2) | 24, 16, 40
+.sorted() | 16, 24, 40
+.toList() | Only now does the work begin, and you get a list.
+@@end
+== java/exceptions
+Integer.parseInt("abc") | Not a number. Java throws an exception.
+The lines below | Do not run any more.
+catch (NumberFormatException e) | The first catch that fits takes over.
+finally | Runs in any case, for example to close something.
+No catch? | The program ends, and shows the way to the mistake (stack trace).
+== java/sealed-and-patterns
+sealed interface Shape permits Circle, Square | There are only these two kinds.
+switch (shape) | Look at what is inside.
+case Circle(double r) -> 3.14 * r * r | Recognise it and take the radius out, in one step.
+A new kind: Triangle | The compiler shows every switch where the case is missing.
+== java/junit-and-build
+src/main and src/test | Your code, and beside it the tests.
+@Test | JUnit finds this method by itself.
+assertEquals(20, area(4, 5)) | Expected first, then the real value.
+mvn test | Loads the libraries, translates, runs all tests.
+Green | Only now package the program.
+== c/hello-c
+#include <stdio.h> | Bring in the functions for writing and reading.
+int main(void) | Here every program begins.
+printf("Hello\n"); | Write a line. \n is the end of the line.
+return 0; | 0 tells the system: everything went well.
+== c/variables-printf
+@@trace
+int count = 3;
+float price = 2.5;
+char size = 'M';
+printf("%d x %.2f, size %c\n", count, price, size);
+---
+1 | count=3 | A whole number, mostly 4 bytes.
+2 | count=3, price=2.5 | A decimal number.
+3 | count=3, price=2.5, size='M' | One single letter, in single quotes.
+4 | count=3, price=2.5, size='M' | %d, %.2f and %c are places for the three values. | 3 x 2.50, size M
+@@end
+== c/conditions-and-input
+@@trace
+int marks = 72;
+if (marks >= 90) {
+    printf("A\n");
+} else if (marks >= 70) {
+    printf("B\n");
+} else {
+    printf("C\n");
+}
+---
+1 | marks=72 | The value.
+2 | marks=72 | Is 72 >= 90? No.
+4 | marks=72 | Is 72 >= 70? Yes.
+5 | marks=72 | This part runs. The else below is skipped. | B
+@@end
+== c/loops
+@@trace
+int n = 3;
+while (n > 0) {
+    printf("%d ", n);
+    n--;
+}
+printf("go!\n");
+---
+1 | n=3 | We count down from 3.
+3 | n=3 | 3 > 0 is true, so print it. | 3
+4 | n=2 | One less.
+3 | n=2 | Again. | 3 2
+4 | n=1 | One less.
+3 | n=1 | Again. | 3 2 1
+4 | n=0 | Now n > 0 is false. The loop ends.
+6 | n=0 | The program goes on below. | 3 2 1 go!
+@@end
+== c/functions
+@@trace
+int square(int x) {
+    x = x * x;
+    return x;
+}
+int a = 5;
+int b = square(a);
+printf("%d %d\n", a, b);
+---
+5 | a=5 | a is 5.
+6 | a=5 | square is called. It gets a copy of the value.
+2 | x=25 | The copy becomes 25. a does not notice anything.
+3 | x=25 | return sends 25 back.
+6 | a=5, b=25 | b gets the result.
+7 | a=5, b=25 | a is still 5. | 5 25
+@@end
+== c/arrays
+@@trace
+int marks[3] = {80, 65, 95};
+int sum = 0;
+for (int i = 0; i < 3; i++) {
+    sum += marks[i];
+}
+printf("%d\n", sum);
+---
+1 | marks={80, 65, 95} | Three numbers side by side in memory.
+2 | marks={80, 65, 95}, sum=0 | The sum starts at 0.
+4 | sum=80, i=0 | marks[0] is the first one.
+4 | sum=145, i=1 | marks[1]
+4 | sum=240, i=2 | marks[2] is the last one. marks[3] does not exist, and C does not warn you!
+6 | sum=240 | Done. | 240
+@@end
+== c/pointers
+@@trace
+int age = 20;
+int *p = &age;
+*p = 21;
+printf("%d\n", age);
+---
+1 | age=20 | age lives somewhere in memory, for example at the address 1000.
+2 | age=20, p=1000 | &age is this address. p keeps it.
+3 | age=21, p=1000 | *p means: go to this address, and write there.
+4 | age=21, p=1000 | age has changed, although we never wrote "age = 21". | 21
+@@end
+== c/structs
+struct Point { int x; int y; }; | A plan with two parts.
+struct Point a = {3, 4}; | One point in memory: 3 and 4 side by side.
+a.x | The point gives you one part.
+struct Point *p = &a; p->x | Through a pointer you use the arrow.
+== c/function-pointers
+int up(const void *a, const void *b) | A function that compares two values.
+qsort(list, 5, sizeof(int), up) | up without brackets: we hand over the function itself.
+qsort calls up | Again and again, for each pair.
+down | Another function, and the same qsort sorts the other way round.
+== cpp/hello-cpp
+#include <iostream> | Brings in cout.
+int main() | The program begins here.
+std::cout << "Hello" << '\n'; | << pushes the text to the screen, piece by piece.
+g++ hello.cpp -o hello | The compiler makes a program of machine code. That is why C++ is so fast.
+== cpp/strings-and-loops
+@@trace
+std::string word = "cat";
+int letters = 0;
+for (char c : word) {
+    letters++;
+}
+std::cout << word + "s" << " " << letters;
+---
+1 | word="cat" | A text that can grow.
+4 | word="cat", c='c', letters=1 | The range loop takes each letter.
+4 | word="cat", c='a', letters=2 | The next one.
+4 | word="cat", c='t', letters=3 | The last one.
+6 | word="cat", letters=3 | + joins texts. | cats 3
+@@end
+== cpp/vectors
+@@trace
+std::vector<int> v = {5, 2};
+v.push_back(9);
+v[0] = 7;
+int n = v.size();
+std::cout << n << " " << v.back();
+---
+1 | v={5, 2} | A list that can grow.
+2 | v={5, 2, 9} | push_back adds at the end.
+3 | v={7, 2, 9} | Change one place. Counting begins at 0.
+4 | v={7, 2, 9}, n=3 | Three entries.
+5 | v={7, 2, 9}, n=3 | back() is the last one. | 3 9
+@@end
+== cpp/references
+@@trace
+void raise(int &value) {
+    value += 10;
+}
+int salary = 100;
+raise(salary);
+std::cout << salary;
+---
+4 | salary=100 | The variable outside.
+5 | salary=100 | We call raise. & means: no copy, but the variable itself.
+2 | salary=110, value=110 | value is only another name for salary.
+6 | salary=110 | It has changed outside too. | 110
+@@end
+== cpp/classes
+class Account { double money = 0; | private by itself: nobody outside can touch it.
+public: void add(double sum) | What the others may do.
+Account a; a.add(50); | An object. add checks and changes money.
+a.money = -5; | The compiler refuses. The rules cannot be broken.
+== cpp/inheritance
+Shape* s = new Circle(2); | A pointer to a shape. Behind it is a circle.
+s->area() without virtual | Runs the version of Shape. Wrong!
+virtual double area() | Now C++ looks at what is really behind it.
+double area() const override | Circle has its own version. override makes the compiler check the name.
+== cpp/smart-pointers
+new Dog() | You get memory, and you must give it back yourself.
+Forgotten | The memory is lost until the program ends (memory leak).
+std::make_unique<Dog>() | One owner. When the owner goes, the memory goes too.
+std::shared_ptr | Several owners. The last one switches off the light.
+== cpp/map-and-algorithms
+@@trace
+std::map<std::string, int> count;
+for (std::string w : {"b", "a", "b"}) {
+    count[w]++;
+}
+for (auto& [word, n] : count) std::cout << word << n << " ";
+---
+1 | count={} | An empty map.
+3 | count={b:1}, w="b" | b was not there: it starts at 0, then ++.
+3 | count={a:1, b:1}, w="a" | A map keeps its keys in order.
+3 | count={a:1, b:2}, w="b" | b is there already.
+5 | count={a:1, b:2} | Go through all pairs. | a1 b2
+@@end
+== cpp/templates
+template <typename T> | T is a placeholder for a type.
+T bigger(T a, T b) | You write the function once.
+bigger(3, 7) | The compiler makes a version for int.
+bigger(2.5, 1.5) | And another one for double. Each is as fast as if written by hand.
+== cpp/algorithms-and-ranges
+std::vector v {5, 12, 8, 20}; | The start.
+views::filter([](int n) { return n > 6; }) | 12, 8, 20
+views::transform([](int n) { return n * 2; }) | 24, 16, 40
+for (int n : v | filter | transform) | Read it from left to right. No copy is made in between.
+== cpp/threads-and-build
+Two threads, one number | Both read 5, both write 6. One count is lost!
+std::mutex | Only one may be in the room.
+std::lock_guard | Locks, and unlocks by itself at the end of the block.
+-Wall -Wextra -fsanitize=thread | The compiler and its tools find such mistakes for you.
+== csharp/hello-csharp
+Program.cs | One file is enough.
+Console.WriteLine("Hello"); | Writes a line.
+dotnet run | Translates and starts the program.
+Hello | The result on the screen.
+== csharp/variables
+@@trace
+int count = 3;
+decimal price = 19.99m;
+var total = count * price;
+Console.WriteLine($"{count} pieces: {total}");
+---
+1 | count=3 | A whole number.
+2 | count=3, price=19.99 | decimal is right for money. It does not make rounding mistakes like double.
+3 | count=3, price=19.99, total=59.97 | var: the compiler finds the type itself.
+4 | count=3, price=19.99, total=59.97 | $ puts values into the text. | 3 pieces: 59.97
+@@end
+== csharp/loops
+@@trace
+int[] prices = { 20, 50, 30 };
+int sum = 0;
+foreach (int p in prices)
+{
+    sum += p;
+}
+Console.WriteLine(sum);
+---
+1 | prices=[20, 50, 30] | Three prices.
+2 | prices=[20, 50, 30], sum=0 | Begin at 0.
+5 | p=20, sum=20 | The first one.
+5 | p=50, sum=70 | The second one.
+5 | p=30, sum=100 | The last one.
+7 | sum=100 | Done. | 100
+@@end
+== csharp/strings-and-lists
+@@trace
+var list = new List<string> { "pen" };
+list.Add("lamp");
+var stock = new Dictionary<string, int> { ["pen"] = 5 };
+stock["lamp"] = 2;
+Console.WriteLine($"{list.Count} {stock["pen"]}");
+---
+1 | list=[pen] | A list grows and shrinks.
+2 | list=[pen, lamp] | Add puts it at the end.
+3 | list=[pen, lamp], stock={pen: 5} | A dictionary finds a value by its key.
+4 | list=[pen, lamp], stock={pen: 5, lamp: 2} | A new key.
+5 | list=[pen, lamp], stock={pen: 5, lamp: 2} | Two entries, five pens. | 2 5
+@@end
+== csharp/methods
+@@trace
+static double WithTax(double price, double rate = 0.5)
+{
+    return price * (1 + rate);
+}
+double a = WithTax(100);
+double b = WithTax(100, 0.25);
+Console.WriteLine($"{a} {b}");
+---
+5 | - | Called with one value. rate gets its default 0.5.
+3 | price=100, rate=0.5 | 100 * 1.5
+5 | a=150 | The result comes back.
+3 | price=100, rate=0.25 | The second call says the rate itself.
+7 | a=150, b=125 | Both results. | 150 125
+@@end
+== csharp/classes
+public string Name { get; set; } | A property: looks like a variable, but can check.
+new User { Name = "Asha" } | Make an object and fill it.
+user.Name = "" | The set part can refuse this.
+{ get; init; } | Can only be set while it is made. After that it stays.
+== csharp/interfaces
+interface INotifier { void Send(string text); } | The promise.
+class EmailNotifier : INotifier | One way to keep it.
+class FakeNotifier : INotifier | Another way, for tests.
+class Shop(INotifier n) | The shop only knows the promise. You can swap the part.
+== csharp/linq
+orders | 4 orders: 500, 80, 1200, 300
+.Where(o => o.Total > 100) | 500, 1200, 300 go on.
+.OrderByDescending(o => o.Total) | 1200, 500, 300
+.Select(o => o.Customer) | Only the names.
+.Take(2).ToList() | The first two. Only now does LINQ do the work.
+== csharp/null-and-patterns
+string? name = null; | The ? says: may be empty.
+name.Length | The compiler warns you. This would crash.
+name?.Length ?? 0 | If it is null, take 0.
+if (shape is Circle { Radius: > 10 } c) | Look into it: is it a circle, and a big one? Then call it c.
+== csharp/async-await
+@@talk Your code, Server
+Your code > Server | await client.GetStringAsync(url) | The question is on its way.
+Your code | free | The thread does not wait. It serves other people.
+Server > Your code | the answer | Now the method goes on in the line after await.
+@@end
+== csharp/records-and-generics
+record Point(int X, int Y); | One line: constructor, comparison and ToString.
+new Point(1, 2) == new Point(1, 2) | true! Records compare their content.
+p with { Y = 9 } | A copy with one change. The original stays.
+class Box<T> | T is filled in when it is used: Box<int>, Box<string>.
+== csharp/errors-and-files
+File.ReadAllText("a.txt") | The file is missing: FileNotFoundException.
+catch (FileNotFoundException e) | This part takes over and helps.
+using var file = File.OpenText(...) | Is closed at the end in every case.
+Never an empty catch | Otherwise a mistake disappears, and you search for days.
+== go/hello-go
+package main | This file belongs to a program that can be started.
+import "fmt" | The package for writing. An import you do not use is an error.
+func main() | Here it begins.
+go run . | Translates and starts within a second.
+== go/functions
+@@trace
+func divide(a, b int) (int, int) {
+    return a / b, a % b
+}
+q, r := divide(17, 5)
+fmt.Println(q, r)
+---
+4 | - | Call divide with 17 and 5.
+1 | a=17, b=5 | The values arrive.
+2 | a=17, b=5 | Go can give back two values: 3 and rest 2.
+4 | q=3, r=2 | := makes both variables at once.
+5 | q=3, r=2 | The result. | 3 2
+@@end
+== go/slices
+@@trace
+nums := []int{5, 2}
+nums = append(nums, 9)
+part := nums[1:3]
+part[0] = 7
+fmt.Println(nums, len(part))
+---
+1 | nums=[5 2] | A list that can grow.
+2 | nums=[5 2 9] | append gives back the new list. Do not forget nums =
+3 | nums=[5 2 9], part=[2 9] | A part from 1 up to, but without, 3.
+4 | nums=[5 7 9], part=[7 9] | Careful: part looks at the same memory!
+5 | nums=[5 7 9], part=[7 9] | So nums has changed too. | [5 7 9] 2
+@@end
+== go/maps-and-loops
+@@trace
+count := map[string]int{}
+for _, w := range []string{"a", "b", "a"} {
+    count[w]++
+}
+fmt.Println(count)
+---
+1 | count=map[] | An empty map.
+3 | count=map[a:1], w="a" | A missing key counts as 0. Then ++.
+3 | count=map[a:1 b:1], w="b" | The next word.
+3 | count=map[a:2 b:1], w="a" | a again.
+5 | count=map[a:2 b:1] | Done. | map[a:2 b:1]
+@@end
+== go/structs-and-interfaces
+type Dog struct { Name string } | Data that belongs together.
+func (d Dog) Speak() string | A method for this type.
+type Speaker interface { Speak() string } | Whoever has Speak() is a Speaker.
+No "implements" | Dog fits by itself. Nobody has to say it.
+== go/errors
+data, err := os.ReadFile("a.txt") | Two values: the result and the error.
+if err != nil | Check it at once.
+return fmt.Errorf("read settings: %w", err) | Say what you were doing, and keep the reason.
+errors.Is(err, os.ErrNotExist) | Further up you can still see what it was.
+== go/json-and-http
+@@talk Browser, Go server
+Browser > Go server | GET /products | The mux finds the function for this path.
+Go server > Go server | json.NewEncoder(w).Encode(list) | The struct becomes JSON. The tags `json:"name"` decide the names.
+Go server > Browser | 200 + JSON | Each request runs in its own goroutine. Thousands at once are no problem.
+@@end
+== go/channels
+@@talk main, goroutine 1, goroutine 2
+main > goroutine 1 | go work(1, ch) | Starts at the same time. main does not wait.
+main > goroutine 2 | go work(2, ch) | A second one.
+goroutine 2 > main | ch <- 20 | Whoever is finished first sends its result into the channel.
+goroutine 1 > main | ch <- 10 | <-ch in main waits until something comes.
+@@end
+== go/select-and-context
+context.WithTimeout(ctx, 2*time.Second) | A clock runs for this piece of work.
+select { | Wait for several channels at once.
+case r := <-result: | The answer was there first: go on.
+case <-ctx.Done(): | Two seconds are over: stop and clean up.
+defer cancel() | Always. Otherwise the clock keeps running.
+== go/generics-and-tests
+func Max[T int | float64](a, b T) T | One function for several types.
+tests := []struct{ name string; a, b, want int } | A table with cases.
+t.Run(tt.name, ...) | Each line is a test of its own with a name.
+go test ./... | All packages. Only the red ones are interesting.
+== rust/hello-rust
+cargo new hello | A folder with everything you need.
+fn main() | Here it begins.
+println!("Hello"); | The ! means: this is a macro that writes code.
+cargo run | Translates and starts. The compiler explains mistakes very well.
+== rust/mutability
+@@trace
+let price = 100;
+let mut count = 1;
+count = count + 1;
+println!("{}", price * count);
+---
+1 | price=100 | let: this name keeps its value. price = 5 would be an error.
+2 | price=100, count=1 | mut: this one may change.
+3 | price=100, count=2 | Allowed.
+4 | price=100, count=2 | You see at once which values can change. | 200
+@@end
+== rust/strings-and-vectors
+@@trace
+let mut name = String::from("Asha");
+name.push_str(" K");
+let first: &str = &name[0..4];
+let mut v = vec![5, 2];
+println!("{first} {}", v.len());
+---
+1 | name="Asha" | String owns its text and can grow.
+2 | name="Asha K" | push_str adds something.
+3 | name="Asha K", first="Asha" | &str only looks at a part of it. No copy.
+4 | name="Asha K", first="Asha", v=[5, 2] | A vector is a list that can grow.
+5 | first="Asha", v=[5, 2] | Both together. | Asha 2
+@@end
+== rust/borrowing
+let a = String::from("tea"); | a is the owner of the text.
+let b = a; | Now b is the owner. a may not be used any more.
+fn len(s: &String) | & only borrows. The owner stays the owner.
+Many readers or one writer | Never both at the same time. So there are no accidents.
+End of the block | The owner goes, and the memory is free. No garbage collector needed.
+== rust/enums-match
+enum Payment { Cash, Card(String) } | A choice that can carry data.
+match payment { | Look at which one it is.
+Payment::Cash => ... | The first case.
+Payment::Card(number) => ... | The second one. The number comes out with it.
+A case is missing? | The program is not translated. Nothing can be forgotten.
+== rust/option-and-maps
+let age: Option<u32> = map.get("Asha") | Rust has no null. It says: perhaps.
+Some(20) | There is a value inside.
+None | There is nothing.
+if let Some(a) = age | Unpack it only if it is there.
+.unwrap_or(0) | Or give a value for the empty case.
+== rust/result
+"42".parse::<i32>() | Ok(42)
+"abc".parse::<i32>() | Err(...). No crash, but a value.
+let n = text.parse()?; | ? means: on an error, leave the function and pass it on.
+match result | At the top somebody decides what to do.
+== rust/traits
+trait Speak { fn speak(&self) -> String; } | An ability.
+impl Speak for Dog | A dog can do it in this way.
+impl Speak for Robot | A robot in another way.
+fn greet(x: &impl Speak) | Takes everything that can speak.
+== rust/iterators-closures
+vec![1, 2, 3, 4].iter() | The start.
+.filter(|n| *n % 2 == 0) | |n| ... is a small function: 2 and 4 go on.
+.map(|n| n * 10) | 20 and 40
+.sum::<i32>() | 60. Only here does the work begin, and it is as fast as a loop.
+== rust/threads-and-cargo
+Arc | Several threads own the same value together.
+Mutex | Only one may change it at a time.
+Forgotten? | The program is not translated. Other languages only crash later.
+cargo test, cargo clippy | Tests, and tips from a strict colleague.
+== swift/hello-swift
+@@trace
+let name = "Asha"
+var points = 10
+points += 5
+print("\(name) has \(points)")
+---
+1 | name="Asha" | let: stays the same for ever.
+2 | name="Asha", points=10 | var: may change.
+3 | name="Asha", points=15 | 10 + 5
+4 | name="Asha", points=15 | \( ) puts values into the text. | Asha has 15
+@@end
+== swift/optionals
+var phone: String? = nil | A box that can be empty.
+phone.count | The compiler says no. The box could be empty.
+if let phone { ... } | Open it only if something is inside.
+phone ?? "no number" | Or take this instead.
+phone! | "I promise there is something." If not, the app crashes.
+== swift/arrays-loops
+@@trace
+var prices = [20, 50, 30]
+prices.append(10)
+let cheap = prices.filter { $0 < 40 }
+let sum = cheap.reduce(0, +)
+print(sum)
+---
+1 | prices=[20, 50, 30] | A list.
+2 | prices=[20, 50, 30, 10] | append adds at the end.
+3 | prices=[20, 50, 30, 10], cheap=[20, 30, 10] | $0 is each value, one after another.
+4 | cheap=[20, 30, 10], sum=60 | Everything together.
+5 | sum=60 | The result. | 60
+@@end
+== swift/functions-closures
+func move(from start: Int, to end: Int) | Two names: one for the caller, one inside.
+move(from: 1, to: 5) | Reads like a sentence.
+{ a, b in a > b } | A function without a name, a closure.
+names.sorted { $0 > $1 } | The closure stands after the brackets.
+== swift/structs
+struct Point { var x = 0; var y = 0 } | A small plan.
+var a = Point(x: 1, y: 2) | One point.
+var b = a | A real copy!
+b.x = 99 | a.x is still 1. With a class both would change.
+== swift/enums-and-switch
+enum State { case loading, done(String), failed(Error) } | A state can carry data.
+switch state | Look at which one it is.
+case .done(let text) | Take the text out.
+Something is missing? | The compiler says so. No state can be forgotten.
+== swift/protocols
+protocol Payable { func pay() throws } | A promise that can also fail.
+struct Card: Payable | Keeps it.
+try card.pay() | try shows: here something can go wrong.
+do { } catch { } | And here it is handled.
+== swift/async-swift
+@@talk App, Server, Screen
+App > Server | try await URLSession.shared.data(from: url) | The app asks. The screen stays usable.
+Server > App | JSON | Decodable makes your struct out of it.
+App > Screen | @MainActor | Changes on the screen happen only on the main thread.
+@@end
+== ruby/hello-ruby
+puts "Hello" | Writes a line.
+print "Hello" | Writes without a new line.
+p "Hello" | Shows it as Ruby sees it, with quotation marks. Good for finding mistakes.
+ruby hello.rb | Runs the file. No translating before.
+== ruby/variables-strings
+@@trace
+name = "asha"
+age = 20
+nice = name.capitalize
+puts "#{nice} is #{age + 1} next year"
+---
+1 | name="asha" | No type, no let. Just a name.
+2 | name="asha", age=20 | A number.
+3 | name="asha", age=20, nice="Asha" | Everything is an object with methods, also a text.
+4 | name="asha", age=20, nice="Asha" | #{ } calculates inside the text. | Asha is 21 next year
+@@end
+== ruby/conditions-and-hashes
+@@trace
+stock = { pen: 5, lamp: 0 }
+if stock[:lamp].zero?
+  puts "lamp is sold out"
+end
+stock[:lamp] = 3
+puts stock[:lamp]
+---
+1 | stock={pen: 5, lamp: 0} | A hash: names and values.
+2 | stock={pen: 5, lamp: 0} | Is it zero? Methods with ? answer yes or no.
+3 | stock={pen: 5, lamp: 0} | Yes. | lamp is sold out
+5 | stock={pen: 5, lamp: 3} | A new value for the key.
+6 | stock={pen: 5, lamp: 3} | Read it. | lamp is sold out / 3
+@@end
+== ruby/arrays-blocks
+@@trace
+prices = [20, 50, 30]
+sum = 0
+prices.each do |p|
+  sum += p
+end
+puts sum
+---
+1 | prices=[20, 50, 30] | An array.
+2 | prices=[20, 50, 30], sum=0 | Begin at 0.
+4 | p=20, sum=20 | each gives every value to the block.
+4 | p=50, sum=70 | |p| is its name inside.
+4 | p=30, sum=100 | The last one.
+6 | sum=100 | Done. | 100
+@@end
+== ruby/methods
+@@trace
+def with_tax(price, rate: 0.5)
+  price * (1 + rate)
+end
+a = with_tax(100)
+b = with_tax(100, rate: 0.1)
+puts a, b.round
+---
+4 | - | Called with one value. rate is 0.5.
+2 | price=100, rate=0.5 | No return needed: the last value goes back.
+4 | a=150.0 | The result.
+2 | price=100, rate=0.1 | Now with its own rate.
+6 | a=150.0, b=110.00000000000001 | Decimals are not exact, so round. | 150.0 / 110
+@@end
+== ruby/classes
+class Dog | The plan.
+def initialize(name) | Runs with Dog.new("Tommy").
+@name = name | @ belongs to this one dog.
+attr_reader :name | Now others can read it, but not change it.
+def to_s | What puts dog shows.
+== ruby/modules-and-errors
+module Swimmer | A collection of methods.
+include Swimmer | The class gets them, without being its child.
+raise ArgumentError, "too deep" | Something is wrong.
+rescue ArgumentError => e | Here it is caught.
+ensure | Runs in any case.
+== ruby/enumerable-power
+orders | Six orders.
+.group_by(&:city) | { "Chennai" => [...], "Delhi" => [...] }
+.transform_values { |o| o.sum(&:total) } | The sum for each city.
+.sort_by { |city, sum| -sum } | The biggest first.
+.first(3) | Top 3. Read it like a sentence.
+== ruby/metaprogramming
+dog.send(:speak) | Call a method whose name is a value.
+define_method("#{color}?") | Write methods in a loop.
+method_missing | Somebody calls something that does not exist, and you answer.
+Rails: User.find_by(email: ...) | Uses these tricks. Use them rarely yourself: they are hard to read.
+== lua/hello-lua
+print("Hello") | Writes a line.
+-- a note | A comment.
+name = "Asha" | Without local it is known everywhere. Better: local name = "Asha"
+Small and quick | Lua lives inside games such as Roblox, and inside other programs.
+== lua/tables
+@@trace
+local list = {"pen", "lamp"}
+list[3] = "desk"
+local price = {pen = 10}
+price.lamp = 450
+print(list[1], price.lamp)
+---
+1 | list={pen, lamp} | A table as a list. Counting begins at 1!
+2 | list={pen, lamp, desk} | A new place at the end.
+3 | list={pen, lamp, desk}, price={pen=10} | The same table as a dictionary.
+4 | list={pen, lamp, desk}, price={pen=10, lamp=450} | A new key.
+5 | list={pen, lamp, desk}, price={pen=10, lamp=450} | Read both. | pen 450
+@@end
+== lua/decisions-and-loops
+@@trace
+local sum = 0
+for i = 1, 3 do
+  sum = sum + i
+end
+if sum > 5 then
+  print("big", sum)
+end
+---
+1 | sum=0 | Begin at 0.
+3 | sum=1, i=1 | From 1 ...
+3 | sum=3, i=2 | ...
+3 | sum=6, i=3 | ... to 3. The end belongs to it.
+5 | sum=6 | Is 6 > 5? Yes.
+6 | sum=6 | then ... end is the block. | big 6
+@@end
+== lua/functions
+@@trace
+local function minmax(a, b)
+  if a < b then return a, b end
+  return b, a
+end
+local low, high = minmax(9, 4)
+print(low, high)
+---
+5 | - | Call it with 9 and 4.
+2 | a=9, b=4 | Is 9 < 4? No.
+3 | a=9, b=4 | Give back two values in the other order.
+5 | low=4, high=9 | Both are received at once.
+6 | low=4, high=9 | The result. | 4 9
+@@end
+== lua/strings
+("hello"):upper() | HELLO
+("a-b"):gsub("-", " ") | Careful: - has a meaning in patterns. Write %-
+("lamp 450"):match("%d+") | %d+ finds the number: 450
+.. | Two points join texts.
+== lua/table-tools
+table.insert(list, "desk") | Adds at the end.
+table.remove(list, 1) | Takes the first one out, and the others move up.
+table.sort(list, function(a, b) return a > b end) | Sorts by your own rule.
+table.concat(list, ", ") | Makes one text of it.
+== lua/coroutines
+@@talk Main program, Coroutine
+Main program > Coroutine | resume | The function begins.
+Coroutine > Main program | yield(1) | It gives back 1 and falls asleep, in the middle of its work.
+Main program > Coroutine | resume | It wakes up exactly where it was.
+Coroutine > Main program | yield(2) | Games use this for scenes that run over many pictures.
+@@end
+== lua/errors-and-modules
+error("no money") | Everything stops ...
+pcall(buy, "lamp") | ... unless you call it with pcall.
+false, "no money" | You get back: it did not work, and why.
+return M | A module gives back a table with its functions.
+require("shop") | Another file uses it. It is loaded only once.
+== bash/move-around
+pwd | Where am I? /home/asha
+ls | What is here? photos notes.txt
+cd photos | Go into the folder.
+mkdir 2026 | Make a new one.
+mv kite.jpg 2026/ | Move a file into it.
+cd .. | One floor up again.
+== bash/variables-and-loops
+name="Asha" | No spaces around the =
+echo "Hello $name" | $ takes the value out.
+for f in *.txt; do ... done | Once for each text file.
+if [ -f "$f" ] | Is there such a file? Always put "$f" in quotes.
+== bash/safe-scripts
+Without protection | cd /wrong/folder fails, and rm -rf * runs in the wrong place!
+set -e | Stop at the first error.
+set -u | Stop if a variable does not exist.
+"${API_KEY:?missing}" | Stops with a message if the key was not given.
+== bash/search-files
+find . -name "*.log" | Names: all log files, in all folders.
+grep -r "ERROR" . | Contents: which file has this word?
+grep ... | sort | uniq -c | The pipe passes the result on: count equal lines.
+... | sort -rn | head -3 | The three most common ones.
+== bash/functions-and-arguments
+./copy.sh photos backup | Somebody calls the script.
+$1 is photos, $2 is backup | The values by their place.
+[ $# -eq 2 ] || exit 1 | Not exactly two? Then stop and explain.
+"$@" | All values, and spaces inside names stay whole.
+== bash/services-and-cron
+ps aux | What is running?
+kill 4242 | Please stop. Only if this does not help: kill -9
+systemctl enable --now shop | Starts now, and again after each restart.
+0 3 * * * /home/asha/backup.sh | cron: every day at 3 in the morning.
+== php/hello-php
+@@talk Browser, Server
+Browser > Server | GET /index.php | The server sees .php and does not send the file as it is.
+Server > Server | <?php echo date("H:i"); ?> | It runs the PHP inside.
+Server > Browser | <p>10:45</p> | The browser gets only HTML. Nobody sees your PHP code.
+@@end
+== php/variables
+@@trace
+$name = "Asha";
+$price = 450;
+$text = $name . " pays " . $price;
+echo "$text rupees";
+---
+1 | $name="Asha" | Every variable begins with $.
+2 | $name="Asha", $price=450 | A number.
+3 | $name="Asha", $price=450, $text="Asha pays 450" | The point joins texts.
+4 | $name="Asha", $price=450, $text="Asha pays 450" | In double quotes, variables are filled in. | Asha pays 450 rupees
+@@end
+== php/arrays
+@@trace
+$prices = ["pen" => 10, "lamp" => 450];
+$prices["desk"] = 7200;
+$sum = 0;
+foreach ($prices as $item => $p) {
+    $sum += $p;
+}
+echo $sum;
+---
+1 | $prices=[pen => 10, lamp => 450] | Names and values in one array.
+2 | $prices=[pen => 10, lamp => 450, desk => 7200] | A new entry.
+3 | $sum=0 | Begin at 0.
+5 | $item="pen", $p=10, $sum=10 | foreach gives name and value.
+5 | $item="lamp", $p=450, $sum=460 | The next one.
+5 | $item="desk", $p=7200, $sum=7660 | The last one.
+7 | $sum=7660 | Done. | 7660
+@@end
+== php/strings-and-forms
+@@talk Visitor, PHP, Page
+Visitor > PHP | name=<script>...</script> | Somebody types code into your form.
+PHP > Page | echo $_POST["name"] | Dangerous! The code would run for all other visitors.
+PHP > Page | echo htmlspecialchars($_POST["name"]) | Now it is only text. Do this for each output.
+@@end
+== php/functions
+@@trace
+function area(int $w, int $h = 2): int {
+    return $w * $h;
+}
+$a = area(4, 5);
+$b = area(4);
+echo "$a $b";
+---
+4 | - | Call it with 4 and 5.
+2 | $w=4, $h=5 | 20 goes back.
+4 | $a=20 | The result.
+2 | $w=4, $h=2 | The second call: $h gets its default 2.
+6 | $a=20, $b=8 | Both results. | 20 8
+@@end
+== php/classes
+class User { | The plan.
+public function __construct(private string $name) {} | One line makes the property and fills it.
+$u = new User("Asha"); | One object.
+$u->hello() | The arrow calls a method. $this is the object itself.
+== php/array-functions
+[5, 12, 8, 20] | The start.
+array_filter($a, fn($n) => $n > 6) | 12, 8, 20
+array_map(fn($n) => $n * 2, $a) | 24, 16, 40
+array_sum($a) | 80
+usort($a, fn($x, $y) => $y <=> $x) | Sort by your own rule. <=> gives -1, 0 or 1.
+== php/errors-and-types
+"5" + 3 | PHP converts by itself: 8. Sometimes practical, sometimes a trap.
+declare(strict_types=1) | Now a function with int refuses the text "5".
+throw new InvalidArgumentException(...) | Say clearly what is wrong.
+try ... catch | Handle it where you know what to do.
+== r/hello-r
+print("Hello") | Writes a line.
+2 + 3 * 4 | R is also a calculator: 14
+x <- 5 | The arrow puts a value into a name.
+x | Type the name, and R shows the value.
+== r/vectors
+x <- c(4, 8, 15) | c joins values to a vector.
+x * 2 | 8 16 30: each value at once, without a loop.
+x[2] | 8. R counts from 1.
+x[x > 5] | 8 15: only those that fit.
+mean(x) | 9
+== r/factors-and-if
+marks <- c(82, NA, 45) | NA means: we do not know it.
+mean(marks) | NA. One unknown value makes the whole result unknown.
+mean(marks, na.rm = TRUE) | 63.5. Leave the unknown out.
+ifelse(marks >= 50, "pass", "fail") | "pass" NA "fail", for all at once.
+== r/data-frames
+data.frame(name = ..., marks = ...) | A table: each column is a vector.
+df$marks | One column.
+df[df$marks > 50, ] | Rows before the comma, columns after it.
+summary(df) | Smallest, middle, largest value of each column.
+== r/apply-and-loops
+sapply(list, length) | Do the same with each part, and get a vector back.
+tapply(df$sales, df$city, sum) | For each group: Chennai 300, Delhi 120
+aggregate(sales ~ city, df, sum) | The same as a table.
+Loop? | Only if one step needs the result of the step before.
+== r/ggplot
+ggplot(df, aes(x = day, y = sales)) | The empty paper with axes.
++ geom_point() | The points.
++ geom_smooth(method = "lm") | A line through them.
++ labs(title = "Sales grow") | The message.
++ theme_minimal() | Less noise. Each + is one more layer.
+== r/statistics
+Group A: 5.1 on average | Group B: 5.8
+Is it real? | Or only chance, because there are few values?
+t.test(a, b) | p-value = 0.02
+Below 0.05 | Chance alone would rarely show such a difference.
+lm(sales ~ ads) | A line for predicting: each rupee of ads brings so much.
+== regex/anchors-and-check
+"abc123" and \d+ | search finds 123. But is the whole text a number? No.
+^\d+$ | ^ is the start and $ the end: now the whole text must fit.
+"123" | Fits.
+"123 " | Does not fit, because of the space.
+re.fullmatch(r"\d+", text) | Does the same and is easier to read.
+== regex/replace-mask
+"Call 98765 43210 now" | A private number in a text.
+\d{5} \d{5} | The pattern: 5 digits, a space, 5 digits.
+re.sub(pattern, "[phone]", text) | Every hit is replaced.
+"Call [phone] now" | Safe to show or to save.
+== regex/named-groups
+2026-03-01 | A date the wrong way round for your list.
+(?P<y>\d{4})-(?P<m>\d\d)-(?P<d>\d\d) | Three groups with names.
+m["y"] | "2026"
+\g<d>.\g<m>.\g<y> | In the replacement you use the names again: 01.03.2026

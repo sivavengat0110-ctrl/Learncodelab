@@ -1,0 +1,841 @@
+@@@ css | - | mid=hover-and-transitions | adv=css-variables
+=== add-css | Three ways to add CSS | Connect a style sheet and read a CSS rule. | b | after=-
+A CSS **rule** says: which elements, and how should they look.
+
+~~~
+h1 {
+  color: #2f5bd8;
+  font-size: 40px;
+}
+~~~
+
+[[h1]] is the **selector**. Inside the curly brackets are **declarations**: a property, a colon, a value, a semicolon.
+
+There are three places for CSS:
+
+1. **In its own file** (best): [[<link rel="stylesheet" href="style.css">]] in the head. One file styles all pages, and the browser downloads it only once.
+2. **In a style tag**: good for a single small page and for the editor in this lesson.
+3. **In the tag itself**: [[<p style="color: red">]]. Hard to change later. Avoid it.
+
+If CSS does not understand a line, it skips the line and says nothing. So when nothing happens, look for a typing mistake: a missing semicolon also breaks the line **after** it.
+
+A note in CSS looks like this: [[/* main colour of the shop */]]
+
+In the browser press F12 and click an element. You see every rule that applies to it, and you can switch each one on and off. This is the best way to learn CSS.
+--- quiz
+What happens when CSS does not understand one line? ¦ It skips the line without a message ¦ The page does not open ¦ It shows a red error ¦ That is why typing mistakes are hard to see. Look with F12.
+--- start
+<style>
+  h1 { color: navy }
+</style>
+
+<h1>My shop</h1>
+<p>Open every day from 9 to 6.</p>
+--- task
+Write a rule for <code>p</code>: <code>color: gray;</code> and <code>font-size: 20px;</code>.
+--- swap
+  h1 { color: navy }
+==>
+  h1 { color: navy }
+  p { color: gray; font-size: 20px; }
+--- expect code
+/p\s*\{(?=[^}]*color:\s*gr[ae]y\b)(?=[^}]*font-size:\s*20px)/i
+=== fonts-and-text | Fonts and readable text | Choose a font, line height and line length that people like to read. | b | after=colors-and-text
+Most of a page is text. Four values make it pleasant to read:
+
+~~~
+body {
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.6;
+  max-width: 65ch;
+}
+~~~
+
+- [[font-family]] is a list. The browser takes the first font it has. Always end with a general name: [[sans-serif]], [[serif]] or [[monospace]].
+- [[line-height: 1.6]] gives the lines air. Write it without a unit, so it grows with the text.
+- [[65ch]] is about 65 characters per line. Longer lines tire the eyes, because you lose the start of the next one.
+
+More for single words: [[font-weight: 600]], [[text-align: center]], [[text-transform: uppercase]], [[letter-spacing: 1px]], [[text-decoration: none]].
+
+**Your own font**: put a [[.woff2]] file into your project and announce it:
+
+~~~
+@font-face {
+  font-family: "Shop";
+  src: url("shop.woff2") format("woff2");
+  font-display: swap;
+}
+~~~
+
+[[swap]] shows the text at once in another font until yours is there. Two fonts are enough for a site.
+--- quiz
+Why does a font list end with sans-serif? ¦ So there is always a font, even if the others are missing ¦ It makes the text bold ¦ It is needed for colours ¦ It is a general name, and every computer has a font for it.
+--- start
+<style>
+  article { font-family: "Shop Font"; }
+</style>
+
+<article>
+  <h2>How tea is made</h2>
+  <p>First the leaves dry in the sun. Then they are rolled, so the juice comes out. After that they rest in warm air and turn brown. At the end they are heated, and this stops the change.</p>
+</article>
+--- task
+Make it easy to read: add <code>sans-serif</code> to the end of the font list, and add <code>line-height: 1.6;</code> and <code>max-width: 60ch;</code>.
+--- swap
+  article { font-family: "Shop Font"; }
+==>
+  article { font-family: "Shop Font", sans-serif; line-height: 1.6; max-width: 60ch; }
+--- expect code
+/article\s*\{(?=[^}]*font-family:\s*[^;}]*,\s*sans-serif)(?=[^}]*line-height:\s*1\.6)(?=[^}]*max-width:\s*60ch)/i
+=== units | Units: px, rem, % and vw | Know which unit to use for text, boxes and full-screen parts. | b | after=box-model
+A size can be fixed or can depend on something else:
+
+- [[px]]: a fixed point. Good for thin borders.
+- [[rem]]: times the text size of the page, normally 16px. [[1.5rem]] = 24px. If somebody chooses bigger text in the browser, everything in rem grows too. **Good for text and spacing.**
+- [[em]]: times the text size of this element. Good for space around the text of a button.
+- [[%]]: a part of the parent element.
+- [[vw]] and [[vh]]: 1 percent of the window width or height.
+- [[ch]]: the width of a zero. Good for the length of lines.
+
+On phones the address bar comes and goes, so [[100vh]] is often too high. Use [[100dvh]]: it always fits what is visible now.
+
+**Maths in CSS**:
+
+~~~
+width: calc(100% - 200px);
+width: min(100%, 700px);
+font-size: clamp(1.5rem, 5vw, 3rem);
+~~~
+
+[[min(100%, 700px)]] takes the smaller one: at most 700px, but never wider than the screen. [[clamp]] has a smallest value, a wish and a biggest value. One line replaces many rules for phones.
+--- quiz
+The page text size is 16px. How big is 2rem? ¦ 32px ¦ 2px ¦ 16px ¦ rem means: times the text size of the page.
+--- start
+<style>
+  .card { width: 900px; font-size: 14px; background: #eef3fe; padding: 1rem; }
+</style>
+
+<div class="card">On a phone I am too wide and too small to read.</div>
+--- task
+Make the card fit everywhere: <code>width: min(100%, 700px);</code> and <code>font-size: 1.1rem;</code>. Also add <code>box-sizing: border-box;</code>.
+--- swap
+width: 900px; font-size: 14px;
+==>
+width: min(100%, 700px); font-size: 1.1rem; box-sizing: border-box;
+--- expect code
+/\.card\s*\{(?=[^}]*width:\s*min\(\s*(?:100%,\s*700px|700px,\s*100%)\s*\))(?=[^}]*font-size:\s*1\.1rem)(?=[^}]*box-sizing:\s*border-box)/i
+=== display | Block, inline and hidden | Understand why some boxes ignore width and others start a new line. | b | after=units
+Every element is a box, and there are two basic kinds:
+
+- **block**: takes the whole width and starts on a new line. [[<p>]], [[<div>]], [[<h1>]].
+- **inline**: only as wide as its text and stays in the line. [[<a>]], [[<span>]], [[<strong>]].
+
+An inline box **ignores** width and height. That is why a link with [[width: 200px]] does not change. The answer is the mix:
+
+~~~
+a.button {
+  display: inline-block;
+  padding: 12px 20px;
+}
+~~~
+
+[[inline-block]] stays in the line, but listens to width, height and padding.
+
+To hide something there are three ways, and they are not the same:
+
+- [[display: none]]: gone. The others move up. Screen readers do not read it.
+- [[visibility: hidden]]: invisible, but its place stays empty.
+- [[opacity: 0]]: invisible, but it can still be clicked.
+
+[[display: flex]] and [[display: grid]] are the other two important values. They arrange the **children** of the box. You learn them in the next lessons.
+--- quiz
+You set width: 200px on a link and nothing changes. Why? ¦ A link is inline, and inline boxes ignore width ¦ 200px is too small ¦ Links have no CSS ¦ Give it display: inline-block and the width works.
+--- start
+<style>
+  a { background: #2f5bd8; color: white; padding: 12px 20px; width: 160px; }
+</style>
+
+<a href="#">HTML</a>
+<a href="#">CSS</a>
+--- task
+Turn the links into real buttons: add <code>display: inline-block;</code> and <code>text-align: center;</code>.
+--- swap
+width: 160px;
+==>
+width: 160px; display: inline-block; text-align: center;
+--- expect code
+/a\s*\{(?=[^}]*display:\s*inline-block)(?=[^}]*text-align:\s*center)/i
+=== lists-and-tables | Style lists and tables | Remove bullets, draw clean table lines and colour every second row. | b | after=display
+Lists and tables come with an old look from the browser. A few lines change that.
+
+~~~
+ul.clean {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+~~~
+
+Menus are nearly always lists with this rule. If you only want another colour for the bullets, use [[li::marker { color: #2f5bd8; }]].
+
+A table looks tidy with thin lines and enough space:
+
+~~~
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #ddd; }
+td.number { text-align: right; font-variant-numeric: tabular-nums; }
+tr:nth-child(even) { background: #f6f7fa; }
+~~~
+
+- [[border-collapse: collapse]] makes one line out of two.
+- Numbers belong on the **right**, so that the ones stand below the ones. [[tabular-nums]] gives all digits the same width.
+- [[:nth-child(even)]] picks every second row. The eye keeps its line.
+
+On a phone a wide table should scroll on its own and not push the page: put it into a box with [[overflow-x: auto]].
+--- quiz
+What does border-collapse: collapse do? ¦ Joins double lines between cells into one ¦ Closes the table ¦ Hides the borders ¦ Without it every cell has its own frame with a gap between.
+--- start
+<style>
+  table { width: 100%; }
+  th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ccc; }
+</style>
+
+<table>
+  <tr><th>Fruit</th><th>Price</th></tr>
+  <tr><td>Mango</td><td>80</td></tr>
+  <tr><td>Banana</td><td>40</td></tr>
+  <tr><td>Guava</td><td>60</td></tr>
+</table>
+--- task
+Add <code>border-collapse: collapse;</code> to the table, and a new rule that gives every <strong>even</strong> row the background <code>#eef3fe</code>.
+--- swap
+  table { width: 100%; }
+==>
+  table { width: 100%; border-collapse: collapse; }
+  tr:nth-child(even) { background: #eef3fe; }
+--- expect code
+/^(?=[\s\S]*table\s*\{[^}]*border-collapse:\s*collapse)(?=[\s\S]*tr:nth-child\(\s*(?:even|2n)\s*\)\s*(?:td\s*)?\{[^}]*background(?:-color)?:\s*#eef3fe)/i
+=== position | Position and layers | Pin a badge to a corner and keep a header at the top. | m
+Normally boxes stand one after another. [[position]] takes one out of the line:
+
+- [[relative]]: stays in its place, but can be moved a little. More important: it is the **anchor** for its children.
+- [[absolute]]: leaves the line. [[top]], [[right]], [[bottom]] and [[left]] count from the nearest parent that has a position.
+- [[fixed]]: glued to the window, does not scroll.
+- [[sticky]]: scrolls until it touches the edge you name, and then stays.
+
+~~~
+.card  { position: relative; }
+.badge { position: absolute; top: 8px; right: 8px; }
+header { position: sticky; top: 0; }
+~~~
+
+@@steps
+No position | The badge stands in the text, like every other box.
+absolute alone | It jumps to the corner of the whole page, because no parent has a position.
+parent relative | Now the card is the anchor, and the badge sits in the corner of the card.
+@@end
+
+**Who is on top?** [[z-index]] decides, but only for boxes with a position (and in flex and grid). If a menu hides behind a picture although its number is 9999, a parent has its own **layer group** (stacking context). Then the numbers inside count only inside. [[isolation: isolate]] makes such a group on purpose.
+--- quiz
+An absolute badge sits in the corner of the page and not of the card. What is missing? ¦ position: relative on the card ¦ z-index: 1 ¦ float: right ¦ An absolute box looks for the nearest parent with a position.
+--- start
+<style>
+  .card { width: 220px; padding: 40px 20px 20px; background: #eef3fe; }
+  .badge { background: #2f5bd8; color: white; padding: 4px 10px; }
+</style>
+
+<div class="card">
+  <span class="badge">New</span>
+  <h3>CSS course</h3>
+</div>
+--- task
+Put the badge into the top right corner <strong>of the card</strong>: <code>position: relative;</code> on the card, and <code>position: absolute; top: 8px; right: 8px;</code> on the badge.
+--- swap
+background: #eef3fe;
+==>
+background: #eef3fe; position: relative;
+====
+padding: 4px 10px;
+==>
+padding: 4px 10px; position: absolute; top: 8px; right: 8px;
+--- expect code
+/^(?=[\s\S]*\.card\s*\{[^}]*position:\s*relative)(?=[\s\S]*\.badge\s*\{(?=[^}]*position:\s*absolute)(?=[^}]*top:\s*8px)(?=[^}]*right:\s*8px))/i
+=== cascade | Which rule wins? | Work out specificity, order and inheritance. | m
+Two rules want different colours for the same text. Who wins? CSS asks these questions in this order:
+
+1. Has one of them [[!important]]? It wins. (Use it almost never.)
+2. Which selector is more exact (**specificity**)?
+3. Still equal? The **later** one wins.
+
+Count the selector as three numbers: ids, classes, tags.
+
+~~~
+p                 0,0,1
+.note             0,1,0
+article p.note    0,1,2
+#top              1,0,0
+~~~
+
+Compare from left to right. One id beats a hundred classes.
+
+@@trace
+p { color: black; }
+.note { color: blue; }
+p { color: green; }
+---
+1 | colour=black | The text is a paragraph with the class note. The first rule makes it black.
+2 | colour=blue | A class (0,1,0) is stronger than a tag (0,0,1). Blue wins.
+3 | colour=blue | This rule comes later, but it is weaker. The text stays blue.
+@@end
+
+**Inheritance**: text values such as colour and font go down to the children. Space and borders do not.
+
+If you need stronger and stronger selectors all the time, your CSS is in trouble. Stay with single classes. [[:where(.menu a)]] counts as zero and is easy to overwrite.
+--- quiz
+Which rule wins for &lt;p class="note"&gt;? ¦ .note { color: blue } ¦ p { color: green } written later ¦ Both mixed ¦ A class is more exact than a tag. The order counts only if both are equal.
+--- start
+<style>
+  #price { color: gray; }
+  .sale { color: tomato; }
+</style>
+
+<p id="price" class="sale">499 rupees</p>
+--- task
+The sale price should be tomato red, but the id wins. Change the first selector from <code>#price</code> to the class <code>.price</code>, and give the paragraph both classes: <code>class="price sale"</code> (no id).
+--- solve
+<style>
+  .price { color: gray; }
+  .sale { color: tomato; }
+</style>
+
+<p class="price sale">499 rupees</p>
+--- expect code
+/^(?![\s\S]*#price)(?=[\s\S]*\.price\s*\{[\s\S]*\.sale\s*\{)(?=[\s\S]*class="(?:price sale|sale price)")/
+=== pseudo-classes | States and extra elements | Style focus, first and last items, and add content with before and after. | m
+A **pseudo-class** picks an element by its state or its place. It has one colon:
+
+~~~
+a:hover          the mouse is on it
+input:focus      it is being typed in
+li:first-child   the first in its list
+li:nth-child(3n) every third
+input:invalid    the value breaks a rule
+p:not(.intro)    all but this one
+~~~
+
+[[:has()]] looks at the children. This was impossible for 20 years:
+
+~~~
+.field:has(input:invalid) { border-color: red; }
+~~~
+
+A **pseudo-element** is an extra box that is not in your HTML. It has two colons:
+
+~~~
+.required::after { content: " *"; color: red; }
+::selection { background: gold; }
+p::first-line { font-weight: 600; }
+~~~
+
+[[::before]] and [[::after]] need [[content]], even an empty one ([[content: ""]]), or they do not appear. Use them for decoration only. Screen readers do not treat this text in the same way.
+
+**Never remove the focus ring** with [[outline: none]] without a replacement. People who use the keyboard would be lost. [[:focus-visible]] shows it for the keyboard and not for the mouse.
+--- quiz
+Your ::before does not appear. What is probably missing? ¦ content ¦ color ¦ A second colon in the HTML ¦ Without content the extra box is not made.
+--- start
+<style>
+  label { display: block; margin: 8px 0; }
+  a { color: #2f5bd8; }
+</style>
+
+<label class="required">Name <input></label>
+<label>City <input></label>
+<a href="#">Help</a>
+--- task
+Add a red star after the label with <code>.required::after</code> (<code>content: " *"; color: red;</code>), and give links a clear ring for the keyboard: <code>a:focus-visible { outline: 3px solid #2f5bd8; }</code>
+--- swap
+  a { color: #2f5bd8; }
+==>
+  a { color: #2f5bd8; }
+  a:focus-visible { outline: 3px solid #2f5bd8; }
+  .required::after { content: " *"; color: red; }
+--- expect code
+/^(?=[\s\S]*\.required::?after\s*\{(?=[^}]*content:\s*["']\s*\*["'])(?=[^}]*color:\s*red))(?=[\s\S]*a:focus-visible\s*\{[^}]*outline:\s*3px solid #2f5bd8)/i
+=== nav-bar | Build a navigation bar | Turn a list of links into a menu for desktop and phone. | m
+A menu is a list of links, so write it as one. Then CSS turns it into a bar:
+
+~~~
+<nav>
+  <a class="logo" href="/">Shop</a>
+  <ul>
+    <li><a href="/new" aria-current="page">New</a></li>
+    <li><a href="/help">Help</a></li>
+  </ul>
+</nav>
+~~~
+
+~~~
+nav { display: flex; align-items: center; gap: 24px; }
+nav ul { display: flex; gap: 16px; margin: 0 0 0 auto; padding: 0; list-style: none; }
+nav a { padding: 12px; }
+nav a[aria-current="page"] { border-bottom: 2px solid; }
+~~~
+
+- [[margin-left: auto]] pushes the menu to the right side. It eats all the free space.
+- The **padding is on the link**, not on the list item. So the whole area can be tapped. A finger needs about 44 by 44 points.
+- [[aria-current="page"]] tells everyone where they are, also people who cannot see the line.
+- [[a[aria-current="page"]]] is an **attribute selector**. It also works for [[input[type="email"]]] or [[a[href^="https"]]] (starts with).
+
+On a phone let the links wrap with [[flex-wrap: wrap]], or hide them behind a button.
+--- quiz
+What does margin-left: auto do in a flex row? ¦ Pushes the element to the right end ¦ Centres the text ¦ Hides it ¦ It takes all the free space on its left side.
+--- start
+<style>
+  nav { background: #0f172e; padding: 8px 16px; }
+  nav a { color: white; text-decoration: none; }
+  nav ul { list-style: none; padding: 0; }
+</style>
+
+<nav>
+  <a href="#">Shop</a>
+  <ul>
+    <li><a href="#">New</a></li>
+    <li><a href="#">Help</a></li>
+  </ul>
+</nav>
+--- task
+Make a bar: <code>nav</code> gets <code>display: flex; align-items: center;</code>. The <code>ul</code> gets <code>display: flex; gap: 16px; margin: 0 0 0 auto;</code>.
+--- swap
+padding: 8px 16px; }
+==>
+padding: 8px 16px; display: flex; align-items: center; }
+====
+list-style: none; padding: 0; }
+==>
+list-style: none; padding: 0; display: flex; gap: 16px; margin: 0 0 0 auto; }
+--- expect code
+/^(?=[\s\S]*nav\s*\{(?=[^}]*display:\s*flex)(?=[^}]*align-items:\s*center))(?=[\s\S]*nav ul\s*\{(?=[^}]*display:\s*flex)(?=[^}]*gap:\s*16px)(?=[^}]*margin(?:-left)?:\s*(?:0 0 0 )?auto))/i
+=== style-forms | Forms and buttons that feel good | Style inputs, buttons, focus and errors. | m
+Browsers draw form fields in their own way. Two lines give you a clean start:
+
+~~~
+input, button, select, textarea { font: inherit; }
+input { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #b8c0d2; border-radius: 8px; }
+~~~
+
+[[font: inherit]] is important: form fields do **not** take over the font of the page by themselves.
+
+Text in an input should be at least 16px. With less, an iPhone zooms into the page when you tap the field.
+
+A button has more than one state. People must see each of them:
+
+~~~
+button           { background: #2f5bd8; color: white; }
+button:hover     { background: #2347b0; }
+button:active    { transform: scale(.98); }
+button:disabled  { opacity: .5; cursor: not-allowed; }
+~~~
+
+Show an error only after the person has typed: [[input:user-invalid { border-color: #c0392b; }]]. The older [[:invalid]] is red from the first second, before anybody did anything.
+
+[[accent-color: #2f5bd8]] colours check boxes and sliders in one line.
+
+A placeholder is not a label. It disappears when you type, and then nobody knows what the field was for.
+--- quiz
+Why use :user-invalid and not :invalid? ¦ It turns red only after the person has used the field ¦ It is shorter ¦ It checks the server ¦ An empty form that is red from the start is unfriendly.
+--- start
+<style>
+  input { width: 100%; padding: 12px; }
+  button { padding: 12px 20px; background: #2f5bd8; color: white; border: 0; }
+</style>
+
+<label>Email <input type="email" required></label>
+<button>Join</button>
+--- task
+Three repairs: <code>input, button</code> should take the page font (<code>font: inherit;</code>), the input must not stick out (<code>box-sizing: border-box;</code>), and the button needs a darker <code>#2347b0</code> on <code>:hover</code>.
+--- swap
+  input { width: 100%; padding: 12px; }
+==>
+  input, button { font: inherit; }
+  input { width: 100%; padding: 12px; box-sizing: border-box; }
+  button:hover { background: #2347b0; }
+--- expect code
+/^(?=[\s\S]*(?:input,\s*button|button,\s*input)\s*\{[^}]*font:\s*inherit)(?=[\s\S]*input\s*\{[^}]*box-sizing:\s*border-box)(?=[\s\S]*button:hover\s*\{[^}]*background(?:-color)?:\s*#2347b0)/i
+=== images-and-overflow | Pictures and too much text | Crop pictures, keep a shape and cut long text with dots. | m
+Real content is never as tidy as in the design. One photo is tall, the next one is wide, and a name is 60 letters long.
+
+**Pictures in a fixed frame**:
+
+~~~
+img { max-width: 100%; height: auto; }
+
+.thumb {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: center top;
+}
+~~~
+
+- [[max-width: 100%]]: never wider than its box.
+- [[aspect-ratio]]: the frame keeps its shape at every width.
+- [[object-fit: cover]] fills the frame and cuts the rest. [[contain]] shows everything and leaves empty space.
+
+**Too much content**: [[overflow: hidden]] cuts it, [[overflow: auto]] shows a scroll bar if needed.
+
+**One line with dots at the end** needs three things together:
+
+~~~
+.name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+~~~
+
+Inside a flex row it still does not work? Add [[min-width: 0]] to the item. Flex items refuse to become smaller than their content.
+
+For a very long word or address: [[overflow-wrap: anywhere]].
+--- quiz
+Which value fills the frame and cuts what is too much? ¦ object-fit: cover ¦ object-fit: contain ¦ overflow: visible ¦ contain shows the whole picture and leaves gaps.
+--- start
+<style>
+  .card { width: 200px; border: 1px solid #ccc; }
+  img { width: 200px; height: 120px; }
+</style>
+
+<div class="card">
+  <img src="https://placehold.co/300x600" alt="A tall sample picture">
+  <p class="name">Hand-made wooden kitchen spoon set</p>
+</div>
+--- task
+The picture is squeezed: add <code>object-fit: cover;</code>. Cut the long name with dots: a rule <code>.name</code> with <code>white-space: nowrap; overflow: hidden; text-overflow: ellipsis;</code>.
+--- swap
+  img { width: 200px; height: 120px; }
+==>
+  img { width: 200px; height: 120px; object-fit: cover; }
+  .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+--- expect code
+/^(?=[\s\S]*img\s*\{[^}]*object-fit:\s*cover)(?=[\s\S]*\.name\s*\{(?=[^}]*white-space:\s*nowrap)(?=[^}]*overflow:\s*hidden)(?=[^}]*text-overflow:\s*ellipsis))/i
+=== transforms | Turn, grow and flip | Use 2D and 3D transforms that stay smooth. | a
+[[transform]] changes how a box is **drawn**. The place it takes in the page stays the same, so nothing else moves. That is why it is so smooth.
+
+~~~
+transform: translateY(-4px);      /* move up */
+transform: scale(1.05);           /* 5 percent bigger */
+transform: rotate(10deg);         /* turn */
+transform: translate(-50%, -50%); /* half of its own size */
+~~~
+
+Several at once: the **right one is done first**. [[rotate(45deg) translateX(100px)]] moves along the turned axis. The other way round gives another picture.
+
+**3D**: the parent says how near the viewer is, the child turns:
+
+~~~
+.scene { perspective: 800px; }
+.card  { transition: transform .5s; transform-style: preserve-3d; }
+.scene:hover .card { transform: rotateY(180deg); }
+.back  { transform: rotateY(180deg); }
+.front, .back { backface-visibility: hidden; }
+~~~
+
+Which values are cheap to animate? [[transform]] and [[opacity]]. The graphics chip does them alone. When you animate [[width]], [[top]] or [[margin]], the browser must arrange the page again up to 60 times a second.
+
+Some people get dizzy from big movements. Respect their setting:
+
+~~~
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+~~~
+--- quiz
+Which two properties are the cheapest to animate? ¦ transform and opacity ¦ width and height ¦ top and margin ¦ The page does not need a new layout for them.
+--- start
+<style>
+  .card { width: 160px; padding: 30px; background: #2f5bd8; color: white; transition: margin-top .3s; margin-top: 20px; }
+  .card:hover { margin-top: 10px; }
+</style>
+
+<div class="card">Hover me</div>
+<p>I should not move.</p>
+--- task
+The text below jumps, because the margin is animated. Use <code>transition: transform .3s;</code> and on hover <code>transform: translateY(-10px) rotate(2deg);</code> instead of the margin.
+--- swap
+transition: margin-top .3s;
+==>
+transition: transform .3s;
+====
+.card:hover { margin-top: 10px; }
+==>
+.card:hover { transform: translateY(-10px) rotate(2deg); }
+--- expect code
+/^(?=[\s\S]*transition:\s*transform\s+0?\.3s)(?=[\s\S]*\.card:hover\s*\{\s*transform:\s*translateY\(-10px\)\s*rotate\(2deg\);?\s*\})/i
+=== grid-areas | Page layouts with named areas | Draw your layout with words and let cards arrange themselves. | a
+With [[grid-template-areas]] you draw the page with words:
+
+~~~
+.page {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  grid-template-areas:
+    "head head"
+    "side main"
+    "foot foot";
+}
+header { grid-area: head; }
+aside  { grid-area: side; }
+main   { grid-area: main; }
+footer { grid-area: foot; }
+~~~
+
+You see the layout in the code. For phones you draw another one, and the HTML does not change:
+
+~~~
+@media (max-width: 700px) {
+  .page { grid-template-columns: 1fr; grid-template-areas: "head" "main" "side" "foot"; }
+}
+~~~
+
+**Cards that arrange themselves**, without any media query:
+
+~~~
+.cards {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+}
+~~~
+
+Read it like this: as many columns as fit, each at least 240px wide, and they share the rest. This one line is used on half of all modern sites.
+
+[[subgrid]] lets the parts inside the cards line up with each other: all titles at the same height, all prices too.
+--- quiz
+What does repeat(auto-fit, minmax(240px, 1fr)) make? ¦ As many columns of at least 240px as fit ¦ Always 240 columns ¦ One column ¦ On a wide screen there are many, on a phone there is one.
+--- start
+<style>
+  .cards div { background: #eef3fe; padding: 24px; }
+</style>
+
+<div class="cards">
+  <div>HTML</div><div>CSS</div><div>JavaScript</div><div>Python</div>
+</div>
+--- task
+Write a rule for <code>.cards</code>: <code>display: grid; gap: 16px;</code> and <code>grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));</code>. Make the preview narrower and wider to see it work.
+--- swap
+  .cards div {
+==>
+  .cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+  .cards div {
+--- expect code
+/\.cards\s*\{(?=[^}]*display:\s*grid)(?=[^}]*gap:\s*16px)(?=[^}]*grid-template-columns:\s*repeat\(\s*auto-fi[tl]l?\s*,\s*minmax\(\s*140px\s*,\s*1fr\s*\)\s*\))/i
+=== dark-mode | Light and dark mode | Switch all colours with variables and follow the system setting. | a
+If your colours are variables, dark mode is a second list of values:
+
+~~~
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --text: #16203a;
+  --line: #e3e7ef;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0f172e;
+    --text: #e6ebf7;
+    --line: #2a3654;
+  }
+}
+body { background: var(--page); color: var(--text); }
+~~~
+
+[[color-scheme]] tells the browser to draw scroll bars and form fields in the right mode too.
+
+There is a short form for single values: [[color: light-dark(#16203a, #e6ebf7);]]
+
+Good dark mode is not simply upside down:
+
+- Do not use pure black and pure white. The contrast is too hard, and text seems to shine.
+- Shadows are not visible on dark. Show that something is on top with a **lighter** surface.
+- Strong colours look louder on dark. Make them a little paler.
+- Check the contrast of both modes. Normal text needs at least 4.5 to 1.
+
+If you also offer a button, save the choice and set [[data-theme="dark"]] on the html tag.
+--- quiz
+How does the page know that the person likes dark? ¦ The media query prefers-color-scheme ¦ The time of day ¦ The browser name ¦ It reads the setting of the phone or computer.
+--- start
+<style>
+  :root { --page: #ffffff; --text: #16203a; }
+  body { background: var(--page); color: var(--text); padding: 20px; }
+</style>
+
+<h2>Good evening</h2>
+<p>This page follows your system.</p>
+--- task
+Add <code>@media (prefers-color-scheme: dark)</code> with new values in <code>:root</code>: <code>--page: #0f172e;</code> and <code>--text: #e6ebf7;</code>.
+--- swap
+  body { background
+==>
+  @media (prefers-color-scheme: dark) {
+    :root { --page: #0f172e; --text: #e6ebf7; }
+  }
+  body { background
+--- expect code
+/@media\s*\(\s*prefers-color-scheme:\s*dark\s*\)\s*\{\s*:root\s*\{(?=[^}]*--page:\s*#0f172e)(?=[^}]*--text:\s*#e6ebf7)/i
+=== organise-css | CSS for big projects | Keep order with layers, nesting, scope and good names. | a
+Small CSS is easy. After two years and five people, nobody dares to delete a line. What keeps it healthy:
+
+**Good names**. Say what it is, not how it looks. [[.price-note]] stays true when the colour changes, [[.red-text]] does not. Many teams use **BEM**: [[.card]], [[.card__title]] (a part), [[.card--big]] (a version).
+
+**Layers** decide who wins, no matter how exact the selectors are:
+
+~~~
+@layer reset, base, parts, extra;
+
+@layer base  { #page a { color: blue; } }
+@layer parts { .button { color: white; } }
+~~~
+
+[[.button]] wins, because its layer comes later. The id does not help. Rules outside of all layers beat all layers.
+
+**Nesting** is now part of CSS:
+
+~~~
+.card {
+  padding: 16px;
+  &:hover { background: #f6f7fa; }
+  .title { font-weight: 600; }
+}
+~~~
+
+Do not go deeper than two or three levels.
+
+**Clean up** with the Coverage tool in Chrome (F12, then More tools): it shows which rules are never used on this page.
+
+Frameworks solve the same problem in their own way: Tailwind with tiny classes, CSS Modules with names that are made unique.
+--- quiz
+@layer base, parts; Which layer wins? ¦ parts, because it is named later ¦ base, because it is first ¦ The one with an id ¦ With layers the order of the layers counts before the selector.
+--- start
+<style>
+  @layer base, parts;
+
+  @layer base { #page a { color: tomato; } }
+  .button { background: #2f5bd8; padding: 10px 16px; }
+</style>
+
+<div id="page"><a class="button" href="#">Start</a></div>
+--- task
+The button text is red because of the strong id selector. Add a layer <code>@layer parts</code> with <code>.button { color: white; }</code>, and see how the class wins.
+--- swap
+  .button { background
+==>
+  @layer parts { .button { color: white; } }
+  .button { background
+--- expect code
+/@layer parts\s*\{\s*\.button\s*\{[^}]*color:\s*(?:white|#fff(?:fff)?)/i
+=== scroll-effects | Scroll effects without JavaScript | Snap a gallery into place and show a reading bar. | a
+**Snap**: a row of cards that you swipe, and it always stops on a card:
+
+~~~
+.row {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+.row > * {
+  flex: 0 0 80%;
+  scroll-snap-align: center;
+}
+~~~
+
+**Smooth jumps** to a part of the page, with space for the sticky header:
+
+~~~
+html { scroll-behavior: smooth; }
+h2   { scroll-margin-top: 80px; }
+~~~
+
+**Animation that follows the scroll**: normally time drives an animation. Here it is the scroll position:
+
+~~~
+.bar {
+  position: fixed; inset: 0 0 auto 0; height: 4px;
+  background: #2f5bd8;
+  transform-origin: left;
+  animation: grow linear;
+  animation-timeline: scroll();
+}
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+~~~
+
+This is newer. Not every browser knows it, so treat it as an extra: put it in [[@supports (animation-timeline: scroll())]], and the page must work without it.
+
+One warning: do not take over the normal scrolling of a whole page. People find it annoying.
+--- quiz
+What does @supports do? ¦ Uses the rules only if the browser knows the feature ¦ Loads a newer browser ¦ Sends a message ¦ So older browsers simply skip the extra.
+--- start
+<style>
+  .row { display: flex; gap: 16px; overflow-x: auto; }
+  .row div { flex: 0 0 70%; height: 120px; background: #c9d7fa; display: grid; place-items: center; }
+</style>
+
+<div class="row"><div>1</div><div>2</div><div>3</div><div>4</div></div>
+--- task
+Let the cards click into place: <code>scroll-snap-type: x mandatory;</code> on <code>.row</code>, and <code>scroll-snap-align: center;</code> on <code>.row div</code>. Then swipe.
+--- swap
+overflow-x: auto; }
+==>
+overflow-x: auto; scroll-snap-type: x mandatory; }
+====
+place-items: center; }
+==>
+place-items: center; scroll-snap-align: center; }
+--- expect code
+/^(?=[\s\S]*\.row\s*\{[^}]*scroll-snap-type:\s*x mandatory)(?=[\s\S]*\.row div\s*\{[^}]*scroll-snap-align:\s*center)/i
+=== project-landing | Project: a landing page | Build a complete start page that works on every screen. | a
+Now you use everything together. This is how professionals build a page, step by step:
+
+@@steps
+HTML first | Write the content with clean tags. The page must make sense without any CSS.
+Base | Set variables for colours and space, the font, and box-sizing for all.
+Phone layout | Style the small screen first. One column is nearly ready by itself.
+Wider screens | Add columns where there is room, with grid and auto-fit.
+States | Style hover, focus and errors. Check it with the keyboard only.
+Details | Add small movements at the end, and respect reduced motion.
+@@end
+
+A good base for every project:
+
+~~~
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; line-height: 1.6; }
+img { max-width: 100%; height: auto; display: block; }
+.wrap { width: min(100% - 32px, 1100px); margin-inline: auto; }
+~~~
+
+[[.wrap]] keeps the content in the middle, at most 1100px wide, with at least 16px of space on both sides.
+
+What makes it look professional? Few colours. The same distances everywhere, for example 8, 16, 24, 48. One big element and a lot of free space. And real words, not "Lorem ipsum".
+--- quiz
+Why style the phone first? ¦ The simple layout is the base, and wide screens only add columns ¦ Phones have no CSS ¦ It looks better on Google ¦ You write fewer rules, because nothing must be undone.
+--- start
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; line-height: 1.6; }
+  .hero { background: #0f172e; color: white; padding: 48px 0; }
+</style>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>Learn to code</h1>
+    <p>Short lessons with a live editor.</p>
+    <a class="button" href="#">Start now</a>
+  </div>
+</section>
+--- task
+Add three things: <code>.wrap { width: min(100% - 32px, 900px); margin-inline: auto; }</code>, a heading with <code>font-size: clamp(2rem, 6vw, 4rem);</code>, and a <code>.button</code> with <code>display: inline-block; padding: 12px 24px; background: #2f5bd8; color: white; border-radius: 10px;</code>.
+--- swap
+padding: 48px 0; }
+==>
+padding: 48px 0; }
+  .wrap { width: min(100% - 32px, 900px); margin-inline: auto; }
+  h1 { font-size: clamp(2rem, 6vw, 4rem); line-height: 1.1; }
+  .button { display: inline-block; padding: 12px 24px; background: #2f5bd8; color: white; border-radius: 10px; }
+--- expect code
+/^(?=[\s\S]*\.wrap\s*\{(?=[^}]*width:\s*min\(\s*100% - 32px,\s*900px\s*\))(?=[^}]*margin(?:-inline)?:\s*(?:0 )?auto))(?=[\s\S]*h1\s*\{[^}]*font-size:\s*clamp\(\s*2rem,\s*6vw,\s*4rem\s*\))(?=[\s\S]*\.button\s*\{(?=[^}]*display:\s*inline-block)(?=[^}]*background(?:-color)?:\s*#2f5bd8)(?=[^}]*border-radius:\s*10px))/i

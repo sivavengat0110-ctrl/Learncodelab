@@ -1,0 +1,252 @@
+== python-developer | Python Developer | Programming languages
+sum: Writes the services, scripts and data tools that companies run on Python.
+does: A Python developer turns business needs into working Python code. That can be a web API, a script that saves someone two hours a day, or the part of a product that talks to an AI model.
+day: Build and change features in an existing code base; Write tests and fix what they catch; Review a teammate's code; Look into errors from the live system; Talk with product people about what is really needed
+builds: Web back ends and APIs; Automation scripts; Data pipelines; Tools around AI models
+where: Banks, online shops, research groups, start-ups and almost every company that works with data or AI.
+lang: python! Your main tool, so learn it well beyond the basics | sql! Nearly every service reads and writes a database | bash+ You will run and automate things on Linux servers | javascript~ Helps you understand the front end you serve | rust? Speeds up the few parts where Python is too slow
+fw: fastapi! django! flask~ pydantic! sqlalchemy+ celery~ pandas~ drf~
+db: postgresql! sqlite+ redis+ mongodb~ mysql~
+tool: git! vscode! pycharm~ pip! pytest! postman+ aitools+ jira~
+cloud: linux! docker! aws+ ghactions+ render~ kubernetes? sentry+
+con: Object-oriented Python; Iterators, generators and decorators; Type hints; Virtual environments; REST APIs; Authentication; Async code; Testing; Clean code; Data structures
+b: Variables, conditions, loops; Functions and modules; Lists, dictionaries, files; Errors and exceptions; Git basics @python git
+i: Classes and type hints; SQL and transactions; A web framework; Tests with pytest; Calling other APIs @oop sql fastapi testing
+a: Async code; Background jobs; Caching; Profiling slow code; Docker @redis docker auth system-design
+p: Running services in production; Logs and monitoring; Design of larger systems; Mentoring and reviews @cicd sre design-patterns
+cert: optional: py-inst aws-dva
+pb: Expense tracker in the terminal; File organiser that sorts your downloads
+pi: Blog API with login and tests; Web scraper that sends a daily summary
+pa: Job queue that turns uploaded videos into thumbnails
+px: Billing service with payments, audit log and monitoring
+hire: T Idiomatic Python, one framework and SQL without looking things up all day; P Break a vague request into small testable steps; D Read a traceback, use a debugger and find the real cause; C Explain a trade-off to someone who does not code; A Know when a simple script is enough and when a service is needed; F Measure first, then fix the slow query or loop; O You have deployed something and kept it running
+
+== java-developer | Java Developer | Programming languages
+sum: Builds the dependable services behind banks, insurers, airlines and large shops.
+does: A Java developer builds and maintains server software that has to work for years. Most jobs mean Spring Boot services that talk to databases, queues and other services.
+day: Add features to Spring services; Write unit and integration tests; Fix problems found in production; Review pull requests; Upgrade libraries and Java versions safely
+builds: Payment and booking systems; Microservices; Batch jobs that process files at night; Internal company tools
+where: Banks, telecoms, governments, airlines and most very large companies.
+lang: java! The language of the job, including streams, records and concurrency | sql! You will read query plans, not only write SELECT | kotlin~ Used next to Java in more and more teams | javascript~ Many teams expect some front-end help | bash~ For servers and build scripts
+fw: springboot! springsecurity+ hibernate! springcloud~ quarkus? grpc~ kafka+ camel?
+db: postgresql! oracle+ mysql+ redis+ mongodb~ elasticsearch~
+tool: git! intellij! maven! junit! postman+ sonarqube+ jira+
+cloud: docker! linux+ kubernetes+ aws+ jenkins+ prometheus~
+con: Object-oriented programming; Collections and streams; Threads and the memory model; Garbage collection basics; Dependency injection; REST and messaging; Transactions; Design patterns; SOLID
+b: Syntax, types and methods; Classes and interfaces; Collections; Exceptions; Git and Maven @java oop git
+i: Spring Boot; JPA and SQL; REST APIs; Testing with JUnit and Mockito @springboot sql rest-api testing
+a: Security with OAuth 2.0; Kafka; Caching; Concurrency; Docker @auth data-engineering redis docker
+p: Microservice design; Tuning the JVM; Observability; Leading upgrades @system-design kubernetes sre design-patterns
+cert: useful: ocp-java | optional: spring-c aws-dva
+pb: Library management in the console; Bank account simulator with tests
+pi: Online shop API with Spring Boot and PostgreSQL; Appointment booking service
+pa: Order system of three services connected by Kafka
+px: Payment service with retries, audit trail, monitoring and zero-downtime releases
+hire: T Core Java and Spring, including what the annotations really do; P Model a business rule clearly in classes; D Read thread dumps and long stack traces calmly; C Write clear pull request descriptions; A Understand transactions across services; F Find slow queries and memory leaks; O Know how your service behaves when a neighbour is down
+
+== javascript-developer | JavaScript Developer | Programming languages
+sum: Makes websites come alive, in the browser and often on the server too.
+does: A JavaScript developer builds everything that moves and reacts on a page, and often the Node.js server behind it.
+day: Build interactive parts of a page; Connect screens to APIs; Fix bugs in different browsers; Improve loading speed; Review code
+builds: Web apps; Dashboards; Browser extensions; Small back ends with Node.js
+where: Agencies, start-ups, media companies and any business with a serious website.
+lang: javascript! Know the language itself before any framework | html! Everything you build ends up as HTML | css! You will style what you build | typescript! Most new projects use it | sql~ Useful as soon as you touch a back end
+fw: react! nodejs+ express+ nextjs+ vue~ tailwind+ reactquery~ threejs?
+db: postgresql+ mongodb+ firestore~ redis?
+tool: git! vscode! npm! devtools! jest! playwright+ vite+ aitools+
+cloud: vercel! docker~ aws~ ghactions+ sentry~
+con: Closures, scope and this; Promises and async code; The event loop; The DOM and events; Modules; HTTP and fetch; Browser storage; Web security basics; Performance
+b: Variables, functions, arrays; Changing the page; Events; Forms; Git @html css javascript git
+i: Async code and APIs; TypeScript; React basics; Tests @typescript react rest-api testing
+a: State management; Node.js and Express; Login; Performance @nodejs express auth nextjs
+p: Architecture of large front ends; Build tools; Monitoring errors; Code reviews @system-design cicd playwright
+cert: optional: github-c aws-ccp
+pb: To-do list that remembers its items; Quiz with a score
+pi: Weather app with a public API; Kanban board with drag and drop
+pa: Chat app with live updates and login
+px: Online shop front end with payments, tests and error tracking
+hire: T Explain closures, promises and the event loop with your own examples; P Turn a design into small components; D Use the browser tools to find a bug fast; C Say early when a design will be hard to build; A Keep state in one clear place; F Know what makes a page slow; O Ship small changes often without breaking the site
+
+== typescript-developer | TypeScript Developer | Programming languages
+sum: Writes JavaScript that checks itself, for front ends and back ends that must stay reliable.
+does: A TypeScript developer builds the same products as a JavaScript developer, but describes data with types so that mistakes are caught before release.
+day: Build typed components and APIs; Design shared types; Move old JavaScript to TypeScript; Review code; Keep build times low
+builds: Large web apps; Typed APIs; Shared libraries; Command-line tools
+where: Product companies, fintech, developer tools and teams with large code bases.
+lang: typescript! Including generics, unions and narrowing | javascript! TypeScript is JavaScript underneath | html! For the front-end half | css+ To finish your own screens | sql+ Typed APIs still need a database
+fw: react! nextjs! nestjs+ nodejs! prisma+ reactquery+ tailwind+ drizzle~ graphql~
+db: postgresql! redis~ mongodb~
+tool: git! vscode! npm! jest! playwright+ vite+ storybook~ aitools+
+cloud: vercel+ docker+ aws+ ghactions+ sentry+
+con: Structural typing; Generics; Narrowing and unions; Checking data at runtime; Async code; API design; Monorepos; Testing; SOLID
+b: JavaScript fundamentals; Basic types; Interfaces; Git @javascript typescript git
+i: React with types; Generics; Calling and checking APIs; Tests @react nextjs rest-api testing
+a: Typed back ends; Database access; Login; Shared packages @nodejs express postgres auth
+p: Architecture for many teams; Build performance; Library design; Release process @system-design cicd design-patterns
+cert: optional: github-c aws-dva
+pb: Typed calculator with tests; Notes app with strict settings
+pi: Movie search with typed API answers; Form builder with checks
+pa: Full stack app that shares types between server and screen
+px: Component library with documentation, versions and automatic releases
+hire: T Model a problem in types without using any; P Make wrong states impossible to write; D Read long type errors from the bottom up; C Agree on shared types with other teams; A Draw clear lines between packages; F Keep the bundle and the build small; O Check outside data at runtime, because types vanish there
+
+== c-developer | C Developer | Programming languages
+sum: Works close to the machine, where memory and time are counted exactly.
+does: A C developer writes software for systems with tight limits: operating systems, drivers, network gear and small devices.
+day: Read and change existing C code; Test on real hardware or in an emulator; Hunt memory and timing mistakes; Read data sheets; Review code carefully
+builds: Drivers; Operating system parts; Libraries that other languages use; Firmware
+where: Chip makers, car suppliers, telecoms, medical devices and open-source systems projects.
+lang: c! Pointers, memory and undefined behaviour in depth | assembly~ To read what the compiler made | cpp+ Often lives in the same project | python+ For test scripts and tools | bash+ Builds and automation on Linux
+fw: freertos~ gtest~ buses~
+db: sqlite~
+tool: git! vscode+ cmake! gdb! valgrind! misra~ wireshark~
+cloud: linux! docker~ ghactions~
+con: Pointers and memory layout; Stack and heap; Undefined behaviour; Bit operations; Compiling and linking; Processes and threads; Sockets; Interrupts; Data structures by hand
+b: Types, loops, functions; Arrays and strings; Pointers; Simple files @c bash git
+i: Dynamic memory; Structs and lists; Make and CMake; Debugging with GDB @dsa embedded testing
+a: Threads; Sockets; Reading assembly; Static analysis @networking cpp
+p: Drivers or kernel code; Real-time limits; Safety standards; Long-term maintenance @embedded system-design
+cert: optional: cpp-inst linuxplus
+pb: Student records stored in a file; Text statistics tool like wc
+pi: Your own dynamic array and hash table; Small shell that runs commands
+pa: Multi-user chat server with sockets
+px: Device driver or memory allocator with tests and documentation
+hire: T Explain what happens in memory line by line; P Solve problems with very few resources; D Find a crash with GDB and a core dump; C Write comments that explain why; A Design small, clear interfaces between modules; F Count copies, allocations and cache misses; O Care about what happens when input is wrong
+
+== cpp-developer | C++ Developer | Programming languages
+sum: Builds software where speed is a feature: games, trading, browsers and AI engines.
+does: A C++ developer writes programs that must be fast and still stay organised. Modern C++ manages memory safely when it is used well.
+day: Build features in a large code base; Profile and remove slow parts; Fix crashes; Review code; Update build scripts
+builds: Game engines; Trading systems; Browsers and databases; AI inference engines; Simulators
+where: Game studios, finance, robotics, car makers, and the companies behind browsers and databases.
+lang: cpp! Modern C++ with smart pointers and the standard library | c! Many libraries you use are written in C | python+ Scripts, tests and links to AI tools | cuda? For work on graphics cards | rust? Growing in the same areas
+fw: gtest! opencv~ unreal~ cuda~ onnx~ grpc~
+db: sqlite~ redis~
+tool: git! visualstudio+ vscode+ cmake! gdb! valgrind! aitools~
+cloud: linux! docker+ ghactions+ jenkins~
+con: Object lifetime and RAII; Smart pointers; Templates; The standard library; Threads and atomics; Cache-friendly data; Undefined behaviour; Design patterns; Algorithms
+b: Syntax, functions, references; Vectors and strings; Classes; CMake basics @cpp dsa git
+i: Smart pointers; Standard library algorithms; Unit tests; Debugging @oop testing c
+a: Templates; Threads; Profiling; Working with C libraries @design-patterns system-design
+p: Low-latency design; Large code bases; Portable builds; Reviews for safety @networking cicd
+cert: optional: cpp-inst
+pb: Number guessing game; Matrix calculator
+pi: Snake game with a simple graphics library; JSON reader
+pa: Thread pool with a benchmark
+px: Small 2D engine or order-matching engine with tests and profiling results
+hire: T Know who owns every object; P Choose the right container and algorithm; D Use sanitizers and read a stack of template errors; C Explain a risky change before making it; A Keep headers and modules clean; F Prove a speed gain with numbers; O Keep builds repeatable on every machine
+
+== csharp-developer | C# Developer | Programming languages
+sum: Builds company software, web services and games in the Microsoft world and beyond.
+does: A C# developer writes back ends with ASP.NET Core, desktop tools for Windows, or games with Unity. The language is modern and runs on Linux too.
+day: Build features in Visual Studio or Rider; Write tests; Work with SQL Server; Fix production issues; Review code
+builds: Business applications; APIs; Desktop software; Games
+where: Insurance, health care, manufacturing, consultancies and game studios.
+lang: csharp! Including async, LINQ and generics | sql! SQL Server or PostgreSQL in nearly every project | javascript+ Web projects need it | typescript~ For Angular or React front ends | powershell~ For automation on Windows
+fw: aspnet! efcore! blazor~ unity~ xunit! grpc~
+db: sqlserver! postgresql+ redis+ cosmosdb~
+tool: git! visualstudio! rider~ nuget! postman+ sonarqube~ aitools+
+cloud: azure+ docker+ azuredevops+ ghactions+ kubernetes~
+con: Object-oriented programming; LINQ; Async and await; Dependency injection; REST APIs; SOLID; Unit testing; Garbage collection; Authentication
+b: Syntax and types; Classes and interfaces; Collections and LINQ; Git @csharp oop git
+i: ASP.NET Core; Entity Framework; Testing; SQL @dotnet sql testing rest-api
+a: Login and roles; Background services; Caching; Cloud basics @auth redis azure docker
+p: Service design; Performance; Monitoring; Leading features @system-design design-patterns cicd
+cert: useful: ai-200 | optional: az-900 az-104
+pb: Contact book in the console; Unit converter with a window
+pi: Task API with login; Invoice generator that makes PDFs
+pa: Leave request system with roles and email
+px: Multi-tenant business app on Azure with automatic releases
+hire: T C#, LINQ and ASP.NET Core without guessing; P Turn office processes into clean models; D Use breakpoints and logs together; C Talk with users who are not technical; A Layer an application without over-building it; F Spot slow Entity Framework queries; O Deploy safely and roll back
+
+== php-developer | PHP Developer | Programming languages
+sum: Builds and looks after the websites and shops that run much of the web.
+does: A PHP developer builds websites, shops and admin systems, usually with Laravel, Symfony or WordPress.
+day: Add features to a site; Fix bugs reported by clients; Update plugins and libraries; Improve speed and SEO; Talk with clients
+builds: Company websites; Online shops; Booking systems; WordPress plugins
+where: Agencies, publishers, online shops and small businesses everywhere.
+lang: php! Modern PHP 8 with types | sql! MySQL in nearly every project | html! You produce HTML all day | css+ Clients notice the look first | javascript! Every site needs it
+fw: laravel! wordpress+ symfony~ vue~ tailwind+ bootstrap+
+db: mysql! redis+ postgresql~ elasticsearch~
+tool: git! vscode! composer! phpunit+ postman+ devtools+
+cloud: linux+ nginx+ docker+ cloudflare+ aws~ ghactions~
+con: Request and response; Sessions and cookies; MVC; SQL injection and XSS; Caching; Queues; Object-oriented PHP; SEO basics
+b: Syntax and forms; Arrays and functions; HTML and CSS; MySQL basics @php html css mysql
+i: Object-oriented PHP; Laravel; Login; Tests @oop auth testing rest-api
+a: Queues; Caching; Payments; Security @redis cybersec performance-testing
+p: Scaling a shop; Packages; Server care; Client projects @system-design docker networking
+cert: optional: php-z
+pb: Contact form that sends email; Guest book
+pi: Blog with an admin area; Room booking for a small hotel
+pa: Online shop with payments and stock
+px: Multi-vendor marketplace with search, queues and monitoring
+hire: T Modern PHP and one framework in depth; P Find a simple solution that fits the client's budget; D Reproduce a bug from a vague report; C Explain technical limits to clients kindly; A Keep logic out of templates; F Use caching before buying servers; O Update live sites without breaking them
+
+== go-developer | Go Developer | Programming languages
+sum: Builds fast, simple network services and cloud tools.
+does: A Go developer writes services that handle many requests at once with little memory. Docker and Kubernetes are written in Go.
+day: Build and review services; Write table-driven tests; Look at metrics; Improve reliability; Join on-call duty
+builds: APIs; Command-line tools; Proxies and gateways; Cloud infrastructure software
+where: Cloud providers, streaming and delivery companies, fintech and infrastructure start-ups.
+lang: go! Goroutines, channels, interfaces and errors | sql! Services need data | bash+ You live close to servers | python~ For scripts and data work | rust? Used for parts that need even more control
+fw: gin+ grpc! gorm~ prometheus+
+db: postgresql! redis! cassandra~ mongodb~ elasticsearch~
+tool: git! vscode! postman+ aitools+
+cloud: docker! kubernetes! linux! aws+ gcp+ terraform~ otel+ ghactions+
+con: Concurrency; Context and timeouts; Interfaces; Error handling; REST and gRPC; Distributed systems; Idempotency; Networking; Observability
+b: Syntax and types; Slices and maps; Functions and errors; Git @go git bash
+i: HTTP services; Interfaces; Tests; SQL @rest-api sql testing
+a: Goroutines at scale; gRPC; Queues; Profiling @redis docker system-design
+p: Running services in production; Kubernetes; On-call; Service design @kubernetes sre networking
+cert: useful: ckad | optional: cka aws-dva
+pb: Command-line to-do tool; Link checker for a website
+pi: URL shortener with statistics; Weather API with a cache
+pa: Rate limiter or load balancer with metrics
+px: Event service that handles thousands of requests per second, with tracing
+hire: T Idiomatic Go, small and boring in a good way; P Use concurrency only where it helps; D Read a goroutine dump and a profile; C Write short design notes; A Design for timeouts, retries and failure; F Know your latency numbers; O Be comfortable on call
+
+== rust-developer | Rust Developer | Programming languages
+sum: Writes software that is as fast as C++ and refuses to crash from memory mistakes.
+does: A Rust developer builds systems where both speed and safety matter: engines, network tools, blockchains and parts of operating systems.
+day: Design types that make mistakes impossible; Build and review features; Write tests and benchmarks; Work with C libraries; Improve documentation
+builds: Databases and engines; Command-line tools; Network services; WebAssembly modules; Parts of AI tools
+where: Cloud companies, security, blockchain, browsers and developer-tool makers.
+lang: rust! Ownership, lifetimes and traits | c+ You will connect to C code | cpp~ Many Rust jobs replace C++ | python~ Rust often speeds up Python packages | sql~ For services with data
+fw: tokio! serde! axum+ grpc~ solidity?
+db: postgresql+ redis~ sqlite~
+tool: git! vscode! cargo! gdb~ valgrind~
+cloud: linux! docker+ ghactions+ aws~ kubernetes~
+con: Ownership and borrowing; Lifetimes; Traits and generics; Error handling; Async; Unsafe code and its rules; Concurrency; WebAssembly; Memory layout
+b: Variables, functions, structs; Ownership; Enums and match; Cargo @rust git
+i: Traits; Collections; Errors; Tests @dsa testing c
+a: Async with Tokio; Web services; Benchmarks; Macros @rest-api networking docker
+p: Library design; Unsafe code reviews; Performance work; Open source @system-design cicd
+cert: optional: github-c
+pb: Password generator; Command-line grep
+pi: Markdown to HTML converter; Small web API with Axum
+pa: Key-value store that saves to disk
+px: Network proxy or parser library with benchmarks and documentation
+hire: T Work with the borrow checker, not against it; P Model states with enums; D Read compiler messages fully; C Explain to others why Rust is worth it here; A Design clear crate borders; F Benchmark before and after; O Keep unsafe code small and explained
+
+== ruby-developer | Ruby Developer | Programming languages
+sum: Builds complete web products quickly with Ruby on Rails.
+does: A Ruby developer builds and grows web applications, most often with Rails, where one person can deliver a whole feature.
+day: Build features from database to screen; Write tests; Improve slow queries; Upgrade Rails; Review code
+builds: Web products; Internal tools; Shops; APIs
+where: Start-ups, online shops and established products that began with Rails.
+lang: ruby! Blocks, modules and good style | sql! Rails hides it, but you must know it | javascript+ Every Rails app has some | html! Views are HTML | css~ To finish screens yourself
+fw: rails! sidekiq+ react~ tailwind+ graphql~
+db: postgresql! redis! elasticsearch~ mysql~
+tool: git! vscode! bundler! rspec! postman~ aitools+
+cloud: docker+ render+ aws+ ghactions+ sentry+
+con: MVC; Object-oriented Ruby; Metaprogramming with care; REST; Background jobs; Caching; Database indexes; Test-driven development
+b: Ruby syntax; Blocks and collections; Classes; SQL basics @ruby oop sql git
+i: Rails; Migrations; Login; Tests with RSpec @auth testing rest-api
+a: Background jobs; Caching; Performance; APIs @redis performance-testing docker
+p: Upgrading large apps; Splitting a monolith with care; Mentoring @system-design cicd design-patterns
+cert: optional: aws-dva
+pb: Recipe collection; Habit tracker
+pi: Job board with search; Event sign-up with emails
+pa: Subscription product with payments and background jobs
+px: Rails app with many customers in one system, monitoring and safe releases
+hire: T Rails conventions and plain Ruby underneath; P Deliver a small useful version first; D Find N+1 queries quickly; C Work closely with product and design; A Know when to add a service object and when not; F Use indexes, caching and background jobs; O Upgrade regularly, in small steps

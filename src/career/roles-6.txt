@@ -1,0 +1,287 @@
+== ai-red-teamer | AI Security and Red Team Engineer | New and growing
+new: 1
+sum: Attacks AI systems with permission, to make them safer.
+does: This engineer tests assistants and agents for prompt injection, data leaks and harmful behaviour, and builds the guards that stop them.
+day: Design attacks; Run test sets; Check permissions; Write fixes; Report risk
+builds: Attack sets; Guardrails; Safety reports; Checks in pipelines
+where: AI companies, banks, health care and public services.
+lang: python! For tests and tools | javascript+ Many assistants live on web pages | sql~ For logs | bash+ For test runs
+fw: owaspllm! guardrails! evals! llmapi! mcp+ rag+ owasp!
+db: postgresql~ pgvector~
+tool: git! burp+ vscode! langfuse+
+cloud: docker+ iam! aws~ ghactions+
+con: Prompt injection; Data leaks; Tool permissions; Jailbreaks; Model supply chain; Evaluation; Privacy; Rules such as the EU AI Act; Reporting
+b: Python; How LLMs work; Security basics @python ai-basics cybersec
+i: LLM APIs; Agents; Web security @llm-apis ai-agents auth
+a: Attack sets; Guardrails; Evaluation @ai-safety mcp ethical-hacking
+p: Programmes; Rules; Monitoring @mlops cicd system-design
+cert: optional: burpcert istqb-ai sc-500
+pb: List of twenty risky inputs for a chat bot; Simple input filter
+pi: Automatic injection tests; Permission review of an agent
+pa: Attack and defence report for a RAG system
+px: Safety programme with tests on each release and an incident plan
+hire: T Security and language models; P Think of misuse nobody planned; D Show clearly why a guard failed; C Explain risk without fear; A Limit what the model may do; F Keep checks fast; O Watch real use, not only tests
+
+== forward-deployed-engineer | Forward Deployed AI Engineer | New and growing
+new: 1
+sum: Builds AI solutions side by side with the customer.
+does: This engineer sits with a customer, finds the work that AI can really improve and builds it with their data and systems.
+day: Watch how people work; Build quick versions; Connect systems; Measure value; Hand over
+builds: Pilots; Integrations; Assistants for special jobs; Evaluation reports
+where: AI companies, consultancies and large software sellers.
+lang: python! For AI and data | typescript! For the product people see | sql! Customer data | bash+ For deployment
+fw: llmapi! rag! langgraph+ mcp+ nextjs+ fastapi! evals!
+db: postgresql! pgvector+ snowflake~
+tool: git! vscode! postman+ langfuse+ diagrams+
+cloud: docker! aws+ azure+ iam+
+con: Finding the real problem; Data access; Evaluation; Integration; Change management; Security reviews; Cost; Handover
+b: Python; APIs; SQL @python rest-api sql git
+i: LLM APIs; RAG; Web app @llm-apis rag nextjs
+a: Agents; Integration; Evaluation @ai-agents mcp ai-safety auth
+p: Large customers; Security reviews; Handover @docker system-design agile
+cert: optional: ai-103 aws-saa
+pb: Assistant for one small job in your family's business; Summary tool for meeting notes
+pi: Document search for a local company; Email helper with approval
+pa: Pilot with real users and measured time saved
+px: Solution in daily use with training, monitoring and handover
+hire: T Full stack plus AI; P Find value in the first week; D Work with messy systems; C Win trust on site; A Reuse what works for the next customer; F Fast first version; O Leave something the customer can run
+
+== ai-product-engineer | AI Product Engineer | New and growing
+new: 1
+sum: Owns an AI feature from idea to happy users.
+does: This engineer mixes product sense, front end, back end and AI, and ships small versions quickly.
+day: Talk with users; Build; Test prompts; Read usage; Improve
+builds: Chat features; Smart search; Writing help; Recommendations
+where: Start-ups and product teams.
+lang: typescript! For the whole product | python! For AI parts | sql+ For usage data | css+ For a good feel
+fw: nextjs! react! llmapi! rag+ evals! tailwind+ fastapi+
+db: postgresql! pgvector+ redis+
+tool: git! figma+ aitools! langfuse+ vscode!
+cloud: vercel! docker~ sentry+
+con: User problems; Streaming answers; Showing uncertainty; Feedback loops; Evaluation; Cost per user; Experiments; Privacy
+b: JavaScript; React; AI basics @javascript react ai-basics git
+i: Next.js; LLM APIs; Prompts @nextjs llm-apis genai typescript
+a: RAG; Evaluation; Login; Payments @rag ai-safety auth ux
+p: Growth; Cost; Quality @ai-agents system-design cicd
+cert: optional: aws-aip
+pb: Name generator with feedback buttons; Smart to-do list
+pi: Study helper that makes quizzes; Chat over a product manual
+pa: Writing tool with accounts and limits
+px: Paid AI product with evaluation, cost control and happy users
+hire: T Full stack and AI; P Choose the smallest useful feature; D Use real conversations to find faults; C Write and talk clearly; A Keep it simple until users come; F Low waiting time; O Improve weekly with data
+
+== analytics-engineer | Analytics Engineer | New and growing
+new: 1
+sum: Brings software habits to the data people report from.
+does: An analytics engineer turns raw tables into clean, tested, documented models that analysts can trust.
+day: Write dbt models; Add tests; Define metrics; Review SQL; Help analysts
+builds: Data models; Metric definitions; Documentation; Data tests
+where: Product companies, shops, media and finance.
+lang: sql! Your main tool | python+ For special work | yaml+ For dbt settings | bash~ For jobs
+fw: dbt! airflow+ powerbi~ looker+ tableau~
+db: snowflake+ bigquery+ databricks+ postgresql+ redshift~
+tool: git! vscode! jira~
+cloud: ghactions+ docker~
+con: Star schema; Tests for data; Metrics layer; Version control; Lineage; Naming; Slowly changing data; Cost of queries
+b: SQL; Excel; Git @sql excel git
+i: Modelling; dbt; Tests @data-engineering postgres
+a: Python; Scheduling; Dashboards @python powerbi cicd
+p: Metrics for a company; Governance @stats system-design agile
+cert: useful: dbt-cert | optional: snowpro
+pb: Clean model of a public dataset; Ten data tests
+pi: Shop models with documentation; Metric list agreed with a team
+pa: Pipeline that checks models on every change
+px: Trusted metrics layer used in all reports
+hire: T Excellent SQL and modelling; P Agree on one definition; D Trace a wrong number to its source; C Speak business and data; A Layer models clearly; F Cut query cost; O Warn users before they notice
+
+== cloud-security-engineer | Cloud Security Engineer | New and growing
+new: 1
+sum: Keeps cloud accounts, data and pipelines safe.
+does: This engineer sets the rules for cloud accounts, checks them all the time and helps teams build safely.
+day: Review permissions; Fix risky settings; Write policies; Check alerts; Support teams
+builds: Guard rails; Policy as code; Detection; Secure templates
+where: Banks, software companies, health care and public services.
+lang: python! For automation | bash! For the command line | yaml+ For policies | go~ For tools | sql+ For logs
+fw: owasp+ mitre+ iam!
+db: elasticsearch~
+tool: git! siem! semgrep+ snyk+ jira~
+cloud: aws! azure+ gcp~ terraform! kubernetes+ docker! vault! ghactions+
+con: Least privilege; Network isolation; Encryption keys; Posture checks; Container security; Secrets; Logging; Incident response; Rules and audits
+b: Cloud basics; Networking; Security @aws networking cybersec
+i: Identity; Logs; Scripts @auth python bash
+a: Terraform; Containers; Pipelines @terraform docker cicd
+p: Many accounts; Audits; Response @kubernetes sre system-design
+cert: useful: aws-sec sc-500 cks | optional: gc-pcse secplus
+pb: Check of your own cloud account; Script that finds open storage
+pi: Guard rails for a small team; Alerts for unusual logins
+pa: Policy as code in a pipeline
+px: Security baseline for many accounts with measured progress
+hire: T Identity and one cloud in depth; P Fix the pattern, not the case; D Follow an alert through logs; C Help teams move fast and safely; A Block risky things by default; F Few, useful alerts; O Practise a leaked key
+
+== finops-engineer | FinOps Engineer | New and growing
+new: 1
+sum: Makes cloud and AI spending visible and sensible.
+does: A FinOps engineer shows who spends what, finds waste and builds automation that keeps costs under control.
+day: Study bills; Tag resources; Suggest changes; Automate clean-up; Report
+builds: Cost dashboards; Budgets and alerts; Clean-up jobs; Forecasts
+where: Companies with large cloud or AI bills.
+lang: sql! Bills are large tables | python! For automation | bash~ For cloud tools
+fw: powerbi+ pandas+
+db: bigquery+ snowflake~ postgresql+
+tool: excel! git+ jira~
+cloud: aws! azure+ gcp+ terraform+ kubernetes+
+con: Unit cost; Tags; Reserved capacity; Right-sizing; Forecasts; Cost per customer; Cost of AI tokens; Working with finance
+b: Excel; SQL; Cloud basics @excel sql aws
+i: Python; Dashboards @python powerbi data
+a: Automation; Kubernetes cost @terraform kubernetes stats
+p: Company programme; AI cost @cloud-ai agile
+cert: useful: finops-c | optional: aws-ccp
+pb: Study of a sample cloud bill; Budget alert
+pi: Dashboard by team; Script that stops test machines at night
+pa: Cost per customer report
+px: Savings programme with goals, owners and results
+hire: T Cloud pricing and SQL; P Find the few big savings; D Explain a sudden jump; C Bring finance and engineers together; A Build cost into design; F Save without slowing users; O Keep savings from coming back
+
+== data-governance-engineer | Data Governance Engineer | New and growing
+new: 1
+sum: Makes sure data is known, correct, allowed and protected.
+does: This engineer builds catalogues, quality checks and access rules so that a company can use data and AI responsibly.
+day: Describe data; Set rules; Check quality; Handle requests; Work with legal teams
+builds: Data catalogues; Quality checks; Access rules; Deletion processes
+where: Banks, health care, public services and AI-heavy companies.
+lang: sql! For checks and rules | python! For automation | yaml+ For rules as code
+fw: dbt+ airflow~ spark~
+db: snowflake+ databricks+ postgresql+ bigquery~
+tool: git! confluence+ jira+
+cloud: iam! aws~ azure+
+con: Data owners; Catalogue; Lineage; Quality; Classification; Privacy laws; Retention; Access reviews; Rules for AI
+b: SQL; Data basics; Privacy ideas @sql data cybersec
+i: Quality checks; Python @python data-engineering git
+a: Access rules; Lineage; Automation @auth cicd postgres
+p: Company programme; AI rules @ai-safety agile system-design
+cert: optional: dp-700 sc-900
+pb: Catalogue of a small database; Five quality rules
+pi: Report on personal data in a sample system; Access review
+pa: Automatic quality checks with owners
+px: Governance programme for data and AI with clear roles
+hire: T SQL, privacy and automation; P Start with the most important data; D Find where bad data begins; C Work with legal and business; A Rules as code, not only documents; F Light checks that do not slow teams; O Answer a deletion request on time
+
+== edge-ai-engineer | Edge AI Engineer | New and growing
+new: 1
+sum: Runs AI on small devices, without the cloud.
+does: This engineer shrinks models so that they run on cameras, phones, cars and sensors, quickly and privately.
+day: Shrink models; Test on devices; Measure power; Write fast code; Work with hardware teams
+builds: Smart cameras; Voice triggers; Machine monitoring; Phone features
+where: Industry, cars, farming, health devices and phones.
+lang: python! For training | cpp! For running on devices | c! For small chips | rust~ For safe device code
+fw: edgeai! onnx! pytorch! opencv+ tensorflow+ yolo~
+db: sqlite~
+tool: git! cmake+ jtag~ jupyter+ vscode!
+cloud: linux! docker~ raspberrypi! 
+con: Quantisation; Pruning; Distillation; Accelerators; Memory; Power; Sensor data; Updates; Privacy
+b: Python; C; AI basics @python c ai-basics
+i: Neural networks; Vision; Devices @pytorch opencv embedded
+a: Shrinking models; Fast code @cpp iot mlops
+p: Fleets; Updates; Safety @cicd system-design cybersec
+cert: optional: nvidia-g
+pb: Image model on a Raspberry Pi; Clap detector
+pi: Counting objects without internet; Model size comparison
+pa: Machine sound monitor with alerts
+px: Device product with updates, privacy notes and field tests
+hire: T Models and device code; P Trade accuracy for size wisely; D Compare results on computer and device; C Work with hardware people; A Decide what stays on the device; F Speed, memory and power; O Update many devices safely
+
+== xr-developer | AR and VR Developer | New and growing
+new: 1
+sum: Builds things you can walk around and touch in mixed reality.
+does: An XR developer builds apps for headsets and phones that mix digital objects with the real world.
+day: Build scenes; Test in a headset; Tune comfort; Optimise; Work with 3D artists
+builds: Training; Product viewers; Games; Repair guides
+where: Industry, health care, education, shops and games.
+lang: csharp! For Unity | cpp+ For Unreal | javascript+ For web-based XR | swift~ For Apple devices | glsl~ For looks
+fw: unity! unreal+ threejs+
+db: firestore~
+tool: git! blender! visualstudio! figma~
+cloud: playstore~ appstore~
+con: 3D maths; Tracking; Hand input; Comfort and motion sickness; Frame rate; Spatial sound; 3D file sizes; Safety in real space
+b: C#; Unity; 3D basics @csharp unity mathai
+i: Interaction; Physics; Sound @oop ux git
+a: Hand tracking; Shared rooms @design-patterns networking
+p: Optimising; Real customers @performance-testing accessibility
+cert: optional: unity-c
+pb: Room with objects you can pick up; Phone app that places a chair
+pi: Safety training with steps; Virtual museum room
+pa: Shared room for two people
+px: Training app tested with real users, with results
+hire: T One engine and 3D maths; P Design for comfort first; D Test in the headset, often; C Work with 3D artists; A Separate input from logic; F Never drop frames; O Support several devices
+
+== robotics-engineer | Robotics Software Engineer | New and growing
+new: 1
+sum: Gives machines movement, senses and simple judgement.
+does: A robotics software engineer writes the code that reads sensors, plans movement and controls motors safely.
+day: Write nodes; Simulate; Test on robots; Tune control; Check safety
+builds: Warehouse robots; Drones; Robot arms; Delivery robots
+where: Logistics, factories, farming, health care and research.
+lang: cpp! For control and speed | python! For tools and AI | c+ For motor controllers | rust? Growing slowly
+fw: opencv! pytorch+ buses+ gtest+
+db: sqlite~
+tool: git! cmake! gdb+ vscode! jtag~
+cloud: linux! docker! raspberrypi+
+con: Coordinate systems; Control loops; Path planning; Mapping and location; Sensor fusion; Simulation; Safety; Real time
+b: Python; C++; Linux; Maths @python cpp bash mathai
+i: Sensors; Vision; Algorithms @opencv dsa embedded
+a: Planning; Control; Learning @pytorch testing networking
+p: Safety; Fleets; Field tests @system-design cicd iot
+cert: optional: cpp-inst
+pb: Robot in a simulator that avoids walls; Line follower
+pi: Arm that sorts coloured blocks; Drone path in simulation
+pa: Robot that maps a room
+px: Robot for a real task with safety plan and field tests
+hire: T C++, Python and maths; P Test in simulation first; D Use recorded sensor data; C Work with mechanical engineers; A Many small programs that talk to each other; F Meet time limits; O Stop safely, always
+
+== quantum-developer | Quantum Software Developer | New and growing
+new: 1
+sum: Writes programs for a new kind of computer. A small, research-heavy field.
+does: A quantum software developer writes and simulates quantum circuits and studies where they may one day beat normal computers. Most jobs today ask for a maths or physics degree.
+day: Read papers; Build circuits; Simulate; Compare results; Write tools
+builds: Circuit libraries; Simulators; Research studies; Teaching material
+where: Research centres, a few large tech companies and start-ups.
+lang: python! All common toolkits use it | cpp~ For simulators | rust~ In newer tools
+fw: numpy! scipy+ sklearn~
+db: sqlite?
+tool: git! jupyter! vscode+
+cloud: aws~ azure~ linux+
+con: Linear algebra; Qubits and gates; Superposition; Entanglement; Measurement; Noise; Known algorithms; Error correction
+b: Python; Linear algebra @python mathai data
+i: Probability; Circuits in a simulator @stats dsa
+a: Algorithms; Noise; Papers @testing cpp
+p: Research; Tools @git system-design
+cert: optional: py-inst
+pb: Coin toss circuit in a simulator; Notes on one gate
+pi: Search algorithm on a small case; Comparison with a normal algorithm
+pa: Noise study on a cloud machine
+px: Open-source contribution to a quantum toolkit
+hire: T Strong maths and clean Python; P Be honest about what is proven; D Check results against theory; C Explain hard ideas simply; A Mix normal and quantum parts; F Simulate efficiently; O Follow a field that changes every month
+
+== developer-advocate | Developer Advocate | New and growing
+new: 1
+sum: Helps other developers succeed with a product and carries their feedback home.
+does: A developer advocate writes guides, builds examples, speaks at events and tells the product team what developers really need.
+day: Write; Build demos; Answer questions; Speak; Collect feedback
+builds: Tutorials; Sample apps; Videos; Workshops
+where: Cloud, database, AI and developer-tool companies.
+lang: javascript! Most demos need it | python! The second common choice | typescript+ For modern examples | html+ For content | sql~ For data products
+fw: react+ nextjs+ fastapi+ llmapi+ rest!
+db: postgresql+
+tool: git! vscode! postman+ figma~ aitools+
+cloud: vercel+ docker+ aws~
+con: Teaching; Clear writing; Speaking; Community care; Reproducible examples; Search basics; Measuring usefulness; Honesty about limits
+b: One language; Writing @javascript python git html
+i: APIs; Demos; Documentation @rest-api react
+a: Speaking; Video; Workshops @nextjs llm-apis docker
+p: Strategy; Product feedback @ux agile
+cert: optional: github-c
+pb: Article that explains one idea; Small sample app
+pi: Five-part tutorial; Talk at a local meetup
+pa: Workshop with exercises
+px: Learning path used by many developers, with feedback built in
+hire: T Real coding skills; P Find what confuses beginners; D Run your own guide from zero; C Write and speak simply; A Build examples that last; F Answer quickly; O Keep old examples working

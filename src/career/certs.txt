@@ -1,0 +1,97 @@
+aws-ccp | AWS Certified Cloud Practitioner | AWS | https://aws.amazon.com/certification/
+aws-aip | AWS Certified AI Practitioner | AWS | https://aws.amazon.com/certification/
+aws-saa | AWS Certified Solutions Architect - Associate | AWS | https://aws.amazon.com/certification/
+aws-sap | AWS Certified Solutions Architect - Professional | AWS | https://aws.amazon.com/certification/
+aws-dva | AWS Certified Developer - Associate | AWS | https://aws.amazon.com/certification/
+aws-soa | AWS Certified CloudOps Engineer - Associate | AWS | https://aws.amazon.com/certification/
+aws-dea | AWS Certified Data Engineer - Associate | AWS | https://aws.amazon.com/certification/
+aws-mla | AWS Certified Machine Learning Engineer - Associate | AWS | https://aws.amazon.com/certification/
+aws-dop | AWS Certified DevOps Engineer - Professional | AWS | https://aws.amazon.com/certification/
+aws-sec | AWS Certified Security - Specialty | AWS | https://aws.amazon.com/certification/
+az-900 | Azure Fundamentals (AZ-900) | Microsoft | https://learn.microsoft.com/credentials/
+az-104 | Azure Administrator Associate (AZ-104) | Microsoft | https://learn.microsoft.com/credentials/
+az-305 | Azure Solutions Architect Expert (AZ-305) | Microsoft | https://learn.microsoft.com/credentials/
+az-400 | Azure DevOps Engineer Expert (AZ-400, replaced by AZ-401 from February 2027) | Microsoft | https://learn.microsoft.com/credentials/
+ai-200 | Azure AI Cloud Developer Associate (AI-200, replaced AZ-204) | Microsoft | https://learn.microsoft.com/credentials/
+ai-901 | Azure AI Fundamentals (AI-901, replaced AI-900) | Microsoft | https://learn.microsoft.com/credentials/
+ai-103 | Azure AI Apps and Agents Developer Associate (AI-103, replaced AI-102) | Microsoft | https://learn.microsoft.com/credentials/
+ai-300 | Machine Learning Operations Engineer Associate (AI-300, replaced DP-100) | Microsoft | https://learn.microsoft.com/credentials/
+pl-300 | Power BI Data Analyst Associate (PL-300) | Microsoft | https://learn.microsoft.com/credentials/
+dp-700 | Fabric Data Engineer Associate (DP-700) | Microsoft | https://learn.microsoft.com/credentials/
+dp-300 | Azure Database Administrator Associate (DP-300) | Microsoft | https://learn.microsoft.com/credentials/
+sc-500 | Cloud and AI Security Engineer Associate (SC-500, replaced AZ-500) | Microsoft | https://learn.microsoft.com/credentials/
+sc-900 | Security, Compliance and Identity Fundamentals (SC-900) | Microsoft | https://learn.microsoft.com/credentials/
+gc-cdl | Cloud Digital Leader | Google Cloud | https://cloud.google.com/learn/certification
+gc-gal | Generative AI Leader | Google Cloud | https://cloud.google.com/learn/certification
+gc-ace | Associate Cloud Engineer | Google Cloud | https://cloud.google.com/learn/certification
+gc-pca | Professional Cloud Architect | Google Cloud | https://cloud.google.com/learn/certification
+gc-pcd | Professional Cloud Developer | Google Cloud | https://cloud.google.com/learn/certification
+gc-pde | Professional Data Engineer | Google Cloud | https://cloud.google.com/learn/certification
+gc-pmle | Professional Machine Learning Engineer | Google Cloud | https://cloud.google.com/learn/certification
+gc-paa | Professional Agentic Architect | Google Cloud | https://cloud.google.com/learn/certification
+gc-pcdoe | Professional Cloud DevOps Engineer | Google Cloud | https://cloud.google.com/learn/certification
+gc-pcse | Professional Cloud Security Engineer | Google Cloud | https://cloud.google.com/learn/certification
+gc-pcne | Professional Cloud Network Engineer | Google Cloud | https://cloud.google.com/learn/certification
+gc-adp | Associate Data Practitioner | Google Cloud | https://cloud.google.com/learn/certification
+ccna | CCNA | Cisco | https://www.cisco.com/site/us/en/learn/training-certifications/certifications/index.html
+ccnp | CCNP Enterprise | Cisco | https://www.cisco.com/site/us/en/learn/training-certifications/certifications/index.html
+ccna-auto | CCNA Automation (before: DevNet Associate) | Cisco | https://www.cisco.com/site/us/en/learn/training-certifications/certifications/index.html
+aplus | CompTIA A+ | CompTIA | https://www.comptia.org/en-us/certifications/
+netplus | CompTIA Network+ | CompTIA | https://www.comptia.org/en-us/certifications/
+secplus | CompTIA Security+ | CompTIA | https://www.comptia.org/en-us/certifications/
+cysa | CompTIA CySA+ | CompTIA | https://www.comptia.org/en-us/certifications/
+pentest | CompTIA PenTest+ | CompTIA | https://www.comptia.org/en-us/certifications/
+linuxplus | CompTIA Linux+ | CompTIA | https://www.comptia.org/en-us/certifications/
+ocp-java | Oracle Certified Professional: Java SE Developer | Oracle | https://education.oracle.com/
+oracle-db | Oracle Database Administration certifications | Oracle | https://education.oracle.com/
+rhcsa | Red Hat Certified System Administrator (RHCSA) | Red Hat | https://www.redhat.com/en/services/certifications
+rhce | Red Hat Certified Engineer (RHCE) | Red Hat | https://www.redhat.com/en/services/certifications
+kcna | Kubernetes and Cloud Native Associate (KCNA) | CNCF | https://www.cncf.io/training/certification/
+cka | Certified Kubernetes Administrator (CKA) | CNCF | https://www.cncf.io/training/certification/
+ckad | Certified Kubernetes Application Developer (CKAD) | CNCF | https://www.cncf.io/training/certification/
+cks | Certified Kubernetes Security Specialist (CKS) | CNCF | https://www.cncf.io/training/certification/
+pca | Prometheus Certified Associate (PCA) | CNCF | https://www.cncf.io/training/certification/
+otca | OpenTelemetry Certified Associate (OTCA) | CNCF | https://www.cncf.io/training/certification/
+cnpa | Cloud Native Platform Engineering Associate (CNPA) | CNCF | https://www.cncf.io/training/certification/
+cnpe | Certified Cloud Native Platform Engineer (CNPE) | CNCF | https://www.cncf.io/training/certification/
+cba | Certified Backstage Associate (CBA) | CNCF | https://www.cncf.io/training/certification/
+cgoa | GitOps Certified Associate (CGOA) | CNCF | https://www.cncf.io/training/certification/
+terraform-a | HashiCorp Certified: Terraform Associate | HashiCorp | https://developer.hashicorp.com/certifications
+istqb | ISTQB Certified Tester Foundation Level (CTFL) | ISTQB | https://www.istqb.org/certifications/
+istqb-ta | ISTQB Test Automation Engineering | ISTQB | https://www.istqb.org/certifications/
+istqb-pt | ISTQB Performance Testing | ISTQB | https://www.istqb.org/certifications/
+istqb-ai | ISTQB AI Testing | ISTQB | https://www.istqb.org/certifications/
+cpacc | CPACC (accessibility core skills) | IAAP | https://www.accessibilityassociation.org/s/certification
+was | WAS (Web Accessibility Specialist) | IAAP | https://www.accessibilityassociation.org/s/certification
+oscp | OSCP (Offensive Security) | OffSec | https://www.offsec.com/courses/pen-200/
+ceh | Certified Ethical Hacker (CEH) | EC-Council | https://www.eccouncil.org/
+cissp | CISSP | ISC2 | https://www.isc2.org/certifications
+isc2-cc | Certified in Cybersecurity (CC) | ISC2 | https://www.isc2.org/certifications
+burpcert | Burp Suite Certified Practitioner | PortSwigger | https://portswigger.net/web-security/certification
+sf-admin | Salesforce Certified Platform Administrator | Salesforce | https://trailhead.salesforce.com/credentials/administratoroverview
+sf-pd1 | Salesforce Certified Platform Developer | Salesforce | https://trailhead.salesforce.com/credentials/developeroverview
+sf-agent | Salesforce Certified Agentforce Specialist | Salesforce | https://trailhead.salesforce.com/credentials
+sn-csa | ServiceNow Certified System Administrator (CSA) | ServiceNow | https://learning.servicenow.com/
+sn-cad | ServiceNow Certified Application Developer (CAD) | ServiceNow | https://learning.servicenow.com/
+uipath-a | UiPath Certified Professional: Automation Developer | UiPath | https://www.uipath.com/learning/certification
+aa-cert | Automation Anywhere certification | Automation Anywhere | https://university.automationanywhere.com/
+mongo-dev | MongoDB Associate Developer | MongoDB | https://learn.mongodb.com/pages/certification-program
+databricks-de | Databricks Certified Data Engineer Associate | Databricks | https://www.databricks.com/learn/certification
+databricks-ml | Databricks Certified Machine Learning Associate | Databricks | https://www.databricks.com/learn/certification
+databricks-ga | Databricks Certified Generative AI Engineer Associate | Databricks | https://www.databricks.com/learn/certification
+snowpro | SnowPro Core | Snowflake | https://www.snowflake.com/certifications/
+dbt-cert | dbt Analytics Engineering Certification | dbt Labs | https://www.getdbt.com/certifications
+tableau-c | Tableau Certified Data Analyst | Tableau | https://www.tableau.com/learn/certification
+confluent | Confluent Certified Developer for Apache Kafka | Confluent | https://www.confluent.io/certification/
+unity-c | Unity Certified Associate or Professional Programmer | Unity | https://unity.com/products/unity-certifications
+togaf | TOGAF Enterprise Architecture | The Open Group | https://www.opengroup.org/certifications/togaf
+psm | Professional Scrum Master I (PSM I) | Scrum.org | https://www.scrum.org/assessments
+itil | ITIL Foundation | PeopleCert | https://www.peoplecert.org/
+spring-c | Spring Certified Professional | Broadcom | https://www.broadcom.com/support/education/vmware/certification
+finops-c | FinOps Certified Practitioner | FinOps Foundation | https://learn.finops.org/
+nvidia-g | NVIDIA-Certified Associate: Generative AI LLMs | NVIDIA | https://www.nvidia.com/en-us/learn/certification/
+github-c | GitHub Foundations | GitHub | https://learn.github.com/certifications
+php-z | Zend Certified PHP Engineer | Zend | https://www.zend.com/training/php-certification-exam
+cpp-inst | C++ Institute certifications (CPA, CPP) | C++ Institute | https://cppinstitute.org/
+py-inst | Python Institute certifications (PCEP, PCAP) | Python Institute | https://pythoninstitute.org/
+mulesoft-c | Salesforce Certified MuleSoft Developer | Salesforce | https://trailhead.salesforce.com/credentials

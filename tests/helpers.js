@@ -1,0 +1,58 @@
+// The tests never touch your real Supabase project or a real Google account: both are played by small stand-ins here.
+const base = require('@playwright/test'), crypto = require('crypto');
+const expect = base.expect;
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+
+// Every test starts with accounts switched off, whatever is in your config.js, and fails when a page has a script error.
+const test = base.test.extend({
+  page: async ({ page }, use) => {
+    if (process.env.TEST_ROUTES) await require(process.env.TEST_ROUTES)(page.context());   // local copies of outside files, for a computer without internet
+    await page.context().route('**/assets/config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "window.CN_CONFIG={SUPABASE_URL:'',SUPABASE_KEY:'',RUNNER_URL:''}" }));
+    await page.context().route('**/assets/google-id.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "window.CN_GOOGLE_CLIENT_ID=''" }));
+    const errors = []; page.on('pageerror', (e) => { if (!/sandboxed|so it was stopped/.test(e.message) && !/about:srcdoc/.test(e.stack || '')) errors.push(page.url() + '  ' + e.message); });
+    await use(page); expect(errors, 'script errors on the page').toEqual([]);
+  }
+});
+
+// Switch accounts on, with a pretend Supabase and a pretend Google. Returns what the pretend Supabase has saved.
+async function accounts(page, o = {}) {
+  const db = { users: { 'asha@example.com': { id: 'u1', email: 'asha@example.com', password: 'secret12', user_metadata: { name: 'Asha' } } }, rows: [], calls: [], badges: {} }, c = page.context();
+  const google = o.google !== false, session = (u) => ({ access_token: 'token-' + u.id, refresh_token: 'refresh-' + u.id, expires_in: 3600, user: { id: u.id, email: u.email, user_metadata: u.user_metadata } });
+  await c.route('**/assets/config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "window.CN_CONFIG={SUPABASE_URL:'https://test.supabase.co',SUPABASE_KEY:'sb_publishable_test',RUNNER_URL:''}" }));
+  await c.route('**/assets/google-id.js', (r) => r.fulfill({ contentType: 'text/javascript', body: `window.CN_GOOGLE_CLIENT_ID='${google ? 'test.apps.googleusercontent.com' : ''}'` }));
+  await c.route('https://accounts.google.com/gsi/client', (r) => r.fulfill({ contentType: 'text/javascript', body: `
+    window.google={accounts:{id:{ initialize(o){this.o=o;}, disableAutoSelect(){}, renderButton(el){const b=document.createElement('button');b.type='button';b.textContent='Continue with Google';b.style.cssText='width:100%;height:40px;border:1px solid #ccc;border-radius:4px;background:#fff';b.onclick=()=>this.o.callback({credential:'google-token|'+(this.o.nonce||'')+'|'+this.o.client_id});el.replaceChildren(b);} }}};` }));
+  await c.route('https://test.supabase.co/**', (r) => {
+    const q = r.request(), u = new URL(q.url()), m = q.method(), send = (json, status = 200) => r.fulfill({ status, headers: CORS, json });
+    if (m === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
+    const b = q.postData() ? q.postDataJSON() : {}; db.calls.push(m + ' ' + u.pathname + u.search);
+    if (q.headers().apikey !== 'sb_publishable_test') return send({ message: 'No API key' }, 401);
+    if (u.pathname.endsWith('/settings')) return send({ external: { google, email: true } });
+    if (u.pathname.endsWith('/signup')) { if (db.users[b.email]) return send({ msg: 'User already registered' }, 422); const n = { id: 'u' + (Object.keys(db.users).length + 1), email: b.email, password: b.password, user_metadata: b.data }; db.users[b.email] = n; return send(o.confirm ? { id: n.id, email: n.email } : session(n)); }
+    if (u.pathname.endsWith('/token')) {
+      const kind = u.searchParams.get('grant_type');
+      if (kind === 'password') { const x = db.users[b.email]; return x && x.password === b.password ? send(session(x)) : send({ msg: 'Invalid login credentials' }, 400); }
+      if (kind === 'id_token') { const [t, hashed] = String(b.id_token).split('|'); if (t !== 'google-token' || crypto.createHash('sha256').update(b.nonce || '').digest('hex') !== hashed) return send({ msg: 'Nonces mismatch' }, 400); const g = db.users['ravi@gmail.com'] = { id: 'g1', email: 'ravi@gmail.com', user_metadata: { full_name: 'Ravi Kumar' } }; return send(session(g)); }
+      return send(session(Object.values(db.users)[0]));
+    }
+    if (u.pathname.endsWith('/user')) { const x = Object.values(db.users).find((y) => q.headers().authorization === 'Bearer token-' + y.id); if (!x) return send({ msg: 'bad token' }, 401); if (m === 'PUT') x.password = b.password; return send(session(x).user); }
+    if (u.pathname.endsWith('/recover')) return send({});
+    if (u.pathname.endsWith('/progress')) { if (m === 'POST') { db.rows.push(...b); return r.fulfill({ status: 201, headers: CORS, body: '' }); } if (m === 'DELETE') return send([]); return send(db.rows.map((x) => ({ lesson_id: x.lesson_id, done_at: x.done_at }))); }
+    const me = Object.values(db.users).find((y) => q.headers().authorization === 'Bearer token-' + y.id);
+    if (u.pathname.endsWith('/logout')) return r.fulfill({ status: 204, headers: CORS });
+    if (u.pathname.endsWith('/rpc/claim_badge')) { if (!me) return send({ message: 'permission denied' }, 401); const n = db.rows.filter((x) => x.lesson_id.startsWith(b.p_course + '/')).length; if (n < 8) return send({ message: 'course is not finished' }, 400); const id = '8f3a21c4-1111-4222-8333-444455556666'; db.badges[id] = { name: b.p_name, course: b.p_course, done_on: '2026-12-24' }; return send(id); }
+    if (u.pathname.endsWith('/rpc/get_badge')) return send(db.badges[b.p_id] ? [db.badges[b.p_id]] : []);
+    if (u.pathname.endsWith('/rpc/delete_me')) { if (!me) return send({ message: 'permission denied' }, 401); delete db.users[me.email]; db.rows.length = 0; db.badges = {}; return r.fulfill({ status: 204, headers: CORS }); }
+    return send({}, 404);
+  });
+  return db;
+}
+const signedIn = (page) => page.addInitScript(() => { if (window.top === window) try { if (!localStorage.getItem('cn:session') && !sessionStorage.getItem('was')) { sessionStorage.setItem('was', '1'); localStorage.setItem('cn:session', JSON.stringify({ access_token: 'token-u1', refresh_token: 'refresh-u1', expires_at: Date.now() / 1000 + 3600, email: 'asha@example.com', user_id: 'u1', name: 'Asha' })); } } catch (e) { /* a preview frame */ } });
+const noSideScroll = async (page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), 'the page must not move sideways').toBeLessThanOrEqual(0);
+// Finish lessons without playing them: done(page, 'docker') finishes the whole course, done(page, 'docker', 3) the first three lessons
+const SITE = require('path').join(__dirname, '..', 'site'), fs = require('fs');
+const order = (course) => JSON.parse(fs.readFileSync(`${SITE}/${course}/index.html`, 'utf8').match(/id="order" type="application\/json">(.*?)<\/script>/)[1]).lessons.map((l) => ({ id: course + '/' + l[0], href: `/${course}/${l[0]}.html`, title: l[1], level: l[2] }));
+const done = (page, course, n) => page.addInitScript((ids) => { try { if (window.top !== window || sessionStorage.getItem('done:' + ids[0])) return; sessionStorage.setItem('done:' + ids[0], '1'); const d = JSON.parse(localStorage.getItem('cn:done') || '{}'); ids.forEach((x) => { d[x] = Date.UTC(2026, 11, 24, 12); }); localStorage.setItem('cn:done', JSON.stringify(d)); } catch (e) { /* a preview frame */ } }, order(course).slice(0, n).map((l) => l.id));
+// Solve the challenge of the open lesson: write the solution into the editor and press Run
+const solve = async (page) => { await expect(page.locator('#status')).toHaveText(/Ready|Done/, { timeout: 45000 }); await page.waitForFunction(() => window.monaco && monaco.editor.getEditors().length); await page.evaluate(() => monaco.editor.getEditors()[0].setValue(document.querySelector('.hint pre code').textContent)); await page.locator('#run').click(); await expect(page.locator('#result')).toHaveClass(/ ok/, { timeout: 90000 }); };
+module.exports = { test, expect, accounts, signedIn, noSideScroll, order, done, solve };

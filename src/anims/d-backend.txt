@@ -1,0 +1,635 @@
+== sql/select-basics
+students | A table: rows are students, columns are name, city and marks.
+SELECT name | Which columns do I want to see?
+FROM students | From which table?
+Result | Only the names, all rows. The table itself does not change.
+== sql/distinct-and-limit
+Chennai, Delhi, Chennai, Mumbai, Delhi | Five rows of the column city.
+SELECT DISTINCT city | Each value only once: Chennai, Delhi, Mumbai
+LIMIT 2 | Only the first two rows.
+ORDER BY before LIMIT | Without an order, nobody knows which rows are the first ones.
+== sql/where-and-order
+5 students | The whole table.
+WHERE marks > 70 | Each row is checked. 3 stay.
+ORDER BY marks DESC | The best first. Without DESC the smallest is first.
+SELECT name, marks | Only these two columns appear.
+== sql/and-or-not
+WHERE city = 'Chennai' AND marks > 70 | Both must be true.
+WHERE city = 'Chennai' OR city = 'Delhi' | One of them is enough.
+A OR B AND C | Careful! AND comes first, like * before +.
+(A OR B) AND C | Brackets say what you mean.
+== sql/calculate-and-name
+price, count | Two columns in the table.
+price * count | A new value for each row. It is not saved.
+AS total | A name for the new column.
+UPPER(name), LENGTH(name), ROUND(price, 1) | Functions change values while reading.
+== sql/like-in-between
+LIKE 'A%' | Begins with A. % stands for any letters.
+LIKE '%an%' | Has "an" somewhere.
+IN ('Chennai', 'Delhi') | One of this list.
+BETWEEN 60 AND 80 | From 60 to 80. Both ends belong to it.
+== sql/count-and-average
+82, 45, 91, NULL | Four rows. One mark is missing.
+COUNT(*) | 4: counts rows.
+COUNT(marks) | 3: does not count NULL.
+AVG(marks) | 72.67: divides by 3 and not by 4.
+== sql/group-by
+Chennai 80, Delhi 60, Chennai 90, Delhi 70 | Four rows.
+GROUP BY city | Rows with the same city go into one pile.
+Pile Chennai: 80, 90 | Pile Delhi: 60, 70
+AVG(marks) | One result for each pile: Chennai 85, Delhi 65
+HAVING AVG(marks) > 70 | A filter for piles. Only Chennai stays.
+== sql/insert-update-delete
+INSERT INTO students VALUES (...) | One row more.
+UPDATE students SET marks = 90 WHERE id = 3 | One row changes.
+UPDATE students SET marks = 90 | Without WHERE: ALL rows change! First try the WHERE with SELECT.
+DELETE FROM students WHERE id = 3 | One row less.
+== sql/joins
+order 1: C1, order 2: C2, order 3: C1 | Orders know only the number of the customer.
+customers: C1 Asha, C2 Ravi | The names are in the other table.
+ON orders.customer_id = customers.id | For each order, look for the customer with this number.
+Result | 1 Asha, 2 Ravi, 3 Asha: one table with everything.
+== sql/union-and-exists
+SELECT city FROM shops | Chennai, Delhi
+UNION | Put the second result below it, and remove doubles.
+UNION ALL | Keep doubles. Faster.
+WHERE EXISTS (SELECT 1 FROM orders ...) | "Is there at least one?" It stops at the first hit.
+== sql/create-and-rules
+CREATE TABLE users | A new table with columns and types.
+NOT NULL | The database refuses a row without a value.
+UNIQUE | No email twice.
+CHECK (age >= 0) | No nonsense. The rule holds, no matter which program writes.
+== sql/null-and-case
+NULL | Not 0 and not an empty text, but "we do not know".
+marks = NULL | Is never true! Write: marks IS NULL
+COALESCE(phone, 'none') | Takes the first value that is not NULL.
+CASE WHEN marks >= 80 THEN 'good' ELSE 'okay' END | An if inside a query.
+== sql/subqueries
+SELECT AVG(marks) FROM students | First the inner query runs: 72
+WHERE marks > (72) | Then the outer one uses this number.
+Result | All students who are better than the average.
+WHERE id IN (SELECT ...) | The inner query can also give back a whole list.
+== sql/indexes
+Without an index | WHERE email = '...' reads all 1,000,000 rows.
+CREATE INDEX ON users (email) | A sorted list, like at the end of a book.
+With an index | About 20 steps to the right row.
+The price | Each INSERT has to update the index too. Only make those you need.
+== sql/window-functions
+GROUP BY | 4 rows become 2. The single rows are gone.
+OVER (PARTITION BY city) | All 4 rows stay, and each one also gets the value of its group.
+RANK() OVER (ORDER BY marks DESC) | Place 1, 2, 3 ...
+LAG(sales) OVER (ORDER BY day) | The value of the row before. Good for "compared with yesterday".
+== sql/with-queries
+WITH big AS (SELECT ...) | First give a part of the question a name.
+SELECT ... FROM big | Then use it like a table.
+Several parts | Each step can be read and tested alone.
+WITH RECURSIVE | Goes on until nothing new is found: boss, his boss, her boss ...
+== sql/read-the-plan
+EXPLAIN SELECT ... | Do not run it. Show how you would do it.
+SCAN users | Reads the whole table. Bad with many rows.
+CREATE INDEX | Help it.
+SEARCH users USING INDEX | Now it jumps to the right place.
+== mysql/create-table
+id INT AUTO_INCREMENT PRIMARY KEY | MySQL gives the numbers 1, 2, 3 by itself.
+name VARCHAR(100) NOT NULL | Up to 100 letters, never empty.
+price DECIMAL(10,2) | Money: exact, with two decimals.
+SHOW TABLES | Is it there?
+== mysql/insert-and-select
+INSERT INTO items (name, price) VALUES (...) | Several rows in one go.
+SELECT * FROM items | Look at everything.
+WHERE price < 100 ORDER BY price | Only the cheap ones, sorted.
+LIMIT 10 OFFSET 20 | Page 3 with 10 rows.
+== mysql/functions-and-dates
+CONCAT(first, ' ', last) | Joins texts.
+IFNULL(phone, 'none') | A value instead of NULL.
+DATE_FORMAT(day, '%d.%m.%Y') | Shows a date your way.
+DATEDIFF(NOW(), day) | Days since then.
+== mysql/change-tables
+SELECT ... WHERE id = 3 | First look: is it the right row?
+UPDATE ... WHERE id = 3 | Then change it.
+START TRANSACTION ... ROLLBACK | Try it, and take it back if it was wrong.
+ALTER TABLE items ADD COLUMN color VARCHAR(20) | Old rows get NULL there.
+== mysql/join-tables
+INNER JOIN | Only orders that have a customer.
+LEFT JOIN | All orders. Without a customer the name is NULL.
+WHERE customers.id IS NULL | Together with LEFT JOIN: find the orders without a customer.
+Short names | FROM orders o JOIN customers c: less to write.
+== mysql/indexes
+SELECT ... WHERE email = 'a@b.c' | 2 seconds with a million rows.
+CREATE INDEX idx_email ON users (email) | Build the sorted list.
+The same query | 1 millisecond.
+INDEX (city, age) | Helps for city, and for city + age. Not for age alone.
+== mysql/group-reports
+SUM(total) | One number for everything.
+GROUP BY city | One number for each city.
+HAVING SUM(total) > 1000 | Only the strong cities.
+WITH ROLLUP | Adds a last row with the sum of all.
+== mysql/foreign-keys-and-types
+INT, BIGINT, DECIMAL, DATETIME | The right type saves space and mistakes. Never FLOAT for money.
+FOREIGN KEY (customer_id) REFERENCES customers(id) | An order needs a customer that exists.
+Order for customer 99 | Refused, because there is no 99.
+ON DELETE CASCADE | Delete the customer, and the orders go too. Use it carefully.
+== mysql/run-mysql
+CREATE USER 'shop'@'%' | The app gets its own user, never root.
+GRANT SELECT, INSERT ON shop.* | Only the rights it needs.
+mysqldump | A copy every night. And try once if it can be read back!
+slow_query_log | Writes down everything that takes longer than a second.
+== postgres/ilike-and-text
+LIKE 'asha%' | Does not find "Asha". Capital letters matter.
+ILIKE 'asha%' | Finds both.
+name || ' ' || city | Joins texts.
+Many rows? | The extension pg_trgm makes '%sha%' fast too.
+== postgres/create-table
+id BIGINT GENERATED ALWAYS AS IDENTITY | Numbers by themselves. SERIAL is the older way.
+name TEXT NOT NULL | Text of any length.
+created_at TIMESTAMPTZ DEFAULT now() | The time is filled in, with time zone.
+\d items | psql shows you the finished table.
+== postgres/foreign-keys
+customers: 1 Asha | The parent.
+orders: customer_id REFERENCES customers | The child knows its parent.
+INSERT order for customer 7 | Refused: 7 does not exist.
+DELETE customer 1 | Also refused, as long as there are orders. Nothing hangs in the air.
+== postgres/upsert-and-returning
+INSERT ... RETURNING id | You get the new number back at once, without a second question.
+INSERT the same email again | Error: it must be unique.
+ON CONFLICT (email) DO UPDATE | Is it there already? Then change it.
+ON CONFLICT DO NOTHING | Or simply leave it.
+== postgres/having-and-cte
+WHERE | Filters rows, before the groups are made.
+GROUP BY | Makes the groups.
+HAVING | Filters groups, after adding up.
+WITH totals AS (...) | Give the result a name, and go on calculating with it.
+== postgres/window-functions
+RANK() OVER (ORDER BY sales DESC) | 1, 2, 2, 4: the same value gives the same place.
+DENSE_RANK() | 1, 2, 2, 3: no gap.
+PARTITION BY city | The counting begins again in each city.
+sales - LAG(sales) OVER (ORDER BY day) | The difference to the day before.
+== postgres/json-columns
+data JSONB | One column for flexible things.
+data->>'color' | Takes a value out, as text.
+data @> '{"size": "M"}' | "Does it contain this?"
+CREATE INDEX ... USING GIN (data) | So it stays fast with a million rows.
+== postgres/functions-and-triggers
+@@talk App, items, history
+App > items | UPDATE price | A normal change.
+items > history | trigger | The database itself writes the old price into another table.
+items > App | done | The app did not have to think of it. No program can forget it.
+@@end
+== postgres/text-search
+"The cats are sleeping" | A sentence.
+to_tsvector | 'cat' 'sleep': the basic forms, without small words.
+to_tsquery('cat & sleep') | The question, prepared in the same way.
+@@ and ts_rank | Does it fit, and how well? The best comes first.
+== postgres/explain-and-care
+EXPLAIN ANALYZE | Runs it and shows real times.
+Seq Scan ... 900 ms | The whole table was read. Here is the problem.
+Index Scan ... 0.05 ms | After making an index.
+VACUUM | Clears away old versions of rows. Autovacuum does it. Never switch it off.
+== mongodb/documents
+{ name: "Asha", city: "Chennai" } | A document: like a JavaScript object.
+users | A collection holds many of them. They need not all look the same.
+db.users.find({ city: "Chennai" }) | The filter is a small document too.
+Result | All that fit.
+== mongodb/operators
+{ age: 20 } | Exactly 20.
+{ age: { $gte: 18 } } | 18 or more.
+{ city: { $in: ["Chennai", "Delhi"] } } | One of these.
+.sort({ age: -1 }).limit(3) | The three oldest.
+== mongodb/lists-inside
+{ tags: ["sale", "new"] } | A list inside a document.
+find({ tags: "sale" }) | Finds it if the list contains the word.
+find({ "address.city": "Chennai" }) | Go into an object with a dot, in quotes.
+$elemMatch | One entry of the list must fulfil several conditions at once.
+== mongodb/changes
+insertOne({ ... }) | A new document. MongoDB adds _id.
+updateOne({ _id: 1 }, { $set: { city: "Delhi" } }) | Changes only this one field.
+$inc: { points: 5 } | Adds 5, without reading before.
+Without $set | You replace the whole document. Many have lost data like this.
+== mongodb/aggregation
+orders | The start: all documents.
+$match: { status: "paid" } | Only the paid ones. Do this first, it saves work.
+$group: { _id: "$city", total: { $sum: "$amount" } } | One result for each city.
+$sort: { total: -1 } | The biggest first. Each step passes its result to the next.
+== mongodb/embed-or-link
+Embed | The three addresses are inside the customer. One read, and everything is there.
+Link | The orders only keep the number of the customer.
+Ask yourself | Do I always need it together? Then embed. Does it grow without end? Then link.
+16 MB | This is the largest size of one document.
+== redis/keys-and-expiry
+SET code 4711 EX 60 | A value that lives 60 seconds.
+GET code | "4711"
+TTL code | Another 42 seconds.
+... one minute later | GET code gives nil. It has cleaned up by itself.
+== redis/counters
+INCR visits | 1. A missing key begins at 0.
+INCR visits | 2
+1,000 people at the same time | Exactly 1,002. Redis does one thing after another.
+INCR user:7 + EXPIRE 60 | More than 100 in a minute? Then say: please wait.
+== redis/sets
+SADD likes asha ravi | Two members.
+SADD likes asha | Again? It stays once.
+SISMEMBER likes ravi | 1: yes, at once, even with a million members.
+SINTER likes buyers | Who is in both?
+== redis/lists-and-hashes
+@@talk Shop, Queue, Worker
+Shop > Queue | LPUSH jobs "mail 7" | The customer does not wait for the email.
+Queue > Worker | BRPOP jobs | The worker sleeps until something comes.
+Worker > Worker | send the mail | In its own time.
+@@end
+== redis/leaderboard
+ZADD board 50 asha 80 ravi | Names with points.
+ZINCRBY board 40 asha | Asha now has 90.
+ZREVRANGE board 0 2 WITHSCORES | The top 3, always sorted.
+ZREVRANK board ravi | Place of one player, also with millions.
+== redis/transactions
+MULTI | From here on, collect.
+DECR stock, INCR sold | They only wait in the queue.
+EXEC | Now both run directly after each other. Nobody comes in between.
+Lua script | If a decision is needed in between: is stock greater than 0?
+== redis/run-redis
+Everything is in memory | This is why it is so fast.
+Power off | What was not saved is gone.
+RDB and AOF | A picture every few minutes, or a diary of every change.
+maxmemory + allkeys-lru | Full? Then throw away what was not used for a long time.
+== firebase/firestore
+@@talk Web app, Firestore
+Web app > Firestore | addDoc(collection(db, "notes"), {...}) | Without a server of your own.
+Firestore > Firestore | security rules | Is this person allowed to?
+Firestore > Web app | id | The new document has a number.
+@@end
+== firebase/live-updates
+@@talk Asha, Firestore, Ravi
+Ravi > Firestore | onSnapshot | "Tell me when something changes."
+Asha > Firestore | new message | She writes something.
+Firestore > Ravi | the change | It is on his screen at once. Nobody has to load again.
+@@end
+== firebase/security-rules
+allow read, write: if true | Everybody on earth can delete everything!
+request.auth != null | At least signed in.
+request.auth.uid == resource.data.owner | Only your own notes.
+Your key is public | That is fine. The rules are the lock.
+== firebase/queries
+where("city", "==", "Chennai") | A filter.
+orderBy("date", "desc"), limit(10) | The 10 newest.
+startAfter(last) | The next page begins after the last one.
+Costs | You pay for each document you read. So always set a limit.
+== firebase/safe-changes
+Asha and Ravi read 5 | At the same moment.
+Both write 6 | One like is lost.
+increment(1) | The server adds: 7.
+runTransaction | Read, decide, write. If somebody was faster, it starts again.
+== firebase/cloud-functions
+@@talk App, Firestore, Function
+App > Firestore | new order | The app only saves.
+Firestore > Function | onDocumentCreated | The function wakes up by itself.
+Function > Function | send the email | The secret key for this is on the server and never in the app.
+@@end
+== nodejs/hello-node
+node hello.js | Starts a file, without a browser.
+console.log | Writes to the terminal.
+No document, no window | There is no page here.
+process.argv, process.env | Instead: values from the command line and settings.
+== nodejs/modules
+import { readFile } from "node:fs/promises" | A module that comes with Node.
+import express from "express" | A package from npm.
+import { sum } from "./tools.js" | Your own file.
+"type": "module" | In package.json. Then import works everywhere.
+== nodejs/npm-basics
+npm init -y | Makes package.json: the identity card of the project.
+npm install express | Loads it into node_modules and writes it down.
+package-lock.json | The exact versions. Belongs into Git.
+npm run dev | Your own commands are under "scripts".
+== nodejs/http-server
+@@talk Browser, Node.js
+Browser > Node.js | GET /hello | Your function gets req and res.
+Node.js > Node.js | req.url === "/hello" | Which page is wanted?
+Node.js > Browser | res.end("Hi") | Answer and finish. If you forget end, the browser waits for ever.
+@@end
+== nodejs/files-and-settings
+.env | DB_PASSWORD=... only on this computer, never in Git.
+node --env-file=.env app.js | Node reads the file.
+process.env.DB_PASSWORD | The code knows only the name.
+import.meta.dirname | The folder of this file. So paths work, no matter where you start it.
+== nodejs/event-loop
+@@talk Guest 1, Node.js, Database
+Guest 1 > Node.js | request | One thread serves everybody.
+Node.js > Database | question | It passes the work on ...
+Node.js | free | ... and immediately serves guests 2, 3 and 4.
+Database > Node.js | answer | Now it goes on with guest 1.
+Node.js | long calculation | This is bad: while it calculates, ALL guests wait. Use a worker thread.
+@@end
+== express/first-server
+const app = express() | The app.
+app.get("/", (req, res) => ...) | For GET / call this function.
+app.listen(3000) | Wait for visitors on port 3000.
+res.send("Hello") | The answer.
+== express/params-and-json
+/products/7?color=red | An address with two kinds of values.
+req.params.id | "7" from the path /products/:id. Always text!
+req.query.color | "red" from behind the ?
+res.json({ ... }) | Answers with JSON and the right header.
+== express/crud
+POST /tasks | 201: created.
+GET /tasks/3 | 200, or 404 if it does not exist.
+PATCH /tasks/3 | Change a part of it.
+DELETE /tasks/3 | 204: gone, nothing more to say.
+== express/middleware
+@@talk Request, Logger, Key check, Route
+Request > Logger | next() | Each station looks at it and passes it on.
+Logger > Key check | next() | Is the key right?
+Key check > Request | 401 | No key: the journey ends here.
+Key check > Route | next() | With a key it reaches your function.
+@@end
+== express/routers-and-errors
+app.use("/tasks", tasks) | Everything under /tasks is in its own file.
+throw new Error("...") | Something goes wrong in a route. Express 5 also catches it in async functions.
+(err, req, res, next) => | Four parameters: this is the function for errors. It stands at the very end.
+500 | The visitor sees a friendly sentence, and the log keeps the details.
+== express/validation
+{ "price": "-5", "admin": true } | Somebody sends you this.
+schema.safeParse(req.body) | Zod compares it with the plan.
+400 + reason | price must be above 0.
+result.data | Only the fields you know. "admin" is gone.
+== express/layers-and-production
+Route | Reads the request and answers. No logic.
+Service | The rules: may this order be cancelled?
+Repository | The only place with SQL.
+helmet, rate limit, NODE_ENV=production | The protections before real visitors come.
+== django/urls-views
+@@talk Browser, urls.py, View
+Browser > urls.py | /hello/asha/ | Django goes through the list of paths.
+urls.py > View | hello(request, name="asha") | path("hello/<str:name>/", hello) fits.
+View > Browser | HttpResponse | The function gives back the page.
+@@end
+== django/models
+class Book(models.Model) | A Python class.
+title = models.CharField(max_length=200) | A field becomes a column.
+makemigrations | Django writes down what has changed.
+migrate | And changes the database. You wrote no SQL.
+== django/templates
+render(request, "list.html", {"books": books}) | The view hands over the data.
+{% for b in books %} | A loop in the HTML.
+{{ b.title }} | The value. Dangerous characters are made harmless.
+{% extends "base.html" %} | The frame is written only once.
+== django/admin
+createsuperuser | Make yourself an administrator.
+admin.site.register(Book) | One line.
+/admin | Lists, search and forms are ready.
+list_display = ["title", "price"] | Choose the columns.
+== django/orm-queries
+Book.objects.filter(price__lt=500) | WHERE price < 500
+.order_by("-price")[:10] | Sorted, only 10.
+for b in books: b.author.name | 1 query for the books and 100 for the authors. This is the N+1 trap!
+select_related("author") | Everything in one query.
+== django/forms-and-csrf
+class ContactForm(forms.Form) | Fields and rules in one place.
+form.is_valid() | Checked, and messages are ready.
+cleaned_data | Only now use the values.
+{% csrf_token %} | A secret number, so that a foreign website cannot send the form in your name.
+== django/users-and-rights
+login(request, user) | Django keeps the session.
+@login_required | Not signed in? Off to the sign-in page.
+user.has_perm("shop.change_book") | May this person change books?
+get_object_or_404(Order, id=id, owner=request.user) | Only your own orders.
+== django/api-with-drf
+Book | The model.
+BookSerializer | Turns it into JSON, and checks JSON that comes in.
+BookViewSet | List, read, create, change and delete, all at once.
+router.register("books", ...) | The addresses make themselves.
+== django/fast-and-live
+django-debug-toolbar | 84 queries for one page!
+prefetch_related | 3 queries.
+cache_page(60) | The next visitors get the copy.
+check --deploy | Django tells you what is still unsafe. DEBUG must be False.
+== flask/first-route
+app = Flask(__name__) | The app.
+@app.get("/") | For this address ...
+def home(): return "Hello" | ... run this function.
+app.test_client().get("/") | Test it without a server.
+== flask/json-api
+request.get_json() | The JSON becomes a dictionary.
+Is "name" there? | Check it.
+return {"error": "name is missing"}, 400 | A clear answer with a status.
+return {"id": 1}, 201 | Created. A dictionary becomes JSON by itself.
+== flask/parameters
+/items/<int:id> | From the path. abc gives 404 by itself.
+request.args.get("color") | From behind the ?
+request.form["name"] | From a form.
+args.get("page", 1, type=int) | With a default and a type.
+== flask/templates
+render_template("list.html", items=items) | Hand over the data.
+{% for i in items %} | Repeat.
+{{ i.name }} | Jinja makes < and > harmless.
+{{ text | safe }} | Switches this off. Never for text from users!
+== flask/sessions-and-login
+@@talk Browser, Flask
+Browser > Flask | email and password | The password is compared with its hash.
+Flask > Browser | cookie, signed | session["user"] = 7. With the secret_key nobody can change it.
+Browser > Flask | cookie | It comes along with each request.
+Flask > Browser | your page | No cookie? Then off to the sign-in page.
+@@end
+== flask/database
+class Item(db.Model) | A class for the table.
+db.session.add(item) | Put it on the list.
+db.session.commit() | Save everything on the list at once.
+db.session.rollback() | Something went wrong: take it all back.
+== flask/blueprints
+One file with 2,000 lines | Nobody finds anything.
+shop = Blueprint("shop", ...) | A part of the app in its own file.
+app.register_blueprint(shop, url_prefix="/shop") | Put the parts together.
+create_app(config) | A function that builds the app. Tests can build their own one.
+== flask/flask-production
+flask run | Only for you. It cannot carry many visitors.
+gunicorn -w 4 app:app | Four workers for real visitors.
+errorhandler(500) | A friendly page instead of a stack trace.
+debug=True online | Gives strangers a console on your server. Never!
+== fastapi/parameters
+@app.get("/items/{id}") | {id} is a place in the path.
+def item(id: int, q: str = "") | id comes from the path, q from behind the ?
+/items/abc | 422: FastAPI answers by itself that a number is needed.
+/docs | And everything is documented already.
+== fastapi/request-body
+class Item(BaseModel) | The plan: name is text, price is a number.
+def create(item: Item) | FastAPI reads the JSON and compares it with the plan.
+{"price": "cheap"} | 422 with the exact place of the mistake.
+item.price | Your code only gets checked values.
+== fastapi/errors
+/items/99 | It does not exist.
+raise HTTPException(404, "No such item") | Stops the function at once.
+{"detail": "No such item"} | The caller gets this with the status 404.
+Never 200 with an error text | Programs look at the number.
+== fastapi/serve-a-model
+Program starts | The model is loaded once. This takes 5 seconds.
+Request | The values are checked.
+model.predict | 10 milliseconds, because it is already there.
+Wrong way | Loading it in each request: 5 seconds for everybody.
+== fastapi/response-models
+User in the database | id, name, email, password_hash
+response_model=UserOut | id, name
+The answer | The password hash cannot leave, even if you forget it.
+status_code=201 | The right number for something new.
+== fastapi/async-and-background
+async def + await | Waiting for a database: others are served meanwhile.
+def | Normal, blocking code. FastAPI runs it in a thread.
+async def + time.sleep(5) | The mistake: now everybody waits.
+BackgroundTasks | Answer first, then send the email.
+== springboot/rest-controller
+@@talk Browser, Spring, HelloController
+Browser > Spring | GET /hello | Spring knows all methods with @GetMapping.
+Spring > HelloController | hello() | @RestController: the result is the answer.
+HelloController > Browser | Hello | Objects become JSON by themselves.
+@@end
+== springboot/path-variables
+@GetMapping("/books/{id}") | A place in the address.
+@PathVariable long id | Spring puts the 7 in here.
+/books/abc | 400, because it is not a number.
+@RequestParam | For values behind the ?
+== springboot/service-layer
+Controller | Reads the request.
+@Service | The rules of your business.
+Constructor | Spring sees what is needed and hands it over. You never write new.
+Test | Hand over a fake service, and test the controller alone.
+== springboot/jpa
+@Entity class Book | A class for the table.
+interface BookRepository extends JpaRepository<Book, Long> | Only an interface, no code.
+findByAuthor(String author) | Spring reads the name and builds the query.
+save, findById, deleteById | Are simply there.
+== springboot/validation-and-errors
+record NewBook(@NotBlank String title, @Positive int price) | The rules stand beside the fields.
+@Valid | Now check them.
+400 | The method does not even begin.
+@RestControllerAdvice | One place that turns all errors into the same form.
+== springboot/settings-and-profiles
+application.yml | Values for everybody.
+application-prod.yml | Only for production.
+SPRING_PROFILES_ACTIVE=prod | Which one counts?
+DB_PASSWORD | Comes from outside and never stands in the file.
+== springboot/transactions-and-lazy
+@Transactional | From here on: all or nothing.
+Take 500 from A | done
+Give 500 to B | Error!
+Rollback | A has the 500 again. Nothing is lost.
+== springboot/test-and-observe
+@WebMvcTest | Only the controller, quick.
+@DataJpaTest | Only the database.
+@SpringBootTest | Everything together, slower. Have few of them.
+/actuator/health | {"status":"UP"}: the cluster asks here every few seconds.
+== dotnet/minimal-api
+var builder = WebApplication.CreateBuilder(args); | The tools.
+var app = builder.Build(); | The app.
+app.MapGet("/", () => "Hello"); | An address and its answer.
+app.Run(); | Wait for visitors. Four lines.
+== dotnet/routes-and-results
+/books/{id:int} | Only numbers fit.
+Results.Ok(book) | 200 with JSON.
+Results.NotFound() | 404
+Results.Created($"/books/{id}", book) | 201 with the new address.
+== dotnet/dependency-injection
+builder.Services.AddScoped<BookService>() | Tell .NET what exists.
+app.MapGet("/books", (BookService s) => s.All()) | It is handed over.
+Scoped | One for each request.
+Singleton, Transient | One for all. A new one each time.
+== dotnet/validation-and-errors
+[Required], [Range(1, 1000)] | Rules on the fields.
+AddValidation() | Checked before your code runs (from .NET 10).
+400 ProblemDetails | A common form: which field, which mistake.
+UseExceptionHandler | Unexpected errors get the same form, without secrets.
+== dotnet/entity-framework
+class Shop : DbContext | The connection to the database.
+DbSet<Book> Books | A table.
+db.Books.Where(b => b.Price < 500) | Becomes SQL.
+await db.SaveChangesAsync() | All changes at once, in one transaction.
+== dotnet/ef-in-depth
+var book = await db.Books.FindAsync(7) | EF remembers the original.
+book.Price = 300 | Change the object.
+SaveChanges | EF compares and changes only this one column.
+AsNoTracking() | For reading only: faster and needs less memory.
+== dotnet/test-and-publish
+WebApplicationFactory<Program> | Starts the whole API in the test, without a network.
+client.GetAsync("/books") | Like a real caller.
+dotnet publish | Everything the server needs.
+Container | dotnet publish can also build it directly.
+== rest-api/query-params
+/posts | 100 entries.
+/posts?userId=1 | Only those of person 1. A question mark begins the values.
+/posts?userId=1&limit=5 | & adds another one.
+new URLSearchParams({ q: "tea & milk" }) | Takes care of special characters.
+== rest-api/design-good-apis
+/getAllProducts | A verb in the address. Better not.
+GET /products | The address is a thing, the method says what to do.
+GET /customers/7/orders | The orders of customer 7.
+/v1/... | So that you can change things later without breaking apps.
+== rest-api/post-data
+@@talk Your app, Server
+Your app > Server | POST /posts + JSON | method, headers and body: JSON.stringify(data)
+Server > Server | check and save | Are all fields there?
+Server > Your app | 201 + the new entry | It now has an id from the server.
+@@end
+== rest-api/status-and-errors
+200, 201, 204 | It worked.
+400, 401, 403, 404 | The question was wrong. Asking again does not help.
+429 | Too many. Wait, then try again.
+500, 503 | The server has a problem. Trying again later can help.
+== rest-api/pages-and-limits
+10,000 rows | Too much for one answer.
+?limit=50 | The first 50, and a "next" with them.
+?limit=50&cursor=abc | The next 50.
+Retry-After: 30 | The server says how long to wait. Listen to it.
+== graphql/first-query
+type Book { title: String, price: Int } | The schema: what is there?
+{ books { title } } | You ask only for titles.
+{ "books": [{ "title": "..." }] } | You get exactly this. No price, no surprise.
+== graphql/arguments-and-resolvers
+{ book(id: 7) { title } } | A question with a value.
+book: ({ id }) => ... | The function (resolver) for this field.
+It searches | In the database, a file or another service.
+title | The rest is taken from the object.
+== graphql/types-and-lists
+String | May be null.
+String! | Never null. A promise.
+[Book!]! | Always a list, and no empty places in it.
+{ authors { name books { title } } } | Several levels in one single question.
+== graphql/mutations
+Query | Only reads.
+Mutation | Changes something.
+addBook(input: { title: "..." }) { id } | The input has its own type.
+{ id } | And you say what you want to know afterwards.
+== graphql/protect-graphql
+{ author { books { author { books ... | Somebody nests 50 levels. Your server dies.
+Depth limit 6 | Refused before anything runs.
+Cost limit | Each field has a price.
+Rights in each resolver | salary only for the boss, no matter from where it is asked.
+== graphql/subscriptions
+@@talk Client, Server
+Client > Server | subscription { newMessage { text } } | The connection stays open.
+Server > Client | "Hello" | Each time something new comes.
+Server > Client | "Are you there?" | Without asking again.
+@@end
+== auth/password-hashing
+"green-river-7" | The password. It must never be saved.
++ salt x9f2 | A random value, a different one for each person.
+argon2(...) | A slow function: 0.2 seconds. Nobody notices, but it hurts whoever tries millions.
+$argon2id$... | Only this is saved. There is no way back.
+== auth/jwt
+header.payload.signature | Three parts with points between them.
+payload | {"user": 7, "exp": ...}. Everybody can read it! No secrets in here.
+signature | Calculated with the secret key of the server.
+Change user to 1 | The signature no longer fits. Refused.
+== auth/roles
+Who is it? | Authentication: Asha.
+Which role? | editor
+May an editor delete? | No: 403.
+Is it her own article? | Also check who owns it, not only the role.
+== auth/oauth
+@@talk You, Shop, Google
+You > Shop | Continue with Google | The shop never sees your Google password.
+Shop > Google | client_id, state, code_challenge | You are sent to Google.
+Google > You | Do you agree? | You sign in there.
+Google > Shop | code | A short code comes back. state must be the same as before.
+Shop > Google | code + code_verifier | And is exchanged for a token. A stolen code is worthless without the verifier (PKCE).
+@@end
+== auth/attacks-on-login
+1,000 passwords for one account | Slow down after 5 tries.
+One password for 1,000 accounts | Also count by address and look for patterns.
+Stolen lists from other sites | Check new passwords against known leaks. A second factor stops them.
+"This email does not exist" | Tells strangers who is a customer. Always give the same answer.

@@ -1,0 +1,1713 @@
+@@@ csharp | - | mid=classes | adv=async-await
+=== strings-and-lists | Text, lists and dictionaries | Put values into text and keep many values together. | b | after=loops
+Put a dollar sign in front of a text, and you can use values inside it:
+
+~~~
+string name = "Asha";
+double price = 499.5;
+Console.WriteLine($"{name} pays {price:F2} rupees");     // 499.50
+Console.WriteLine($"{1234567:N0}");                       // 1,234,567
+~~~
+
+In C# [[==]] compares the letters of two texts, as you expect. To ignore big and small letters: [[a.Equals(b, StringComparison.OrdinalIgnoreCase)]].
+
+**List**: grows by itself.
+
+~~~
+var cities = new List<string> { "Chennai", "Madurai" };
+cities.Add("Trichy");
+cities.Remove("Madurai");
+Console.WriteLine(cities.Count);          // 2
+foreach (var c in cities) Console.WriteLine(c);
+~~~
+
+**Dictionary**: a value for each key.
+
+~~~
+var stock = new Dictionary<string, int> { ["pen"] = 5 };
+stock["book"] = 8;
+if (stock.TryGetValue("lamp", out int n)) Console.WriteLine(n);
+~~~
+
+[[stock["lamp"]]] with an unknown key throws an error. [[TryGetValue]] asks politely.
+
+Short form for lists in new versions: [[List<int> marks = [82, 67, 91];]]
+--- quiz
+What happens when you read an unknown key with stock["lamp"]? ¦ An error (KeyNotFoundException) ¦ You get 0 ¦ You get null ¦ Ask with TryGetValue or ContainsKey first.
+--- start
+using System;
+using System.Collections.Generic;
+
+class Program {
+    static void Main() {
+        var words = new[] { "tea", "milk", "tea", "sugar", "tea" };
+        var count = new Dictionary<string, int>();
+
+        foreach (var w in words) {
+            count[w] = 1;
+        }
+        Console.WriteLine("tea: " + count["tea"]);
+    }
+}
+--- task
+Count properly: <code>count[w] = count.GetValueOrDefault(w) + 1;</code>. Then write the last line with a dollar text: <code>$"tea: {count["tea"]}"</code>.
+--- swap
+count[w] = 1;
+==>
+count[w] = count.GetValueOrDefault(w) + 1;
+====
+"tea: " + count["tea"]
+==>
+$"tea: {count["tea"]}"
+--- expect code
+/count\[\s*w\s*\]\s*=\s*count\.GetValueOrDefault\(\s*w(?:\s*,\s*0)?\s*\)\s*\+\s*1;[\s\S]*\$"tea: \{count\["tea"\]\}"/
+--- shows
+tea: 3
+=== interfaces | Interfaces and inheritance | Promise what a class can do and swap the parts. | m | after=classes
+~~~
+interface IMessage {
+    void Send(string to, string text);
+}
+
+class Email : IMessage {
+    public void Send(string to, string text) => Console.WriteLine($"Mail to {to}: {text}");
+}
+
+class Shop(IMessage message) {                       // gets its helper from outside
+    public void Buy(string who) => message.Send(who, "Thank you");
+}
+
+new Shop(new Email()).Buy("Asha");
+~~~
+
+The shop knows only the interface. In a test you give it a fake that sends nothing. If you want SMS next year, you write one new class and change nothing in the shop. In C# names of interfaces begin with a big I.
+
+**Inheritance**:
+
+~~~
+abstract class Animal {
+    public abstract string Sound();
+    public virtual string Greet() => "I say " + Sound();
+}
+class Dog : Animal {
+    public override string Sound() => "woof";
+}
+~~~
+
+- [[abstract]]: must be written in the child.
+- [[virtual]]: may be replaced in the child.
+- [[override]]: replaces it.
+- [[sealed]]: nobody may inherit from this class.
+
+[[class Shop(IMessage message)]] is a **primary constructor**: the short form for "take it and keep it".
+--- quiz
+What does the shop gain from knowing only IMessage? ¦ Email can be replaced by SMS or a fake without changing the shop ¦ It runs faster ¦ It needs less memory ¦ Parts that know only a promise are easy to swap and to test.
+--- start
+using System;
+
+interface IMessage { void Send(string to); }
+
+class Email : IMessage {
+    public void Send(string to) => Console.WriteLine($"Mail to {to}");
+}
+
+class Shop {
+    public void Buy(string who) => new Email().Send(who);
+}
+
+class Program {
+    static void Main() {
+        new Shop().Buy("Asha");
+    }
+}
+--- task
+The shop is glued to Email. Change it to <code>class Shop(IMessage message)</code> and call <code>message.Send(who)</code>. Add a class <code>Sms : IMessage</code> that writes <code>SMS to ...</code>, and create <code>new Shop(new Sms())</code>.
+--- swap
+class Shop {
+    public void Buy(string who) => new Email().Send(who);
+}
+==>
+class Sms : IMessage {
+    public void Send(string to) => Console.WriteLine($"SMS to {to}");
+}
+
+class Shop(IMessage message) {
+    public void Buy(string who) => message.Send(who);
+}
+====
+new Shop()
+==>
+new Shop(new Sms())
+--- expect code
+/^(?=[\s\S]*class Sms\s*:\s*IMessage)(?=[\s\S]*class Shop\s*\(\s*IMessage\s+(\w+)\s*\)[\s\S]*\1\.Send\(\s*who\s*\))(?=[\s\S]*new Shop\(\s*new Sms\(\)\s*\))/
+--- shows
+SMS to Asha
+=== null-and-patterns | null and pattern matching | Avoid the most common crash and look into objects. | m | after=linq
+The most common crash in C# is a [[NullReferenceException]]. Turn on **nullable** in your project (it is on in new ones), and the compiler warns you:
+
+~~~
+string  name = null;     // warning: must not be null
+string? nick = null;     // allowed, the question mark says so
+~~~
+
+Short tools for "perhaps null":
+
+~~~
+int? length = nick?.Length;           // null if nick is null
+string shown = nick ?? "guest";       // replacement
+nick ??= "new";                       // only if it is null
+~~~
+
+**Pattern matching** asks for the shape and unpacks at the same time:
+
+~~~
+string Describe(object o) => o switch {
+    null                               => "nothing",
+    int n when n < 0                   => "negative",
+    int n                              => $"number {n}",
+    string { Length: 0 }               => "empty text",
+    Student { Marks: >= 80, Name: var n } => $"{n} is great",
+    _                                  => "something else"
+};
+~~~
+
+Read it from top to bottom. The first line that fits wins. [[_]] is "everything else".
+
+[[is]] does the same in an if: [[if (o is Student { Marks: >= 50 } s) Console.WriteLine(s.Name);]] and [[if (x is not null)]].
+--- quiz
+What does nick ?? "guest" give if nick is null? ¦ "guest" ¦ null ¦ An error ¦ ?? takes the right side only if the left one is null.
+--- start
+using System;
+
+record Order(string? Customer, int Amount);
+
+class Program {
+    static string Show(Order o) => o.Customer!.ToUpper() + " " + o.Amount;
+
+    static void Main() {
+        Console.WriteLine(Show(new Order("Asha", 50)));
+        Console.WriteLine(Show(new Order(null, 2000)));
+    }
+}
+--- task
+The second order crashes. Write <code>Show</code> with <code>o switch</code>: <code>{ Customer: null }</code> gives <code>"guest " + o.Amount</code>, <code>{ Amount: &gt;= 1000 }</code> gives <code>o.Customer + " (big order)"</code>, and <code>_</code> gives <code>o.Customer + " " + o.Amount</code>.
+--- swap
+o.Customer!.ToUpper() + " " + o.Amount;
+==>
+o switch {
+        { Customer: null } => "guest " + o.Amount,
+        { Amount: >= 1000 } => o.Customer + " (big order)",
+        _ => o.Customer + " " + o.Amount
+    };
+--- expect code
+/o\s+switch\s*\{\s*\{\s*Customer:\s*null\s*\}\s*=>[\s\S]*?,\s*\{\s*Amount:\s*>=\s*1000\s*\}\s*=>[\s\S]*?,\s*_\s*=>/
+--- shows
+Asha 50
+guest 2000
+=== records-and-generics | Records and generics | Describe data in one line and write code for every type. | a
+**Records** are for data. One line gives you a constructor, comparing by value and a nice output:
+
+~~~
+record Student(string Name, int Marks);
+
+var a = new Student("Asha", 82);
+var b = a with { Marks = 90 };              // a copy with one change
+Console.WriteLine(a == new Student("Asha", 82));   // True
+Console.WriteLine(b);                       // Student { Name = Asha, Marks = 90 }
+~~~
+
+A normal class compares whether it is **the same object**. A record compares the **content**.
+
+**Generics**: one piece of code for many types.
+
+~~~
+class Cache<TKey, TValue> where TKey : notnull {
+    private readonly Dictionary<TKey, TValue> saved = new();
+    public TValue Get(TKey key, Func<TKey, TValue> make) {
+        if (!saved.TryGetValue(key, out var value)) saved[key] = value = make(key);
+        return value;
+    }
+}
+~~~
+
+[[where]] says what a type must be able to do: [[where T : class]], [[where T : IComparable<T>]], [[where T : new()]].
+
+Functions are values too: [[Func<int, string>]] takes an int and returns a string. [[Action<int>]] returns nothing. [[Predicate<int>]] returns true or false.
+--- quiz
+What does a with { Marks = 90 } do? ¦ It makes a copy with one changed value ¦ It changes a ¦ It compares a with 90 ¦ Records are not changed. You make a new one.
+--- start
+using System;
+using System.Collections.Generic;
+
+class Program {
+    static List<int> Keep(List<int> list, Func<int, bool> test) {
+        var result = new List<int>();
+        foreach (var x in list) if (test(x)) result.Add(x);
+        return result;
+    }
+
+    static void Main() {
+        Console.WriteLine(string.Join(", ", Keep(new List<int> { 1, 2, 3, 4 }, n => n % 2 == 0)));
+    }
+}
+--- task
+Make <code>Keep</code> generic: <code>static List&lt;T&gt; Keep&lt;T&gt;(List&lt;T&gt; list, Func&lt;T, bool&gt; test)</code>. Add a second call with the words <code>"tea", "coffee"</code> and <code>w => w.Length > 3</code>.
+--- solve
+using System;
+using System.Collections.Generic;
+
+class Program {
+    static List<T> Keep<T>(List<T> list, Func<T, bool> test) {
+        var result = new List<T>();
+        foreach (var x in list) if (test(x)) result.Add(x);
+        return result;
+    }
+
+    static void Main() {
+        Console.WriteLine(string.Join(", ", Keep(new List<int> { 1, 2, 3, 4 }, n => n % 2 == 0)));
+        Console.WriteLine(string.Join(", ", Keep(new List<string> { "tea", "coffee" }, w => w.Length > 3)));
+    }
+}
+--- expect code
+/static List<T> Keep<T>\(\s*List<T>\s+list,\s*Func<T,\s*bool>\s+test\s*\)[\s\S]*new List<T>\(\)[\s\S]*w\s*=>\s*w\.Length\s*>\s*3/
+--- shows
+2, 4
+coffee
+=== errors-and-files | Exceptions, files and using | Handle problems and close things reliably. | a
+~~~
+try {
+    var text = await File.ReadAllTextAsync("notes.txt");
+    Console.WriteLine(text.Length);
+}
+catch (FileNotFoundException) {
+    Console.WriteLine("No notes yet");
+}
+catch (IOException e) when (e.Message.Contains("used by another")) {
+    Console.WriteLine("Please close the file");
+}
+finally {
+    Console.WriteLine("done");
+}
+~~~
+
+- The most exact catch comes first. [[catch (Exception)]] catches everything, so use it only at the outer edge of the program.
+- [[when]] adds a condition.
+- To pass an error on write [[throw;]] and not [[throw e;]]. The second one loses the place where it happened.
+- Throw your own: [[throw new ArgumentOutOfRangeException(nameof(price), "must be positive");]]
+
+**using**: files, database connections and network streams must be closed. A class that needs it has the interface [[IDisposable]].
+
+~~~
+using var file = new StreamWriter("log.txt");
+file.WriteLine("start");
+// closed by itself at the end of the block, also after an error
+~~~
+
+Do not use exceptions for normal things. If people often type a wrong number, ask with [[int.TryParse(text, out int n)]].
+
+**Async** with a way to stop: pass a [[CancellationToken]] on to all calls. Then a closed browser tab also stops the work on the server.
+--- quiz
+Why throw; and not throw e;? ¦ The original place of the error is kept ¦ It is faster ¦ throw e; is forbidden ¦ Otherwise the report shows only the line where you threw it again.
+--- start
+using System;
+
+class Program {
+    static void Main() {
+        string[] typed = { "12", "abc", "30" };
+        int sum = 0;
+        foreach (var t in typed) {
+            sum += int.Parse(t);
+        }
+        Console.WriteLine($"sum: {sum}");
+    }
+}
+--- task
+"abc" stops the program. Use <code>if (int.TryParse(t, out int n)) sum += n; else Console.WriteLine($"skipped: {t}");</code>
+--- swap
+            sum += int.Parse(t);
+==>
+            if (int.TryParse(t, out int n)) sum += n;
+            else Console.WriteLine($"skipped: {t}");
+--- expect code
+/if\s*\(\s*int\.TryParse\(\s*t\s*,\s*out\s+(?:int|var)\s+(\w+)\s*\)\s*\)\s*\{?\s*sum\s*\+=\s*\1;\s*\}?\s*else\s*\{?\s*Console\.WriteLine\(\s*\$"skipped: \{t\}"/
+--- shows
+skipped: abc
+sum: 42
+@@@ go | - | mid=structs-and-interfaces | adv=channels
+=== maps-and-loops | Maps and loops | Count with a map and use the only loop Go has. | b | after=slices
+Go has a single loop word: [[for]]. It can do everything:
+
+~~~
+for i := 0; i < 3; i++ { }          // classic
+for x > 1 { x = x / 2 }             // like while
+for { break }                       // endless
+for i, v := range list { }          // position and value
+for i := range 5 { }                // 0 to 4 (Go 1.22 and newer)
+~~~
+
+If you do not need the position, write an underscore: [[for _, v := range list]].
+
+A **map** joins a key and a value:
+
+~~~
+stock := map[string]int{"pen": 5}
+stock["book"] = 8
+delete(stock, "pen")
+
+n := stock["lamp"]              // 0, no error!
+n, ok := stock["lamp"]          // ok is false: it is not there
+~~~
+
+An unknown key gives the **zero value**: 0, "" or false. This is handy for counting: [[count[word]++]] just works. If you must know whether it was there, ask for the second value.
+
+The order of a map is different at each run, on purpose. For a sorted output collect the keys and sort them: [[slices.Sorted(maps.Keys(stock))]].
+--- quiz
+What does stock["lamp"] give if there is no lamp? ¦ 0 ¦ An error ¦ nil ¦ The zero value of the type. Ask with n, ok := if you must be sure.
+--- start
+package main
+
+import "fmt"
+
+func main() {
+	words := []string{"tea", "milk", "tea", "sugar", "tea"}
+	count := map[string]int{}
+
+	for _, w := range words {
+		fmt.Println(w)
+	}
+	fmt.Println("tea:", count["tea"])
+}
+--- task
+Count the words: replace the print inside the loop by <code>count[w]++</code>. Then check for coffee with <code>if _, ok := count["coffee"]; !ok</code> and print <code>no coffee</code>.
+--- swap
+		fmt.Println(w)
+==>
+		count[w]++
+====
+	fmt.Println("tea:", count["tea"])
+==>
+	fmt.Println("tea:", count["tea"])
+	if _, ok := count["coffee"]; !ok {
+		fmt.Println("no coffee")
+	}
+--- expect code
+/count\[w\]\+\+[\s\S]*if _,\s*ok\s*:=\s*count\["coffee"\];\s*!ok\s*\{\s*fmt\.Println\(\s*"no coffee"\s*\)/
+=== pointers | Pointers and methods | Change the original and not a copy. | b | after=maps-and-loops
+In Go everything that you pass to a function is **copied**. A function that should change your value needs its address:
+
+~~~
+func double(n *int) { *n *= 2 }
+
+x := 5
+double(&x)          // & gives the address
+fmt.Println(x)      // 10
+~~~
+
+@@trace
+c := Counter{}
+c.addCopy()
+c.add()
+---
+1 | c.n=0 | A struct with one field. It starts with the zero value.
+2 | c.n=0 | func (c Counter) addCopy() works on a copy. The copy becomes 1 and is thrown away.
+3 | c.n=1 | func (c *Counter) add() gets the address. Now the original changes.
+@@end
+
+~~~
+type Counter struct{ n int }
+
+func (c *Counter) add()     { c.n++ }        // changes the original
+func (c Counter) value() int { return c.n }  // only reads
+~~~
+
+When do you take a pointer? When the method changes something, or when the struct is big. If one method needs a pointer, give all of them one.
+
+Go has a garbage collector. You may return the address of a local variable. There is no pointer arithmetic and no [[free]].
+
+A pointer that points to nothing is [[nil]]. Using it stops the program ("nil pointer dereference").
+
+Slices and maps are small objects that already contain a pointer. So a function can change their content without a star.
+--- quiz
+A method func (c Counter) add() { c.n++ } changes what? ¦ Only a copy ¦ The original ¦ Nothing, it is an error ¦ Without a star the method gets a copy.
+--- start
+package main
+
+import "fmt"
+
+type Counter struct{ n int }
+
+func (c Counter) add() {
+	c.n++
+}
+
+func main() {
+	c := Counter{}
+	c.add()
+	c.add()
+	fmt.Println("count:", c.n)
+}
+--- task
+It prints 0. Give the method a pointer: <code>func (c *Counter) add()</code>.
+--- swap
+func (c Counter) add() {
+==>
+func (c *Counter) add() {
+--- expect code
+/func\s*\(\s*(\w+)\s*\*Counter\s*\)\s*add\(\s*\)\s*\{\s*\1\.n(?:\+\+|\s*\+=\s*1)/
+=== json-and-http | A web server with JSON | Answer web requests with the standard library alone. | m | after=errors
+You need no framework. Go brings a web server that is fast enough for big companies:
+
+~~~
+type Course struct {
+	Name    string `json:"name"`
+	Lessons int    `json:"lessons"`
+	secret  string // small letter: private, never in the JSON
+}
+
+func getCourse(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(Course{Name: "Go " + id, Lessons: 14})
+}
+
+func main() {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /courses/{id}", getCourse)
+	log.Fatal(http.ListenAndServe(":8080", mux))
+}
+~~~
+
+- **Big first letter = public**, small = private. This is a rule of the language, not only style. The JSON package sees only the public fields.
+- The text in backticks is a **tag**. It says how the field is called in the JSON.
+- [["GET /courses/{id}"]] with method and path values works since Go 1.22.
+
+Read JSON: [[err := json.NewDecoder(r.Body).Decode(&course)]], then check the error **and** the content.
+
+In production set time limits. [[http.ListenAndServe]] has none. Use [[http.Server{ReadTimeout: 5 * time.Second, ...}]].
+--- quiz
+A field is called lessons (small letter). Does it appear in the JSON? ¦ No, small letters are private ¦ Yes ¦ Only with a tag ¦ Other packages, also encoding/json, cannot see private fields.
+--- start
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+)
+
+type Course struct {
+	Name    string
+	lessons int
+}
+
+func main() {
+	data, _ := json.Marshal(Course{"Go", 14})
+	fmt.Println(string(data))
+}
+--- task
+The JSON should be <code>{"name":"Go","lessons":14}</code>. Make the field public (<code>Lessons</code>), and give both fields a tag: <code>`json:"name"`</code> and <code>`json:"lessons"`</code>.
+--- swap
+	Name    string
+	lessons int
+==>
+	Name    string `json:"name"`
+	Lessons int    `json:"lessons"`
+--- expect code
+/Name\s+string\s+`json:"name"`\s+Lessons\s+int\s+`json:"lessons"`/
+=== select-and-context | Work together safely | Use WaitGroup, Mutex, select and context. | a
+Channels are good for passing values on. For other jobs there are other tools.
+
+**Wait for many**:
+
+~~~
+var wg sync.WaitGroup
+for _, url := range urls {
+	wg.Go(func() { check(url) })     // Go 1.25, before: wg.Add(1), go func, defer wg.Done()
+}
+wg.Wait()
+~~~
+
+**Protect a shared value** with a [[Mutex]]:
+
+~~~
+mu.Lock()
+count++
+mu.Unlock()       // or directly after Lock: defer mu.Unlock()
+~~~
+
+**Take what comes first** with [[select]]:
+
+~~~
+select {
+case answer := <-results:
+	fmt.Println(answer)
+case <-time.After(2 * time.Second):
+	fmt.Println("too slow")
+}
+~~~
+
+**Stop work that nobody needs any more** with a [[context]]:
+
+~~~
+ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+defer cancel()
+rows, err := db.QueryContext(ctx, "SELECT ...")
+~~~
+
+If the visitor closes the page, the database query stops too. Pass [[ctx]] on as the first parameter.
+
+Two bugs that Go can find for you: the **data race** ([[go test -race]]), and goroutines that wait for ever because nobody reads their channel (**goroutine leak**).
+--- quiz
+What does select do? ¦ It waits for several channels and takes the first that is ready ¦ It reads a database ¦ It sorts goroutines ¦ With time.After you build a time limit.
+--- start
+package main
+
+import (
+	"fmt"
+	"sync"
+)
+
+func main() {
+	var wg sync.WaitGroup
+	count := 0
+
+	for i := 0; i < 1000; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			count++
+		}()
+	}
+	wg.Wait()
+	fmt.Println("count:", count)
+}
+--- task
+The result is sometimes less than 1000. Make <code>var mu sync.Mutex</code>, and put <code>mu.Lock()</code> before and <code>mu.Unlock()</code> after <code>count++</code>.
+--- swap
+	count := 0
+==>
+	var mu sync.Mutex
+	count := 0
+====
+			count++
+==>
+			mu.Lock()
+			count++
+			mu.Unlock()
+--- expect code
+/var mu sync\.Mutex[\s\S]*mu\.Lock\(\)\s*(?:defer mu\.Unlock\(\)\s*)?count\+\+(?:\s*mu\.Unlock\(\))?/
+=== generics-and-tests | Generics and tests | Write for many types and test with tables. | a
+**Generics**: a function that works for several types.
+
+~~~
+func Max[T cmp.Ordered](a, b T) T {
+	if a > b {
+		return a
+	}
+	return b
+}
+Max(3, 9)            // 9
+Max("a", "b")        // "b"
+~~~
+
+[[cmp.Ordered]] says: everything that can be compared with <. [[any]] allows every type. Before you write your own, look into the packages [[slices]] and [[maps]]: [[slices.Contains]], [[slices.Sort]], [[slices.Max]] are ready.
+
+**Tests** are part of the language. A file ends in [[_test.go]], a function begins with [[Test]]. The usual form is a table:
+
+~~~
+func TestPrice(t *testing.T) {
+	cases := []struct {
+		name string
+		in   int
+		want int
+	}{
+		{"normal", 100, 118},
+		{"zero", 0, 0},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			if got := Price(c.in); got != c.want {
+				t.Errorf("Price(%d) = %d, want %d", c.in, got, c.want)
+			}
+		})
+	}
+}
+~~~
+
+[[go test ./...]] runs all of them, [[go test -bench .]] measures speed, [[go vet]] finds suspicious code, and [[gofmt]] ends all discussions about style.
+--- quiz
+What is the usual form of tests in Go? ¦ A table of cases and one loop ¦ One file for each case ¦ No tests ¦ A new case is one more line.
+--- start
+package main
+
+import "fmt"
+
+func biggest(list []int) int {
+	best := list[0]
+	for _, v := range list {
+		if v > best {
+			best = v
+		}
+	}
+	return best
+}
+
+func main() {
+	fmt.Println(biggest([]int{3, 9, 5}))
+}
+--- task
+Make it generic: <code>func biggest[T cmp.Ordered](list []T) T</code> (import <code>"cmp"</code>). Add a call with <code>[]string{"pear", "apple", "plum"}</code>.
+--- solve
+package main
+
+import (
+	"cmp"
+	"fmt"
+)
+
+func biggest[T cmp.Ordered](list []T) T {
+	best := list[0]
+	for _, v := range list {
+		if v > best {
+			best = v
+		}
+	}
+	return best
+}
+
+func main() {
+	fmt.Println(biggest([]int{3, 9, 5}))
+	fmt.Println(biggest([]string{"pear", "apple", "plum"}))
+}
+--- expect code
+/"cmp"[\s\S]*func biggest\[\s*T\s+cmp\.Ordered\s*\]\(\s*list\s+\[\]T\s*\)\s*T[\s\S]*biggest\(\s*\[\]string\{/
+=== project-checker | Project: check many websites at once | Build a small tool with goroutines, structs and clear errors. | a
+A tool that Go is made for: ask 100 addresses at the same time and show which ones are down.
+
+@@talk main, workers, results
+main > workers | jobs channel | main puts all addresses into a channel and closes it.
+workers | 10 goroutines | Ten workers take one address after the other. Never more than ten at once.
+workers > results | Result{url, ok, ms} | Each result goes into a second channel.
+results > main | range results | main collects them and prints a sorted report.
+@@end
+
+~~~
+type Result struct {
+	URL string
+	OK  bool
+	Err error
+}
+
+func check(ctx context.Context, url string) Result {
+	req, err := http.NewRequestWithContext(ctx, "GET", url, nil)
+	if err != nil {
+		return Result{URL: url, Err: err}
+	}
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return Result{URL: url, Err: fmt.Errorf("get %s: %w", url, err)}
+	}
+	defer res.Body.Close()
+	return Result{URL: url, OK: res.StatusCode < 400}
+}
+~~~
+
+- **Limit** the number of workers. 10,000 requests at once hurt the others and yourself.
+- [[%w]] wraps an error, so that [[errors.Is(err, context.DeadlineExceeded)]] still finds the reason.
+- [[defer res.Body.Close()]], or connections stay open.
+
+[[go build]] gives you **one file** without any extra. Copy it to a server, and it runs.
+--- quiz
+Why only ten workers and not one goroutine for each address? ¦ So that thousands of requests do not start at the same moment ¦ Go allows only ten ¦ It looks better ¦ A limit protects the network, the other servers and your memory.
+--- start
+package main
+
+import (
+	"fmt"
+	"sync"
+)
+
+func check(url string) string { return url + " ok" }
+
+func main() {
+	urls := []string{"a.in", "b.in", "c.in", "d.in", "e.in"}
+	jobs := make(chan string)
+	results := make(chan string, len(urls))
+	var wg sync.WaitGroup
+
+	for w := 0; w < 2; w++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			// the worker takes jobs here
+		}()
+	}
+
+	for _, u := range urls {
+		results <- u + " not checked"
+	}
+	close(jobs)
+	wg.Wait()
+	close(results)
+
+	n := 0
+	for range results {
+		n++
+	}
+	fmt.Println("checked:", n)
+}
+--- task
+Let the workers work: inside write <code>for url := range jobs { results <- check(url) }</code>, and in the lower loop send the address into the channel with <code>jobs <- u</code>.
+--- swap
+			// the worker takes jobs here
+==>
+			for url := range jobs {
+				results <- check(url)
+			}
+====
+		results <- u + " not checked"
+==>
+		jobs <- u
+--- expect code
+/for (\w+)\s*:=\s*range jobs\s*\{\s*results\s*<-\s*check\(\s*\1\s*\)\s*\}[\s\S]*for _,\s*(\w+)\s*:=\s*range urls\s*\{\s*jobs\s*<-\s*\2\s*\}/
+@@@ rust | - | mid=enums-match | adv=traits
+=== strings-and-vectors | Strings and vectors | Learn the difference between String and &str, and grow a list. | b | after=mutability
+Rust has two kinds of text, and beginners always stumble over them:
+
+- [[String]]: **owns** its letters, can grow. Like a notebook of your own.
+- [[&str]]: a **view** of a text that belongs to somebody else. Like looking at a page.
+
+~~~
+let mut s = String::from("Learn");     // or "Learn".to_string()
+s.push_str(" Rust");
+let first: &str = &s[0..5];            // a view of a part
+println!("{s} has {} bytes", s.len());
+~~~
+
+Functions that only read should take [[&str]]. Then both kinds fit: [[fn greet(name: &str)]].
+
+You cannot write [[s[0]]]. A letter such as த needs three bytes, so "the first letter" is a real question. Ask with [[s.chars().next()]].
+
+**Vectors** are lists that grow:
+
+~~~
+let mut marks = vec![82, 67];
+marks.push(91);
+for m in &marks { println!("{m}"); }        // & : only look
+let best = marks.iter().max();              // Some(91)
+marks.get(9)                                // None, no crash
+marks[9]                                    // stops the program
+~~~
+
+[[for m in marks]] without [[&]] **uses up** the vector. After the loop it is gone.
+--- quiz
+A function only reads a text. Which parameter type is best? ¦ &str ¦ String ¦ char ¦ Then you can pass a String (as &s) and a fixed text.
+--- start
+fn greet(name: String) -> String {
+    format!("Hello {name}")
+}
+
+fn main() {
+    let name = String::from("Asha");
+    println!("{}", greet(name));
+    // println!("{}", name);
+}
+--- task
+Let the function only look: the parameter is <code>&amp;str</code>, and the call is <code>greet(&amp;name)</code>. Now remove the <code>//</code> of the last line. The name still belongs to you.
+--- swap
+name: String)
+==>
+name: &str)
+====
+greet(name)
+==>
+greet(&name)
+====
+    // println!("{}", name);
+==>
+    println!("{}", name);
+--- expect code
+/fn greet\(\s*name:\s*&str\s*\)[\s\S]*greet\(\s*&name\s*\)[\s\S]*\n\s*println!\("\{\}",\s*name\)/
+=== option-and-maps | Option and HashMap | Handle missing values without null and count things. | m | after=enums-match
+Rust has no null. A value that may be missing has the type [[Option]]: either [[Some(value)]] or [[None]]. You must open the box before you can use what is inside:
+
+~~~
+let marks = vec![82, 67];
+
+match marks.first() {
+    Some(m) => println!("first: {m}"),
+    None    => println!("empty"),
+}
+
+if let Some(m) = marks.get(5) { println!("{m}"); }
+
+let Some(m) = marks.first() else { return; };     // or leave here
+
+let shown = marks.get(5).copied().unwrap_or(0);
+~~~
+
+[[unwrap()]] says: "I am sure there is something." If not, the program stops. It is fine in small tests, but not in real code.
+
+**HashMap** joins keys and values, and reading gives an Option:
+
+~~~
+use std::collections::HashMap;
+
+let mut count: HashMap<&str, i32> = HashMap::new();
+for w in ["tea", "milk", "tea"] {
+    *count.entry(w).or_insert(0) += 1;
+}
+println!("{:?}", count.get("tea"));      // Some(2)
+~~~
+
+[[entry(w).or_insert(0)]] means: give me the place for this key, and if it is new, start with 0. The star changes the value at that place.
+--- quiz
+What does marks.get(5) give for a vector with two values? ¦ None ¦ 0 ¦ The program stops ¦ marks[5] would stop the program. get asks politely.
+--- start
+use std::collections::HashMap;
+
+fn main() {
+    let words = ["tea", "milk", "tea", "sugar", "tea"];
+    let mut count: HashMap<&str, i32> = HashMap::new();
+
+    for w in words {
+        count.insert(w, 1);
+    }
+    println!("tea: {}", count.get("tea").unwrap());
+    println!("coffee: {}", count.get("coffee").unwrap());
+}
+--- task
+Count properly with <code>*count.entry(w).or_insert(0) += 1;</code>. The last line crashes, because there is no coffee: use <code>count.get("coffee").copied().unwrap_or(0)</code>.
+--- swap
+        count.insert(w, 1);
+==>
+        *count.entry(w).or_insert(0) += 1;
+====
+count.get("coffee").unwrap()
+==>
+count.get("coffee").copied().unwrap_or(0)
+--- expect code
+/\*count\.entry\(\s*w\s*\)\.or_insert\(\s*0\s*\)\s*\+=\s*1;[\s\S]*count\.get\(\s*"coffee"\s*\)(?:\.copied\(\)|\.cloned\(\))\.unwrap_or\(\s*0\s*\)/
+=== iterators-closures | Iterators and closures | Filter, change and sum up without a loop. | a
+An iterator hands out one value after the other. You put small steps in a row:
+
+~~~
+let total: i32 = marks.iter()
+    .filter(|m| **m >= 50)        // keep some
+    .map(|m| m * 2)               // change each
+    .sum();                       // now it runs
+
+let names: Vec<String> = people.iter()
+    .map(|p| p.name.clone())
+    .collect();
+~~~
+
+[[|m| ...]] is a **closure**, a small function without a name. It can use variables from around it.
+
+Nothing happens until a last step asks for values: [[sum]], [[collect]], [[count]], [[max]], [[for]]. If you forget it, the compiler warns you.
+
+Three ways to start, and the difference is ownership:
+
+- [[iter()]]: only look ([[&T]])
+- [[iter_mut()]]: change in place ([[&mut T]])
+- [[into_iter()]]: take the values out, the list is used up ([[T]])
+
+Is this slower than a loop? No. The compiler turns it into the same machine code. This is called **zero-cost abstraction**.
+
+[[move]] in front of a closure takes the variables with it. You need this when it goes into a thread: [[thread::spawn(move || ...)]].
+--- quiz
+marks.iter().map(|m| m * 2); What happens? ¦ Nothing, no step asks for the values ¦ marks is doubled ¦ An error at run time ¦ Iterators are lazy. Add collect, sum or a for loop.
+--- start
+struct Student { name: String, marks: i32 }
+
+fn main() {
+    let all = vec![
+        Student { name: "Asha".into(), marks: 82 },
+        Student { name: "Ravi".into(), marks: 45 },
+        Student { name: "Meena".into(), marks: 91 },
+    ];
+
+    let mut passed = Vec::new();
+    for s in &all {
+        if s.marks >= 50 {
+            passed.push(s.name.as_str());
+        }
+    }
+    println!("{}", passed.join(", "));
+}
+--- task
+Write it as a chain: <code>let passed: Vec&lt;&amp;str&gt; = all.iter().filter(|s| s.marks >= 50).map(|s| s.name.as_str()).collect();</code>
+--- swap
+    let mut passed = Vec::new();
+    for s in &all {
+        if s.marks >= 50 {
+            passed.push(s.name.as_str());
+        }
+    }
+==>
+    let passed: Vec<&str> = all.iter()
+        .filter(|s| s.marks >= 50)
+        .map(|s| s.name.as_str())
+        .collect();
+--- expect code
+/all\.iter\(\)\s*\.filter\(\s*\|\s*(\w+)\s*\|\s*\1\.marks\s*>=\s*50\s*\)\s*\.map\(\s*\|\s*(\w+)\s*\|\s*\2\.name\.as_str\(\)\s*\)\s*\.collect(?:::<[^>]*>+)?\(\)/
+=== lifetimes-and-generics | Generics and lifetimes | Write for many types and understand the small 'a. | a
+**Generics** with a condition. The trait after the colon says what the type must be able to do:
+
+~~~
+fn biggest<T: PartialOrd + Copy>(list: &[T]) -> Option<T> {
+    let mut best = *list.first()?;
+    for &x in list { if x > best { best = x; } }
+    Some(best)
+}
+~~~
+
+[[?]] also works with Option: if there is nothing, return None at once.
+
+**Lifetimes**: a reference must never live longer than the thing it points to. Mostly the compiler sees this itself. Sometimes it asks you:
+
+~~~
+fn longest<'a>(a: &'a str, b: &'a str) -> &'a str {
+    if a.len() >= b.len() { a } else { b }
+}
+~~~
+
+@@steps
+The question | The function returns a reference. Does it point into a or into b? The compiler cannot know.
+'a | You answer: into one of them. So the result may be used only as long as both still live.
+What it is not | 'a does not make anything live longer. It only describes what is true.
+@@end
+
+In 90 percent of your code you need no lifetimes. If you fight with them in a struct, store a [[String]] and not a [[&str]]. A small copy is often the better design.
+
+"Borrowed value does not live long enough" means: you point to something that has just been thrown away.
+--- quiz
+What does the lifetime 'a do? ¦ It describes how long references are valid ¦ It makes a value live longer ¦ It counts seconds ¦ The compiler uses it to check that no reference points to nothing.
+--- start
+fn biggest(list: &[i32]) -> Option<i32> {
+    let mut best = *list.first()?;
+    for &x in list {
+        if x > best { best = x; }
+    }
+    Some(best)
+}
+
+fn main() {
+    println!("{:?}", biggest(&[3, 9, 5]));
+    println!("{:?}", biggest(&[]));
+}
+--- task
+Make it work for every type: <code>fn biggest&lt;T: PartialOrd + Copy&gt;(list: &amp;[T]) -> Option&lt;T&gt;</code>. Add a line with <code>biggest(&amp;[1.5, 0.2])</code>, and write the empty call as <code>biggest::&lt;i32&gt;(&amp;[])</code>.
+--- swap
+fn biggest(list: &[i32]) -> Option<i32> {
+==>
+fn biggest<T: PartialOrd + Copy>(list: &[T]) -> Option<T> {
+====
+    println!("{:?}", biggest(&[]));
+==>
+    println!("{:?}", biggest(&[1.5, 0.2]));
+    println!("{:?}", biggest::<i32>(&[]));
+--- expect code
+/fn biggest<\s*T:\s*(?:PartialOrd\s*\+\s*Copy|Copy\s*\+\s*PartialOrd)\s*>\(\s*list:\s*&\[T\]\s*\)\s*->\s*Option<T>[\s\S]*biggest\(\s*&\[\s*1\.5\s*,\s*0\.2\s*\]\s*\)/
+=== threads-and-cargo | Threads without fear, and cargo | Share data safely and build a real project. | a
+In most languages a data race is found by your customers. In Rust it does not even compile.
+
+~~~
+use std::sync::{Arc, Mutex};
+use std::thread;
+
+let count = Arc::new(Mutex::new(0));
+let handles: Vec<_> = (0..8).map(|_| {
+    let count = Arc::clone(&count);
+    thread::spawn(move || {
+        for _ in 0..1000 { *count.lock().unwrap() += 1; }
+    })
+}).collect();
+for h in handles { h.join().unwrap(); }
+println!("{}", count.lock().unwrap());      // always 8000
+~~~
+
+- [[Arc]]: many owners in many threads. It counts how many there are.
+- [[Mutex]]: only one may touch the value at a time. The value is **inside** the mutex, so you cannot forget to lock.
+
+**cargo** is the tool for everything:
+
+~~~
+cargo new shop          a new project
+cargo add serde         a library ("crate")
+cargo run / test / build --release
+cargo clippy            a strict and friendly teacher
+~~~
+
+Tests live beside the code:
+
+~~~
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn adds_tax() { assert_eq!(with_tax(100), 118); }
+}
+~~~
+
+For web servers people use **axum**, for async work **tokio**, for JSON **serde**. Before measuring speed, always build with [[--release]]. It is often 10 to 50 times faster.
+--- quiz
+Why can you not forget to lock a Mutex in Rust? ¦ The value is inside, and only lock() gives access ¦ The computer reminds you ¦ Locks are automatic ¦ Without lock() you cannot reach the value at all.
+--- start
+use std::sync::{Arc, Mutex};
+use std::thread;
+
+fn main() {
+    let count = Arc::new(Mutex::new(0));
+    let mut handles = Vec::new();
+
+    for _ in 0..4 {
+        let count = Arc::clone(&count);
+        handles.push(thread::spawn(move || {
+            for _ in 0..1000 {
+                let _ = &count;       // nothing is counted yet
+            }
+        }));
+    }
+    println!("count: {}", count.lock().unwrap());
+}
+--- task
+Count in the thread with <code>*count.lock().unwrap() += 1;</code>. And wait for all threads before printing: <code>for h in handles { h.join().unwrap(); }</code>. The result is 4000.
+--- swap
+                let _ = &count;       // nothing is counted yet
+==>
+                *count.lock().unwrap() += 1;
+====
+    println!("count: {}", count.lock().unwrap());
+==>
+    for h in handles { h.join().unwrap(); }
+    println!("count: {}", count.lock().unwrap());
+--- expect code
+/\*count\.lock\(\)\.unwrap\(\)\s*\+=\s*1;[\s\S]*for (\w+) in handles\s*\{\s*\1\.join\(\)\.unwrap\(\);?\s*\}[\s\S]*println!/
+@@@ swift | - | mid=structs
+=== functions-closures | Functions and closures | Write functions that read like a sentence and pass code as a value. | b
+In Swift a function call reads nearly like English, because the parameters have names for the caller:
+
+~~~
+func greet(_ name: String, from city: String = "Chennai") -> String {
+    "Hello \(name) from \(city)"
+}
+
+greet("Asha")                       // _ means: no name needed
+greet("Ravi", from: "Madurai")
+~~~
+
+[[from]] is the name outside, [[city]] is the name inside.
+
+**Closures** are functions without a name. You meet them with every list:
+
+~~~
+let marks = [82, 45, 91]
+
+let passed  = marks.filter { $0 >= 50 }        // [82, 91]
+let doubled = marks.map { $0 * 2 }
+let sum     = marks.reduce(0, +)               // 218
+let sorted  = marks.sorted { $0 > $1 }
+~~~
+
+[[$0]] is the first value, [[$1]] the second. When the last parameter is a function, you write it behind the brackets. This is a **trailing closure**. All of SwiftUI is built this way.
+
+In a class a closure that is kept for later should not hold [[self]] for ever. Write [[{ [weak self] in ... }]], or the object never leaves the memory.
+--- quiz
+What is $0 in a closure? ¦ The first value that is passed in ¦ The price ¦ An error number ¦ $1 is the second value.
+--- start
+let prices = [120, 40, 499, 15]
+
+for p in prices {
+    print(p)
+}
+--- task
+Print only prices from 50 on, the highest first. Make <code>let big = prices.filter { $0 >= 50 }.sorted { $0 > $1 }</code>, and print <code>big</code> (instead of the loop).
+--- solve
+let prices = [120, 40, 499, 15]
+
+let big = prices.filter { $0 >= 50 }.sorted { $0 > $1 }
+print(big)
+--- expect code
+/prices\.filter\s*\(?\s*\{\s*\$0\s*>=\s*50\s*\}\s*\)?\s*\.sorted\s*(?:\(\s*by:\s*(?:>|\{\s*\$0\s*>\s*\$1\s*\})\s*\)|\{\s*\$0\s*>\s*\$1\s*\})[\s\S]*print\(\s*big\s*\)/
+--- shows
+[499, 120]
+=== enums-and-switch | Enums with values | Describe states exactly and let switch check them. | m
+An enum in Swift can carry a value with each case. That makes it perfect for states:
+
+~~~
+enum Download {
+    case waiting
+    case running(percent: Int)
+    case finished(size: Double)
+    case failed(reason: String)
+}
+
+func text(for d: Download) -> String {
+    switch d {
+    case .waiting:                       "Please wait"
+    case .running(let p) where p > 90:   "Nearly done"
+    case .running(let p):                "\(p) percent"
+    case .finished(let size):            "Done, \(size) MB"
+    case .failed(let reason):            "Problem: \(reason)"
+    }
+}
+~~~
+
+- A percent number exists only while it is running. "Finished and 40 percent" cannot happen.
+- [[switch]] must handle **every** case. If you add [[.paused]], the compiler shows you each place that needs a change. So write [[default]] only if you really mean "all others".
+- You do not need [[break]].
+
+Only one case is interesting? [[if case .failed(let reason) = d { print(reason) }]]
+
+An [[Optional]] is itself such an enum: [[.some(value)]] or [[.none]].
+--- quiz
+You add a new case to the enum. What does the compiler do? ¦ It reports every switch that does not handle it ¦ Nothing ¦ It deletes the enum ¦ That is why you should avoid default when you can.
+--- start
+enum Payment {
+    case cash
+    case card(last4: String)
+}
+
+func show(_ p: Payment) -> String {
+    switch p {
+    case .cash: return "Cash"
+    case .card: return "Card"
+    }
+}
+
+print(show(.cash))
+print(show(.card(last4: "4242")))
+--- task
+Show the last four digits: <code>case .card(let last4): return "Card \(last4)"</code>. Add a case <code>upi(id: String)</code> that shows <code>UPI</code> and the id, and print it for <code>"asha@bank"</code>.
+--- solve
+enum Payment {
+    case cash
+    case card(last4: String)
+    case upi(id: String)
+}
+
+func show(_ p: Payment) -> String {
+    switch p {
+    case .cash: return "Cash"
+    case .card(let last4): return "Card \(last4)"
+    case .upi(let id): return "UPI \(id)"
+    }
+}
+
+print(show(.cash))
+print(show(.card(last4: "4242")))
+print(show(.upi(id: "asha@bank")))
+--- expect code
+/case upi\(\s*id:\s*String\s*\)[\s\S]*case (?:let )?\.card\((?:let )?(\w+)\):[\s\S]*\\\(\1\)[\s\S]*case (?:let )?\.upi\((?:let )?(\w+)\):[\s\S]*\\\(\2\)[\s\S]*\.upi\(\s*id:\s*"asha@bank"\s*\)/
+--- shows
+Cash
+Card 4242
+UPI asha@bank
+=== protocols | Protocols and errors | Promise abilities and handle problems with try. | m
+A **protocol** says what a type can do:
+
+~~~
+protocol Priced {
+    var price: Double { get }
+}
+extension Priced {
+    var withTax: Double { price * 1.18 }      // ready for everybody
+}
+
+struct Book: Priced { let title: String; let price: Double }
+Book(title: "Rivers", price: 100).withTax     // 118.0
+~~~
+
+With an **extension** you can add abilities, even to types that are not yours, such as [[String]].
+
+Often used ones: [[Equatable]] (==), [[Hashable]] (for Set and Dictionary), [[Codable]] (JSON), [[Identifiable]] (has an id, for lists in SwiftUI).
+
+**Errors**:
+
+~~~
+enum ShopError: Error { case empty, tooExpensive(limit: Double) }
+
+func buy(_ items: [Book]) throws -> Double {
+    guard !items.isEmpty else { throw ShopError.empty }
+    return items.reduce(0) { $0 + $1.price }
+}
+
+do {
+    let total = try buy([])
+    print(total)
+} catch ShopError.empty {
+    print("Your basket is empty")
+} catch {
+    print(error)
+}
+~~~
+
+[[guard]] checks a condition at the start and leaves at once if it is not true. Your real code stays on the left side and is easy to read. [[try?]] turns an error into nil.
+--- quiz
+What does guard do? ¦ It leaves the function if the condition is not true ¦ It protects from viruses ¦ It repeats code ¦ After it you can be sure that the condition holds.
+--- start
+enum ShopError: Error { case empty }
+
+func total(_ prices: [Double]) -> Double {
+    prices.reduce(0, +)
+}
+
+print(total([10, 20]))
+print(total([]))
+--- task
+An empty basket is an error. Make the function <code>throws</code>, add <code>guard !prices.isEmpty else { throw ShopError.empty }</code>, and call it in <code>do { ... } catch { print("empty basket") }</code>.
+--- solve
+enum ShopError: Error { case empty }
+
+func total(_ prices: [Double]) throws -> Double {
+    guard !prices.isEmpty else { throw ShopError.empty }
+    return prices.reduce(0, +)
+}
+
+do {
+    print(try total([10, 20]))
+    print(try total([]))
+} catch {
+    print("empty basket")
+}
+--- expect code
+/func total\([^)]*\)\s*throws\s*->\s*Double\s*\{\s*guard\s+!\s*prices\.isEmpty\s+else\s*\{\s*throw ShopError\.empty\s*\}[\s\S]*do\s*\{[\s\S]*try total\([\s\S]*catch[^{]*\{\s*print\(\s*"empty basket"\s*\)/
+--- shows
+30.0
+empty basket
+=== swiftui | A screen with SwiftUI | Build an app screen that follows its data. | a
+In **SwiftUI** you describe what the screen looks like for the current data. When the data changes, the screen follows by itself:
+
+~~~
+struct CounterView: View {
+    @State private var count = 0
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Text("\(count) lessons")
+                .font(.title)
+            Button("Done") { count += 1 }
+                .buttonStyle(.borderedProminent)
+        }
+        .padding()
+    }
+}
+~~~
+
+- [[VStack]] below each other, [[HStack]] side by side, [[ZStack]] on top of each other.
+- **Modifiers** come after a dot. The order matters: [[.padding().background(.blue)]] colours the space too, the other way round does not.
+
+**Who owns the data?**
+
+@@steps
+@State | This view owns a small value of its own.
+@Binding | It gets the value from the parent and may change it. The parent writes $count.
+@Observable class | Shared data for many views, for example the list of all courses.
+@Environment | Something from far above, such as dark mode or a shared model.
+@@end
+
+A list: [[List(courses) { c in NavigationLink(c.name, value: c.id) }]]. The entries must be [[Identifiable]].
+
+In Xcode the [[#Preview]] shows the screen while you type.
+--- quiz
+A child view must change a value of its parent. What does it use? ¦ @Binding ¦ @State ¦ let ¦ The parent passes $value, and both use the same one.
+--- start
+struct CourseView: View {
+    var done = 0
+
+    var body: some View {
+        VStack {
+            Text("\(done) of 10 lessons")
+            Button("Lesson finished") { }
+        }
+    }
+}
+--- task
+Make it live: <code>@State private var done = 0</code>, the button does <code>done += 1</code>, and the text gets <code>.font(.title)</code>.
+--- swap
+    var done = 0
+==>
+    @State private var done = 0
+====
+            Text("\(done) of 10 lessons")
+            Button("Lesson finished") { }
+==>
+            Text("\(done) of 10 lessons")
+                .font(.title)
+            Button("Lesson finished") { done += 1 }
+--- expect code
+/@State\s+(?:private\s+)?var done\s*(?::\s*Int\s*)?=\s*0[\s\S]*Text\("\\\(done\) of 10 lessons"\)\s*\.font\(\s*\.title\s*\)[\s\S]*Button\("Lesson finished"\)\s*\{\s*done\s*\+=\s*1\s*\}/
+--- shows
+A big text "0 of 10 lessons" and a button. Each tap counts up.
+=== async-swift | Load data with async and await | Fetch JSON, show it and stay safe with actors. | a
+~~~
+struct Course: Codable, Identifiable { let id: Int; let name: String }
+
+func loadCourses() async throws -> [Course] {
+    let url = URL(string: "https://example.com/courses.json")!
+    let (data, response) = try await URLSession.shared.data(from: url)
+    guard (response as? HTTPURLResponse)?.statusCode == 200 else {
+        throw URLError(.badServerResponse)
+    }
+    return try JSONDecoder().decode([Course].self, from: data)
+}
+~~~
+
+[[await]] pauses here, and the screen stays alive. [[Codable]] turns JSON into your type. The names must fit, or you set [[decoder.keyDecodingStrategy = .convertFromSnakeCase]].
+
+In SwiftUI start the loading with [[.task]]. It stops by itself when the view goes away:
+
+~~~
+List(courses) { Text($0.name) }
+    .task {
+        do    { courses = try await loadCourses() }
+        catch { message = "Could not load" }
+    }
+~~~
+
+**Two at the same time**:
+
+~~~
+async let a = loadCourses()
+async let b = loadUser()
+let (courses, user) = try await (a, b)
+~~~
+
+**Actors** protect shared data. An [[actor]] is like a class, but only one task at a time may touch its values. Everything that changes the screen must run on the main actor: [[@MainActor]]. The compiler checks this for you.
+--- quiz
+What does .task do when the view disappears? ¦ It stops the loading ¦ It loads again ¦ It crashes the app ¦ So nothing goes on in the background that nobody needs.
+--- start
+func loadPage() async throws -> String {
+    let courses = try await loadCourses()
+    let user = try await loadUser()
+    return "\(user) has \(courses.count) courses"
+}
+--- task
+Both loads take a second, one after the other. Start them together with <code>async let courses = loadCourses()</code> and <code>async let user = loadUser()</code>, and use <code>try await</code> in the last line: <code>return try await "\(user) has \(courses.count) courses"</code>.
+--- solve
+func loadPage() async throws -> String {
+    async let courses = loadCourses()
+    async let user = loadUser()
+    return try await "\(user) has \(courses.count) courses"
+}
+--- expect code
+/async let courses\s*=\s*loadCourses\(\)\s*async let user\s*=\s*loadUser\(\)\s*return try await/
+--- shows
+Asha has 12 courses   (after 1 second, not 2)
+@@@ ruby | - | mid=arrays-blocks
+=== conditions-and-hashes | Conditions and hashes | Make decisions and store values by name. | b
+Ruby reads nearly like English:
+
+~~~
+if marks >= 80
+  puts "great"
+elsif marks >= 50
+  puts "passed"
+else
+  puts "try again"
+end
+
+puts "welcome" if signed_in          # condition at the end
+puts "please pay" unless paid        # unless = if not
+~~~
+
+Only [[false]] and [[nil]] count as false. **0 and "" are true!** That is different from other languages.
+
+A **hash** joins a key and a value:
+
+~~~
+student = { name: "Asha", city: "Chennai", marks: 82 }
+student[:name]                    # "Asha"
+student[:age]                     # nil, it is not there
+student.fetch(:age, 0)            # 0, your replacement
+student[:marks] += 5
+student.each { |key, value| puts "#{key}: #{value}" }
+~~~
+
+[[:name]] is a **symbol**: a name that never changes. It is lighter than a text and the usual key.
+
+Counting with a start value:
+
+~~~
+count = Hash.new(0)
+%w[tea milk tea].each { |w| count[w] += 1 }
+count                             # {"tea"=>2, "milk"=>1}
+~~~
+--- quiz
+What is printed: puts "yes" if 0 ? ¦ yes ¦ nothing ¦ an error ¦ In Ruby only false and nil are false. 0 is true.
+--- start
+words = %w[tea milk tea sugar tea]
+count = {}
+
+words.each do |w|
+  count[w] = 1
+end
+
+puts "tea: #{count["tea"]}"
+--- task
+Count properly: start with <code>Hash.new(0)</code> and use <code>count[w] += 1</code>.
+--- swap
+count = {}
+==>
+count = Hash.new(0)
+====
+  count[w] = 1
+==>
+  count[w] += 1
+--- expect out
+/tea: 3\b/
+=== classes | Classes | Build objects with attributes and nice output. | m
+~~~
+class Account
+  attr_reader :owner, :balance        # can be read from outside
+
+  def initialize(owner, balance = 0)
+    @owner = owner                    # @ : belongs to this object
+    @balance = balance
+  end
+
+  def deposit(amount)
+    raise ArgumentError, "must be positive" unless amount.positive?
+    @balance += amount
+    self                              # so calls can be chained
+  end
+
+  def to_s = "#{owner}: #{balance}"   # used by puts
+end
+
+a = Account.new("Asha")
+a.deposit(100).deposit(50)
+puts a                                # Asha: 150
+~~~
+
+- [[attr_reader]] writes the reading method for you, [[attr_writer]] the writing one, [[attr_accessor]] both.
+- The last value of a method is its result. You need no [[return]].
+- **Names tell you something**: [[empty?]] answers yes or no, [[save!]] is the dangerous version that throws an error or changes the object.
+- Below the word [[private]] all methods are only for the inside.
+
+**Inheritance**: [[class Savings < Account]] and [[super]] for the parent.
+
+For pure data there is a short form: [[Student = Data.define(:name, :marks)]]. Such objects cannot be changed.
+--- quiz
+What does attr_reader :balance do? ¦ It makes balance readable from outside ¦ It prints the balance ¦ It sets the balance to 0 ¦ Without it a.balance is an error.
+--- start
+class Counter
+  def initialize
+    @n = 0
+  end
+
+  def add
+    @n += 1
+  end
+end
+
+c = Counter.new
+c.add
+c.add
+puts c
+--- task
+It prints something like <code>#&lt;Counter&gt;</code>. Add a method <code>to_s</code> that returns <code>"count: #{@n}"</code>.
+--- swap
+  def add
+    @n += 1
+  end
+==>
+  def add
+    @n += 1
+  end
+
+  def to_s
+    "count: #{@n}"
+  end
+--- expect out
+/count: 2\b/
+=== modules-and-errors | Modules and errors | Share methods between classes and handle problems. | m
+A **module** is a bag of methods that you can mix into any class:
+
+~~~
+module Priced
+  def with_tax = (price * 1.18).round(2)
+end
+
+class Book
+  include Priced
+  attr_reader :price
+  def initialize(price) = @price = price
+end
+
+Book.new(100).with_tax          # 118.0
+~~~
+
+The most famous module is [[Enumerable]]. Write one method [[each]], include it, and you get [[map]], [[select]], [[sort]], [[sum]] and 50 more as a gift.
+
+**Errors**:
+
+~~~
+begin
+  number = Integer("abc")
+rescue ArgumentError => e
+  puts "Not a number: #{e.message}"
+else
+  puts number                    # only without an error
+ensure
+  puts "always"
+end
+~~~
+
+Inside a method you do not need [[begin]]. [[rescue]] can stand directly before [[end]].
+
+- Your own: [[class OutOfStock < StandardError; end]] and [[raise OutOfStock, "no pens"]].
+- Never [[rescue Exception]]. That also catches Ctrl+C and lack of memory. [[rescue => e]] is enough.
+- [[retry]] starts the block again. Count the tries, or it never ends.
+
+["abc".to_i] gives 0 without an error. [[Integer("abc")]] complains. Choose on purpose.
+--- quiz
+What does ensure do? ¦ It always runs, with or without an error ¦ It checks types ¦ It repeats the block ¦ Good for closing files and connections.
+--- start
+def total(texts)
+  texts.sum { |t| Integer(t) }
+end
+
+puts total(%w[10 20])
+puts total(%w[10 abc])
+--- task
+"abc" stops the program. Add to the method <code>rescue ArgumentError</code>, and let it return <code>"not a number"</code>.
+--- swap
+  texts.sum { |t| Integer(t) }
+==>
+  texts.sum { |t| Integer(t) }
+rescue ArgumentError
+  "not a number"
+--- expect out
+/30\s+not a number/
+=== enumerable-power | Power tools for lists | Group, sort, chain and work lazily. | a
+~~~
+people.group_by(&:city)                 # hash: city => list
+people.partition { |p| p.marks >= 50 }  # two lists: yes and no
+people.sort_by { |p| [-p.marks, p.name] }
+people.min_by(&:marks)
+people.sum(&:marks)
+people.each_slice(3).to_a               # packs of three
+people.each_with_index.map { |p, i| "#{i + 1}. #{p.name}" }
+words.tally                             # {"tea"=>2, "milk"=>1}
+~~~
+
+[[&:city]] is short for [[{ |x| x.city }]].
+
+[[-p.marks]] in [[sort_by]] turns the order around: highest marks first, and equal marks by name.
+
+**filter_map** does two steps in one: [[people.filter_map { |p| p.name if p.marks >= 50 }]].
+
+**reduce** for everything else: [[(1..5).reduce(:*)]] is 120.
+
+**Lazy**: with an endless list nothing may be calculated before it is needed:
+
+~~~
+(1..Float::INFINITY).lazy
+  .select { |n| n % 7 == 0 }
+  .map { |n| n * n }
+  .first(3)                             # [49, 196, 441]
+~~~
+
+**Pattern matching** looks into data:
+
+~~~
+case order
+in { state: "paid", total: 1000.. } then puts "big order"
+in { state: "paid" }                then puts "paid"
+in { state: }                       then puts state
+end
+~~~
+--- quiz
+What does words.tally give? ¦ How often each word appears ¦ The longest word ¦ The number of letters ¦ A hash with the word and its count.
+--- start
+Student = Struct.new(:name, :city, :marks)
+all = [
+  Student.new("Asha", "Chennai", 82),
+  Student.new("Ravi", "Madurai", 45),
+  Student.new("Meena", "Chennai", 91)
+]
+
+all.each { |s| puts s.name }
+--- task
+Print for each city its best student. Use <code>all.group_by(&amp;:city).each do |city, list|</code> and <code>list.max_by(&amp;:marks).name</code>, in the form <code>Chennai: Meena</code>.
+--- swap
+all.each { |s| puts s.name }
+==>
+all.group_by(&:city).each do |city, list|
+  puts "#{city}: #{list.max_by(&:marks).name}"
+end
+--- expect out
+/Chennai: Meena\s+Madurai: Ravi/
+=== metaprogramming | Code that writes code | Understand the magic behind Rails. | a
+In Ruby classes are open. You can add methods while the program runs. Rails lives from this:
+
+~~~
+class Settings
+  def initialize(values) = @values = values
+
+  %w[theme language].each do |name|
+    define_method(name) { @values[name] }      # makes two methods
+  end
+end
+Settings.new("theme" => "dark").theme          # "dark"
+~~~
+
+**method_missing** is called when a method does not exist:
+
+~~~
+class Ghost
+  def method_missing(name, *args)
+    name.start_with?("say_") ? "I say #{name.to_s.delete_prefix("say_")}" : super
+  end
+  def respond_to_missing?(name, private = false) = name.start_with?("say_") || super
+end
+~~~
+
+Always call [[super]] for names you do not know, and write [[respond_to_missing?]] with it. Otherwise typing mistakes become invisible.
+
+Now you can read a Rails model:
+
+~~~
+class Article < ApplicationRecord
+  belongs_to :author          # a normal method call that defines methods
+  validates :title, presence: true
+end
+~~~
+
+[[belongs_to]] is no special word of the language. It is a method that runs when the class is read, and it writes [[article.author]] for you.
+
+Be sparing with it in your own code. Magic is hard to search for and hard to test.
+--- quiz
+What is belongs_to in Rails? ¦ A method that defines other methods ¦ A key word of Ruby ¦ A database command ¦ It runs while the class is loaded.
+--- start
+class Settings
+  def initialize(values)
+    @values = values
+  end
+
+  def theme
+    @values["theme"]
+  end
+end
+
+s = Settings.new("theme" => "dark", "language" => "ta", "size" => 18)
+puts s.theme
+--- task
+Make the methods <code>theme</code>, <code>language</code> and <code>size</code> with one loop: <code>%w[theme language size].each { |name| define_method(name) { @values[name] } }</code> (remove the old method). Print all three.
+--- swap
+  def theme
+    @values["theme"]
+  end
+==>
+  %w[theme language size].each do |name|
+    define_method(name) { @values[name] }
+  end
+====
+puts s.theme
+==>
+puts s.theme
+puts s.language
+puts s.size
+--- expect out
+/dark\s+ta\s+18/

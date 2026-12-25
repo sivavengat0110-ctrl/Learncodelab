@@ -1,0 +1,1433 @@
+@@@ cybersec | - | mid=sql-injection | adv=threat-modelling
+=== phishing | Phishing: attacks on people | Recognise fake messages and protect a team. | b | after=password-strength
+Most break-ins do not begin with clever code. They begin with an email: "Your account will be closed. Click here."
+
+@@steps
+Pressure | "Within 24 hours!" Whoever is in a hurry thinks less.
+Known name | Bank, boss, parcel service. A name can be faked easily.
+A link | rnybank.com instead of mybank.com. Or mybank.com.login-help.net.
+A page | Looks exactly right. What you type goes to the attacker.
+Afterwards | They sign in with your data, often within minutes.
+@@end
+
+**How to read an address**: look at the part directly **before the first single /**, and read it from the right. In [[mybank.com.login-help.net/start]] the owner is [[login-help.net]] and not your bank.
+
+**What really protects**:
+
+1. **Passkeys** or security keys. They only work on the real address, so a fake page gets nothing.
+2. A **password manager**. If it does not fill in, the address is wrong.
+3. Never through the link: open the page yourself, or phone the person on a number you know.
+4. A company where nobody gets into trouble for reporting a click. Then you hear about it in 5 minutes and not after 5 days.
+--- quiz
+Who owns paypal.com.secure-pay.net? ¦ The owner of secure-pay.net ¦ PayPal ¦ Nobody ¦ The last two parts count. Everything in front of them can be chosen freely.
+--- start
+from urllib.parse import urlparse
+
+def owner(link):
+    return urlparse(link).hostname
+
+for link in ["https://mybank.com/login", "https://mybank.com.login-help.net/start", "https://www.mybank.com/"]:
+    print(owner(link))
+--- task
+Return only the last two parts of the name: split it at the dots and join <code>[-2:]</code> again. (Endings like <code>.co.in</code> have three parts, but we leave that out here.) Print <code>FAKE</code> behind everything that is not <code>mybank.com</code>.
+--- swap
+    return urlparse(link).hostname
+==>
+    return ".".join(urlparse(link).hostname.split(".")[-2:])
+====
+    print(owner(link))
+==>
+    print(owner(link), "" if owner(link) == "mybank.com" else "FAKE")
+--- expect out
+/mybank\.com\s+login-help\.net FAKE\s+mybank\.com/
+=== access-control | Who may do what? | Prevent people from reading the data of others. | m | after=xss
+Number 1 on the **OWASP Top 10** is not a clever trick, but a forgotten question: "Is this person allowed to do that?"
+
+You are signed in and open [[/invoices/1001]]. What happens if you type [[/invoices/1002]]? If you see the invoice of somebody else, the site has the most common hole in the world.
+
+@@talk Browser, Server, Database
+Browser > Server | GET /invoices/1002 + session | The session says: this is Asha.
+Server > Database | WHERE id = 1002 AND owner = 'asha' | The question about the owner is in the search itself.
+Database > Server | nothing found | The invoice belongs to Ravi.
+Server > Browser | 404 | And not "forbidden". Otherwise he would learn that the number exists.
+@@end
+
+**Rules**:
+
+- **Deny by default.** What is not allowed is forbidden.
+- Check on the **server**, in **every** request. A hidden button is no protection.
+- Take the person from the session and never from the request ([[?user=asha]]).
+- **Roles** (admin, staff, customer) for functions, and **ownership** for data. You need both.
+- Write tests: "Asha must not see Ravi's invoice." They are the most valuable security tests of all.
+--- quiz
+The delete button is hidden for normal users. Is this enough? ¦ No, the server must check too ¦ Yes ¦ If the button is very small ¦ Anybody can send a request without your page.
+--- start
+invoices = {1001: {"owner": "asha", "total": 500}, 1002: {"owner": "ravi", "total": 900}}
+
+def get_invoice(number, user):
+    if number not in invoices:
+        return 404
+    return invoices[number]["total"]
+
+print(get_invoice(1001, "asha"), get_invoice(1002, "asha"), get_invoice(9, "asha"))
+--- task
+Asha can see Ravi's invoice. Return <code>404</code> also if the owner is not the <code>user</code>.
+--- swap
+    if number not in invoices:
+==>
+    if number not in invoices or invoices[number]["owner"] != user:
+--- expect out
+/^500 404 404\s*$/
+=== secure-headers | Headers that protect your page | Let the browser help with CSP, HSTS and cookies. | m | after=access-control
+The browser can do a lot for you, if you tell it. A few lines in the answer of the server are enough:
+
+~~~
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+Set-Cookie: session=...; Secure; HttpOnly; SameSite=Lax; Path=/
+~~~
+
+@@steps
+HSTS | "Always use HTTPS with me." Even if somebody types http://.
+CSP | "Only run scripts from my own address." Injected code does not start.
+frame-ancestors | "Do not show me inside a foreign page." Against invisible buttons over your page.
+HttpOnly | JavaScript cannot read the session cookie.
+SameSite=Lax | Foreign pages cannot send a form with your cookie.
+@@end
+
+**CSP is the strongest and the hardest.** Begin with [[Content-Security-Policy-Report-Only]]. It blocks nothing and only reports what it would block. When it is quiet, switch it on. Scripts written into the page need a **nonce**, a random number for each answer.
+
+These headers are a second wall. The first one is still: escape output, check rights, use prepared queries.
+--- quiz
+What does HttpOnly do? ¦ JavaScript cannot read the cookie ¦ The cookie only works with HTTP ¦ It encrypts the cookie ¦ So a script cannot steal the session.
+--- start
+headers = {"Content-Type": "text/html", "Set-Cookie": "session=abc123; Path=/"}
+
+def check(headers):
+    problems = []
+    if "Content-Security-Policy" not in headers:
+        problems.append("no CSP")
+    return problems
+
+print(check(headers))
+--- task
+Extend the check: <code>"no HSTS"</code> if <code>Strict-Transport-Security</code> is missing, and for each of <code>Secure</code>, <code>HttpOnly</code>, <code>SameSite</code> that is not in the cookie: <code>"cookie without ..."</code>. That makes 5 problems.
+--- swap
+    return problems
+==>
+    if "Strict-Transport-Security" not in headers:
+        problems.append("no HSTS")
+    for word in ["Secure", "HttpOnly", "SameSite"]:
+        if word not in headers.get("Set-Cookie", ""):
+            problems.append("cookie without " + word)
+    return problems
+--- expect out
+/'no CSP', 'no HSTS', 'cookie without Secure', 'cookie without HttpOnly', 'cookie without SameSite'/
+=== supply-chain | The code of others | Check packages, secrets and builds. | a
+Your app has 20 packages. These have packages too, and suddenly it is 900. One stolen account of a developer, and foreign code runs on your server.
+
+@@steps
+npm install | Loads 900 packages from the internet.
+A package was taken over | A new version steals keys from the computer that builds.
+Without a lock file | You get it automatically.
+With a lock file | You keep the version you had. Its fingerprint is checked.
+Scanner | An alarm: version 3.1.4 is dangerous.
+@@end
+
+**What helps**:
+
+- **Lock files** in Git, and [[npm ci]] or [[pip install --require-hashes]] in the build.
+- Wait some days before you take a new version. Most attacks are found within hours.
+- **Dependabot** or Renovate for updates, [[npm audit]], [[pip-audit]] for known holes.
+- Switch off install scripts where possible: [[npm install --ignore-scripts]].
+- Check the name before installing: [[reqeusts]] is not [[requests]] (**typosquatting**).
+- **Secrets**: never in Git. A scanner such as gitleaks finds them before the push. If a key was public even for one minute, replace it. Deleting it is not enough.
+- Each package you do **not** need is one less risk.
+
+An **SBOM** is the list of ingredients of your software. When the next Log4j comes, you know in one minute whether you are affected.
+--- quiz
+A key was in a public repository for one minute. What do you do? ¦ Create a new one and block the old one ¦ Delete the line and commit ¦ Hope ¦ Robots search all new commits within seconds.
+--- start
+import re
+
+files = {
+    "app.py": 'API_KEY = "sk-live-9f8a7b6c5d4e3f2a1b0c"',
+    "readme.md": "Set API_KEY in the settings.",
+    "old.env": "AWS_KEY=AKIAIOSFODNN7EXAMPLE",
+}
+for name, text in files.items():
+    print(name)
+--- task
+Write a small secret scanner: use <code>re.search</code> with the pattern <code>r"sk-[a-z]+-\w{16,}|AKIA[0-9A-Z]{16}"</code>, and print only the names of files with a hit.
+--- swap
+    print(name)
+==>
+    if re.search(r"sk-[a-z]+-\w{16,}|AKIA[0-9A-Z]{16}", text):
+        print(name)
+--- expect out
+/^app\.py\s+old\.env\s*$/
+=== incident-response | When it happens | Act calmly and in the right order. | a
+One night the alarm rings: somebody is signed in as an administrator, from a country where nobody of you lives. What now?
+
+@@steps
+1. Confirm | Is it real? Who sees what? Write down each time.
+2. Contain | Lock the account, end sessions, take the server off the network. Do not delete anything!
+3. Find out | Logs: since when, how did they get in, what did they see?
+4. Clean | Close the hole, change all keys, set up fresh from a clean copy.
+5. Recover | Slowly back to work, and watch closely.
+6. Learn | A report without blame: what do we change?
+@@end
+
+**The most common mistake** is step 4 before step 3. Whoever wipes the server at once destroys the traces and does not know if the attacker is still somewhere else.
+
+**Prepare now**:
+
+- A list with phone numbers. Also on paper.
+- Logs in another place, where an attacker cannot delete them.
+- Backups that are not connected, and that you have **restored** at least once.
+- Know the law: with personal data in the EU you have 72 hours to inform the authority. India and many other countries have their own time limits.
+- Practise once a year: "It is Friday, 6 o'clock. What do you do?"
+--- quiz
+You find a hacked server. What do you NOT do first? ¦ Delete everything and set it up again ¦ Take it off the network ¦ Write down the time ¦ You would destroy the traces you need.
+--- start
+log = [
+    "02:10 login failed admin 203.0.113.9", "02:11 login failed admin 203.0.113.9", "02:12 login failed admin 203.0.113.9",
+    "02:13 login ok admin 203.0.113.9", "02:20 export customers admin 203.0.113.9", "08:59 login ok asha 198.51.100.4",
+]
+for line in log[:1]:
+    print(line)
+--- task
+Make a timeline of the attacker: print only the lines with <code>203.0.113.9</code>, and only what worked (no <code>failed</code>). Two lines are left.
+--- swap
+for line in log[:1]:
+    print(line)
+==>
+for line in log:
+    if "203.0.113.9" in line and "failed" not in line:
+        print(line)
+--- expect out
+/^02:13 login ok[^\n]*\s+02:20 export customers[^\n]*\s*$/
+@@@ ethical-hacking | - | mid=check-your-site | adv=report
+=== how-a-test-runs | How a security test runs | Know the phases from the order to the retest. | b | after=permission-first
+A **penetration test** is planned work with an order, a contract and a report. It is not a film with green letters.
+
+@@steps
+1. Agreement | What may be tested, when, how, who is called in an emergency? In writing.
+2. Collect | Which addresses, technologies and accounts belong to the task?
+3. Map | Every page, every form, every role. A plan of the application.
+4. Test | Check each point from a list such as the OWASP guide.
+5. Prove | As little as possible. One harmless example is enough, no real data.
+6. Report | What, where, how bad, how to repair.
+7. Retest | Was it really closed?
+@@end
+
+**Different views**: *black box* (you know nothing), *grey box* (you have a normal account) and *white box* (you see the code). Grey and white box find more in less time.
+
+**Where can you practise legally?** On systems made for it: OWASP Juice Shop, WebGoat, PortSwigger Web Security Academy, Hack The Box, TryHackMe. Run Juice Shop on your own computer and in your own network only.
+
+**Bug bounty**: companies allow testing and pay for finds. But only what is in their rules (**scope**), and exactly as described there. One step outside, and it is a crime again.
+--- quiz
+What comes first? ¦ A written agreement with the scope ¦ A scan of everything ¦ The report ¦ Without permission even a scan can be a crime.
+--- start
+scope = {"shop.example.com", "api.example.com"}
+targets = ["shop.example.com", "mail.example.com", "api.example.com", "partner.net"]
+
+for t in targets:
+    print("test", t)
+--- task
+Only test what is in the <code>scope</code>. Print <code>NOT ALLOWED</code> and the name for the others.
+--- swap
+    print("test", t)
+==>
+    print("test" if t in scope else "NOT ALLOWED", t)
+--- expect out
+/^test shop\.example\.com\s+NOT ALLOWED mail\.example\.com\s+test api\.example\.com\s+NOT ALLOWED partner\.net\s*$/
+=== map-the-surface | Map your own application | Find every door before you check the locks. | b | after=how-a-test-runs
+You can only protect what you know. The **attack surface** is everything that can be reached from outside. So first make a list for **your own** application:
+
+@@steps
+Addresses | www, api, admin, and the old test version that everyone forgot.
+Pages and forms | Each place where something can be entered.
+Roles | Visitor, customer, staff, administrator. Who sees what?
+Interfaces | Which addresses does the app use in the background? The network tab of the browser shows them.
+Third parties | Payment, mail, statistics, chat.
+@@end
+
+The best finds are often the boring ones:
+
+- A test server with real customer data and the password "test".
+- An old version of the API without the new checks.
+- A backup file in the public folder.
+- An admin page that is open to the whole internet.
+
+Make a table: door, who may enter, how is it protected, checked on. Then ask for each one: "**Do we still need this?**" Switching off is the best protection there is.
+--- quiz
+What is the attack surface? ¦ Everything that can be reached from outside ¦ The size of the server ¦ The number of users ¦ The smaller it is, the less can go wrong.
+--- start
+known = {"www", "api"}
+found = ["www", "api", "test", "old-shop"]      # names in our own DNS settings
+
+for name in found:
+    print(name)
+--- task
+Print only the forgotten ones: names in <code>found</code> that are not in <code>known</code>, with <code>forgotten:</code> in front.
+--- swap
+    print(name)
+==>
+    if name not in known:
+        print("forgotten:", name)
+--- expect out
+/^forgotten: test\s+forgotten: old-shop\s*$/
+=== test-rights | Test roles and rights | Check with two accounts who can see what. | m | after=check-your-site
+The most productive test needs no special tool: two normal test accounts and patience. It finds **broken access control**, the number 1 on the OWASP list.
+
+@@steps
+Two accounts | Anna and Ben, both are yours, with invented data.
+A table | Rows: every action. Columns: visitor, Anna, Ben, administrator.
+Expected | First write down what SHOULD happen.
+Try | Can Ben open an order of Anna? Can a visitor open the admin page?
+Compare | Each difference is a finding.
+@@end
+
+What you should look at:
+
+- Numbers in addresses: does another number show foreign data?
+- Does the server check, or does the page only hide the button?
+- What happens after signing out? Does the old link still work?
+- Can a customer give himself the role "admin" by sending one more field?
+
+**Do it as a program**, and you can repeat it after each change. A test like this belongs in the normal test suite of your project and not only in a yearly check.
+
+Stop as soon as the hole is proven with **your own** test data. Do not look at real customers, not even "only for a moment".
+--- quiz
+How do you prove that Ben can see foreign orders? ¦ With an order of your own second test account ¦ With real customers ¦ With all orders at once ¦ So no real data is touched.
+--- start
+orders = {1: "anna", 2: "ben"}
+
+def server(user, order):                # the application we test
+    return 200 if order in orders else 404
+
+expected = {("anna", 1): 200, ("anna", 2): 404, ("ben", 1): 404, ("ben", 2): 200}
+print("tests:", len(expected))
+--- task
+Go through the table: call <code>server(user, order)</code> and compare it with what you expect. Print <code>FINDING:</code> with the user and the order for each difference. There are two.
+--- add
+for (user, order), want in expected.items():
+    if server(user, order) != want:
+        print("FINDING:", user, "can open order", order)
+--- expect out
+/FINDING: anna[^\n]*2\s+FINDING: ben[^\n]*1/
+=== test-login | Test the sign-in of your app | Check limits, messages and sessions. | m | after=test-rights
+The sign-in is the main door. Check it at your own app with this list:
+
+@@steps
+Slow down | After 5 wrong tries: wait, and longer each time.
+Same message | "Email or password is wrong." Not "This email does not exist".
+Same time | Also an unknown email must take equally long.
+New session | After signing in, the session gets a new number.
+Sign out | The old session is dead on the server, not only in the browser.
+Reset | The link works once, for a short time, and shows nothing about the account.
+@@end
+
+Why the same message? Otherwise somebody can find out **who** is a customer of yours. For a shoe shop this is unpleasant. For a clinic it is a catastrophe.
+
+**Rate limits** by address alone are not enough, because attackers have thousands of addresses. Count by account **and** by address. Do not lock accounts completely, or anybody can lock out everybody.
+
+**Two factors** for administrators always. Passkeys are better than codes by SMS.
+
+Test in a copy with test accounts. Do not run trials against the real system during the day, even if it is yours. Your colleagues will thank you.
+--- quiz
+Why not write "This email does not exist"? ¦ It shows strangers who has an account ¦ It is too long ¦ It is impolite ¦ The same goes for "forgot password".
+--- start
+tries = {}
+
+def login(user, password):
+    if password == "correct":
+        tries[user] = 0
+        return "ok"
+    tries[user] = tries.get(user, 0) + 1
+    return "wrong"
+
+print([login("asha", str(i)) for i in range(7)])
+--- task
+Build a brake: if the user already has 5 wrong tries, return <code>"wait"</code> before you check the password at all.
+--- swap
+    if password == "correct":
+==>
+    if tries.get(user, 0) >= 5:
+        return "wait"
+    if password == "correct":
+--- expect out
+/^\['wrong', 'wrong', 'wrong', 'wrong', 'wrong', 'wait', 'wait'\]\s*$/
+=== rate-findings | How bad is it? | Judge risks and put them in order. | a | after=test-login
+You have 23 findings. The team has time for 5. Which ones? "Everything is critical" helps nobody.
+
+@@steps
+How easy? | From the internet without an account, or only with a key to the server room?
+How bad? | One wrong colour, or all customer data?
+How many? | One person or everybody?
+Risk | Probability times damage.
+Order | First what is easy AND bad.
+@@end
+
+**CVSS** is the usual scale from 0 to 10. It is a good start, but it does not know your business. A hole with 9.8 in a test server without data can wait. One with 5.4 in the payment page cannot.
+
+**Combine**: three small things can be one big one. "Shows the version" plus "old version" plus "known hole" = open door.
+
+**CWE** is the number for the kind of mistake (CWE-79: cross-site scripting), and **CVE** the number for one certain hole in one certain product. **EPSS** and the **KEV list** tell you what attackers are really using right now. Repair these first.
+
+Tell people directly and at once if it is really burning. Do not wait for the finished report.
+--- quiz
+Which finding comes first? ¦ Easy to use and with great damage ¦ The one with the longest name ¦ The newest one ¦ Risk = probability × damage.
+--- start
+findings = [
+    {"name": "old library in test system", "easy": 2, "damage": 1},
+    {"name": "invoices of others visible", "easy": 5, "damage": 5},
+    {"name": "missing header", "easy": 3, "damage": 2},
+    {"name": "admin without second factor", "easy": 3, "damage": 5},
+]
+for f in findings:
+    print(f["name"])
+--- task
+Sort by risk (<code>easy * damage</code>), the highest first, and print the risk in front of the name.
+--- swap
+for f in findings:
+    print(f["name"])
+==>
+for f in sorted(findings, key=lambda f: -f["easy"] * f["damage"]):
+    print(f["easy"] * f["damage"], f["name"])
+--- expect out
+/^25 invoices[^\n]*\s+15 admin[^\n]*\s+6 missing header\s+2 old library/
+=== disclosure-and-career | Tell it responsibly, and build a career | Report holes fairly and grow in the job. | a
+You find a hole in a product by chance. What now? **Responsible disclosure**:
+
+@@talk You, Company, Public
+You > Company | "I have found something" | Look for /.well-known/security.txt. It contains the contact.
+Company > You | thank you, we are checking | Give them time. Usually 90 days.
+You > Company | details, how to repeat, no real data | Help them to understand it.
+Company > Public | update and notice | First the repair, then the story.
+You > Public | your article | Now you may write about it. This is how you become known.
+@@end
+
+Do **not**: publish it at once, demand money, look around further, or download data "as proof".
+
+**Put a [[security.txt]] on your own site** too: where can people write to, in which language, what are your rules?
+
+**Ways into the job**:
+
+- Foundations first: networks, Linux, one programming language, how the web works. Whoever cannot build it cannot test it.
+- Practise in labs, and write about what you solved. This is your portfolio.
+- Certificates: Security+ for the beginning, then PortSwigger's BSCP or OSCP.
+- Many start in support, as administrator or developer, or in a SOC (watching alarms).
+- The other side needs even more people: **building it securely**, watching, reacting.
+
+The most important tool is a good reputation. It takes years to build and one evening to lose.
+--- quiz
+You found a hole. Whom do you tell first? ¦ The company itself ¦ Everybody on social media ¦ Nobody ¦ They need time to repair it before attackers hear about it.
+--- start
+from datetime import date, timedelta
+
+reported = date(2026, 1, 10)
+print("reported:", reported)
+--- task
+Print when you may publish: <code>reported + timedelta(days=90)</code>, as <code>publish: 2026-04-10</code>. And write the first two lines of a <code>security.txt</code>: <code>Contact: mailto:security@example.com</code> and <code>Expires: 2027-01-01T00:00:00Z</code>.
+--- add
+print("publish:", reported + timedelta(days=90))
+print("Contact: mailto:security@example.com")
+print("Expires: 2027-01-01T00:00:00Z")
+--- expect out
+/publish: 2026-04-10\s+Contact: mailto:security@example\.com\s+Expires: 2027-01-01T00:00:00Z/
+@@@ agile | - | mid=estimates | adv=board-and-meetings
+=== what-is-agile | Why agile? | Understand short cycles and early feedback. | b | after=-
+The old way: plan for a year, build for a year, show it, and hear "That is not what we meant."
+
+**Agile** means: small steps, show often, learn, change direction.
+
+@@steps
+A wish | "Customers should be able to order again with one click."
+Two weeks | The smallest version that is useful.
+Show it | Real people try it.
+Learn | "Nobody finds the button." Good that we know this now.
+The next two weeks | The plan is adapted.
+@@end
+
+The four values, in short: people more than processes, working software more than documents, working together more than contracts, reacting to change more than following a plan. "More than" does not mean "instead of". You still need a plan and documents.
+
+**Scrum** has fixed cycles (sprints), roles and meetings. Good for teams that build a product.
+**Kanban** has a board and a limit for how much is in work at the same time. Good when tasks come in all the time, as in support.
+
+Many teams mix both. What counts is not the name, but the question: how long does it take from an idea to a real user, and do we learn something from it?
+--- quiz
+What is the main idea of agile? ¦ Small steps with early feedback ¦ No plan at all ¦ More meetings ¦ The earlier you see a mistake, the cheaper it is.
+--- start
+# cost to repair a mistake grows each month it stays unnoticed
+def cost(months):
+    return 100 * 2 ** months
+
+print("found after 12 months:", cost(12))
+--- task
+Print what it costs if you find it after <strong>half a month</strong> (<code>cost(0.5)</code>, rounded), and how many times cheaper that is.
+--- add
+print("found after 2 weeks:", round(cost(0.5)))
+print("cheaper by:", round(cost(12) / cost(0.5)))
+--- expect out
+/found after 12 months: 409600\s+found after 2 weeks: 141\s+cheaper by: 2896/
+=== roles-and-sprint | Roles and the sprint | Know who does what in two weeks. | b | after=what-is-agile
+@@steps
+Product owner | Decides WHAT is built, and in which order. Speaks with customers.
+Developers | Decide HOW it is built, and how much fits into a sprint. Testers and designers are part of it.
+Scrum master | Helps the team to work well, and clears away obstacles. Not a boss.
+@@end
+
+A sprint of two weeks:
+
+@@steps
+Planning | What is the goal? Which tasks belong to it? The team picks them itself.
+Daily | 15 minutes: are we still on the way to the goal? What is in the way?
+Work | Small tasks, finished one after another. Not ten things started at once.
+Review | Show what is really working. Not slides.
+Retrospective | What do we do differently next time? One thing, and then really do it.
+@@end
+
+The **sprint goal** is one sentence: "Customers can order again." If something unexpected happens, everybody knows what is important.
+
+If the owner adds something in the middle, something else goes out. The time does not grow.
+
+**Done** means the same for everybody. Write it down: tested, reviewed, documented, live. "Nearly finished" does not exist.
+--- quiz
+Who decides how much fits into the sprint? ¦ The developers ¦ The product owner ¦ The boss ¦ They do the work and know best how long it takes.
+--- start
+sprint = {"goal": "Customers can order again", "capacity": 20}
+tasks = [("button", 5), ("API", 8), ("tests", 5), ("new logo", 5)]
+
+used = 0
+for name, points in tasks:
+    used += points
+print("used:", used, "of", sprint["capacity"])
+--- task
+23 do not fit into 20. Only take a task if it still fits. Print each task that is taken, and <code>later:</code> for the others.
+--- swap
+    used += points
+==>
+    if used + points <= sprint["capacity"]:
+        used += points
+        print("take", name)
+    else:
+        print("later:", name)
+--- expect out
+/take button\s+take API\s+take tests\s+later: new logo\s+used: 18 of 20/
+=== kanban-flow | Flow: finish instead of start | Limit work in progress and measure time. | m | after=estimates
+Everybody has 5 tasks open, and nothing gets finished. This is how most teams work. Kanban turns it around: **stop starting, start finishing.**
+
+@@steps
+Ready | 4 tasks
+In work (at most 3) | Full? Then help with one of these instead of starting a fourth.
+Review (at most 2) | Full? Then review first, before you write more.
+Done | The only column that is worth anything to customers.
+@@end
+
+**Little's law**, a formula that always works:
+
+~~~
+average time = tasks in progress ÷ tasks finished per day
+~~~
+
+12 tasks in progress and 2 finished a day = 6 days for each. Halve the number in progress, and it is 3 days. Nobody has to work faster for this.
+
+**Measure**:
+
+- **Cycle time**: from the start of the work until it is live.
+- **Throughput**: how many are finished in a week.
+- **Age**: which task has been lying around for 9 days? Ask there in the daily, not "what did you do yesterday?".
+
+With these numbers you can make honest forecasts: "85 percent of our tasks are finished within 5 days." This is better than any estimate.
+--- quiz
+The column "Review" is full. What do you do? ¦ Help with reviewing ¦ Start a new task ¦ Make the column bigger ¦ Otherwise the queue only gets longer.
+--- start
+finished_after_days = [1, 2, 2, 3, 3, 3, 4, 5, 5, 12]
+print("average:", sum(finished_after_days) / len(finished_after_days))
+--- task
+The one with 12 days spoils the average. Say it better: print the time within which <strong>85 percent</strong> of the tasks are finished: sort and take the value at the place <code>int(0.85 * len(...))</code>.
+--- add
+times = sorted(finished_after_days)
+print("85% within", times[int(0.85 * len(times))], "days")
+--- expect out
+/average: 4\.0\s+85% within 5 days/
+=== prioritise | What comes first? | Order wishes by value and effort. | a
+There are 80 wishes on the list, and each is "very important". A good product owner says "no" or "later" most of the time.
+
+@@steps
+Value | How many people does it help, and how much?
+Effort | How long does it take?
+Risk | What do we not know? Things you must learn come early.
+Order | A list from 1 to 80. No two things on place 1.
+Cut | What has been lying at the bottom for a year goes away.
+@@end
+
+**RICE** is a simple formula: (reach × impact × confidence) ÷ effort. Do not take the numbers too seriously. The conversation about them is the actual gain: "Why do you believe this helps 5,000 people?"
+
+**Cut stories small.** "Sign in" is too big. Better:
+
+1. Sign in with email and password.
+2. Forgot password.
+3. Sign in with Google.
+
+Each one is useful by itself and finished in a few days. Cut along what a person can do, and not along the technology ("first the database, then the page"). Otherwise nothing is usable until the end.
+
+**Ask for the problem and not for the solution.** "We need an export to Excel." What for? "To send the numbers to the boss every Monday." Then perhaps an automatic email is better, and faster to build.
+--- quiz
+How do you cut a big story well? ¦ Into small pieces that are each useful ¦ First database, then server, then page ¦ Alphabetically ¦ After every piece you can show something real.
+--- start
+wishes = [
+    {"name": "dark mode", "reach": 500, "impact": 1, "confidence": 0.8, "effort": 2},
+    {"name": "order again", "reach": 4000, "impact": 2, "confidence": 0.8, "effort": 2},
+    {"name": "new logo", "reach": 9000, "impact": 0.25, "confidence": 0.5, "effort": 3},
+]
+for w in wishes:
+    print(w["name"])
+--- task
+Calculate RICE for each wish and print the list with the highest first: name and number (rounded). <strong>order again 3200</strong> is at the top.
+--- swap
+for w in wishes:
+    print(w["name"])
+==>
+def rice(w):
+    return w["reach"] * w["impact"] * w["confidence"] / w["effort"]
+
+for w in sorted(wishes, key=rice, reverse=True):
+    print(w["name"], round(rice(w)))
+--- expect out
+/^order again 3200\s+new logo 375\s+dark mode 200\s*$/
+=== retro-and-metrics | Get better every two weeks | Run good retrospectives and measure the right things. | a
+The **retrospective** is the most important meeting and the first one that gets cancelled. An hour every two weeks, and the team repairs itself.
+
+@@steps
+Safety | What is said here stays here. We look at the system and not for somebody to blame.
+Collect | What went well? What was annoying? Everybody writes, then we talk.
+Choose | One topic. Not five.
+Why? | Ask "why" five times until you find the root.
+One step | Who does what until when? In two weeks we look if it helped.
+@@end
+
+**DORA**: four numbers that show how good a team delivers.
+
+1. How often do you go live?
+2. How long from the commit until it is live?
+3. How many changes cause a problem?
+4. How quickly is it repaired?
+
+Good teams are good at all four. Fast and safe is not a contradiction, because small changes are safer.
+
+**What you should not measure**: points for each person, lines of code, hours. When a number becomes a target, people work for the number. Points only help the team itself to plan. Never compare two teams with them.
+
+And ask people now and then: "Would you recommend this team to a friend?" If the answers get worse, no number on earth will save the project.
+--- quiz
+What happens if points for each person become a target? ¦ The estimates grow and the work does not ¦ Everybody gets faster ¦ Nothing ¦ People work for the number that is measured.
+--- start
+deploys = [{"hours": 5, "problem": False}, {"hours": 3, "problem": False}, {"hours": 30, "problem": True}, {"hours": 4, "problem": False}]
+print("deploys:", len(deploys))
+--- task
+Print the change failure rate in percent (<code>failed: 25 %</code>), and the average time from commit to live (<code>lead time: 10.5 h</code>).
+--- add
+print("failed:", round(100 * sum(d["problem"] for d in deploys) / len(deploys)), "%")
+print("lead time:", sum(d["hours"] for d in deploys) / len(deploys), "h")
+--- expect out
+/failed: 25 %\s+lead time: 10\.5 h/
+@@@ support | - | mid=read-logs | adv=answer-and-hand-over
+=== how-support-works | How support works | Know levels, tickets and priorities. | b | after=-
+Support is where a company really meets its customers. And it is one of the best ways into IT: you see everything that can break.
+
+@@steps
+A customer writes | "Nothing works!"
+Ticket | Everything about this case is in one place, with a number.
+Level 1 | Answers known questions, with a guide. 70 percent end here.
+Level 2 | Looks into logs and settings, repeats the problem.
+Level 3 | Developers change the code.
+Closed | The customer confirms it, and the solution goes into the knowledge base.
+@@end
+
+**How urgent is it?** Two questions: how **bad** is it, and how **many** are affected?
+
+| | One person | Many |
+|---|---|---|
+| Work is impossible | high | critical |
+| There is a way around | low | medium |
+
+Priority does not depend on who writes the loudest.
+
+**SLA** is the promise in the contract: "We answer critical cases within 30 minutes." Answering is not solving. But a quick honest "We are on it, the next news is at 3 pm" calms people more than silence.
+
+Important abilities: listening, writing clearly, being systematic. You can learn the technology on the way.
+--- quiz
+The whole shop cannot take payments. Which priority? ¦ Critical ¦ Low ¦ Medium ¦ Many people, and no way around.
+--- start
+def priority(blocked, many):
+    return "medium"
+
+print(priority(True, True), priority(True, False), priority(False, True), priority(False, False))
+--- task
+Write the table as code: blocked and many = <code>critical</code>, blocked only = <code>high</code>, many only = <code>medium</code>, otherwise <code>low</code>.
+--- swap
+    return "medium"
+==>
+    if blocked:
+        return "critical" if many else "high"
+    return "medium" if many else "low"
+--- expect out
+/^critical high medium low\s*$/
+=== find-the-cause | Find the cause step by step | Narrow a problem down instead of guessing. | m | after=read-logs
+Bad: change something, look, change something else. Good: cut the possible causes in half with each question.
+
+@@steps
+"The website does not open" | Everything is possible.
+Another page works? | Yes. So the internet is fine.
+A colleague can open it? | Yes. So the server is fine.
+Another browser? | Works. So it is this browser.
+Private window? | Works. So it is a cookie or an extension.
+Found | Four questions instead of an hour of trying.
+@@end
+
+**Always ask**: "Since when?" and "**What has changed?**" Computers do not change by themselves. An update, a new password, a new office.
+
+**Tools you should know**:
+
+- [[ping example.com]]: is it there at all?
+- [[nslookup example.com]]: does the name become an address?
+- F12 in the browser: red lines in the network tab, with 401, 403, 404, 500.
+- [[curl -I https://example.com]]: what does the server really answer?
+
+**Change only one thing at a time**, and write it down. If you change three things and it works, you do not know why, and next month it is broken again.
+
+And make sure that it was really solved: "Can you please try it once more while I am here?"
+--- quiz
+You changed three things at once, and it works. What is the problem? ¦ You do not know what it was ¦ None at all ¦ It was too fast ¦ Next time you begin at zero again.
+--- start
+checks = {"other pages open": True, "colleague can open it": True, "other browser works": True, "private window works": True}
+
+if not checks["other pages open"]:
+    print("check the internet connection")
+--- task
+Continue the questions with <code>elif</code>: colleague cannot open it: <code>check the server</code>. Other browser does not work: <code>check the computer</code>. Private window works: <code>delete cookies, switch off extensions</code>. Otherwise: <code>reset the browser</code>.
+--- add
+elif not checks["colleague can open it"]:
+    print("check the server")
+elif not checks["other browser works"]:
+    print("check the computer")
+elif checks["private window works"]:
+    print("delete cookies, switch off extensions")
+else:
+    print("reset the browser")
+--- expect out
+/^delete cookies, switch off extensions\s*$/
+=== difficult-talks | Angry customers and bad news | Stay calm, honest and useful. | m | after=find-the-cause
+Somebody writes: "THIS IS THE THIRD TIME!!! ARE YOU ALL ASLEEP???" The person is not angry with **you**. They have a problem, and probably a boss behind them.
+
+@@steps
+Hear it | "The third time this week, that is really annoying, and I am sorry."
+Say what you do | "I am looking at your account right now."
+Give a time | "You will hear from me by 3 pm, even if I have no solution yet."
+Keep it | At 3 pm you write. Always.
+Close it | "It was an expired certificate. It now renews itself, so this cannot come back."
+@@end
+
+**Words that help**: instead of "You must ..." say "Please try ...". Instead of "That is not possible" say "What I can do is ...". Never "As I have already told you".
+
+**Bad news**: say it early, clearly and without excuses. What happened, what does it mean for you, what are we doing, when is the next news?
+
+- Do not promise what is not in your hands. "I will ask today" is honest. "It will be fixed tomorrow" is a trap.
+- Insults do not have to be accepted. "I would like to help you. Please let us stay polite." Then your team leader takes over.
+- After a hard call take five minutes. This is part of the job and not a weakness.
+--- quiz
+It is 3 pm and you have no solution yet. What do you do? ¦ Write as promised and give the next time ¦ Wait until it is solved ¦ Say that a colleague is to blame ¦ A kept promise builds trust, even without a solution.
+--- start
+answer = "As I have already told you, you must restart it. That is not possible otherwise."
+print(answer)
+--- task
+Write it better in the variable <code>answer</code>: begin with <code>Sorry</code>, use <code>Please</code> and <code>I will</code>, and give a time (<code>by 3 pm</code>).
+--- solve
+answer = "Sorry that this happened again. Please restart the program once. I will write to you by 3 pm, also if it is not solved yet."
+print(answer)
+--- expect out
+/^(?=.*[Ss]orry)(?=.*[Pp]lease)(?=.*I will)(?=.*by 3 pm)(?!.*(?:must|already told)).+/
+=== knowledge-and-automation | Solve it once for everybody | Write guides, find patterns and automate. | a
+You answer "How do I reset my password?" for the 40th time. The first 5 times it is service. After that it is a mistake in the system.
+
+@@steps
+Count | Which 5 questions make up half of all tickets?
+Write | One short guide each, with a picture. Link it where people get stuck.
+Prevent | Better: change the page so that the question does not come up.
+Automate | A script does the 6 steps. Or a button for the customer.
+Measure | Does the number of these tickets fall?
+@@end
+
+**A good guide**: the title is the question the customer asks ("I cannot sign in", not "Authentication"). Then numbered steps, one action each. At the end "What if it does not help?".
+
+**Problem and incident**: an incident is "the server is down now". A problem is the **cause** behind ten incidents. Whoever only ever restarts the server has solved nothing.
+
+**AI in support** is good for: suggesting answers from the guides, sorting tickets, writing summaries. A person looks at it before it goes out, and customers must always be able to reach a person.
+
+This is also your way up: whoever solves things so that they do not come back is noticed.
+--- quiz
+The same question comes 40 times. What is the best solution? ¦ Change the product so that it does not come up ¦ Answer faster ¦ Hire more people ¦ And until then a good guide.
+--- start
+from collections import Counter
+
+tickets = ["password", "invoice", "password", "slow", "password", "invoice", "password", "printer", "password", "invoice"]
+print(len(tickets), "tickets")
+--- task
+Print the 2 most common topics with their share in percent, for example <code>password 50 %</code>. (Use <code>Counter(tickets).most_common(2)</code>.)
+--- add
+for topic, count in Counter(tickets).most_common(2):
+    print(topic, round(100 * count / len(tickets)), "%")
+--- expect out
+/password 50 %\s+invoice 30 %/
+=== big-incident | A big outage | Lead when everything is on fire. | a
+10:02. All customers write at once. Now it is not about knowing everything, but about **order**.
+
+@@steps
+One leads | "I am leading this." This person coordinates and does not repair.
+Two repair | They look for the cause and are not disturbed.
+One writes | Status page and customers, every 30 minutes, even without news.
+First repair, then understand | Yesterday's version ran? Then go back to it.
+All clear | Only after watching it for 30 minutes.
+@@end
+
+**A good status message**: what is not working, since when, for whom, what are we doing, when is the next message. No blame, no technical words, no hope without a basis.
+
+> Since 10:02 many customers cannot pay by card. Payment by bank transfer works. We are switching to the second provider. Next message at 10:45.
+
+**Afterwards** a report without blame: a timeline, the cause, what helped, what do we change until when? "Human error" is never the cause. Why was it so easy to make this mistake?
+
+And ask **support** too when things are planned. Nobody knows better where it really hurts. Good companies have support at the table before something is built.
+--- quiz
+What does the person who leads do? ¦ Coordinates and does not repair ¦ Repairs faster than all others ¦ Looks for someone to blame ¦ Whoever is deep in the code loses the overview.
+--- start
+events = [("10:02", "first alarm"), ("10:09", "cause found"), ("10:31", "old version is live"), ("11:01", "all clear")]
+
+def minutes(t):
+    h, m = t.split(":")
+    return int(h) * 60 + int(m)
+
+for time, what in events:
+    print(time, what)
+--- task
+Print how many minutes it took until the repair (from the first alarm to <code>old version is live</code>): <code>repaired after 29 minutes</code>.
+--- add
+print("repaired after", minutes(events[2][0]) - minutes(events[0][0]), "minutes")
+--- expect out
+/repaired after 29 minutes/
+@@@ embedded | - | mid=state-machine | adv=real-time
+=== registers | Talk to hardware through registers | Switch pins on and off with addresses and masks. | b | after=bits
+A microcontroller has no operating system that helps you. To switch a light on, you write a bit to a certain **address** in memory. This place is called a **register**.
+
+~~~
+#define GPIOA_ODR (*(volatile uint32_t *)0x48000014)
+
+GPIOA_ODR |=  (1u << 5);     // pin 5 on
+GPIOA_ODR &= ~(1u << 5);     // pin 5 off
+GPIOA_ODR ^=  (1u << 5);     // toggle
+~~~
+
+@@steps
+0x48000014 | An address from the data sheet: the output register of port A.
+1u << 5 | A mask with only bit 5: 00100000
+|= mask | Sets this bit. All others stay as they are.
+&= ~mask | Clears this bit.
+Pin 5 | Now has 3.3 volts or 0. The LED shines or not.
+@@end
+
+**[[volatile]]** tells the compiler: "This value can change by itself. Read it freshly each time." Without it the compiler throws away reads that look useless to it, and your program hangs in a loop for ever.
+
+Use [[|=]] and not [[=]]. With [[=]] you switch off 31 other pins at the same time.
+
+Before you use a pin, switch on the **clock** for the port and set the direction (input or output). Forgetting the clock is the most common beginner's mistake: nothing happens, and no error appears.
+--- quiz
+What does volatile say to the compiler? ¦ The value can change by itself ¦ The value never changes ¦ The variable is fast ¦ Hardware or an interrupt can change it at any time.
+--- start
+#include <stdio.h>
+
+int main(void) {
+    unsigned int port = 3;       /* pins 0 and 1 are already on */
+    port = 1u << 5;
+    printf("%u\n", port);
+    return 0;
+}
+--- task
+Pin 5 should go on, but pins 0 and 1 went off. Use <code>|=</code>. Then switch pin 0 off with <code>&amp;= ~(1u &lt;&lt; 0)</code> and print again. The results are <strong>35</strong> and <strong>34</strong>.
+--- swap
+    port = 1u << 5;
+    printf("%u\n", port);
+==>
+    port |= 1u << 5;
+    printf("%u\n", port);
+    port &= ~(1u << 0);
+    printf("%u\n", port);
+--- expect out
+/^35\s+34\s*$/
+=== buses | UART, I2C and SPI | Connect sensors and understand the three buses. | m | after=state-machine
+Chips talk to each other over a few wires. There are three common ways:
+
+@@steps
+UART | 2 wires, two partners. Both must have agreed on the speed (115200). For debug messages and GPS.
+I2C | 2 wires for many chips. Each has an address, such as 0x76. For slow sensors.
+SPI | 4 wires, very fast. Each chip has its own select wire. For displays and memory cards.
+@@end
+
+Read a temperature over I2C:
+
+@@talk Controller, Sensor
+Controller > Sensor | start, address 0x76 | "I am speaking to you."
+Sensor > Controller | ACK | "I am here." No ACK? Check the address and the wires.
+Controller > Sensor | register 0xFA | "I want the temperature."
+Sensor > Controller | 0x01, 0x90 | Two bytes, because one is too small.
+Controller > Sensor | stop | Put it together: (0x01 << 8) | 0x90 = 400
+@@end
+
+**Big endian or little endian**: does the high or the low byte come first? It is in the data sheet, and mixing it up is a classic. 400 then becomes 36865.
+
+- I2C needs **pull-up resistors** (about 4.7 kΩ) on both wires. Without them nothing works.
+- Negative numbers: put them into a **signed** 16 bit type.
+- A cheap **logic analyser** shows what is really on the wire. It replaces hours of guessing.
+--- quiz
+The sensor sends 0x02 and then 0x10, high byte first. What is the value? ¦ 528 ¦ 18 ¦ 4098 ¦ 2 × 256 + 16
+--- start
+#include <stdio.h>
+
+int main(void) {
+    int high = 0x01;
+    int low = 0x90;
+    int raw = high + low;
+    printf("%d\n", raw);
+    return 0;
+}
+--- task
+Put the two bytes together correctly: <code>(high &lt;&lt; 8) | low</code>. The sensor counts in tenths of a degree, so also print <code>raw / 10</code>. The results are <strong>400</strong> and <strong>40</strong>.
+--- swap
+high + low;
+==>
+(high << 8) | low;
+====
+    printf("%d\n", raw);
+==>
+    printf("%d\n", raw);
+    printf("%d\n", raw / 10);
+--- expect out
+/^400\s+40\s*$/
+=== interrupts | Interrupts and ring buffers | React at once without losing data. | a | after=debounce
+Asking all the time "Is something there yet?" (**polling**) wastes energy and misses things. An **interrupt** is a doorbell: the hardware interrupts your program, a short function runs, and then it goes on.
+
+@@steps
+Main program | Calculates something.
+A byte arrives | The hardware rings.
+Interrupt routine | Puts the byte into a buffer. Finished in a microsecond.
+Main program | Goes on exactly where it was.
+Later | It takes the bytes out of the buffer in peace.
+@@end
+
+**Rules for interrupt routines**:
+
+1. **Short!** No waiting, no printf, no long calculation. Only save and set a mark.
+2. Shared variables are [[volatile]].
+3. A value that needs several steps to read can change in the middle. Switch interrupts off for this short moment.
+
+A **ring buffer** connects both worlds: the interrupt writes at [[head]], the main program reads at [[tail]]. At the end it goes back to the beginning:
+
+~~~
+buffer[head] = byte;
+head = (head + 1) % SIZE;
+~~~
+
+[[head == tail]] means empty. If [[(head + 1) % SIZE == tail]], it is full. Then you must decide: throw away the newest or the oldest?
+--- quiz
+What does not belong in an interrupt routine? ¦ printf and waiting ¦ Saving a byte ¦ Setting a mark ¦ It must be finished as quickly as possible.
+--- start
+#include <stdio.h>
+
+int buffer[4];
+int head = 0;
+int tail = 0;
+
+void received(int value) {          /* called by the interrupt */
+    buffer[head] = value;
+    head = (head + 1) % 4;
+}
+
+int main(void) {
+    int i;
+    for (i = 1; i <= 5; i++) {
+        received(i);
+    }
+    while (tail != head) {
+        printf("%d\n", buffer[tail]);
+        tail = (tail + 1) % 4;
+    }
+    return 0;
+}
+--- task
+5 values into 4 places: old ones are overwritten without a word, and only one number comes out. If the buffer is full (<code>(head + 1) % 4 == tail</code>), print <code>full</code> and <code>return</code>. Then 1, 2 and 3 come out.
+--- swap
+    buffer[head] = value;
+==>
+    if ((head + 1) % 4 == tail) {
+        printf("full\n");
+        return;
+    }
+    buffer[head] = value;
+--- expect out
+/^full\s+full\s+1\s+2\s+3\s*$/
+=== power-and-memory | Little power and little memory | Let a battery last for years. | a
+A sensor should run for two years on a battery. The secret is not a big battery, but **sleeping**.
+
+@@steps
+Sleep | 5 microamperes. 99.9 percent of the time.
+Wake up | A timer or a button wakes it.
+Measure | 10 milliseconds with 10 milliamperes.
+Send | 50 milliseconds with 80 milliamperes. This is the expensive part.
+Sleep again | 10 minutes.
+@@end
+
+**Calculate the average**: (current × time) for each phase, added up and divided by the whole time. Then: capacity of the battery ÷ average = hours.
+
+So: send rarely and several values at once. Measure without sending if nothing has changed.
+
+**Memory** is small: maybe 64 kB of RAM.
+
+- No [[malloc]] while it runs. After weeks the memory is full of small holes, and it fails. Fixed arrays instead.
+- [[const]] tables stay in the flash memory and need no RAM.
+- [[uint8_t]] instead of [[int]] in large arrays: a quarter of the size.
+- Watch the **stack**: large local arrays and deep recursion overwrite other data without any warning.
+
+**Watchdog**: a clock that restarts the device if the program does not report in time. Set it back only when everything is really in order, and not blindly in a timer.
+--- quiz
+What costs a wireless sensor the most energy? ¦ Sending ¦ Sleeping ¦ Calculating ¦ So send rarely, and several values at once.
+--- start
+#include <stdio.h>
+
+int main(void) {
+    double sleep_ma = 0.005;
+    double send_ma = 80.0;
+    double seconds_awake = 0.06;
+    double seconds_total = 60.0;
+    double average;
+    average = (send_ma * seconds_awake + sleep_ma * (seconds_total - seconds_awake)) / seconds_total;
+    printf("%.0f days\n", 2400.0 / average / 24.0);
+    return 0;
+}
+--- task
+Once a minute gives 1,177 days ... but the radio needs more in real life. How long does it last if it only wakes every <strong>10 minutes</strong>? Change <code>seconds_total</code> to <code>600.0</code>.
+--- swap
+60.0;
+==>
+600.0;
+--- expect out
+/^769\d days\s*$/
+@@@ iot | - | mid=clean-readings | adv=battery-and-security
+=== how-iot-works | From sensor to screen | Follow a value through the whole chain. | b | after=-
+A thermometer in a cold store, 40 km away, and you see the temperature on your phone. What is in between?
+
+@@steps
+Sensor | Measures 4.2 degrees.
+Device | A small computer (ESP32, Raspberry Pi) reads the sensor every minute.
+Network | Wi-Fi at home, LoRaWAN over kilometres, mobile network on the road.
+Broker | Receives all messages and passes them on (MQTT).
+Storage | A database for time series: time, device, value.
+Rule | Above 8 degrees for 10 minutes: alarm!
+Screen | A curve and a red point on the phone.
+@@end
+
+**Choosing the network**:
+
+| | Range | Energy | Data |
+|---|---|---|---|
+| Bluetooth LE | 10–50 m | very little | little |
+| Wi-Fi | 50 m | much | much |
+| Zigbee, Thread | house, as a net | very little | little |
+| LoRaWAN | 2–15 km | very little | tiny |
+| Mobile (LTE-M, NB-IoT) | everywhere | medium | medium |
+
+**Edge** means: the device decides by itself. The heating must switch off even if the internet is down. Only send what is needed to the cloud.
+--- quiz
+A sensor in a field, 5 km away, with a battery. Which network? ¦ LoRaWAN ¦ Wi-Fi ¦ Bluetooth ¦ Long range and very little energy, but only tiny messages.
+--- start
+import json
+
+reading = {"device": "store-7", "temperature": 9.1}
+print(reading["temperature"])
+--- task
+A real message needs more. Add <code>"time": "2026-03-01T10:00:00Z"</code> and <code>"unit": "C"</code>, and print it as JSON with <code>json.dumps(reading)</code>.
+--- add
+reading["time"] = "2026-03-01T10:00:00Z"
+reading["unit"] = "C"
+print(json.dumps(reading))
+--- expect out
+/\{"device": "store-7", "temperature": 9\.1, (?:"time": "2026-03-01T10:00:00Z", "unit": "C"|"unit": "C", "time": "2026-03-01T10:00:00Z")\}/
+=== mqtt-advanced | MQTT in practice | Use quality of service, retained messages and the last will. | m | after=mqtt-topics
+Radio connections break down. MQTT was made for this and has three helpers:
+
+@@talk Device, Broker, App
+Device > Broker | connect + last will "offline" | "If I disappear, please send this."
+Device > Broker | store/7/temp 4.2 (retain) | Retain: the broker keeps the last value.
+App > Broker | subscribe store/+/temp | The app is started an hour later.
+Broker > App | 4.2 | And gets the last value at once, without waiting.
+Broker > App | store/7/status: offline | The battery is empty. The broker sends the last will.
+@@end
+
+**Quality of service (QoS)**:
+
+- **0**: sent once, perhaps lost. For a temperature every minute this is fine.
+- **1**: arrives at least once, perhaps **twice**. The usual choice. So make your receiver able to cope with double messages.
+- **2**: exactly once. Slow, rarely needed.
+
+**Topics** go from the large to the small: [[plant/hall2/machine7/temperature]]. [[+]] stands for one level, [[#]] for everything below. No spaces, and no topic with [[/]] at the front.
+
+If a device was offline for an hour, it should save its values and send them afterwards, **with the time of the measurement** and not of the sending.
+--- quiz
+With QoS 1 a message can come twice. What does your program do? ¦ Recognise it by its number and ignore it ¦ Crash ¦ Switch to QoS 0 ¦ Give each message an id.
+--- start
+messages = [{"id": 1, "value": 5}, {"id": 2, "value": 7}, {"id": 2, "value": 7}, {"id": 3, "value": 4}]
+
+total = 0
+for m in messages:
+    total += m["value"]
+print("total:", total)
+--- task
+Message 2 came twice. Remember the ids you have seen in a <code>set</code> and skip the double one. The right sum is <strong>16</strong>.
+--- swap
+for m in messages:
+    total += m["value"]
+==>
+seen = set()
+for m in messages:
+    if m["id"] in seen:
+        continue
+    seen.add(m["id"])
+    total += m["value"]
+--- expect out
+/^total: 16\s*$/
+=== alarms | Alarms that people take seriously | Avoid false alarms with time and hysteresis. | m | after=clean-readings
+If the phone rings 30 times in one night because of nothing, people switch the alarm off. Then nobody hears the real one.
+
+@@steps
+8.1 degrees | Above the limit of 8. Alarm?
+7.9 | Below again.
+8.1 | Alarm again?
+7.9 | It jumps back and forth, 200 messages in the night.
+Two limits | On at 8.0, and off only at 7.0. One message.
+@@end
+
+This is called **hysteresis**. Every thermostat does it.
+
+**More rules**:
+
+- **Duration**: only after 10 minutes above the limit. Somebody just opened the door.
+- **Missing data is an alarm too.** No value for 15 minutes? The sensor is dead, and that is the worst time not to know the temperature.
+- **Levels**: a hint in the app, then a message, then a phone call.
+- Each alarm says what to do: "Cold store 7: 9.1 degrees for 12 minutes. Check the door. Phone technician: ..."
+
+Once a month look at the list: which alarms did nobody react to? Change them or delete them.
+--- quiz
+What is hysteresis? ¦ Different limits for on and off ¦ A louder alarm ¦ A second sensor ¦ So it does not jump back and forth at the limit.
+--- start
+values = [7.5, 8.1, 7.9, 8.2, 7.8, 8.1, 6.9, 7.2]
+
+alarm, messages = False, 0
+for v in values:
+    now = v > 8
+    if now and not alarm:
+        messages += 1
+    alarm = now
+print("messages:", messages)
+--- task
+Three messages for one event. Use two limits: the alarm goes on above <strong>8</strong> and off only below <strong>7</strong>. In between it stays as it was. Then it is 1 message.
+--- swap
+    now = v > 8
+==>
+    now = v > 8 or (alarm and v >= 7)
+--- expect out
+/^messages: 1\s*$/
+=== time-series | Store and summarise millions of values | Thin out data and keep what matters. | a
+1,000 sensors, one value every 10 seconds: 8.6 million rows a day. In a year it is 3 billion. Nobody needs all of them for ever.
+
+@@steps
+Raw data | Every 10 seconds, kept for 7 days.
+Per minute | Average, smallest, largest. Kept for 3 months.
+Per hour | Kept for 5 years.
+Delete | The database does this by itself (retention).
+@@end
+
+**Always keep minimum and maximum too.** The average of an hour is 5 degrees, and nobody sees that it was 15 for two minutes.
+
+**Send only changes**: a dead band says "only if it differs by more than 0.2 from the last value, but at least every 10 minutes". This saves up to 90 percent, and you still notice when a device is silent.
+
+**Databases for time series**: TimescaleDB (a part of PostgreSQL), InfluxDB, ClickHouse. They sort by time, compress strongly and calculate averages quickly. For small projects a normal table with an index on (device, time) is enough.
+
+**Time**: always UTC. Cheap clocks run wrong by several minutes a month. Set them regularly by the network (NTP).
+--- quiz
+What do you keep besides the average? ¦ Minimum and maximum ¦ The name of the technician ¦ All raw data for ever ¦ Short peaks disappear in the average.
+--- start
+values = [5.0, 5.1, 5.0, 5.1, 5.6, 5.6, 5.5, 5.0]
+
+sent = []
+for v in values:
+    sent.append(v)
+print(len(sent), sent)
+--- task
+Only send if the value differs from the last <strong>sent</strong> one by more than 0.2 (the first is always sent).
+--- swap
+    sent.append(v)
+==>
+    if not sent or abs(v - sent[-1]) > 0.2:
+        sent.append(v)
+--- expect out
+/^3 \[5\.0, 5\.6, 5\.0\]\s*$/
+=== fleet-and-updates | Look after 10,000 devices | Update safely and give each device its own identity. | a
+One device on your desk is a hobby. 10,000 on lamp posts are a responsibility. You cannot go there with a cable.
+
+@@steps
+A new version | Signed with your key. The device accepts nothing else.
+1 percent | First 100 devices. Wait a day. Are they all still reporting?
+10 percent, then all | Slowly, and with a stop button.
+Two places (A and B) | The new version goes to B, while A keeps running.
+It does not start? | The device goes back to A by itself.
+@@end
+
+**Never without the way back.** A device that does not start after an update is lost. This is called "bricked".
+
+**Each device has its own key.** If all have the same one and somebody opens one device, all are open. Put it into a secure chip if possible. A stolen device can then be locked individually.
+
+**The law**: the EU Cyber Resilience Act demands no standard passwords, updates over years, and a contact for reporting holes. Plan for how long you promise updates **before** you sell.
+
+**Digital twin**: a picture of each device in the cloud: what it should do, what it reports, when it was last seen. If you change the wish while it is offline, it gets it as soon as it wakes up.
+--- quiz
+What happens if the new version does not start? ¦ The device goes back to the old one by itself ¦ A technician has to drive there ¦ It is thrown away ¦ That is why there are two places in the memory.
+--- start
+fleet = [{"id": i, "version": 1} for i in range(1000)]
+
+def roll_out(percent):
+    for d in fleet:
+        d["version"] = 2
+
+roll_out(1)
+print(sum(d["version"] == 2 for d in fleet), "updated")
+--- task
+<code>roll_out(1)</code> updated everything! Only update devices with <code>d["id"] % 100 &lt; percent</code>. Then call <code>roll_out(10)</code> too and print again: <strong>10</strong> and <strong>100</strong>.
+--- swap
+    for d in fleet:
+        d["version"] = 2
+==>
+    for d in fleet:
+        if d["id"] % 100 < percent:
+            d["version"] = 2
+====
+print(sum(d["version"] == 2 for d in fleet), "updated")
+==>
+print(sum(d["version"] == 2 for d in fleet), "updated")
+roll_out(10)
+print(sum(d["version"] == 2 for d in fleet), "updated")
+--- expect out
+/^10 updated\s+100 updated\s*$/
+@@@ rpa | - | mid=exceptions | adv=read-documents
+=== what-is-rpa | What a software robot does | See where robots help and where they do not. | b | after=-
+A person opens an email, copies a number, opens a program, pastes it, clicks "Save". 300 times a day. A **software robot** does exactly the same, only without a break.
+
+@@steps
+Read | Email, Excel, website, PDF.
+Decide | Fixed rules: over 5,000? Then to the boss.
+Enter | Click and type into the old program.
+Report | What worked, and what a person must look at.
+@@end
+
+**First choice is an API.** If both programs have an interface, connect them directly. This is quicker and does not break when a button moves. RPA is for old programs without an interface.
+
+**Tools**: UiPath, Microsoft Power Automate, Automation Anywhere, Blue Prism. With code: Python and Playwright, or Robot Framework. The ideas are the same everywhere.
+
+**With AI**: language models can read free texts and different forms. So a robot can do more today. But the rule stays: what has fixed rules is done by rules. Only the unclear part goes to the AI, and a person checks when it is unsure.
+
+**Robots and people**: say openly what is planned, and ask those who do the work today. They know all the exceptions, and without them your robot will fail.
+--- quiz
+Both programs have an API. What do you use? ¦ The API ¦ A robot that clicks ¦ A person ¦ It is faster and does not break when the page changes.
+--- start
+minutes_each, per_day, days = 3, 300, 220
+
+hours = minutes_each * per_day * days / 60
+print("hours a year:", hours)
+--- task
+The robot does 85 percent, and the rest stays with people. Print <code>saved:</code> with the hours that are saved.
+--- add
+print("saved:", hours * 0.85)
+--- expect out
+/hours a year: 3300\.0\s+saved: 2805\.0/
+=== selectors-and-waits | Find buttons reliably | Use stable selectors and wait for the right thing. | m | after=pick-a-process
+Robots break for two reasons: they do not find the button any more, or they are too fast.
+
+**Selector** means: how do you describe the button?
+
+@@steps
+Click at position 640, 380 | Breaks if the window is moved.
+The third button in the second table | Breaks with every change of the page.
+Text "Save" or label "Invoice number" | Good. This rarely changes.
+A fixed id | Best of all, if it is really fixed. Not "btn_83921".
+@@end
+
+**Waiting**: never [[sleep(5)]]. On a slow day 5 seconds are too few, and on all others they are wasted. Wait **for something**: until the field is there, until the wheel has gone, until "Saved" appears.
+
+~~~
+page.get_by_label("Invoice number").fill("88")
+page.get_by_role("button", name="Save").click()
+expect(page.get_by_text("Saved")).to_be_visible(timeout=15_000)
+~~~
+
+**Check after each important step.** The robot has clicked "Save", but was it saved? Read the number that the program shows, and compare it.
+
+If something fails, take a screenshot. One picture says more than 100 lines of log.
+--- quiz
+What is wrong with sleep(5)? ¦ Sometimes too short, mostly too long ¦ It costs money ¦ Nothing ¦ Wait for a certain sign, with a time limit.
+--- start
+clock = {"now": 0}
+def page_shows_saved():
+    clock["now"] += 1
+    return clock["now"] >= 7                 # today the page needs 7 seconds
+
+def wait_until(check, timeout):
+    for _ in range(5):
+        check()
+    return True
+
+print(wait_until(page_shows_saved, 15), "after", clock["now"], "s")
+--- task
+It waits 5 seconds and then claims that everything is fine. Go up to <code>timeout</code> times, return <code>True</code> as soon as <code>check()</code> is true, and <code>False</code> if the time is over. It then says 7 s.
+--- swap
+    for _ in range(5):
+        check()
+    return True
+==>
+    for _ in range(timeout):
+        if check():
+            return True
+    return False
+--- expect out
+/^True after 7 s\s*$/
+=== work-queues | Work queues and restarts | Process 1,000 cases without doing one twice. | m | after=selectors-and-waits
+The robot has done 600 of 1,000 invoices, and the power goes out. What happens after the restart? Does it begin again and enter 600 invoices a second time?
+
+@@steps
+Part 1: collect | Read all invoices and put each into the queue. Status: new.
+Part 2: work | Take one, status "in work". Enter it. Status "done".
+Error in the program | Status "again", at most 3 times.
+Error in the data | Status "for a person", with the reason.
+After a crash | Everything that is not "done" continues.
+@@end
+
+**Three advantages**: you always see how far it is. Two robots can work on the same queue. And nothing is done twice.
+
+**One key for each case**: the invoice number. Before entering, the robot asks: is it already in there? This is **idempotent**: doing it twice does no harm.
+
+The danger is the moment between "entered" and "marked as done". If it crashes exactly there, only this question helps.
+
+A separate time limit for the evening: at 6 o'clock the robot finishes the current case and stops. It never stops in the middle.
+--- quiz
+The robot crashes at case 600. What prevents double entries? ¦ The status in the queue and a check by invoice number ¦ A faster computer ¦ Restarting from the beginning ¦ Both together, because it can crash between entering and marking.
+--- start
+queue = {"A1": "done", "A2": "done", "A3": "in work", "A4": "new"}
+entered = {"A1", "A2", "A3"}            # A3 was entered, then the robot crashed
+
+for number in queue:
+    print("enter", number)
+--- task
+Skip what is <code>done</code>. If the number is already in <code>entered</code>, print <code>already there: A3</code> and mark it as done. Otherwise enter it.
+--- swap
+    print("enter", number)
+==>
+    if queue[number] == "done":
+        continue
+    if number in entered:
+        print("already there:", number)
+        queue[number] = "done"
+        continue
+    print("enter", number)
+    entered.add(number)
+    queue[number] = "done"
+--- expect out
+/^already there: A3\s+enter A4\s*$/
+=== run-in-production | Robots in daily use | Handle passwords, monitoring and changes. | a
+A robot on the desk of a colleague is a time bomb. When she is on holiday, nobody knows how it works.
+
+@@steps
+Its own account | The robot has its own user with few rights. Never the account of a person.
+Passwords in a vault | Not in the script and not in Excel.
+Control room | Timetable, log, alarm. At 7 o'clock you see what happened in the night.
+Test system | Every change is tried there first.
+Handbook | What does it do, who is responsible, what if it stops?
+@@end
+
+**What a daily report shows**: 940 done, 48 for people (31 times without an order number), 12 errors of the program, 3 hours 10 minutes. The 31 cases are the most interesting: repair this at the **source** instead of making the robot cleverer.
+
+**Changes**: before each update of the target program the robot must be tested. Ask the other department to tell you. Then you will not find out on Monday morning.
+
+**Traceability**: for each case it must be clear what the robot entered and why. In finance this is mandatory. The robot may enter an invoice, but it must not also approve it (**four eyes**).
+
+And the plan B: how do people do it by hand if the robot is down for three days? If nobody knows any more, you have a problem.
+--- quiz
+Which account does the robot use? ¦ Its own one with few rights ¦ The one of the boss ¦ The one of the developer ¦ So you see in each log what the robot did.
+--- start
+from collections import Counter
+
+results = ["done"] * 940 + ["no order number"] * 31 + ["wrong amount"] * 17 + ["program error"] * 12
+print("cases:", len(results))
+--- task
+Write the morning report: print <code>done: 94.0 %</code>, and after that the most common reason why a case went to a person: <code>top reason: no order number (31)</code>.
+--- add
+c = Counter(results)
+print("done:", 100 * c["done"] / len(results), "%")
+reason, count = Counter(r for r in results if r != "done").most_common(1)[0]
+print(f"top reason: {reason} ({count})")
+--- expect out
+/done: 94\.0 %\s+top reason: no order number \(31\)/
+=== project-invoices | Project: an invoice robot | Build the whole way from the email to the entry. | a
+Now everything together. The robot reads invoices, checks them, enters them, and reports.
+
+@@steps
+Collect | Emails with a PDF. Each one into the queue.
+Read | Number, supplier, sum. How sure is it?
+Check | Do the positions add up to the total? Is the supplier known? Is there an order?
+Decide | All right: enter. Over 50,000: to the boss. Something is strange: to a person.
+Enter | With a check whether the number already exists.
+Report | In the evening an email with numbers and open cases.
+@@end
+
+**Begin small**: one supplier, one kind of invoice. After two weeks it does 60 percent. Then the next supplier. Whoever wants to do everything at once never gets finished.
+
+**Fraud** is a real danger: an invoice with a new bank account, supposedly from a known supplier. Rule: the robot never changes bank details. This is done by a person who **phones** the supplier on the known number.
+
+What makes a good robot? Not that it can do everything. But that it knows exactly **when it must stop and ask**.
+--- quiz
+An invoice has a new bank account. What does the robot do? ¦ Give it to a person ¦ Change the account ¦ Pay at once ¦ This is the most common trick of fraudsters.
+--- start
+suppliers = {"Paper Ltd": "IN11", "Lamp Co": "IN22"}
+invoices = [
+    {"no": 1, "from": "Paper Ltd", "account": "IN11", "items": [100, 200], "total": 300},
+    {"no": 2, "from": "Lamp Co", "account": "XX99", "items": [500], "total": 500},
+    {"no": 3, "from": "Paper Ltd", "account": "IN11", "items": [100, 250], "total": 400},
+    {"no": 4, "from": "Lamp Co", "account": "IN22", "items": [60000], "total": 60000},
+]
+def decide(i):
+    return "enter"
+
+for i in invoices:
+    print(i["no"], decide(i))
+--- task
+Write the rules in this order: account does not fit the supplier: <code>person: new account</code>. Sum of the items is not the total: <code>person: wrong sum</code>. Over 50000: <code>boss</code>. Otherwise <code>enter</code>.
+--- swap
+    return "enter"
+==>
+    if suppliers.get(i["from"]) != i["account"]:
+        return "person: new account"
+    if sum(i["items"]) != i["total"]:
+        return "person: wrong sum"
+    if i["total"] > 50000:
+        return "boss"
+    return "enter"
+--- expect out
+/^1 enter\s+2 person: new account\s+3 person: wrong sum\s+4 boss\s*$/

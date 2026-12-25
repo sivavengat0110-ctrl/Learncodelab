@@ -1,0 +1,981 @@
+@@@ git | - | mid=staging-area
+=== gitignore | What does not belong into Git | Keep secrets, big files and rubbish out with .gitignore. | b
+Some files must never be saved in Git: passwords, installed packages, files that your editor makes. List them in a file called [[.gitignore]]:
+
+~~~
+# secrets
+.env
+*.pem
+
+# installed or built again at any time
+node_modules/
+.venv/
+dist/
+
+# my computer
+.DS_Store
+.vscode/
+~~~
+
+- A slash at the end means a folder.
+- [[*]] stands for any name.
+- [[!keep.log]] makes an exception.
+
+**It does not work for a file that Git already knows.** Take it out first, and it stays on your disk:
+
+~~~
+git rm --cached .env
+git commit -m "Stop tracking .env"
+~~~
+
+**A password was pushed?** Deleting it in the next commit is not enough. It stays in the history, and robots read new pushes within seconds. The only right order is:
+
+1. **Change the password or key at once.**
+2. Then clean the history if you want ([[git filter-repo]]).
+
+Put a file [[.env.example]] with names but without values into Git. Then others know what they need.
+--- quiz
+You pushed an API key by mistake. What do you do first? ¦ Make the key invalid and create a new one ¦ Delete the file in a new commit ¦ Nothing, nobody will see it ¦ Everything that was public once must be treated as stolen.
+--- start
+import fnmatch
+
+ignore = ["*.log"]
+files = ["main.py", ".env", "app.log", "key.pem", "notes.txt"]
+
+kept = [f for f in files if not any(fnmatch.fnmatch(f, rule) for rule in ignore)]
+print("goes into Git:", kept)
+--- task
+This small program works like a .gitignore. Two secrets still get through. Add rules for <code>.env</code> and for all <code>.pem</code> files to the list.
+--- swap
+["*.log"]
+==>
+["*.log", ".env", "*.pem"]
+--- expect out
+/goes into Git: \['main\.py', 'notes\.txt'\]/
+=== undo | Undo anything | Choose between restore, reset, revert and reflog. | m
+Everybody makes mistakes. Git has a way back for nearly all of them. The question is: **where** is the mistake?
+
+~~~
+git restore file.txt            # throw away my changes in the file
+git restore --staged file.txt   # take it off the stage, keep the changes
+git commit --amend              # repair the last commit (not yet pushed)
+git reset --soft HEAD~1         # undo the commit, keep everything staged
+git revert 9f2c1                # make a new commit that does the opposite
+~~~
+
+@@steps
+Not staged yet | git restore. Careful: these changes are gone for good.
+Staged | git restore --staged. Nothing is lost.
+Commit, only on my computer | git reset --soft, or --amend.
+Already pushed | git revert. Never change a history that others already have.
+@@end
+
+[[git reset --hard]] throws away your changes too. Think twice before you press Enter.
+
+**The safety net**: [[git reflog]] lists every place where you were in the last weeks. Even a commit that you "deleted" is there:
+
+~~~
+git reflog
+git switch -c rescue 9f2c1
+~~~
+
+What was committed once is hard to lose. So make small commits, and often.
+
+Not finished, but you must change the branch? [[git stash]] puts your work aside, and [[git stash pop]] brings it back.
+--- quiz
+A bad commit is already on main and others have it. What do you use? ¦ git revert ¦ git reset --hard and a forced push ¦ git restore ¦ It adds a new commit and does not change the history of the others.
+--- start
+history = ["start", "add menu", "break the shop", "add footer"]
+
+def revert(history, bad):
+    # like git reset: throws the commit out of the history
+    return [c for c in history if c != bad]
+
+print(revert(history, "break the shop"))
+--- task
+Do it like <code>git revert</code>: the old commits stay, and a new one <code>Revert "break the shop"</code> is added at the end. Return <code>history + [f'Revert "{bad}"']</code>.
+--- swap
+    # like git reset: throws the commit out of the history
+    return [c for c in history if c != bad]
+==>
+    return history + [f'Revert "{bad}"']
+--- expect out
+/\['start', 'add menu', 'break the shop', 'add footer', 'Revert "break the shop"'\]/
+=== merge-conflicts | Solve a merge conflict | Stay calm, read the marks and decide. | m
+Two people changed the same line. Git cannot know who is right, so it asks you. This is a **conflict**, and it is nothing bad.
+
+~~~
+<<<<<<< HEAD
+Price: 499 rupees
+=======
+Price: 450 rupees
+>>>>>>> sale
+~~~
+
+@@steps
+<<<<<<< HEAD | From here: how it is on your branch.
+======= | The line between the two versions.
+>>>>>>> sale | Up to here: how it is on the other branch.
+Decide | Keep one, the other, or write something new from both.
+Clean up | Delete all three marks. Then git add and git commit.
+@@end
+
+- [[git status]] shows which files are still open.
+- [[git merge --abort]] takes you back to the time before. You can always do that.
+- Afterwards **run the tests**. A merge can be free of conflicts and still be broken: one person renamed a function, and the other one calls it by its old name.
+
+**How to have fewer conflicts**: small branches, bring in main every day, and agree on one formatter for everybody. The worst conflicts come from branches that lived for three weeks.
+
+Ask the other person if you are not sure what a change was for. It takes two minutes and saves two hours.
+--- quiz
+What does the part between <<<<<<< HEAD and ======= show? ¦ The version on your own branch ¦ The version of the other branch ¦ The correct version ¦ Below the line comes the other one.
+--- start
+conflict = """<<<<<<< HEAD
+Price: 499 rupees
+=======
+Price: 450 rupees
+>>>>>>> sale"""
+
+lines = conflict.split("\n")
+print(lines)
+--- task
+Write a small helper. Find the position of <code>"======="</code> with <code>lines.index("=======")</code>, call it <code>middle</code>, and print <code>mine:</code> with <code>lines[1:middle]</code> and <code>theirs:</code> with <code>lines[middle + 1:-1]</code>.
+--- swap
+print(lines)
+==>
+middle = lines.index("=======")
+print("mine:", lines[1:middle])
+print("theirs:", lines[middle + 1:-1])
+--- expect out
+/mine: \['Price: 499 rupees'\]\s+theirs: \['Price: 450 rupees'\]/
+=== rebase | Rebase and a clean history | Put your commits on top and join small ones. | a
+Your branch is three days old. Main has moved on. There are two ways to catch up:
+
+- **merge**: a new commit joins both lines. The history shows exactly what happened.
+- **rebase**: your commits are taken off and put **on top** of the newest main. The history is a straight line.
+
+@@steps
+main: A B C / you: A X Y | You started at A. Since then main has got B and C.
+take off X and Y | git rebase main puts your commits aside.
+start at C | Your branch now begins at the newest main.
+X' and Y' | Your commits are played again, one after the other. They get new ids.
+@@end
+
+**The golden rule**: never rebase commits that other people already have. They would have the old ones and the new ones, and everything is there twice. On your own branch it is fine. After it you need [[git push --force-with-lease]]. This version refuses if someone else has pushed in between. A plain [[--force]] would overwrite their work.
+
+**Tidy up before the review**: [[git rebase -i HEAD~4]]
+
+~~~
+pick   a1b2c3 Add search
+fixup  d4e5f6 Fix typo
+fixup  a7b8c9 Oops
+reword c1d2e3 stuff
+~~~
+
+[[fixup]] melts a commit into the one before, [[reword]] changes the message. A good history tells a story: one commit, one idea.
+--- quiz
+When must you not rebase? ¦ When others already use these commits ¦ On Mondays ¦ On your own branch that nobody has ¦ Rebase makes new commits, and the others still have the old ones.
+--- start
+commits = [("pick", "Add search"), ("fixup", "Fix typo"), ("fixup", "Oops"), ("pick", "Add filter")]
+
+for action, message in commits:
+    print(action, message)
+--- task
+Do what an interactive rebase does. Build a list <code>history</code> that only gets the messages with <code>"pick"</code> (a <code>fixup</code> disappears into the one before). Print <code>['Add search', 'Add filter']</code>.
+--- swap
+for action, message in commits:
+    print(action, message)
+==>
+history = [message for action, message in commits if action == "pick"]
+print(history)
+--- expect out
+/\['Add search', 'Add filter'\]/
+=== bisect-and-blame | Find the commit with the bug | Search the history in halves with bisect. | a
+"It worked last month." Between then and now are 1,000 commits. You could look at each of them. Or you need **ten** steps:
+
+~~~
+git bisect start
+git bisect bad                 # now it is broken
+git bisect good v1.4           # here it worked
+# Git goes to the middle. Test it, and say good or bad.
+git bisect good
+git bisect reset               # back to where you were
+~~~
+
+@@steps
+1000 commits | Git jumps to the middle.
+500 left | You test: still broken? Then the bug is older. Half of them are out.
+250, 125, 63 ... | Every answer cuts the rest in half.
+1 left | After about ten tests you have the exact commit.
+@@end
+
+With a test that finds the bug it runs by itself: [[git bisect run npm test]].
+
+This is why small commits are gold. If the guilty commit has 5 changed lines, you see the mistake at once. If it has 5,000, you know nearly nothing.
+
+**Who wrote this line, and why?** [[git blame file.py]] shows the commit for each line. The interesting part is the message of this commit, not the name. [[git log -S "tax_rate"]] finds the commits in which a word came or went.
+
+A good message says **why**: "Round prices up, because the bank refuses fractions of a paisa".
+--- quiz
+How many tests does bisect need for 1,000 commits? ¦ About 10 ¦ 500 ¦ 1,000 ¦ 2 to the power of 10 is 1,024.
+--- start
+commits = list(range(1, 1001))
+FIRST_BAD = 734                       # we pretend not to know this
+
+def is_bad(commit):
+    return commit >= FIRST_BAD
+
+steps = 0
+for c in commits:
+    steps += 1
+    if is_bad(c):
+        print("found", c, "after", steps, "tests")
+        break
+--- task
+Search in halves: <code>low, high = 1, 1000</code>. While <code>low &lt; high</code>: take <code>mid = (low + high) // 2</code>, count a step, and if <code>is_bad(mid)</code> set <code>high = mid</code>, otherwise <code>low = mid + 1</code>. Print <code>found 734 after 10 tests</code>.
+--- swap
+steps = 0
+for c in commits:
+    steps += 1
+    if is_bad(c):
+        print("found", c, "after", steps, "tests")
+        break
+==>
+steps = 0
+low, high = 1, 1000
+while low < high:
+    mid = (low + high) // 2
+    steps += 1
+    if is_bad(mid):
+        high = mid
+    else:
+        low = mid + 1
+print("found", low, "after", steps, "tests")
+--- expect out
+/found 734 after (?:9|10) tests/
+@@@ oop | - | mid=inheritance | adv=solid
+=== why-objects | Think in objects | Find the objects in a problem and give each one a job. | b
+Before you write a class, take a paper. Read the task and mark the **things** and what they **do**:
+
+"A customer puts products into a basket. The basket knows its total. When the customer pays, an order is made."
+
+- Things (nouns): customer, product, basket, order
+- Actions (verbs): add, total, pay
+
+@@steps
+Product | Knows its name and price. It does nothing else.
+Basket | Knows the products. It can add and give the total.
+Order | Is made from a basket. It does not change any more.
+Customer | Has a name and a basket.
+@@end
+
+Now the most important question for each action: **who knows what is needed for it?** The total needs the products, and the basket has them. So [[total()]] belongs to the basket, and not to the customer.
+
+Many beginners build one big class [[Shop]] with 40 methods, plus some classes that only hold data. Then the objects are not alive. A good object looks after its own data.
+
+A sign of trouble in code is a chain such as [[customer.basket.items[0].product.price * 1.18]]. Here somebody reaches deep into the pockets of others. Ask instead: [[customer.basket.total()]].
+
+And not everything needs a class. Two numbers and a function are fine too.
+--- quiz
+Who should have the method total()? ¦ The basket, because it knows the products ¦ The customer ¦ The product ¦ Put an action where the data for it lives.
+--- start
+class Product:
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+
+class Basket:
+    def __init__(self):
+        self.items = []
+
+basket = Basket()
+basket.items.append(Product("Pen", 10))
+basket.items.append(Product("Book", 120))
+
+total = 0
+for p in basket.items:
+    total += p.price
+print("total:", total)
+--- task
+Give the basket its job: methods <code>add(self, product)</code> and <code>total(self)</code>. Then use <code>basket.add(...)</code> twice and print <code>basket.total()</code>. No loop outside of the class.
+--- solve
+class Product:
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+
+class Basket:
+    def __init__(self):
+        self.items = []
+
+    def add(self, product):
+        self.items.append(product)
+
+    def total(self):
+        return sum(p.price for p in self.items)
+
+basket = Basket()
+basket.add(Product("Pen", 10))
+basket.add(Product("Book", 120))
+print("total:", basket.total())
+--- expect code
+/def add\(\s*self,\s*\w+\s*\)[\s\S]*def total\(\s*self\s*\)[\s\S]*basket\.add\([\s\S]*basket\.add\([\s\S]*basket\.total\(\)/
+=== composition | Has a, or is a? | Build objects from other objects and avoid deep family trees. | m
+Two ways to use existing code:
+
+- **Inheritance**: a dog **is an** animal.
+- **Composition**: a car **has an** engine.
+
+Say the sentence aloud. If "is a" sounds wrong, do not inherit.
+
+Why is composition mostly better? Look at a game: [[Duck]], [[RubberDuck]] (cannot fly), [[RobotDuck]] (flies, does not eat). With inheritance you need a new class for each mix, and the tree grows out of control. With composition you put parts together:
+
+~~~
+class Duck:
+    def __init__(self, fly, sound):
+        self.fly = fly
+        self.sound = sound
+
+real   = Duck(fly=Wings(), sound=Quack())
+rubber = Duck(fly=CannotFly(), sound=Squeak())
+~~~
+
+And you can even change a part while the game runs: [[duck.fly = Rocket()]].
+
+Inheritance also glues tightly. If somebody changes the parent, all children change with it, also those that nobody thought of. This is called the **fragile base class** problem.
+
+Good uses for inheritance: a clear "is a", not deeper than one or two levels, and the child can really do **everything** the parent promises.
+--- quiz
+A car and an engine. Which one fits? ¦ Composition: the car has an engine ¦ Inheritance: Car extends Engine ¦ Neither ¦ A car is not an engine. It uses one.
+--- start
+class Robot:
+    def move(self):
+        return "rolls on wheels"
+
+class FlyingRobot(Robot):
+    def move(self):
+        return "flies"
+
+r = Robot()
+print(r.move())
+--- task
+Use parts, not a family tree. Make classes <code>Wheels</code> and <code>Propeller</code>, each with <code>move(self)</code>. <code>Robot</code> takes a <code>drive</code> in <code>__init__</code>, and its <code>move</code> returns <code>self.drive.move()</code>. Print it with wheels, then set <code>r.drive = Propeller()</code> and print again.
+--- solve
+class Wheels:
+    def move(self):
+        return "rolls on wheels"
+
+class Propeller:
+    def move(self):
+        return "flies"
+
+class Robot:
+    def __init__(self, drive):
+        self.drive = drive
+
+    def move(self):
+        return self.drive.move()
+
+r = Robot(Wheels())
+print(r.move())
+r.drive = Propeller()
+print(r.move())
+--- expect out
+/rolls on wheels\s+flies/
+=== abstract-classes | Abstract classes and duck typing | Make a clear promise and check it. | m
+Many parts of your program want "something that can send a message". Email, SMS, a fake for tests. How do you say what is expected?
+
+**Duck typing**: "If it walks like a duck and quacks like a duck, it is a duck." Python does not ask for the type. It only calls [[send()]]. If the method is there, all is well. If not, you notice it at the moment of the call, perhaps at night.
+
+**Abstract class**: the promise is written down, and it is checked when the object is made:
+
+~~~
+from abc import ABC, abstractmethod
+
+class Sender(ABC):
+    @abstractmethod
+    def send(self, to, text): ...
+
+class Email(Sender):
+    def send(self, to, text): print("mail to", to)
+
+class Broken(Sender): pass
+Broken()      # TypeError: Can't instantiate abstract class
+~~~
+
+**Protocol**: the promise for the type checker. The class does not need to know about it:
+
+~~~
+class CanSend(Protocol):
+    def send(self, to: str, text: str) -> None: ...
+~~~
+
+In Java and C# the same thing is called an **interface**.
+
+An abstract class can also contain finished methods that all children use. Then only the different part is missing. This is the pattern **template method**.
+--- quiz
+What happens when a class forgets an @abstractmethod? ¦ You cannot make an object of it ¦ Nothing ¦ The method returns None ¦ The error comes at once, and not in the middle of the night.
+--- start
+class Shape:
+    def area(self):
+        return 0
+
+class Square(Shape):
+    def __init__(self, side):
+        self.side = side
+
+    def aera(self):                 # a typing mistake!
+        return self.side ** 2
+
+print(Square(3).area())
+--- task
+The typing mistake gives 0, and nobody notices it. Make <code>Shape</code> abstract (<code>ABC</code>, <code>@abstractmethod</code>). Then correct the name, so 9 is printed.
+--- solve
+from abc import ABC, abstractmethod
+
+class Shape(ABC):
+    @abstractmethod
+    def area(self):
+        ...
+
+class Square(Shape):
+    def __init__(self, side):
+        self.side = side
+
+    def area(self):
+        return self.side ** 2
+
+print(Square(3).area())
+--- expect code
+/class Shape\(\s*(?:abc\.)?ABC\s*\):\s*@(?:abc\.)?abstractmethod\s+def area\(self\)[\s\S]*class Square\(Shape\):[\s\S]*def area\(self\):/
+=== value-objects | Objects that never change | Make small safe types for money, dates and emails. | a
+What is wrong here?
+
+~~~
+def pay(amount, user_id, currency): ...
+pay(7, 499, "INR")        # oops, two numbers swapped
+~~~
+
+Nothing complains. Both are only numbers. Give important values their own small type:
+
+~~~
+@dataclass(frozen=True)
+class Money:
+    paise: int
+    currency: str = "INR"
+
+    def __post_init__(self):
+        if self.paise < 0:
+            raise ValueError("negative money")
+
+    def __add__(self, other):
+        if other.currency != self.currency:
+            raise ValueError("different currencies")
+        return Money(self.paise + other.paise, self.currency)
+~~~
+
+What you win:
+
+- **A Money that is wrong cannot exist.** You check once, at the birth, and never again.
+- [[frozen=True]]: nobody can change it later. You may share it without fear, also between threads.
+- Two objects with the same content are equal, and they work as a key in a dictionary.
+- [[pay(money, user)]] with the wrong order now fails at once.
+
+Such objects are called **value objects**. A 100 rupee note is a value: any other one is as good. A person is an **entity**: two people with the same name are still two people. Entities are compared by their id.
+
+The rule behind it: **make wrong states impossible**, and you need not check for them.
+--- quiz
+What does frozen=True do? ¦ The object cannot be changed after it is made ¦ It saves memory ¦ It hides the fields ¦ So you can pass it around without copying it.
+--- start
+from dataclasses import dataclass
+
+@dataclass
+class Email:
+    address: str
+
+a = Email("asha@example.com")
+b = Email("not an email")
+print(a == Email("asha@example.com"))
+print(b)
+--- task
+"not an email" must not exist. Make the class <code>frozen=True</code> and add <code>__post_init__</code>, which raises <code>ValueError("not an email")</code> if <code>"@"</code> is not in the address. Put the line with <code>b</code> in <code>try</code> and print <code>refused</code> on the error.
+--- solve
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Email:
+    address: str
+
+    def __post_init__(self):
+        if "@" not in self.address:
+            raise ValueError("not an email")
+
+a = Email("asha@example.com")
+print(a == Email("asha@example.com"))
+try:
+    b = Email("not an email")
+    print(b)
+except ValueError:
+    print("refused")
+--- expect out
+/True\s+refused/
+@@@ design-patterns | - | mid=factory-and-adapter
+=== singleton-and-injection | One object for all | See why a singleton looks good and what is better. | b
+Some things exist only once: the settings, the database pool. The **singleton** pattern makes sure of that:
+
+~~~
+class Settings:
+    _only = None
+    def __new__(cls):
+        if cls._only is None:
+            cls._only = super().__new__(cls)
+        return cls._only
+
+Settings() is Settings()      # True
+~~~
+
+It is the first pattern that everybody learns, and the one with the worst reputation. Why?
+
+- It is a hidden global variable. A function uses it, and you do not see it from outside.
+- Tests disturb each other, because all of them share the same object.
+- "Only one" is often not true for long. Then you need a second database.
+
+**Better: pass it in** (dependency injection).
+
+~~~
+class Shop:
+    def __init__(self, db, mailer):
+        self.db = db
+        self.mailer = mailer
+
+shop = Shop(PostgresDb(), SmtpMailer())      # once, at the start of the program
+test = Shop(FakeDb(), FakeMailer())          # in a test
+~~~
+
+Now everybody sees what the shop needs. There is still only one database, because you create only one. That is a decision at **one** place, the start of the program, and not a law inside the class.
+
+In Python a module is already a singleton: it is loaded only once.
+--- quiz
+What is the main problem of a singleton? ¦ It is a hidden global that makes testing hard ¦ It uses too much memory ¦ It is slow ¦ Everything that uses it is glued to it.
+--- start
+class Mailer:
+    def send(self, to):
+        print("REAL mail to", to)
+
+class Shop:
+    def buy(self, who):
+        Mailer().send(who)
+
+Shop().buy("asha@example.com")
+--- task
+A test must not send real mail. Let <code>Shop</code> take a <code>mailer</code> in <code>__init__</code> and use <code>self.mailer.send(who)</code>. Write a <code>FakeMailer</code> that prints <code>fake mail to</code>, and create <code>Shop(FakeMailer())</code>.
+--- solve
+class Mailer:
+    def send(self, to):
+        print("REAL mail to", to)
+
+class FakeMailer:
+    def send(self, to):
+        print("fake mail to", to)
+
+class Shop:
+    def __init__(self, mailer):
+        self.mailer = mailer
+
+    def buy(self, who):
+        self.mailer.send(who)
+
+Shop(FakeMailer()).buy("asha@example.com")
+--- expect out
+/^fake mail to asha@example\.com\s*$/
+=== state-and-command | State and Command | Get rid of if chains and build an undo button. | m
+**State**: an order is open, paid, sent or cancelled. In every method stands the same chain: if open ..., elif paid .... One new state, and you must change ten methods. Write down once **which step is allowed**:
+
+~~~
+STEPS = {
+    "open": {"pay": "paid", "cancel": "cancelled"},
+    "paid": {"send": "sent"},
+    "sent": {},
+}
+~~~
+
+For small cases a table is enough. For big ones each state becomes its own class with its own behaviour.
+
+**Command**: turn an action into an object. Then you can keep it, put it in a queue, repeat it, or **undo** it:
+
+@@steps
+do(Add("tea")) | The action is carried out and put on a pile.
+do(Add("milk")) | The next one lies on top.
+undo() | Take the top one off the pile and do its opposite: remove milk.
+undo() | And the next: remove tea. The pile is empty.
+@@end
+
+~~~
+class Add:
+    def __init__(self, doc, word): self.doc, self.word = doc, word
+    def do(self):   self.doc.append(self.word)
+    def undo(self): self.doc.pop()
+~~~
+
+Text editors, drawing programs and games work like this. For **redo** you need a second pile.
+--- quiz
+What do you need for an undo button? ¦ A pile of actions that know their opposite ¦ A copy of the whole computer ¦ A timer ¦ The last action lies on top and is taken back first.
+--- start
+class Add:
+    def __init__(self, doc, word):
+        self.doc, self.word = doc, word
+
+    def do(self):
+        self.doc.append(self.word)
+
+doc, pile = [], []
+for word in ["tea", "milk", "sugar"]:
+    command = Add(doc, word)
+    command.do()
+    pile.append(command)
+print(doc)
+--- task
+Give <code>Add</code> a method <code>undo(self)</code> that removes the last word (<code>self.doc.pop()</code>). Then undo two times with <code>pile.pop().undo()</code> and print <code>doc</code>: <code>['tea']</code>.
+--- swap
+    def do(self):
+        self.doc.append(self.word)
+==>
+    def do(self):
+        self.doc.append(self.word)
+
+    def undo(self):
+        self.doc.pop()
+====
+print(doc)
+==>
+print(doc)
+pile.pop().undo()
+pile.pop().undo()
+print(doc)
+--- expect out
+/\['tea', 'milk', 'sugar'\]\s+\['tea'\]/
+=== repository-and-facade | Repository and Facade | Hide the database and give a simple door to a complicated system. | a
+**Repository**: your rules should not know where the data lives. A repository looks like a simple collection:
+
+~~~
+class MemoryUsers:
+    def __init__(self): self._all = {}
+    def add(self, user): self._all[user.email] = user
+    def by_email(self, email): return self._all.get(email)
+
+class PostgresUsers:
+    def by_email(self, email): ...      # the same methods, with SQL inside
+
+def sign_up(users, email):
+    if users.by_email(email):
+        raise ValueError("already registered")
+    users.add(User(email))
+~~~
+
+[[sign_up]] contains the business rule and not a single word of SQL. In a test you give it [[MemoryUsers]], and it runs in a millisecond.
+
+**Facade**: behind "place an order" there are the stock, the payment, the bill, the mail and the statistics. Do not make every page call all five in the right order. Build one door:
+
+@@talk Page, Order desk, Stock, Payment, Mail
+Page > Order desk | place(basket) | The page knows only this one call.
+Order desk > Stock | reserve | Behind the door the desk does things in the right order.
+Order desk > Payment | charge | If this fails, the stock is given back.
+Order desk > Mail | thank you | Only at the end the mail goes out.
+Order desk > Page | order number | The page gets one simple answer.
+@@end
+
+A facade makes things simple, but it does not forbid anything. Whoever needs the details can still go behind it.
+--- quiz
+What does a repository hide? ¦ Where and how the data is stored ¦ The business rules ¦ The password of the user ¦ So the database can be changed or replaced by a fake in tests.
+--- start
+class MemoryUsers:
+    def __init__(self):
+        self._all = {}
+
+    def add(self, email, name):
+        self._all[email] = name
+
+    def by_email(self, email):
+        return self._all.get(email)
+
+def sign_up(users, email, name):
+    users.add(email, name)
+    return "welcome " + name
+
+users = MemoryUsers()
+print(sign_up(users, "asha@example.com", "Asha"))
+print(sign_up(users, "asha@example.com", "Somebody"))
+--- task
+The second sign-up steals Asha's account. In <code>sign_up</code> first ask <code>users.by_email(email)</code>, and return <code>"already registered"</code> if there is one.
+--- swap
+    users.add(email, name)
+==>
+    if users.by_email(email):
+        return "already registered"
+    users.add(email, name)
+--- expect out
+/welcome Asha\s+already registered/
+=== when-not-to | When a pattern makes it worse | See patterns in the wild and choose the simplest thing. | a
+After a book about patterns, people see them everywhere. Then a program that adds two numbers has an [[AdderFactoryProvider]]. Before you use a pattern, ask three questions:
+
+1. **Which change** should become easier? If you cannot name one, you do not need the pattern.
+2. Has this change already happened **twice**? One case is a guess, and three are a rule.
+3. Is there something **simpler** in the language?
+
+The third one surprises many people. Many patterns were invented for languages without functions as values:
+
+- Strategy: often just a function that you pass on
+- Factory: a dictionary from name to class
+- Iterator: a generator with [[yield]]
+- Decorator: [[@]] in Python
+- Observer: events are built into JavaScript and the browser
+
+@@steps
+Copy it | The first time simply write it. The second time copy it, and it hurts a little.
+See the shape | The third time you see what is really the same and what is different.
+Now take it out | Move the common part into one place. The pattern comes by itself.
+Give it the known name | "This is an adapter" says in one word what would need five sentences.
+@@end
+
+That is their real use: a **common language** in the team.
+
+You already use many of them. [[sorted(key=...)]] is a strategy, [[with open(...)]] is a template method, and Django signals are observers.
+--- quiz
+When should you use a pattern? ¦ When you can name the change that it makes easier ¦ Always ¦ When the code looks too short ¦ Without a real reason, a pattern is only more code to read.
+--- start
+class TaxStrategy:
+    def calculate(self, price): ...
+
+class IndiaTax(TaxStrategy):
+    def calculate(self, price): return round(price * 1.18, 2)
+
+class NoTax(TaxStrategy):
+    def calculate(self, price): return price
+
+class PriceCalculator:
+    def __init__(self, strategy): self.strategy = strategy
+    def run(self, price): return self.strategy.calculate(price)
+
+print(PriceCalculator(IndiaTax()).run(100))
+print(PriceCalculator(NoTax()).run(100))
+--- task
+Four classes for two small sums. Do it with a dictionary of functions: <code>TAX = {"india": lambda p: round(p * 1.18, 2), "none": lambda p: p}</code>, and print <code>TAX["india"](100)</code> and <code>TAX["none"](100)</code>. No class is left.
+--- solve
+TAX = {
+    "india": lambda p: round(p * 1.18, 2),
+    "none": lambda p: p,
+}
+
+print(TAX["india"](100))
+print(TAX["none"](100))
+--- expect code
+/^(?![\s\S]*\bclass\b)(?=[\s\S]*TAX\s*=\s*\{[\s\S]*lambda[\s\S]*lambda[\s\S]*\})(?=[\s\S]*TAX\[["']india["']\]\(\s*100\s*\))(?=[\s\S]*TAX\[["']none["']\]\(\s*100\s*\))/
+@@@ system-design | - | mid=lru-cache | adv=queues-and-failure
+=== how-to-answer | A plan for every design question | Ask, count, draw, go deeper: four steps that always work. | b | after=-
+"Design a service like WhatsApp." In a job interview, and at work too, many people start to draw at once. Better use a plan:
+
+@@steps
+Ask | What must it do? Send text, or also videos and groups? How many people? What may never happen?
+Count | How many messages a second? How much storage for a year? Rough numbers are enough.
+Draw | Clients, an entrance, services, a database. The simplest thing that works.
+Go deeper | Where does it break first? Improve this one place, and say what it costs.
+@@end
+
+Write down the wishes in two lists:
+
+- **What it does** (functional): send a message, see "delivered", work offline.
+- **How well** (non-functional): 99.9 percent available, under 200 ms, no message is lost.
+
+The second list decides the design. "No message is lost" leads to queues and copies. "Like counters may be a bit late" allows a cache.
+
+**There is no right answer.** Each choice wins something and costs something. So always say both: "I take a cache here, because people read a hundred times more than they write. The price: a change is visible only after up to a minute."
+
+And begin small. A single server with a good database is enough for far more users than most people think.
+--- quiz
+What comes before drawing? ¦ Asking what it must do and how many people use it ¦ Choosing a database ¦ Buying servers ¦ The answers decide which design fits.
+--- start
+users = 2_000_000
+share_active = 0.25          # active on one day
+messages_each = 40
+
+per_day = users * share_active * messages_each
+print("messages per day:", int(per_day))
+--- task
+Count further. A day has 86,400 seconds, and the peak is about <strong>3 times</strong> the average. Print <code>per second:</code> and <code>at the peak:</code> as whole numbers (<code>round</code>).
+--- add
+per_second = per_day / 86_400
+print("per second:", round(per_second))
+print("at the peak:", round(per_second * 3))
+--- expect out
+/per second: 231\s+at the peak: 694/
+=== database-scaling | Grow the database | Use replicas and sharding, and know what they cost. | m
+Web servers are easy to multiply. The database is the hard part, because all of them need the same truth.
+
+@@steps
+1. Better questions | Indexes, no needless queries. This often gives you a factor of ten for free.
+2. A bigger machine | Boring, simple, and right for a long time.
+3. A cache | Answer the same question once.
+4. Copies for reading | One main database writes, several copies answer reading questions.
+5. Split the data | Sharding: customers A to M here, N to Z there. Only when nothing else helps.
+@@end
+
+**Copies** (replicas) are a moment behind. You change your name, load the page, and see the old one. Solution: read your own fresh data from the main one for a few seconds.
+
+**Sharding** splits by a key, for example the customer id. The price is high: a question across all customers must ask every shard, and transactions over two shards are difficult. A bad key makes one shard hot and the others cold.
+
+A simple [[id % 4]] has another trap: with a fifth server nearly every row must move. **Consistent hashing** solves this. Only about one part in five moves.
+
+**CAP** in one sentence: when the connection between two places breaks, you must choose. Either answer, perhaps with old data, or refuse until it is safe. A like counter answers. A bank refuses.
+--- quiz
+What is the typical problem of reading copies? ¦ They are a little behind the main database ¦ They are slower ¦ They delete data ¦ So people may not see their own change for a moment.
+--- start
+customers = range(10_000)
+
+def shard(customer, servers):
+    return customer % servers
+
+moved = sum(shard(c, 4) != shard(c, 5) for c in customers)
+print("moved with %:", round(moved / len(customers) * 100), "percent")
+--- task
+Use fixed buckets: 1,000 buckets are spread over the servers, and only some buckets move. Write <code>def bucket_shard(c, new): b = c % 1000; return 4 if new and b % 5 == 0 else b % 4</code> (with line breaks), count how many customers move from <code>new=False</code> to <code>new=True</code>, and print <code>moved with buckets: 20 percent</code>.
+--- add
+
+def bucket_shard(c, new):
+    b = c % 1000
+    return 4 if new and b % 5 == 0 else b % 4
+
+moved = sum(bucket_shard(c, False) != bucket_shard(c, True) for c in customers)
+print("moved with buckets:", round(moved / len(customers) * 100), "percent")
+--- expect out
+/moved with %: 80 percent\s+moved with buckets: 20 percent/
+=== realtime | Live updates | Choose between asking again, events and WebSockets. | a
+A chat message, the position of a taxi, a football score: how does it get to the phone at once? The normal web only works when the client asks.
+
+- **Polling**: ask every few seconds. Simple, but most answers are "nothing new". Fine for things that change every minute.
+- **Server-Sent Events** (SSE): one connection stays open, and the server sends when something happens. Only from server to client. Ideal for news, progress and the words of an AI answer.
+- **WebSocket**: an open line in both directions. For chat, games and working together on a document.
+
+@@talk Asha, Server 1, Message bus, Server 2, Ravi
+Asha > Server 1 | "Hello Ravi" | Asha is connected to server 1.
+Server 1 > Message bus | for: ravi | Ravi is not on this server. So the message goes on the bus (Redis or Kafka).
+Message bus > Server 2 | for: ravi | Server 2 has the open line to Ravi and takes it.
+Server 2 > Ravi | "Hello Ravi" | It arrives within milliseconds.
+@@end
+
+What people forget:
+
+- **Lines break** all the time, in a tunnel or a lift. The client connects again and says "I have everything up to number 4711". The server sends the rest.
+- After a restart of the server, 100,000 clients come back at the same moment. Let each wait a random time.
+- An open line costs memory. How many can one server hold?
+- If the app is closed, only a **push notification** from Apple or Google helps.
+--- quiz
+A page shows the live progress of an export. What is enough? ¦ Server-Sent Events ¦ A WebSocket ¦ Reloading the page ¦ The server only sends, and the client says nothing.
+--- start
+log = [(1, "Hi"), (2, "How are you?"), (3, "Are you there?"), (4, "Call me")]
+
+def sync(last_seen):
+    return log
+
+print(sync(last_seen=2))
+--- task
+Ravi was offline and has seen everything up to number 2. Send only what is newer: <code>[m for m in log if m[0] &gt; last_seen]</code>.
+--- swap
+    return log
+==>
+    return [m for m in log if m[0] > last_seen]
+--- expect out
+/^\[\(3, 'Are you there\?'\), \(4, 'Call me'\)\]\s*$/
+=== microservices | One big program or many small ones? | Know when to split and how services stay in step. | a
+**Monolith**: one program. Easy to start, easy to test, one deployment. **Microservices**: many small programs that talk over the network.
+
+Splitting solves a problem of **people**, not of computers: when 100 developers work on one program, they stand in each other's way. With 8 developers you only get the costs: network errors, many deployments, and searching for one bug in six logs.
+
+A good start is a **modular monolith**: one program with clean walls inside. Later you can take out one part if it has a real reason, for example because it needs far more machines than the rest.
+
+**The hardest part: no common transaction.** Order, payment and stock are three databases. What if the payment fails after the stock has been reserved? A **saga** does it step by step, and each step has an opposite:
+
+@@steps
+Reserve the stock | ok
+Charge the card | It fails!
+Give the stock back | Undo step 1.
+Tell the customer | The order was not made, and everything is consistent again.
+@@end
+
+**Outbox**: "save the order" and "send the event" can fail between the two. So write the event into the **same** database in the same transaction. A small helper sends it from there.
+
+And every call needs a time limit, and a plan for when no answer comes.
+--- quiz
+What is a good reason for microservices? ¦ Many teams block each other in one program ¦ It is modern ¦ The program has 2,000 lines ¦ For small teams the costs are higher than the gain.
+--- start
+def reserve(): print("stock reserved"); return True
+def give_back(): print("stock given back")
+def charge(): print("payment failed"); return False
+def refund(): print("money given back")
+
+steps = [(reserve, give_back), (charge, refund)]
+
+def run(steps):
+    for do, undo in steps:
+        if not do():
+            return "failed"
+    return "done"
+
+print(run(steps))
+--- task
+After the failed payment the stock stays reserved for ever. Keep the finished steps in a list <code>finished</code>, and when one fails, call their <code>undo</code> in the opposite order (<code>reversed(finished)</code>) before returning.
+--- swap
+    for do, undo in steps:
+        if not do():
+            return "failed"
+==>
+    finished = []
+    for do, undo in steps:
+        if not do():
+            for u in reversed(finished):
+                u()
+            return "failed"
+        finished.append(undo)
+--- expect out
+/stock reserved\s+payment failed\s+stock given back\s+failed/
+=== design-short-links | Project: design a link shortener | Go through a complete design from numbers to risks. | a
+The classic question. Follow the plan.
+
+**Ask**: make a short link from a long one, forward visitors, count clicks. Links do not end. It must be quick, and it must not fail.
+
+**Count**: 1 million new links a day and 100 times more visits. That is about 12 writes and 1,200 reads per second. 500 bytes each makes 180 GB a year. One database can do that. The reading needs a cache.
+
+**The short name**: 7 characters from 62 (a-z, A-Z, 0-9) give 3.5 trillion possibilities. Two ways:
+
+- **Random** and check if it is free. Simple, nobody can guess the next one.
+- **Counter in base 62**: 125 becomes "cb". Short and without collisions, but one can see how many links there are.
+
+@@talk Visitor, Server, Cache, Database
+Visitor > Server | GET /cb | Somebody opens the short link.
+Server > Cache | cb? | Nearly all visits hit a few popular links. So the cache answers most of them.
+Cache > Database | not there | Only for rare ones we ask the database, and then save the answer in the cache.
+Server > Visitor | 302 to the long address | The browser goes on. 302 and not 301, or browsers remember it and we cannot count.
+@@end
+
+**What can go wrong?** Bad people shorten links to fake bank pages: check addresses against a list, and limit how many a person may make. The click counter goes through a queue, so visitors never wait for it.
+--- quiz
+Why 302 and not 301? ¦ Browsers remember a 301, and later clicks are not counted ¦ 301 is slower ¦ 301 is forbidden ¦ 301 means "for ever", so the browser does not ask you again.
+--- start
+SIGNS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+def short(n):
+    return str(n)
+
+for n in [5, 61, 62, 125, 1_000_000_000]:
+    print(n, short(n))
+--- task
+Write the counter in base 62: while <code>n</code> is not 0, put <code>SIGNS[n % 62]</code> in front of the text and set <code>n = n // 62</code>. (62 becomes <code>10</code>, and 125 becomes <code>21</code>.)
+--- swap
+    return str(n)
+==>
+    text = ""
+    while n:
+        text = SIGNS[n % 62] + text
+        n = n // 62
+    return text or "0"
+--- expect out
+/5 5\s+61 Z\s+62 10\s+125 21\s+1000000000 15FTGg/

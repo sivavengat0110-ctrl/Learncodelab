@@ -1,0 +1,949 @@
+@@@ flask | Flask | FL | python | python | app.py | Small web apps in Python | Learn Flask, the light Python web framework: routes, JSON APIs, forms and templates. It runs with the real Flask library in your browser.
+=== first-route | Your first Flask app | Create a route and test it without starting a server.
+**Flask** is a small web framework for Python. A few lines give you a working site, and you add only what you need.
+
+~~~
+from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/")
+def home():
+    return "Hello from Flask"
+~~~
+
+The line with [[@app.route]] connects an address with the function below it.
+
+On your computer you start it with [[flask run]] and open the address in a browser. On this page we use Flask's own **test client**. It sends a request to your app without a real server. Professional teams test their apps the same way.
+--- quiz
+What does @app.route("/about") do? ¦ Connects the address /about with the function below it ¦ Creates a file called about ¦ Opens the page /about ¦ It is a decorator that registers your function for that address.
+--- start
+from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/")
+def home():
+    return "Hello from Flask"
+
+
+client = app.test_client()
+for path in ["/", "/about"]:
+    r = client.get(path)
+    print(path, r.status_code, r.text[:40].strip())
+--- task
+<code>/about</code> gives 404. Add a route for it that returns <strong>We teach code</strong>.
+--- solve
+from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/")
+def home():
+    return "Hello from Flask"
+
+@app.route("/about")
+def about():
+    return "We teach code"
+
+client = app.test_client()
+for path in ["/", "/about"]:
+    r = client.get(path)
+    print(path, r.status_code, r.text[:40].strip())
+--- expect out
+/\/about 200 We teach code/
+=== json-api | A small JSON API | Read JSON, check it and answer with the right status code.
+Return a dictionary or a list, and Flask turns it into JSON.
+
+~~~
+@app.get("/tasks/<int:task_id>")
+def show(task_id):
+    ...
+~~~
+
+[[<int:task_id>]] takes a number from the address and gives it to your function.
+
+For data that comes in, use [[request.get_json()]]. Always check it before you use it:
+
+~~~
+@app.post("/tasks")
+def add():
+    data = request.get_json(silent=True) or {}
+    if not data.get("title"):
+        return {"error": "title is needed"}, 400
+~~~
+
+The second value after the comma is the status code: **400** means the request was wrong, **201** means something was created.
+--- quiz
+What does return {"id": 1}, 201 send? ¦ JSON with the status 201 Created ¦ Two JSON objects ¦ An error page ¦ The first part is the body, the second is the status code.
+--- start
+from flask import Flask, request
+
+app = Flask(__name__)
+tasks = []
+
+@app.post("/tasks")
+def add():
+    data = request.get_json(silent=True) or {}
+    task = {"id": len(tasks) + 1, "title": data.get("title")}
+    tasks.append(task)
+    return task, 201
+
+client = app.test_client()
+for body in [{"title": "Learn Flask"}, {}]:
+    r = client.post("/tasks", json=body)
+    print(r.status_code, r.get_json())
+--- task
+The second request has no title but is saved anyway. Answer it with <code>{"error": "title is needed"}</code> and status <strong>400</strong>.
+--- solve
+from flask import Flask, request
+
+app = Flask(__name__)
+tasks = []
+
+@app.post("/tasks")
+def add():
+    data = request.get_json(silent=True) or {}
+    if not data.get("title"):
+        return {"error": "title is needed"}, 400
+    task = {"id": len(tasks) + 1, "title": data.get("title")}
+    tasks.append(task)
+    return task, 201
+
+client = app.test_client()
+for body in [{"title": "Learn Flask"}, {}]:
+    r = client.post("/tasks", json=body)
+    print(r.status_code, r.get_json())
+--- expect out
+/201 \{[^}]*Learn Flask[^}]*\}\s+400 \{'error': 'title is needed'\}/
+=== templates | Templates | Fill HTML with data safely using Jinja.
+Building HTML by gluing strings together is messy and dangerous. Flask uses **Jinja** templates instead.
+
+~~~
+<ul>
+{% for name in names %}
+  <li>{{ name }}</li>
+{% endfor %}
+</ul>
+~~~
+
+- [[{{ }}]] prints a value.
+- [[{% %}]] holds logic such as [[for]] and [[if]].
+
+The best part: Jinja **escapes** values by itself. When someone types [[<script>]] as a name, it is shown as text and does not run. This protects your visitors from cross-site scripting (XSS).
+
+In a project, templates live in a folder called [[templates]] and you use [[render_template("page.html", names=names)]]. Here we keep the text in the same file with [[render_template_string]].
+--- quiz
+Why does Jinja change < into &lt; in values? ¦ So that text from users cannot run as code ¦ To make pages smaller ¦ Because HTML has no < sign ¦ Escaping stops cross-site scripting attacks.
+--- start
+from flask import Flask, render_template_string
+
+app = Flask(__name__)
+PAGE = """
+<h1>{{ title }}</h1>
+<ul>
+</ul>
+"""
+
+@app.route("/")
+def home():
+    names = ["Asha", "Ravi", "<script>bad()</script>"]
+    return render_template_string(PAGE, title="Students", names=names)
+
+print(app.test_client().get("/").text)
+--- task
+Inside the <code>&lt;ul&gt;</code>, loop over <code>names</code> and print each one in an <code>&lt;li&gt;</code>. Look at how the bad name comes out.
+--- solve
+from flask import Flask, render_template_string
+
+app = Flask(__name__)
+PAGE = """
+<h1>{{ title }}</h1>
+<ul>
+{% for name in names %}
+  <li>{{ name }}</li>
+{% endfor %}
+</ul>
+"""
+
+@app.route("/")
+def home():
+    names = ["Asha", "Ravi", "<script>bad()</script>"]
+    return render_template_string(PAGE, title="Students", names=names)
+
+print(app.test_client().get("/").text)
+--- expect out
+/<li>\s*Asha\s*<\/li>[\s\S]*<li>\s*Ravi\s*<\/li>[\s\S]*<li>\s*&lt;script&gt;/
+
+@@@ dotnet | ASP.NET Core and .NET | NET | remote | csharp | Program.cs | Web APIs with C# | Learn to build web APIs with C# and ASP.NET Core: minimal APIs, dependency injection and Entity Framework. Your code is checked as you go.
+=== minimal-api | Your first web API | Build an API in a few lines with a minimal API.
+**.NET** is the platform and **C#** is the language. **ASP.NET Core** is the part for websites and APIs. It runs on Windows, Linux and Mac.
+
+Start with [[dotnet new web -o Shop]] and open [[Program.cs]]:
+
+~~~
+var builder = WebApplication.CreateBuilder(args);
+var app = builder.Build();
+
+app.MapGet("/", () => "Hello from .NET");
+
+app.Run();
+~~~
+
+- The **builder** is where you set things up.
+- [[MapGet]] connects an address with a function.
+- [[app.Run()]] starts the server and must be the last line.
+
+Return an object and it becomes JSON. Start the program with [[dotnet run]].
+--- quiz
+Which line starts the web server? ¦ app.Run() ¦ app.MapGet() ¦ builder.Build() ¦ Everything after app.Run() is not reached while the server works.
+--- start
+var builder = WebApplication.CreateBuilder(args);
+var app = builder.Build();
+
+app.MapGet("/", () => "Hello from .NET");
+
+app.Run();
+--- task
+Add a route <code>/health</code> that returns the object <code>new { status = "ok" }</code>. Put it above <code>app.Run()</code>.
+--- solve
+var builder = WebApplication.CreateBuilder(args);
+var app = builder.Build();
+
+app.MapGet("/", () => "Hello from .NET");
+app.MapGet("/health", () => new { status = "ok" });
+
+app.Run();
+--- expect code
+/app\.MapGet\(\s*"\/health"\s*,\s*\(\)\s*=>\s*new\s*\{\s*status\s*=\s*"ok"\s*\}\s*\)\s*;[\s\S]*app\.Run\(\)/
+--- shows
+GET /health  ->  200  {"status":"ok"}
+=== dependency-injection | Services and dependency injection | Move logic into a service and let .NET hand it to you.
+Keep routes short. Real work belongs in a **service**, a normal class with one job.
+
+You tell the builder about it once. Then .NET creates it and passes it to every function that asks for it. This is **dependency injection**.
+
+~~~
+builder.Services.AddScoped<PriceService>();
+
+app.MapGet("/price/{id}", (int id, PriceService prices) => prices.For(id));
+~~~
+
+How long does an object live?
+
+- [[AddTransient]]: a new one every time
+- [[AddScoped]]: one for each web request, the usual choice
+- [[AddSingleton]]: one for the whole program
+
+Why is this good? In a test you can pass in a fake service, and no other code has to change.
+--- quiz
+Which lifetime gives one object for each web request? ¦ AddScoped ¦ AddSingleton ¦ AddTransient ¦ Scoped lives as long as one request. It is the usual choice for database work.
+--- start
+var builder = WebApplication.CreateBuilder(args);
+
+var app = builder.Build();
+
+app.MapGet("/hello/{name}", (string name) => "Hello " + name);
+
+app.Run();
+
+public class Greeter
+{
+    public string Greet(string name) => $"Welcome, {name}!";
+}
+--- task
+Register <code>Greeter</code> with <code>builder.Services.AddScoped&lt;Greeter&gt;();</code>. Then ask for it in the route and return <code>greeter.Greet(name)</code>.
+--- solve
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddScoped<Greeter>();
+var app = builder.Build();
+
+app.MapGet("/hello/{name}", (string name, Greeter greeter) => greeter.Greet(name));
+
+app.Run();
+
+public class Greeter
+{
+    public string Greet(string name) => $"Welcome, {name}!";
+}
+--- expect code
+/builder\.Services\.AddScoped<Greeter>\(\);[\s\S]*builder\.Build\(\)[\s\S]*Greeter\s+(\w+)[^)]*\)\s*=>\s*\1\.Greet\(name\)/
+--- shows
+GET /hello/Asha  ->  200  Welcome, Asha!
+=== entity-framework | Entity Framework Core | Read and save data with C# classes instead of SQL text.
+**Entity Framework Core** connects C# classes with database tables. A **DbContext** is your conversation with the database.
+
+~~~
+public class ShopDb : DbContext
+{
+    public DbSet<Product> Products => Set<Product>();
+}
+~~~
+
+You write queries with LINQ and EF turns them into SQL:
+
+~~~
+var cheap = await db.Products
+    .Where(p => p.Price < 100)
+    .OrderBy(p => p.Name)
+    .ToListAsync();
+~~~
+
+Nothing is sent to the database before [[ToListAsync()]]. To save, change the objects and call [[SaveChangesAsync()]].
+
+When you only read, add [[AsNoTracking()]]. EF then keeps no copy of each row, which is faster. Table changes are stored as **migrations**: [[dotnet ef migrations add AddPrice]].
+--- quiz
+When does Entity Framework send the query to the database? ¦ When you ask for the results, for example with ToListAsync() ¦ As soon as you write Where ¦ When the program starts ¦ Where and OrderBy only build the query. ToListAsync runs it.
+--- start
+app.MapGet("/products", async (ShopDb db) =>
+{
+    var products = await db.Products
+        .ToListAsync();
+    return products;
+});
+--- task
+Return only products with <code>p.Stock &gt; 0</code>, ordered by <code>p.Price</code>. Use <code>Where</code> and <code>OrderBy</code> before <code>ToListAsync()</code>.
+--- solve
+app.MapGet("/products", async (ShopDb db) =>
+{
+    var products = await db.Products
+        .Where(p => p.Stock > 0)
+        .OrderBy(p => p.Price)
+        .ToListAsync();
+    return products;
+});
+--- expect code
+/\.Where\(\s*(\w+)\s*=>\s*\1\.Stock\s*>\s*0\s*\)\s*\.OrderBy\(\s*(\w+)\s*=>\s*\2\.Price\s*\)\s*\.ToListAsync\(\)/
+--- shows
+SELECT ... FROM Products AS p WHERE p.Stock > 0 ORDER BY p.Price
+
+@@@ auth | Login and security for apps | AUTH | python | python | main.py | Passwords, tokens and permissions | Learn how login really works by building it: password hashing, signed tokens (JWT), roles and OAuth 2.0. Small Python programs that run in your browser.
+=== password-hashing | Store passwords safely | Hash passwords with a salt so a stolen database is not a disaster.
+Never store a password as it is. If someone steals the database, they have every account.
+
+Store a **hash** instead: a one-way calculation. From the password you get the hash, but not the other way round. At login you hash the typed password again and compare.
+
+Two more things make it strong:
+
+- A **salt**: random bytes, different for each user. Two people with the same password then get different hashes.
+- A **slow** algorithm such as [[scrypt]], bcrypt or Argon2. One login does not notice it, but an attacker who tries billions of passwords does.
+
+~~~
+salt = os.urandom(16)
+digest = hashlib.scrypt(b"secret", salt=salt, n=2**14, r=8, p=1)
+~~~
+
+Plain SHA-256 is too fast for passwords. Compare hashes with [[hmac.compare_digest]], which always takes the same time.
+--- quiz
+Why does every user get a different salt? ¦ So that equal passwords do not give equal hashes ¦ To make login faster ¦ So that the password can be read back ¦ Without a salt, one cracked hash opens every account with the same password.
+--- start
+import hashlib, hmac, os
+
+def make(password):
+    salt = os.urandom(16)
+    digest = hashlib.scrypt(password.encode(), salt=salt, n=2**14, r=8, p=1)
+    return salt, digest
+
+def check(password, salt, digest):
+    return False   # finish me
+
+salt, digest = make("monsoon-42")
+print("stored:", digest.hex()[:20], "...")
+print("right password:", check("monsoon-42", salt, digest))
+print("wrong password:", check("monsoon-43", salt, digest))
+--- task
+Finish <code>check</code>: hash the typed password with the <strong>same salt</strong> and settings, and return <code>hmac.compare_digest(...)</code> of the two hashes.
+--- solve
+import hashlib, hmac, os
+
+def make(password):
+    salt = os.urandom(16)
+    digest = hashlib.scrypt(password.encode(), salt=salt, n=2**14, r=8, p=1)
+    return salt, digest
+
+def check(password, salt, digest):
+    again = hashlib.scrypt(password.encode(), salt=salt, n=2**14, r=8, p=1)
+    return hmac.compare_digest(again, digest)
+
+salt, digest = make("monsoon-42")
+print("stored:", digest.hex()[:20], "...")
+print("right password:", check("monsoon-42", salt, digest))
+print("wrong password:", check("monsoon-43", salt, digest))
+--- expect out
+/right password: True\s+wrong password: False/
+=== jwt | Tokens with a signature | Build a JWT by hand and see why nobody can change it.
+After login, how does the server know you on the next click? One way is a **token** that the app sends with each request. A common kind is the **JWT** (JSON Web Token).
+
+It has three parts with dots between them:
+
+~~~
+header.payload.signature
+~~~
+
+- The **header** says which algorithm is used.
+- The **payload** holds facts such as the user id and the time it ends ([[exp]]).
+- The **signature** is made from the first two parts and a **secret** that only the server knows.
+
+Anyone can read the payload, so never put a password in it. But nobody can change it: a new payload needs a new signature, and that needs the secret.
+
+In real projects use a tested library, such as PyJWT. Here we build one to see inside.
+--- quiz
+Can a user read the payload of a normal JWT? ¦ Yes, it is only encoded, not encrypted ¦ No, it is secret ¦ Only with the server's secret ¦ The signature protects against changes, not against reading.
+--- start
+import base64, hashlib, hmac, json
+
+SECRET = b"only-the-server-knows"
+
+def b64(data):
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
+
+def sign(text):
+    return b64(hmac.new(SECRET, text.encode(), hashlib.sha256).digest())
+
+def make_token(payload):
+    head = b64(json.dumps({"alg": "HS256", "typ": "JWT"}).encode())
+    body = b64(json.dumps(payload).encode())
+    return f"{head}.{body}.{sign(head + '.' + body)}"
+
+def is_valid(token):
+    head, body, signature = token.split(".")
+    return True   # finish me
+
+token = make_token({"user": "asha", "role": "student"})
+print(token)
+fake_body = b64(json.dumps({"user": "asha", "role": "admin"}).encode())
+head, body, signature = token.split(".")
+print("real token:", is_valid(token))
+print("changed token:", is_valid(f"{head}.{fake_body}.{signature}"))
+--- task
+A user changed the role to admin and it is accepted! Finish <code>is_valid</code>: sign <code>head + "." + body</code> again and compare it with <code>signature</code>.
+--- solve
+import base64, hashlib, hmac, json
+
+SECRET = b"only-the-server-knows"
+
+def b64(data):
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
+
+def sign(text):
+    return b64(hmac.new(SECRET, text.encode(), hashlib.sha256).digest())
+
+def make_token(payload):
+    head = b64(json.dumps({"alg": "HS256", "typ": "JWT"}).encode())
+    body = b64(json.dumps(payload).encode())
+    return f"{head}.{body}.{sign(head + '.' + body)}"
+
+def is_valid(token):
+    head, body, signature = token.split(".")
+    return hmac.compare_digest(sign(head + "." + body), signature)
+
+token = make_token({"user": "asha", "role": "student"})
+print(token)
+fake_body = b64(json.dumps({"user": "asha", "role": "admin"}).encode())
+head, body, signature = token.split(".")
+print("real token:", is_valid(token))
+print("changed token:", is_valid(f"{head}.{fake_body}.{signature}"))
+--- expect out
+/real token: True\s+changed token: False/
+=== roles | Who may do what | Check roles and ownership before every action.
+Two words look alike but mean different things:
+
+- **Authentication**: who are you? (login)
+- **Authorisation**: what are you allowed to do?
+
+Many real data leaks happen after a correct login, because the second question was forgotten. Example: Ravi opens [[/orders/17]], changes the number to 18 and sees the order of another person.
+
+So check two things for every action:
+
+1. Does the **role** allow this action?
+2. Does this object **belong** to the user?
+
+~~~
+def can_read(user, order):
+    return user["role"] == "admin" or order["owner"] == user["name"]
+~~~
+
+Give everybody as little as possible. This is **least privilege**. And check on the server. Hiding a button in the browser protects nothing.
+--- quiz
+A logged-in user opens another person's order by changing the number in the address. What was missing? ¦ Authorisation ¦ Authentication ¦ Encryption ¦ The user was known. Nobody checked whether the order belongs to them.
+--- start
+orders = {17: {"owner": "ravi", "item": "Lamp"}, 18: {"owner": "meena", "item": "Chair"}}
+
+def read_order(user, number):
+    order = orders[number]
+    return order["item"]
+
+ravi = {"name": "ravi", "role": "customer"}
+boss = {"name": "anita", "role": "admin"}
+print("ravi 17:", read_order(ravi, 17))
+print("ravi 18:", read_order(ravi, 18))
+print("boss 18:", read_order(boss, 18))
+--- task
+Ravi can see Meena's order. Return <code>"403 Forbidden"</code> unless the user is an <strong>admin</strong> or the <strong>owner</strong> of the order.
+--- solve
+orders = {17: {"owner": "ravi", "item": "Lamp"}, 18: {"owner": "meena", "item": "Chair"}}
+
+def read_order(user, number):
+    order = orders[number]
+    if user["role"] != "admin" and order["owner"] != user["name"]:
+        return "403 Forbidden"
+    return order["item"]
+
+ravi = {"name": "ravi", "role": "customer"}
+boss = {"name": "anita", "role": "admin"}
+print("ravi 17:", read_order(ravi, 17))
+print("ravi 18:", read_order(ravi, 18))
+print("boss 18:", read_order(boss, 18))
+--- expect out
+/ravi 17: Lamp\s+ravi 18: 403 Forbidden\s+boss 18: Chair/
+=== oauth | Sign in with another service | Follow the steps of OAuth 2.0 and protect them with state and PKCE.
+"Continue with Google" uses **OAuth 2.0** and **OpenID Connect**. Your app never sees the Google password. The steps:
+
+1. Your app sends the person to Google with your app's id and a list of rights (**scopes**).
+2. The person logs in there and says yes.
+3. Google sends them back with a short **code**.
+4. Your server swaps the code for a token.
+
+Two small values keep this safe:
+
+- **state**: a random text you send in step 1 and expect back in step 3. It proves that the answer belongs to your question.
+- **PKCE**: your app makes a secret [[verifier]] and sends only its hash, the [[challenge]]. In step 4 it shows the verifier. A thief who caught the code cannot use it.
+
+~~~
+challenge = base64url( sha256(verifier) )
+~~~
+
+Use a well-known library or a login service in real projects. The steps are simple, but small mistakes are costly.
+--- quiz
+What does your app get from "Sign in with Google"? ¦ A code that it swaps for a token ¦ The person's Google password ¦ A copy of the Google account ¦ The password stays with Google. That is the whole point of OAuth.
+--- start
+import base64, hashlib, secrets
+
+def b64url(data):
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
+
+def challenge_for(verifier):
+    return verifier   # wrong: this gives the secret away
+
+# your app
+verifier = secrets.token_urlsafe(32)
+sent_in_step_1 = challenge_for(verifier)
+
+# the login server in step 4
+def login_server_accepts(shown_verifier):
+    return b64url(hashlib.sha256(shown_verifier.encode()).digest()) == sent_in_step_1
+
+print("our app:", login_server_accepts(verifier))
+print("a thief:", login_server_accepts("guess"))
+--- task
+Finish <code>challenge_for</code>: return the base64url text of the <strong>SHA-256</strong> hash of the verifier, so that our app is accepted.
+--- solve
+import base64, hashlib, secrets
+
+def b64url(data):
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
+
+def challenge_for(verifier):
+    return b64url(hashlib.sha256(verifier.encode()).digest())
+
+# your app
+verifier = secrets.token_urlsafe(32)
+sent_in_step_1 = challenge_for(verifier)
+
+# the login server in step 4
+def login_server_accepts(shown_verifier):
+    return b64url(hashlib.sha256(shown_verifier.encode()).digest()) == sent_in_step_1
+
+print("our app:", login_server_accepts(verifier))
+print("a thief:", login_server_accepts("guess"))
+--- expect out
+/our app: True\s+a thief: False/
+
+@@@ mongodb | MongoDB | MDB | mongo | javascript | main.js | A database that stores documents | Learn MongoDB with commands you can run in your browser: find, filters, updates, arrays and aggregation pipelines.
+=== documents | Documents and find | Read documents from a collection with find and a filter.
+**MongoDB** does not store rows. It stores **documents** that look like JavaScript objects. A group of documents is a **collection**.
+
+~~~
+{ _id: 1, name: "Asha", city: "Chennai", marks: 82, skills: ["python", "sql"] }
+~~~
+
+A document can hold lists and other objects, so things that belong together stay together. Every document has a unique [[_id]].
+
+~~~
+db.students.find()                        // all
+db.students.find({ city: "Chennai" })     // only from Chennai
+db.students.find({ city: "Chennai" }, { name: 1, _id: 0 })   // only the name
+~~~
+
+The first object is the **filter**. The second is the **projection**: which fields you want.
+
+The editor has a practice collection called [[students]]. It lives in your browser and starts fresh on every run.
+--- quiz
+What does the second object in find(filter, { name: 1 }) do? ¦ It chooses which fields to show ¦ It sorts by name ¦ It changes the name ¦ This is the projection. The first object is the filter.
+--- start
+db.students.find()
+--- task
+Show only the students from <strong>Madurai</strong>.
+--- solve
+db.students.find({ city: "Madurai" })
+--- expect out
+/^(?=[\s\S]*Ravi)(?=[\s\S]*Suresh)(?![\s\S]*(Asha|Meena|Divya|Karthik))/
+=== operators | Compare, sort and limit | Use operators such as $gte and $in, then sort the result.
+A filter can do more than "is equal". Words that start with a dollar sign are **operators**.
+
+- [[$gt]], [[$gte]], [[$lt]], [[$lte]]: greater, greater or equal, less, less or equal
+- [[$in]]: one of a list
+- [[$ne]]: not equal
+- [[$or]]: one of several filters
+
+~~~
+db.students.find({ marks: { $gte: 60, $lt: 80 } })
+db.students.find({ city: { $in: ["Trichy", "Madurai"] } })
+~~~
+
+For a list field you simply ask for one value: [[{ skills: "python" }]] finds every document whose list contains it.
+
+Then sort and cut. [[1]] is upwards, [[-1]] is downwards:
+
+~~~
+db.students.find().sort({ marks: -1 }).limit(3)
+~~~
+
+If you often search by a field, make an index: [[db.students.createIndex({ city: 1 })]].
+--- quiz
+What does sort({ marks: -1 }) do? ¦ Highest marks first ¦ Lowest marks first ¦ Removes one mark ¦ Minus one means downwards, from high to low.
+--- start
+db.students.find({ marks: { $lt: 60 } })
+--- task
+Find students with <strong>70 marks or more</strong>, highest first. Use <code>$gte</code> and <code>sort</code>.
+--- solve
+db.students.find({ marks: { $gte: 70 } }).sort({ marks: -1 })
+--- expect out
+/^(?![\s\S]*(Ravi|Karthik|Suresh))[\s\S]*Meena[\s\S]*Asha[\s\S]*Divya/
+=== changes | Add, update and delete | Insert documents and change only the fields you need.
+~~~
+db.students.insertOne({ name: "John", city: "Salem", marks: 60 })
+db.students.updateOne({ name: "John" }, { $set: { marks: 65 } })
+db.students.deleteOne({ name: "John" })
+~~~
+
+An update has two parts: **which** document, and **what** to change.
+
+- [[$set]] writes a field.
+- [[$inc]] adds to a number.
+- [[$push]] adds to a list, [[$pull]] takes out.
+
+Without [[$set]] MongoDB gives an error, and that is good: otherwise you would replace the whole document by mistake.
+
+[[updateMany]] changes all matches. With [[{ upsert: true }]] MongoDB adds the document when nothing matches.
+
+Before you delete with [[deleteMany]], run the same filter with [[find]] and look at what you would lose.
+--- quiz
+Which operator adds 5 to the field marks? ¦ $inc ¦ $set ¦ $push ¦ $inc means increment. $push is for lists.
+--- start
+db.students.updateOne({ name: "Suresh" }, { $set: { city: "Salem" } })
+db.students.findOne({ name: "Suresh" })
+--- task
+Suresh passed an extra test. In the same update also add <strong>10</strong> to his marks with <code>$inc</code>. He should have 58.
+--- solve
+db.students.updateOne({ name: "Suresh" }, { $set: { city: "Salem" }, $inc: { marks: 10 } })
+db.students.findOne({ name: "Suresh" })
+--- expect out
+/name: 'Suresh'[\s\S]*city: 'Salem'[\s\S]*marks: 58/
+=== aggregation | Aggregation pipelines | Group and summarise data step by step.
+An **aggregation pipeline** is a list of steps. The documents flow through them, and each step changes the stream.
+
+~~~
+db.students.aggregate([
+  { $match: { marks: { $gte: 50 } } },
+  { $group: { _id: "$city", average: { $avg: "$marks" } } },
+  { $sort: { average: -1 } }
+])
+~~~
+
+- [[$match]] keeps some documents. Put it first, so the next steps have less work.
+- [[$group]] makes one document for each value of [[_id]]. [[$sum]], [[$avg]], [[$min]] and [[$max]] calculate.
+- [[$sort]] puts them in order.
+- [[$unwind]] makes one document for every item of a list.
+- [[$lookup]] brings in documents from another collection, like a join.
+
+A field name in quotes with a dollar sign, such as [["$city"]], means "the value of this field".
+
+If you need many [[$lookup]] steps, ask yourself whether a relational database such as PostgreSQL fits your data better.
+--- quiz
+Why should $match come first? ¦ The later steps then have fewer documents to handle ¦ MongoDB does not allow another order ¦ It sorts the result ¦ Filtering early makes the pipeline faster, and an index can help.
+--- start
+db.students.aggregate([
+  { $group: { _id: "$city", students: { $sum: 1 } } },
+  { $sort: { _id: 1 } }
+])
+--- task
+Add a field <code>best</code> to the group with the <strong>highest marks</strong> of each city. Use <code>$max</code>.
+--- solve
+db.students.aggregate([
+  { $group: { _id: "$city", students: { $sum: 1 }, best: { $max: "$marks" } } },
+  { $sort: { _id: 1 } }
+])
+--- expect out
+/_id: 'Chennai', students: 2, best: 91[\s\S]*_id: 'Madurai', students: 2, best: 67/
+
+@@@ redis | Redis | RED | redis | shell | main.redis | Very fast data in memory | Learn Redis with commands that run in your browser: strings, expiry, counters, lists, hashes, sets and leaderboards.
+=== keys-and-expiry | Keys that forget | Store a value, give it a time limit and see it disappear.
+**Redis** keeps its data in memory, so it answers in less than a millisecond. Teams use it next to a normal database for things that must be quick: caches, sessions, counters and queues.
+
+Think of a big dictionary: a **key** and a **value**.
+
+~~~
+SET course "Python"
+GET course
+~~~
+
+The special trick is **expiry**. A key can delete itself:
+
+~~~
+SET code 4711 EX 60
+TTL code
+~~~
+
+[[EX 60]] means it lives for 60 seconds. [[TTL]] shows how many are left. [[-1]] means no limit and [[-2]] means the key is gone.
+
+In this editor the line [[# wait 60]] moves the clock forward, so you do not have to wait.
+--- quiz
+What does TTL return when the key does not exist any more? ¦ -2 ¦ 0 ¦ -1 ¦ -2 means the key is gone, -1 means it has no time limit.
+--- start
+SET login-code 4711
+TTL login-code
+# wait 30
+GET login-code
+--- task
+A login code must not live forever. Add <code>EX 20</code> to the SET line, so the code is gone after 30 seconds.
+--- solve
+SET login-code 4711 EX 20
+TTL login-code
+# wait 30
+GET login-code
+--- expect out
+/\(integer\) 20[\s\S]*> GET login-code\s+\(nil\)/
+=== counters | Counters and limits | Count safely with INCR and build a simple rate limit.
+[[INCR]] adds one to a number and gives back the new value. If the key is missing, it starts at 0.
+
+~~~
+INCR page:home
+INCR page:home
+INCRBY page:home 10
+~~~
+
+Why not read, add and write yourself? Because two visitors can come at the same moment, both read 5, and both write 6. One visit is lost. [[INCR]] is **atomic**: nothing can come in between.
+
+With expiry you get a **rate limit**: count the requests of one person in a key that lives for one minute. When the number is above the limit, say "please wait".
+
+~~~
+INCR limit:asha
+EXPIRE limit:asha 60
+~~~
+
+The colon in the names has no meaning for Redis. It is only a habit to keep keys tidy.
+--- quiz
+Why is INCR safer than GET, add one, SET? ¦ It is atomic, so two clients cannot overwrite each other ¦ It uses less memory ¦ It works without a key ¦ Reading and writing happen in one step, so no count gets lost.
+--- start
+INCR limit:asha
+INCR limit:asha
+TTL limit:asha
+--- task
+The counter never resets. After the first INCR add <code>EXPIRE limit:asha 60</code>, so TTL shows a time limit.
+--- solve
+INCR limit:asha
+EXPIRE limit:asha 60
+INCR limit:asha
+TTL limit:asha
+--- expect out
+/> EXPIRE limit:asha 60\s+\(integer\) 1[\s\S]*\(integer\) 2\s+> TTL limit:asha\s+\(integer\) 60/
+=== lists-and-hashes | Queues and objects | Use a list as a job queue and a hash for an object.
+A **list** keeps order. Push at one end and pop at the other, and you have a queue:
+
+~~~
+RPUSH jobs "send email" "make pdf"
+LPOP jobs
+LRANGE jobs 0 -1
+~~~
+
+[[0 -1]] means from the first to the last. A worker program takes the next job with [[LPOP]].
+
+A **hash** is a small object with fields:
+
+~~~
+HSET user:7 name "Asha" city "Chennai"
+HGET user:7 name
+HGETALL user:7
+~~~
+
+You can change one field without touching the others. [[HINCRBY]] adds to a number field.
+--- quiz
+You add jobs with RPUSH and take them with LPOP. Which job comes first? ¦ The one that was added first ¦ The one that was added last ¦ A random one ¦ In at the right, out at the left: first in, first out.
+--- start
+RPUSH jobs "send email"
+RPUSH jobs "make pdf"
+HSET user:7 name "Asha" points 10
+--- task
+Take the first job with <code>LPOP jobs</code>. Then give Asha 5 more points with <code>HINCRBY user:7 points 5</code>.
+--- solve
+RPUSH jobs "send email"
+RPUSH jobs "make pdf"
+HSET user:7 name "Asha" points 10
+LPOP jobs
+HINCRBY user:7 points 5
+--- expect out
+/> LPOP jobs\s+"send email"[\s\S]*> HINCRBY user:7 points 5\s+\(integer\) 15/
+=== leaderboard | A leaderboard | Rank players with a sorted set and learn how caching works.
+A **sorted set** keeps members in order of a score. Leaderboards become very easy:
+
+~~~
+ZADD game 120 "asha" 95 "ravi"
+ZINCRBY game 40 "ravi"
+ZRANGE game 0 2 REV WITHSCORES
+~~~
+
+[[REV]] puts the highest first. With millions of players this is still quick.
+
+## Redis as a cache
+
+The most common use is **cache-aside**:
+
+1. Look in Redis. Found? Give the answer.
+2. Not found? Ask the slow database.
+3. Store the answer in Redis with an expiry, so old data goes away by itself.
+
+The hard part is old data. Decide for each value how long it may be wrong: ten seconds for a price list, one day for a country list. And remember: Redis is mostly memory, so keep the real copy of important data in a normal database.
+--- quiz
+In cache-aside, what happens when the value is not in Redis? ¦ The app reads the database and stores the answer in Redis ¦ The user gets an error ¦ Redis asks the database by itself ¦ The app does the work. The next request is then quick.
+--- start
+ZADD game 120 "asha" 95 "ravi" 101 "meena"
+ZRANGE game 0 -1 WITHSCORES
+--- task
+Ravi wins <strong>40</strong> points (<code>ZINCRBY</code>). Then show the best <strong>two</strong> players, highest first, with their scores.
+--- solve
+ZADD game 120 "asha" 95 "ravi" 101 "meena"
+ZINCRBY game 40 "ravi"
+ZRANGE game 0 1 REV WITHSCORES
+--- expect out
+/1\) "ravi"\s+2\) "135"\s+3\) "asha"\s+4\) "120"(?!\s+5\))/
+
+@@@ firebase | Firebase | FB | remote | javascript | app.js | A ready-made back end for apps | Learn Firebase for web and mobile apps: Firestore data, live updates, login and security rules. Your code is checked as you go.
+=== firestore | Save and read data | Store documents in Firestore from a web app.
+**Firebase** is a set of ready services from Google for web and mobile apps: a database, login, file storage and hosting. You do not run a server.
+
+The database is called **Firestore**. It has **collections** with **documents**, much like MongoDB.
+
+~~~
+import { getFirestore, collection, addDoc, getDocs } from "firebase/firestore";
+
+const db = getFirestore(app);
+await addDoc(collection(db, "notes"), { text: "Buy milk", done: false });
+
+const snapshot = await getDocs(collection(db, "notes"));
+snapshot.forEach((d) => console.log(d.id, d.data()));
+~~~
+
+[[addDoc]] makes an id for you. With [[setDoc]] you choose the id yourself.
+
+You pay by the number of documents you read, so do not load a whole collection when you need ten documents. Use [[query]] with [[where]] and [[limit]].
+--- quiz
+What do you mainly pay for in Firestore? ¦ The number of documents you read and write ¦ The number of collections ¦ The length of your code ¦ That is why queries with a limit save money.
+--- start
+import { getFirestore, collection, addDoc } from "firebase/firestore";
+
+const db = getFirestore(app);
+--- task
+Add a document to the collection <code>notes</code> with <code>text: "Learn Firebase"</code> and <code>done: false</code>. Use <code>await addDoc(...)</code>.
+--- solve
+import { getFirestore, collection, addDoc } from "firebase/firestore";
+
+const db = getFirestore(app);
+await addDoc(collection(db, "notes"), { text: "Learn Firebase", done: false });
+--- expect code
+/await addDoc\(\s*collection\(\s*db\s*,\s*["']notes["']\s*\)\s*,\s*\{\s*text:\s*["']Learn Firebase["']\s*,\s*done:\s*false\s*,?\s*\}\s*\)/
+--- shows
+A new document with an automatic id appears in the notes collection.
+=== live-updates | Live updates | Show changes at once with onSnapshot.
+This is what Firebase is loved for: every phone sees a change right away, without pressing refresh.
+
+~~~
+import { collection, onSnapshot, query, orderBy } from "firebase/firestore";
+
+const q = query(collection(db, "messages"), orderBy("time"));
+const stop = onSnapshot(q, (snapshot) => {
+  const messages = snapshot.docs.map((d) => d.data());
+  show(messages);
+});
+~~~
+
+The function runs once at the start and again after every change.
+
+[[onSnapshot]] gives you back a function. Call it when the screen closes: [[stop()]]. If you forget, the app keeps listening, uses battery and costs money.
+--- quiz
+What should you do when the screen with live data closes? ¦ Call the function that onSnapshot returned ¦ Delete the collection ¦ Nothing, it stops by itself ¦ That function ends the listening.
+--- start
+import { collection, onSnapshot } from "firebase/firestore";
+
+function listen(db, show) {
+}
+--- task
+Inside <code>listen</code>, return <code>onSnapshot(collection(db, "messages"), ...)</code>. In the callback call <code>show(snapshot.docs.map((d) =&gt; d.data()))</code>.
+--- solve
+import { collection, onSnapshot } from "firebase/firestore";
+
+function listen(db, show) {
+  return onSnapshot(collection(db, "messages"), (snapshot) => {
+    show(snapshot.docs.map((d) => d.data()));
+  });
+}
+--- expect code
+/return onSnapshot\(\s*collection\(db,\s*["']messages["']\)\s*,\s*\(?(\w+)\)?\s*=>\s*\{?\s*(?:return )?show\(\s*\1\.docs\.map\(\s*\(?(\w+)\)?\s*=>\s*\2\.data\(\)\s*\)\s*\)/
+--- shows
+The list on the screen changes on every phone as soon as someone writes a message.
+=== security-rules | Security rules | Decide who may read and write each document.
+In a normal app your server protects the data. With Firebase the phone talks to the database directly, so **security rules** are the guard. Without good rules, anybody can read everything.
+
+~~~
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /notes/{noteId} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == resource.data.owner;
+    }
+  }
+}
+~~~
+
+- [[request.auth]] is the logged-in user. It is [[null]] when nobody is logged in.
+- [[resource.data]] is the document as it is now.
+- [[request.resource.data]] is the document as it would be after the write.
+
+Never leave [[allow read, write: if true]] in a live app. Many leaks in the news started exactly like this. Test your rules with the Firebase emulator before you publish.
+--- quiz
+What does allow read: if true mean? ¦ Everybody on the internet can read the data ¦ Only logged-in users can read ¦ Nobody can read ¦ The condition is always true, so there is no protection at all.
+--- start
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /profiles/{userId} {
+      allow read, write: if true;
+    }
+  }
+}
+--- task
+Each person may only use their own profile. Change the condition to <code>request.auth != null &amp;&amp; request.auth.uid == userId</code>.
+--- solve
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /profiles/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
+--- expect code
+/allow read, write:\s*if request\.auth\s*!=\s*null\s*&&\s*request\.auth\.uid\s*==\s*userId\s*;/
+--- shows
+Asha can open profiles/asha. When she tries profiles/ravi, she gets "Missing or insufficient permissions".

@@ -1,0 +1,143 @@
+# COMMON SKILLS: order | name | importance (must/should/good) | course ids | why it matters
+@common
+1 | Programming basics | must | python javascript | Variables, conditions, loops and functions. Everything else stands on them.
+2 | Git and GitHub | must | git | Save every step, go back when something breaks, and work with others.
+3 | Linux and the command line | must | bash | Servers run Linux, and most tools are quicker in the terminal.
+4 | How the web works: HTTP and HTTPS | must | rest-api networking | Every app talks over the network. Know requests, answers and status codes.
+5 | JSON and XML | must | xml rest-api | The two languages in which programs exchange data.
+6 | SQL and databases | must | sql postgres | Almost every product stores data in tables.
+7 | Debugging | must | python cybersec | Read the error, make a guess, test one thing at a time. You will do this every day.
+8 | Data structures and algorithms | must | dsa | Choose the right list, map or tree. Also the main topic of many interviews.
+9 | Object-oriented programming | must | oop | Most large code bases are built from classes.
+10 | APIs | must | rest-api graphql | Use the work of others, and offer your own.
+11 | Unit testing | must | testing | Small tests tell you at once when a change breaks something.
+12 | Clean code | must | testing oop | Code is read far more often than it is written.
+13 | Security basics | must | cybersec | Know the most common attacks and never trust input.
+14 | Login and permissions | should | auth | Who is the user, and what may they do?
+15 | Integration testing | should | testing playwright | Check that the parts also work together.
+16 | Docker | should | docker | "It works on my machine" is no longer an excuse.
+17 | Agile and Scrum | should | agile | How most teams plan and talk about work.
+18 | Networking | should | networking | DNS, ports and addresses explain half of all strange faults.
+19 | Design patterns | should | design-patterns | Known answers, and a shared language with your team.
+20 | System design | should | system-design | How to plan for many users. Needed for higher positions.
+21 | CI/CD | should | cicd | Tests and releases that run by themselves.
+22 | Software architecture | good | system-design design-patterns | How the large parts fit together, and what each choice costs.
+23 | Working with AI tools | should | genai llm-apis | Coding assistants save time, but only if you can judge their answers.
+24 | Clear writing | must | agile support | Good questions, good pull requests and good notes make you easy to work with.
+
+# AI MAP: id | name | stage 1-6 | needs (ids) | must/should/good | course | what you can do after it
+@aimap
+py | Python | 1 | | must | python | Write small programs and read other people's code
+sqlx | SQL | 1 | | must | sql | Get data out of any company database
+gitx | Git and APIs | 1 | py | must | git | Share code and use web services
+math | Maths for AI | 2 | py | should | mathai | Understand vectors, slopes and probability
+datax | Data with Pandas | 2 | py sqlx | must | data | Clean and study a dataset
+ml | Machine learning | 2 | math datax | should | ai-basics | Train and judge a simple model
+dl | Deep learning | 3 | ml | good | pytorch | Build and train a neural network
+nlpx | Language processing | 3 | ml | good | nlp | Sort and search text
+trans | Transformers | 3 | dl nlpx | good | transformers | Use and tune open language models
+llm | LLMs and APIs | 3 | py gitx | must | llm-apis | Put a language model into a program
+prompt | Prompt engineering | 3 | llm | must | genai | Get useful, steady answers
+schema | Structured answers | 3 | llm | must | pydantic | Get clean data instead of loose text
+emb | Embeddings | 4 | llm | must | rag | Compare texts by meaning
+vec | Vector databases | 4 | emb | must | vector-db | Search a million texts by meaning
+rag | RAG | 4 | vec prompt | must | rag | Let a model answer from your own documents
+eval | Evaluation | 4 | prompt | must | ai-safety | Prove that a change made things better
+tool | Tool use | 5 | llm schema | must | llm-apis | Let a model call your functions
+agent | AI agents | 5 | tool eval | should | ai-agents | Build assistants that work in steps
+mcp | MCP | 5 | tool | should | mcp | Connect any assistant with your tools
+multi | Multi-agent systems | 5 | agent | good | ai-agents | Share work between several agents
+guard | Guardrails | 5 | tool | must | ai-safety | Keep an assistant inside its limits
+sec | AI security | 5 | guard | must | ai-safety | Test against prompt injection and leaks
+fine | Fine-tuning | 6 | trans eval | good | transformers | Teach an open model your style or task
+api | Deployment | 6 | rag | must | fastapi | Offer your AI app as a web service
+dock | Containers | 6 | api | should | docker | Run it anywhere in the same way
+ops | MLOps and monitoring | 6 | dock eval | should | mlops | Watch quality, cost and errors in real use
+
+# FULL STACK LAYERS: name | what it does | must tech ids | next tech ids
+@layers
+What people see | The page in the browser: structure, look and behaviour | html css javascript typescript react tailwind | nextjs vue angular bootstrap mui shadcn wcag
+The way to your server | Turns a name into an address, encrypts the way and keeps copies near the user | cloudflare nginx | vercel
+Your server | Checks who is asking, follows the rules and builds the answer | nodejs express python fastapi | django java springboot csharp aspnet graphql
+Login and safety | Knows the person and what they may do | oauth jwt owasp | keycloak vault
+Data | Keeps everything that must not be lost | postgresql redis | mysql mongodb firestore elasticsearch
+Building and running | Tests, packs, releases and watches the whole system | git docker ghactions aws | kubernetes terraform prometheus sentry
+
+# JOURNEY: title | text   (what happens when somebody presses "Buy")
+@journey
+Browser | You press Buy. JavaScript collects the cart and sends a request.
+DNS | The name of the shop becomes an address, usually from the cache.
+HTTPS | Browser and server agree on a secret key. From now on nobody can read along.
+Gateway | The load balancer picks a healthy server and stops people who ask too often.
+Server | The code checks your login, the stock and the price. It never trusts the price from the browser.
+Database | In one transaction the order is saved and the stock goes down. All or nothing.
+Queue | Slow work, such as the email, goes into a queue, so that you do not wait.
+Answer | The server says 201 Created, and React shows "Thank you". All of this took less than half a second.
+
+# JOB CHECK: section | items separated by ;
+@job
+Skills | I can explain every line of my own projects; I can solve easy and medium practice tasks in one language; I can write SQL with joins and groups without help; I use Git with branches and pull requests; I can read an error message and find the cause; I know the basics of HTTP, security and testing
+Projects | I have three finished projects, not ten half-finished ones; At least one is online and anyone can try it; Each has a README with a picture, the reason and how to start it; One project has tests and runs in Docker; One project solves a real problem for a real person; I can say what I would do better next time
+Online profile | My GitHub shows my best work first; My LinkedIn headline says the job I want; I write one short post about each thing I built; My email address and my profile picture look professional
+CV | It fits on one page; Each project says what I built, with what, and what came out; There are numbers where possible; No spelling mistakes, and two people have read it; The words match the job offer, and all of them are true
+Interview | I can introduce myself in one minute; I can tell two stories about a problem I solved; I have practised coding while speaking aloud; I have done two practice interviews with a friend; I have three good questions for the company; I can calmly say "I do not know, but this is how I would find out"
+Applying | I have a list of 30 companies; I send five good applications a week instead of fifty copies; I ask people I know for a hint or an introduction; I write down what was asked in each interview; I learn one weak point after every rejection
+
+# RESOURCES: tech ids | free course | video | code on GitHub | practice
+@resources
+python | CS50P by Harvard > https://cs50.harvard.edu/python/ | freeCodeCamp | python/cpython > https://github.com/python/cpython | Exercism > https://exercism.org/tracks/python
+javascript | The Odin Project > https://www.theodinproject.com/ | freeCodeCamp | airbnb/javascript > https://github.com/airbnb/javascript | Exercism > https://exercism.org/tracks/javascript
+typescript | TypeScript handbook > https://www.typescriptlang.org/docs/handbook/intro.html | Matt Pocock | microsoft/TypeScript > https://github.com/microsoft/TypeScript | Type Challenges > https://github.com/type-challenges/type-challenges
+html | web.dev Learn HTML > https://web.dev/learn/html | Kevin Powell | mdn/content > https://github.com/mdn/content | Frontend Mentor > https://www.frontendmentor.io/
+css | web.dev Learn CSS > https://web.dev/learn/css | Kevin Powell | mdn/content > https://github.com/mdn/content | Flexbox Froggy > https://flexboxfroggy.com/
+java | MOOC.fi Java Programming > https://java-programming.mooc.fi/ | Java (official) | openjdk/jdk > https://github.com/openjdk/jdk | Exercism > https://exercism.org/tracks/java
+csharp | Microsoft Learn C# > https://learn.microsoft.com/en-us/training/paths/get-started-c-sharp-part-1/ | dotnet (official) | dotnet/runtime > https://github.com/dotnet/runtime | Exercism > https://exercism.org/tracks/csharp
+go | A Tour of Go > https://go.dev/tour/ | Go (official) | golang/go > https://github.com/golang/go | Exercism > https://exercism.org/tracks/go
+rust | The Rust Book > https://doc.rust-lang.org/book/ | Rust (official) | rust-lang/rust > https://github.com/rust-lang/rust | Rustlings > https://github.com/rust-lang/rustlings
+sql | SQLBolt > https://sqlbolt.com/ | freeCodeCamp | postgres/postgres > https://github.com/postgres/postgres | LeetCode Database > https://leetcode.com/problemset/database/
+react | React: Learn > https://react.dev/learn | React Conf | facebook/react > https://github.com/facebook/react | Frontend Mentor > https://www.frontendmentor.io/
+nextjs | Next.js Learn > https://nextjs.org/learn | Vercel | vercel/next.js > https://github.com/vercel/next.js | Build your own page from the tutorial > https://nextjs.org/learn
+angular | Angular tutorials > https://angular.dev/tutorials | Angular (official) | angular/angular > https://github.com/angular/angular | Angular playground > https://angular.dev/playground
+vue | Vue tutorial > https://vuejs.org/tutorial/ | Vue Mastery | vuejs/core > https://github.com/vuejs/core | Vue playground > https://play.vuejs.org/
+nodejs | Node.js Learn > https://nodejs.org/en/learn | OpenJS Foundation | nodejs/node > https://github.com/nodejs/node | NodeSchool > https://nodeschool.io/
+django | Django tutorial > https://docs.djangoproject.com/en/stable/intro/tutorial01/ | Corey Schafer | django/django > https://github.com/django/django | Django Girls > https://tutorial.djangogirls.org/
+fastapi | FastAPI tutorial > https://fastapi.tiangolo.com/tutorial/ | freeCodeCamp | fastapi/fastapi > https://github.com/fastapi/fastapi | Project template > https://github.com/fastapi/full-stack-fastapi-template
+springboot | Spring Guides > https://spring.io/guides | Spring (official) | spring-projects/spring-boot > https://github.com/spring-projects/spring-boot | Build a REST service > https://spring.io/guides/gs/rest-service
+postgresql | PostgreSQL tutorial > https://www.postgresql.org/docs/current/tutorial.html | freeCodeCamp | postgres/postgres > https://github.com/postgres/postgres | PostgreSQL Exercises > https://pgexercises.com/
+mongodb | MongoDB University > https://learn.mongodb.com/ | MongoDB (official) | mongodb/mongo > https://github.com/mongodb/mongo | MongoDB Playground > https://mongoplayground.net/
+redis | Learn Redis > https://redis.io/learn | Redis (official) | redis/redis > https://github.com/redis/redis | Redis commands > https://redis.io/docs/latest/commands/
+pytorch | Learn PyTorch > https://www.learnpytorch.io/ | PyTorch (official) | pytorch/pytorch > https://github.com/pytorch/pytorch | Kaggle Learn > https://www.kaggle.com/learn
+sklearn | Google ML Crash Course > https://developers.google.com/machine-learning/crash-course | StatQuest | scikit-learn/scikit-learn > https://github.com/scikit-learn/scikit-learn | Kaggle > https://www.kaggle.com/competitions
+transformers | Hugging Face LLM Course > https://huggingface.co/learn/llm-course | Andrej Karpathy | huggingface/transformers > https://github.com/huggingface/transformers | Hugging Face Spaces > https://huggingface.co/spaces
+llmapi | Anthropic courses > https://github.com/anthropics/courses | Anthropic | OpenAI Cookbook > https://github.com/openai/openai-cookbook | Prompt engineering guide > https://www.promptingguide.ai/
+langgraph | LangChain Academy > https://academy.langchain.com/ | LangChain (official) | langchain-ai/langgraph > https://github.com/langchain-ai/langgraph | Hugging Face Agents Course > https://huggingface.co/learn/agents-course
+docker | Docker: Get started > https://docs.docker.com/get-started/ | Docker (official) | docker/awesome-compose > https://github.com/docker/awesome-compose | Docker guides > https://docs.docker.com/guides/
+kubernetes | Kubernetes Basics > https://kubernetes.io/docs/tutorials/kubernetes-basics/ | CNCF | kubernetes/kubernetes > https://github.com/kubernetes/kubernetes | Killercoda > https://killercoda.com/
+aws | AWS Skill Builder > https://skillbuilder.aws/ | AWS (official) | aws-samples > https://github.com/aws-samples | AWS Free Tier > https://aws.amazon.com/free/
+azure | Microsoft Learn for Azure > https://learn.microsoft.com/en-us/training/azure/ | Azure (official) | Azure-Samples > https://github.com/Azure-Samples | Azure free account > https://azure.microsoft.com/free/
+gcp | Google Skills > https://www.skills.google/ | Google Cloud (official) | GoogleCloudPlatform > https://github.com/GoogleCloudPlatform | Free tier > https://cloud.google.com/free
+terraform | HashiCorp tutorials > https://developer.hashicorp.com/terraform/tutorials | HashiCorp (official) | hashicorp/terraform > https://github.com/hashicorp/terraform | Terraform registry > https://registry.terraform.io/
+git | Learn Git Branching > https://learngitbranching.js.org/ | GitHub (official) | git/git > https://github.com/git/git | GitHub Skills > https://learn.github.com/skills
+powerbi | Microsoft Learn Power BI > https://learn.microsoft.com/en-us/training/powerplatform/power-bi | Guy in a Cube | microsoft/powerbi-desktop-samples > https://github.com/microsoft/powerbi-desktop-samples | Sample datasets > https://learn.microsoft.com/en-us/power-bi/create-reports/sample-datasets
+flutter | Flutter codelabs > https://docs.flutter.dev/codelabs | Flutter (official) | flutter/flutter > https://github.com/flutter/flutter | DartPad > https://dartpad.dev/
+compose | Android Basics with Compose > https://developer.android.com/courses/android-basics-compose/course | Android Developers | android/compose-samples > https://github.com/android/compose-samples | Kotlin Koans > https://play.kotlinlang.org/koans/overview
+unity | Unity Learn > https://learn.unity.com/ | Unity (official) | Unity-Technologies > https://github.com/Unity-Technologies | Game jams on itch.io > https://itch.io/jams
+owasp | Web Security Academy > https://portswigger.net/web-security | OWASP | OWASP/CheatSheetSeries > https://github.com/OWASP/CheatSheetSeries | OWASP Juice Shop > https://owasp.org/www-project-juice-shop/
+playwright | Playwright: Getting started > https://playwright.dev/docs/intro | Playwright (official) | microsoft/playwright > https://github.com/microsoft/playwright | Practice site > https://demo.playwright.dev/todomvc/
+
+# PLACES: group | name | link | why
+@places
+Interview practice | Tech Interview Handbook | https://www.techinterviewhandbook.org/ | Free guide for coding and behaviour interviews
+Interview practice | LeetCode | https://leetcode.com/ | The largest set of coding tasks. Begin with the easy ones
+Interview practice | NeetCode | https://neetcode.io/ | A sensible order of 150 tasks, with explanations
+Interview practice | HackerRank | https://www.hackerrank.com/ | Used by many companies for their tests
+Interview practice | System Design Primer | https://github.com/donnemartin/system-design-primer | The best-known free collection for system design
+Free university courses | CS50 by Harvard | https://cs50.harvard.edu/x/ | A famous first course in computer science
+Free university courses | MIT OpenCourseWare | https://ocw.mit.edu/ | Full lectures with exercises
+Free university courses | freeCodeCamp | https://www.freecodecamp.org/ | Projects and certificates for free
+Free university courses | NPTEL | https://nptel.ac.in/ | Courses from the Indian Institutes of Technology
+Data and AI | Kaggle Learn | https://www.kaggle.com/learn | Short lessons with real data
+Data and AI | DeepLearning.AI short courses | https://www.deeplearning.ai/short-courses/ | One-hour courses with AI companies
+Open source | First Contributions | https://github.com/firstcontributions/first-contributions | Make your first pull request in ten minutes
+Open source | Good First Issue | https://goodfirstissue.dev/ | Easy tasks in real projects
+Planning | roadmap.sh | https://roadmap.sh/ | Community roadmaps for many roles

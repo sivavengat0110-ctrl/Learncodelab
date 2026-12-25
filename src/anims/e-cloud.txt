@@ -1,0 +1,524 @@
+== docker/dockerfile
+FROM python:3.13-slim | Begin with a small finished system.
+WORKDIR /app | All further steps happen in this folder.
+COPY requirements.txt . | First only the list of packages. It rarely changes, so Docker can reuse the next step.
+RUN pip install -r requirements.txt | Install.
+COPY . . | Now your code.
+CMD ["python", "app.py"] | This starts when a container is made of it.
+== docker/smaller-images
+python:3.13 | More than 1 GB.
+python:3.13-slim | About 150 MB. The same Python.
+.dockerignore | .git, node_modules and .env do not get into the image.
+Two stages | Build in the first one, copy only the result into the second one.
+USER app | Not root. If somebody breaks in, they can do less.
+== docker/compose
+compose.yaml | Describes everything together.
+services: web, db | Two containers.
+docker compose up | Makes a network and starts both.
+web asks "db:5432" | The name of the service is its address.
+docker compose down | Everything is gone again. The volume with the data stays.
+== docker/volumes
+Container | A file is written into it.
+docker rm | The container is deleted, and the file with it.
+-v shop-data:/var/lib/postgresql/data | Now the folder lies outside.
+New container, same volume | All data is there again.
+== docker/networks
+docker network create shop | A network of its own.
+web --network shop | Knows the others by name.
+db --network shop | Reachable as "db", but only from this network.
+-p 8080:80 for web | Only this door is open to the world. The database has none.
+== docker/debug-containers
+docker ps -a | Exited (1): it stopped with an error.
+docker logs web | The last lines say why, in most cases.
+docker run -it --entrypoint sh web | Go in and look around.
+docker inspect web | Settings, networks, exit code. 137 mostly means: too little memory.
+== docker/build-cache
+COPY . . before install | One changed letter, and all packages are loaded again.
+Packages first, code last | The old steps are reused: 3 seconds instead of 3 minutes.
+RUN --mount=type=cache | The download folder stays between two builds.
+RUN --mount=type=secret | The key is only there during this one step, and not in the image.
+== kubernetes/deployment
+@@talk You, Kubernetes, Pods
+You > Kubernetes | replicas: 3 | You say what you want, and not how.
+Kubernetes > Pods | start 3 | Three copies are running.
+Pods > Kubernetes | one is dead | A computer has failed.
+Kubernetes > Pods | start 1 | It compares wish and reality again and again, and repairs the difference.
+@@end
+== kubernetes/service
+Pods | 10.1.0.4, 10.1.0.9 ... The addresses change all the time.
+Service "shop" | One name that stays.
+selector: app=shop | The service finds all pods with this label.
+http://shop | Each request goes to one of the healthy pods.
+== kubernetes/health-and-settings
+readinessProbe | "Are you ready?" No: send no visitors yet.
+livenessProbe | "Are you still alive?" No: restart.
+ConfigMap | Settings that may be read.
+Secret | Passwords. Only base64 by itself, so protect the access.
+resources | How much may this pod use at most?
+== kubernetes/debugging
+kubectl get pods | CrashLoopBackOff: it starts and dies, again and again.
+kubectl describe pod shop-1 | The events at the bottom: image not found? Too little memory?
+kubectl logs shop-1 --previous | What did it say before it died?
+kubectl exec -it shop-1 -- sh | Look inside.
+== kubernetes/ingress
+@@talk Visitor, Gateway, Service, Pod
+Visitor > Gateway | https://shop.example.com/cart | One entrance for everything. HTTPS ends here.
+Gateway > Service | /cart goes to cart | The rules decide by name and path.
+Service > Pod | one of three | And the service chooses a pod.
+@@end
+== kubernetes/storage-and-jobs
+PersistentVolumeClaim | "I need 10 GB." The cluster looks for storage.
+The pod moves | The storage moves with it. No data is lost.
+Job | Runs once until it is finished, for example a change of the database.
+CronJob "0 3 * * *" | Every night at 3.
+== kubernetes/autoscaling
+requests: cpu 200m | What a pod needs. It decides on which computer it fits.
+HorizontalPodAutoscaler | Target: 60 percent of the CPU.
+Load rises to 90 percent | From 3 to 5 pods.
+Quiet again | Slowly back to 3. Slowly, so that it does not jump.
+== kubernetes/rbac-and-security
+runAsNonRoot: true | Not as the boss of the system.
+readOnlyRootFilesystem: true | A burglar cannot leave anything.
+Role: get, list on pods | Only reading, only here.
+RoleBinding | Connects the rights with one account.
+NetworkPolicy | Only the shop may talk to the database.
+== cicd/first-pipeline
+@@talk You, GitHub, Runner
+You > GitHub | git push | on: push starts the workflow.
+GitHub > Runner | a fresh computer | Empty each time. So nothing works only by chance.
+Runner > Runner | checkout, setup, test | The steps, one after another.
+Runner > GitHub | red or green | You see it beside your commit.
+@@end
+== cicd/triggers-and-jobs
+on: pull_request | When does it start?
+jobs: test, build | Jobs run at the same time ...
+needs: test | ... unless one waits for the other.
+steps | Inside a job: strictly one after another, on the same computer.
+== cicd/cache-and-matrix
+npm ci: 60 seconds | Each time the same packages.
+cache: npm | The second time: 8 seconds.
+matrix: node [20, 22, 24] | Three jobs at once, one for each version.
+fail-fast: false | Let the others finish, even if one is red.
+== cicd/pipeline-secrets
+password: abc123 in the file | Everybody who sees the code sees it.
+secrets.DEPLOY_KEY | Stored with GitHub. In the log you see only ***
+permissions: contents: read | The job itself gets few rights.
+OIDC | No key at all: the cloud trusts this one workflow for a few minutes.
+== cicd/safe-releases
+Version 2 is ready | 100 percent still use version 1.
+5 percent | A few visitors get version 2.
+Look at errors and speed | Worse? Then back to 0. Hardly anybody noticed.
+50, 100 percent | Only if everything is fine.
+== cicd/rollback-and-metrics
+14:02 | A new version is live. Errors rise.
+14:05 | Alarm.
+14:06 | Back to the version before. First repair, then look for the reason.
+Measure | How often live, how long from the commit, how many go wrong, how quickly repaired.
+== cicd/gitops
+@@talk You, Git, Argo CD, Cluster
+You > Git | image: shop:v2 | You change one line in Git, not the cluster.
+Argo CD > Git | anything new? | It looks all the time.
+Argo CD > Cluster | make it equal | The cluster becomes what is written in Git.
+You > Git | git revert | Going back is also just a commit.
+@@end
+== terraform/first-resource
+main.tf | You describe a bucket.
+terraform init | Loads what it needs for this cloud.
+terraform plan | + 1 to add. It shows what it would do. Read this!
+terraform apply | Now it does it.
+A second apply | No changes. Wish and reality are equal.
+== terraform/variables
+variable "stage" | A value that is not fixed yet.
+test.tfvars, prod.tfvars | One file for each environment.
+"shop-${var.stage}" | shop-test or shop-prod, from the same code.
+output "url" | What you want to know afterwards.
+== terraform/references
+data "aws_vpc" "main" | Something that already exists. Only read it.
+vpc_id = data.aws_vpc.main.id | Use its number.
+aws_instance.web.id | A reference to your own resource.
+The order | Terraform sees from the references what must be made first.
+== terraform/state
+terraform.tfstate | Its memory: this code belongs to that real server.
+On your laptop | Your colleague does not have it, and would create everything again!
+backend "s3" | One shared, encrypted place.
+Lock | Two people cannot apply at the same time.
+== terraform/for-each
+for_each = toset(["logs", "photos", "backup"]) | A list of names.
+bucket = "shop-${each.key}" | One block, three buckets.
+"photos" is deleted | Only this one goes. With count the numbers would move, and others would be made again.
+count = var.stage == "prod" ? 1 : 0 | An if: only in production.
+== terraform/modules
+modules/website | Bucket, address and certificate in one folder.
+module "shop" { source = "./modules/website" } | Use it.
+name = "shop" | The values it needs.
+module "blog" | And a second time, with one more block.
+== terraform/safe-changes
+You rename a resource | plan: 1 to destroy, 1 to add. The database would be gone!
+moved { from ... to ... } | "It is the same one, only with a new name."
+import { to ... id ... } | Take over something that was made by hand.
+prevent_destroy = true | A lock for things that must never be deleted.
+== terraform/test-terraform
+terraform fmt, validate | Form and spelling.
+validation { condition ... } | Refuse wrong values with a clear message.
+terraform test | Builds it for a moment, checks it, clears it away.
+Own state for each environment | A mistake in test can never touch production.
+== aws/iam-policy
+Who? | A person or a program gets a role.
+"Action": "s3:GetObject" | What may be done?
+"Resource": "arn:aws:s3:::shop-photos/*" | With what?
+Everything else | Is forbidden. A Deny always wins.
+== aws/s3-storage
+Bucket | A container with a name that nobody else in the world has.
+photos/2026/kite.jpg | The key of an object. There are no real folders.
+aws s3 cp kite.jpg s3://shop-photos/ | Copy it up.
+Presigned URL | A link that works for 10 minutes only, for one file.
+== aws/lambda
+@@talk Event, Lambda, S3
+Event > Lambda | a new photo | Nothing was running before. You paid nothing.
+Lambda > S3 | read the photo | handler(event, context) starts with the details.
+Lambda > S3 | save a small version | Finished after 300 ms.
+Lambda | sleeps again | You pay only for these 300 ms. 1,000 photos at once: 1,000 copies run.
+@@end
+== aws/network
+VPC | Your own network in the cloud.
+Public subnet | Only the load balancer. It can be reached from the internet.
+Private subnet | Servers and database. Nobody gets in directly.
+Security group | web: port 443 from everywhere. db: port 5432 only from web.
+== aws/dynamodb
+Partition key: customer#7 | Decides on which computer the data lies.
+Sort key: order#2026-03-01 | Sorts within this customer.
+Query customer#7, begins_with order#2026 | Milliseconds, even with a billion rows.
+Scan | Reads everything. Slow and expensive. First plan your questions, then your keys.
+== aws/choose-a-service
+Files | S3
+A small piece of code now and then | Lambda
+A container that always runs | ECS with Fargate
+Tables with relationships | RDS. Key and value, huge amounts: DynamoDB
+== aws/queues-and-events
+@@talk Shop, SNS, Mail queue, Stock queue
+Shop > SNS | order placed | The shop tells it once.
+SNS > Mail queue | copy | Each interested service has its own queue.
+SNS > Stock queue | copy | The stock service is down? Its queue simply waits.
+@@end
+== aws/watch-and-protect
+CloudWatch alarm | Many errors for 5 minutes? A message to you.
+CloudTrail | Who did what? You need this when something happened.
+Backups | And try once to bring one back.
+Budget | At 80 percent of the sum you get an email. Do this on the first day.
+== azure/groups
+Subscription | Here the bill arrives.
+Resource group "shop-test" | A box for everything that belongs together.
+az group create -n shop-test -l centralindia | Make it with one line.
+az group delete -n shop-test | Everything inside is gone. Good for tests, dangerous for real ones.
+== azure/web-app
+Your code | Python, Node, .NET ...
+az webapp up | Makes the plan and the app, and sends the code.
+https://shop.azurewebsites.net | It is online, with HTTPS.
+Settings | Passwords go here and not into the code.
+== azure/blob-storage
+Storage account | A name that nobody else has.
+Container "photos" | A drawer.
+Blob kite.jpg | The file.
+SAS link | Read only, only this file, only until 6 pm.
+Lifecycle | After 90 days to a cheaper class.
+== azure/identity-and-cost
+Password in the settings | Can be stolen and must be changed.
+Managed identity | The app has its own identity. Azure looks after the key.
+Role: Storage Blob Data Reader | It may only read.
+Budget | An email at 50, 80 and 100 percent.
+== azure/functions
+Trigger | A clock, a request, a new file or a message.
+Your function | Only the few lines that matter.
+Binding | Input and output are connected by a setting, not by code.
+0 calls | 0 rupees.
+== azure/databases
+Tables and SQL, Microsoft world | Azure SQL
+Tables and open source | Azure Database for PostgreSQL
+Documents, the whole world, milliseconds | Cosmos DB
+Connection | With the managed identity, without a password.
+== azure/bicep
+resource shop 'Microsoft.Storage/...' = { } | Describe it in a file.
+az deployment group what-if | What would change?
+az deployment group create | Do it.
+Again | Nothing happens, because everything is already as written.
+== azure/monitor-and-scale
+Application Insights | Every request, every error, every second.
+requests | where success == false | A question in KQL.
+Slot "staging" | The new version warms up beside the old one.
+Swap | Change over in a second, and back just as quickly.
+== gcp/projects
+Project "shop-test" | Everything belongs to a project: bill, rights, services.
+gcloud config set project shop-test | Work in this one.
+gcloud services enable run.googleapis.com | Switch on only what you need.
+gcloud projects delete | Everything inside is gone.
+== gcp/storage
+gs://shop-photos | A bucket. The name exists only once in the world.
+gcloud storage cp kite.jpg gs://shop-photos | Copy it up.
+Standard, Nearline, Coldline, Archive | Cheaper to keep, more expensive to fetch.
+Lifecycle rule | After 30 days move by itself.
+== gcp/cloud-run
+gcloud run deploy --source . | From code to a container to a web address.
+0 visitors | 0 copies, 0 rupees.
+500 visitors | More copies start by themselves.
+--max-instances 10 | A limit, so that the bill has one too.
+== gcp/bigquery
+SELECT * FROM sales | Reads all 200 columns: 2 TB. Expensive!
+SELECT city, total FROM sales | Reads two columns: 20 GB.
+Dry run | Tells you beforehand how much will be read.
+LIMIT 10 | Does not save anything. The whole column is read all the same.
+== gcp/iam
+Service account | An identity for a program.
+roles/storage.objectViewer | Only reading.
+On this one bucket | And not on the whole project.
+No key file | Attach the account to the service. What does not exist cannot be stolen.
+== gcp/pubsub
+@@talk Shop, Topic, Mail, Report
+Shop > Topic | order 17 | The shop sends it once and goes on.
+Topic > Mail | order 17 | Each subscription gets its own copy.
+Topic > Report | order 17 | Also this one.
+Mail > Topic | ack | "Got it." Without ack it comes again. So be ready for doubles.
+@@end
+== gcp/safe-rollout
+gcloud run deploy --no-traffic --tag v2 | The new version is there, but nobody gets it.
+v2---shop...run.app | Try it at its own address.
+--to-tags v2=5 | 5 percent of the visitors.
+Errors? | --to-revisions old=100, and you are back in seconds.
+== gcp/bigquery-cost
+Table with 3 years | Each question reads everything.
+PARTITION BY date | One drawer for each day.
+WHERE date = '2026-03-01' | Opens only one drawer.
+CLUSTER BY customer | Inside, everything is sorted by customer. Even less to read.
+== networking/addresses
+192.168.1.20 | Four numbers from 0 to 255.
+/24 | The first 24 bits are the name of the network: 192.168.1
+.20 | The last part is the device. 254 devices fit into it.
+192.168.x, 10.x | Private: only inside your home or company.
+== networking/dns
+@@talk Browser, Resolver, Root, Name server
+Browser > Resolver | shop.example.com? | First everybody looks into their own memory.
+Resolver > Root | who knows .com? | Then it asks from the top.
+Resolver > Name server | shop.example.com? | The last one knows it.
+Name server > Browser | 203.0.113.7, valid 300 s | For 5 minutes nobody has to ask again.
+@@end
+== networking/find-the-fault
+Is the cable or Wi-Fi there? | Layer 1 and 2
+ping 192.168.1.1 | Do I reach my router?
+ping 1.1.1.1 | Do I reach the internet?
+nslookup example.com | Does the name work?
+curl -I https://example.com | Does the server answer? The first "no" shows you where to look.
+== networking/tcp-udp
+@@talk You, Server
+You > Server | 1, 2, 3 | TCP numbers the packets.
+Server > You | got 1 and 3 | Number 2 was lost on the way.
+You > Server | 2 again | TCP repairs it. Good for web pages and files.
+You > Server | UDP: just send | Nothing is repaired. Good for calls and games: an old packet is worthless.
+@@end
+== networking/routing
+Packet for 10.1.2.7 | Which way should it take?
+10.0.0.0/8 to the left | Fits.
+10.1.2.0/24 to the right | Fits too, and more exactly.
+The longest match wins | To the right. If nothing fits: 0.0.0.0/0, the default way.
+== networking/firewalls
+1. allow 443 from everywhere | The rules are read from top to bottom.
+2. deny 22 from everywhere | The first one that fits decides.
+3. allow 22 from the office | Never reached! It stands too low.
+Last rule | Deny everything else.
+== networking/latency
+Bandwidth | How wide is the pipe? 100 Mbit/s
+Latency | How long is the way? Chennai to New York and back: about 200 ms
+A page with 30 small requests, one after another | 30 × 200 ms = 6 seconds. More bandwidth does not help.
+What helps | Fewer round trips, all at once, and a server nearby (CDN).
+== sre/error-budget
+Goal: 99.9 percent | A month has 43,200 minutes.
+0.1 percent | 43 minutes may go wrong. This is your budget.
+10 minutes down | 33 minutes are left. You may take risks.
+Budget empty | No new features. First make it stable.
+== sre/logs-metrics-traces
+Metric | Errors rise from 1 to 8 percent. SOMETHING is wrong.
+Trace | The request needs 4 seconds, and 3.8 of them are in the payment service. WHERE is it?
+Log | "timeout connecting to bank". WHY is it?
+Together | From the alarm to the reason in minutes.
+== sre/metrics
+Latency | How long does it take?
+Traffic | How many come?
+Errors | How many go wrong?
+Saturation | How full are we? If you can watch only four things, take these.
+== sre/alerts-and-incidents
+CPU at 90 percent | Nobody has a problem. Do not wake anyone.
+2 percent of the orders fail | Now somebody must get up.
+One leads, one repairs, one writes | Calm instead of chaos.
+Afterwards | A report without blame, and one thing that changes.
+== sre/percentiles
+100, 100, 100, 100, 5000 ms | Five requests.
+Average | 1,080 ms: nobody has experienced this.
+p50 | 100 ms: half of them are faster.
+p99 | 5,000 ms: this is what your unhappiest customers feel.
+== sre/retries
+A service fails | Everybody tries again at once: three times the load, and it falls for good.
+Wait 1, 2, 4 seconds | It gets air.
+Plus a bit of chance | So that not all come back at the same moment.
+Circuit breaker | After 5 failures: do not ask at all for 30 seconds, and answer with a plan B.
+== sre/burn-rate
+Normal | The budget lasts exactly 30 days: rate 1.
+Rate 14 | It is gone in 2 days. Wake somebody!
+Rate 3 | A ticket for tomorrow is enough.
+Two windows | The last hour AND the last 5 minutes. So the alarm stops when it is over.
+== sre/capacity-and-chaos
+Today | 400 requests a second, 1 server can do 200.
+On the big day | Five times as many: 2,000. So 10 servers, plus 2 in reserve.
+Switch one off on purpose | During the day, with everybody there.
+Does anybody notice? | Better to find out now than on the big day.
+== testing/test-cases
+add(2, 3) == 5 | One example.
+A table | (2, 3, 5), (0, 0, 0), (-1, 1, 0)
+@pytest.mark.parametrize | Each row becomes its own test.
+One is red | You see exactly which row.
+== testing/clean-code
+def f(x, y): return x * y * 1.18 | What does this do?
+def price_with_tax(price, count): | The name tells it.
+TAX = 0.18 | The number has a name too.
+"""Total for several pieces, with tax.""" | One sentence for everything the code cannot say.
+== testing/mocks
+send_receipt(order) | Sends a real email. In a test? Please not.
+Mock() | A stand-in that agrees to everything.
+send_receipt(order, mail=fake) | Hand it over.
+fake.send.assert_called_once() | Was it called, exactly once, with the right address?
+== testing/test-plan
+Many | Small, fast tests for single functions.
+Some | Parts together: API with database.
+Few | The whole way in the browser: sign in, buy, pay.
+First | What costs money or trust if it breaks.
+== testing/property-tests
+sort([3, 1, 2]) == [1, 2, 3] | One example that you thought of.
+A rule instead | For EVERY list: the result is as long as before, and in order.
+Hypothesis tries hundreds | Empty, one, negative, twice the same ...
+It finds a mistake | And makes it as small as possible: [0, -1]
+== testing/how-good-are-tests
+Coverage 95 percent | 95 percent of the lines ran. But was the result checked?
+Mutation: > becomes >= | A tool breaks your code on purpose.
+All tests stay green | They noticed nothing. Here a test is missing.
+A test gets red | Good. This is what a test is for.
+== playwright/first-test
+@@talk Test, Browser, Website
+Test > Browser | page.goto("/") | A real browser opens.
+Browser > Website | load | Like a real visitor.
+Website > Browser | the page | With all scripts and styles.
+Test > Browser | expect(page).toHaveTitle(/Shop/) | Is the title right? Playwright waits a moment if needed.
+@@end
+== playwright/locators
+page.locator("div > button:nth-child(3)") | Breaks with every change of the page.
+page.getByRole("button", { name: "Buy" }) | Finds it like a person does.
+page.getByLabel("Email") | Fields by their label.
+getByTestId("cart") | Only if nothing else works.
+== playwright/assertions
+expect(await box.textContent()).toBe("3") | Looks once. If the page is slow: red.
+await expect(box).toHaveText("3") | Looks again and again, up to 5 seconds.
+toBeVisible, toBeEnabled, toHaveCount | Say what a user would notice.
+expect.soft | Goes on, and collects all mistakes.
+== playwright/page-objects
+20 tests with the same selector | The button gets a new name: 20 repairs.
+class LoginPage | The selectors are only here.
+login.signIn("asha", "...") | The tests read like sentences.
+The button changes | One repair.
+== playwright/stable-tests
+waitForTimeout(3000) | Too short today, too long tomorrow.
+await expect(row).toBeVisible() | Wait for the thing itself.
+page.route(...) | Slow servers are replaced by quick answers.
+retries: 2 and a trace | If it still flickers, the trace shows why.
+== playwright/fake-the-network
+@@talk Page, Playwright, Server
+Page > Playwright | GET /api/products | page.route catches it.
+Playwright > Page | your own JSON | The server is not asked at all.
+Playwright > Page | 500 | So you can also test the error, whenever you like.
+@@end
+== playwright/sign-in-once
+200 tests sign in | 200 × 3 seconds.
+setup project | Signs in once and saves state.json.
+storageState: "state.json" | Every test begins signed in.
+A second file | For the administrator.
+== playwright/many-browsers
+projects | Chromium, Firefox, WebKit, Pixel 7, iPhone 15
+One test | Runs on all of them.
+toHaveScreenshot() | Compares with the picture from last time, point by point.
+trace.zip | Every step with picture and network, as a film to click through.
+== performance-testing/first-load-test
+export default function () { http.get(url); } | What one user does.
+vus: 20 | 20 virtual users ...
+duration: "30s" | ... do it again and again for 30 seconds.
+k6 run test.js | At the end you get the numbers. Only against your own systems!
+== performance-testing/read-the-report
+http_req_duration avg=120ms | The average hides a lot.
+p(95)=900ms | 5 of 100 wait longer than this. Here is the truth.
+http_req_failed 2.1% | Every 50th request fails.
+Compare | The same test before and after the change.
+== performance-testing/goals-and-shapes
+thresholds: p(95)<500 | The goal is in the test. Missed? Then it is red.
+Smoke | 1 user: does the test work at all?
+Load | As many as on a normal day.
+Stress | More and more, until it breaks. Now you know the limit.
+Soak | Four hours: does the memory fill up?
+== performance-testing/real-users
+Without a pause | 20 users click 100 times a second. Nobody does that.
+sleep(3) | People read.
+Different products | Otherwise you only test the cache.
+A whole journey | Search, look, cart, pay: with all the weight where it really is.
+== performance-testing/find-the-bottleneck
+Total 800 ms | Where does it go?
+Network 40, app 60, database 700 | Measure each part.
+Make the app twice as fast | 770 ms. Nobody notices.
+Give the database an index | 110 ms. Always work on the biggest piece.
+== performance-testing/arrival-rate
+20 users in a loop | The server gets slow, so they come less often. The test is too friendly!
+constant-arrival-rate: 100 per second | Real visitors come, no matter how slow you are.
+They pile up | Now you see what really happens.
+preAllocatedVUs | Enough users in reserve, so that k6 can keep it up.
+== performance-testing/in-the-pipeline
+Each pull request | A small test, one minute.
+Slower than the limit | The pipeline is red.
+Every night | The big test in an environment like the real one.
+A curve over weeks | Shows the slow decline that nobody notices from day to day.
+== performance-testing/web-vitals
+LCP | When is the biggest thing there? Good: under 2.5 seconds.
+INP | How quickly does the page react to a click? Good: under 200 ms.
+CLS | Does everything jump around? Good: under 0.1.
+Real users | Measure with them, not only on your fast computer.
+== mlops/repeatable-training
+Today 91 percent, tomorrow 89 | The same code. Why?
+random_state=42 | Fix the chance.
+Versions in a lock file | The same libraries.
+Data, code, settings | Write all three down. Then anybody can repeat it.
+== mlops/tracking
+Run 1: lr 0.1, 84 percent | On a piece of paper?
+mlflow.log_param("lr", 0.1) | Better: written down by itself.
+mlflow.log_metric("accuracy", 0.84) | And the result.
+50 runs in a table | Sort by result, and you see what helped.
+== mlops/data-versions
+train.csv | Changed on Tuesday. By whom?
+sha256 | A fingerprint of the content: 9f2c...
+In the notes of the run | Model 17 was trained with 9f2c.
+Another fingerprint | You see at once that the data is not the same.
+== mlops/quality-gate
+New model: 93 percent | Better than the old one with 91. Go live?
+Group A 95, group B 78 | For group B it got worse.
+Gate | At least 90 in total AND at least 85 in every group.
+Stopped | A machine says no, before customers do.
+== mlops/feature-store
+Training | "Orders in the last 30 days" is calculated with SQL.
+Live | The same is calculated with other code.
+Slightly different | And the model is quietly worse. Nobody knows why.
+Feature store | Calculated in one place, used by both.
+== mlops/serve-the-model
+Batch | Every night for all customers. Simple and cheap.
+Live | Within 50 ms, for one customer.
+The model does not answer | After 100 ms take a simple rule instead.
+Save | Input, answer, version. You will need it.
+== mlops/drift
+Training data | Average age 30.
+Six months later | Average age 45. The world has changed.
+Compare each week | A number says how different it is.
+Above the limit | Alarm: check, and train again with fresh data.
+== mlops/compare-in-production
+Shadow | The new model calculates along. Nobody sees its answers.
+Canary | 5 percent of the users get it. Nothing breaks?
+A/B test | Half and half. Do people really buy more?
+Then 100 percent | And the old one is kept ready for a week.

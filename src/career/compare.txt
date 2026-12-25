@@ -1,0 +1,212 @@
+# == id | title | short title | question it answers
+# ## name | tech id or - | what it is for | difficulty 1-5 | how widely used
+# + advantages ; ...   - disadvantages ; ...   * best for ; ...   > pick it when ...
+== languages | Python, Java, JavaScript, TypeScript, C#, Go and Rust compared | Programming languages | Which programming language should I learn first?
+## Python | python | AI, data, automation and web back ends | 1 | One of the most used languages in the world, and number one in AI
++ Easy to read; Huge choice of libraries; Quick to write
+- Slower than compiled languages; Type mistakes show up late; Not made for phone apps
+* Data and AI; Scripts; APIs; Learning to code
+> You are new, or you want to work with data or AI.
+## Java | java | Large, long-living business systems | 3 | Very widely used in banks, insurance and large companies
++ Stable for decades; Strong tools; Many jobs in large companies
+- More code for the same thing; Takes longer to begin; Slower start of programs
+* Banking; Large back ends; Older Android code
+> You want to work in large companies on systems that must be dependable.
+## JavaScript | javascript | Everything that moves in a browser, plus servers with Node.js | 2 | Runs in every browser, so it is everywhere
++ You see results at once; One language for front and back end; Needs only a browser
+- Surprising rules; No type checks; Tools change often
+* Websites; Web apps; Small servers
+> You want to build things people can see and click.
+## TypeScript | typescript | JavaScript with types for larger projects | 3 | The normal choice for new professional web projects
++ Finds mistakes while you type; Great help in the editor; Safe changes in big projects
+- One more step to learn; Long error messages; Types are gone when the program runs
+* Large web apps; Teams; Shared libraries
+> You already know JavaScript and want to work in a team.
+## C# | csharp | Business software, web services and Unity games | 3 | Strong in companies that use Microsoft tools, and in games
++ Modern and tidy; Excellent tools; One language for web, desktop and games
+- Closely tied to one ecosystem; Fewer start-ups use it; Large framework to learn
+* Company software; Unity games; Azure services
+> You like games with Unity, or companies near you use Microsoft tools.
+## Go | go | Network services and cloud tools | 2 | The language behind Docker and Kubernetes
++ Small and simple; Very good at many tasks at once; One file to deploy
+- Fewer libraries for data and AI; Error handling repeats itself; Plain on purpose
+* Cloud tools; Fast APIs; Command-line programs
+> You want to work with cloud systems and like simple code.
+## Rust | rust | Software that must be fast and never crash from memory mistakes | 5 | Growing quickly, but fewer jobs than the others
++ As fast as C++; Memory mistakes are caught before running; Helpful compiler
+- Hard to learn; Slow to compile; Fewer entry-level jobs
+* Systems; WebAssembly; Security-critical parts
+> You already program and want full control with safety.
+
+== frontend | React, Angular, Vue and Next.js compared | Front-end frameworks | Which front-end framework should I choose?
+## React | react | A library for building screens from components | 3 | The most used front-end library
++ Most jobs; Huge choice of add-ons; Skills carry over to phone apps
+- You must choose many parts yourself; Effects confuse beginners; Changes quickly
+* Apps of any size; Teams that want freedom
+> You want the most job offers and the largest community.
+## Angular | angular | A complete framework for large apps | 4 | Common in banks, insurance and public services
++ Everything included; Same structure in every project; Strong with TypeScript
+- Much to learn at the start; More code for small apps; Fewer small companies use it
+* Large business apps; Many teams on one product
+> You want to work in large companies and like clear rules.
+## Vue | vue | A friendly framework with single-file components | 2 | Popular in Asia, Europe and with Laravel teams
++ Easy to begin; Clear documentation; Works for small and large projects
+- Fewer jobs than React; Smaller choice of add-ons; Fewer large companies
+* Small and medium apps; Adding life to an existing site
+> You want to be productive in a week.
+## Next.js | nextjs | A full framework on top of React | 4 | The most common choice for new React products
++ Quick first load; Good for search engines; Front end and server in one project
+- You must know React first; Caching needs study; Easiest with one hosting company
+* Shops; Content sites; SaaS products
+> You know React and want to build a complete product.
+
+== backend | Django, Flask, FastAPI, Spring Boot and Express compared | Back-end frameworks | Which back-end framework fits my project?
+## Django | django | Complete websites in Python | 3 | A long-time favourite for Python websites
++ Login, admin area and database tools included; Secure from the start; Great documentation
+- Heavy for a tiny API; Its own way of doing things; Async parts are younger
+* Content sites; Marketplaces; Internal tools
+> You need a full product with accounts and an admin area.
+## Flask | flask | Small web apps in Python | 1 | Widely used for small services and teaching
++ Very small; Easy to understand; You choose every part
+- You add everything yourself; Easy to become messy; No built-in checks of input
+* Small tools; Prototypes; Learning
+> You want to learn how the web works, or need something small today.
+## FastAPI | fastapi | Modern Python APIs with types | 2 | The usual choice in front of AI models
++ Checks input by itself; Makes its own documentation; Fast and async
+- No admin area; You choose the database layer; Async needs care
+* APIs; AI services; Microservices
+> You build an API, above all for AI or data.
+## Spring Boot | springboot | Large, secure services in Java | 4 | The standard for Java in companies
++ Ready for almost every need; Strong security; Runs for years
+- Much to learn; Uses more memory; A lot happens behind the scenes
+* Banks; Large companies; Many services
+> You work in Java, or want to work in a large company.
+## Express | express | Light servers in JavaScript | 2 | One of the most used Node.js frameworks
++ Tiny and well known; Same language as the front end; Thousands of add-ons
+- No structure given; Quality of add-ons differs; Types need extra work
+* Small APIs; Full stack JavaScript; Learning
+> You know JavaScript and want a server quickly.
+
+== databases | PostgreSQL, MySQL, MongoDB and Redis compared | Databases | Which database should I use?
+## PostgreSQL | postgresql | A relational database that can do nearly everything | 3 | A favourite of developers for new projects
++ Very dependable; JSON, search and AI vectors in one place; Strict about data
+- More settings to know; Needs care with very many connections; Scaling writes takes work
+* Most apps; Money and orders; Reports
+> You are not sure. It is the best first choice for most projects.
+## MySQL | mysql | A relational database for the web | 2 | Behind a very large part of all websites
++ Easy to find hosting; Fast for simple reads; Known by many people
+- Fewer advanced features; Some rules are less strict; Vector and JSON support is less rich
+* Websites; WordPress; Shops
+> You build with PHP or WordPress, or the host offers only MySQL.
+## MongoDB | mongodb | A database that stores documents | 2 | The most used document database
++ Flexible form of data; Feels natural in JavaScript; Easy to spread over many machines
+- Easy to create messy data; Joins are awkward; Repeated data must be kept in step
+* Catalogues; Content; Data with changing form
+> Your data is a set of independent documents with different fields.
+## Redis | redis | Very fast data in memory | 2 | Found beside almost every large website
++ Answers in under a millisecond; Counters, queues and rankings built in; Simple commands
+- Memory is limited and costs more; Not a home for your only copy; Few ways to search
+* Caches; Sessions; Rate limits; Rankings
+> You already have a main database and something is too slow.
+
+== clouds | AWS, Azure and Google Cloud compared | Cloud providers | Which cloud should I learn?
+## AWS | aws | The oldest and largest choice of cloud services | 4 | The largest market share of the three
++ Most services; Most jobs; Most learning material
+- So many services that it confuses; Prices are hard to read; Plain website
+* Start-ups; Products of every size
+> You want the most job offers and have no other reason.
+## Azure | azure | The cloud for companies that use Microsoft tools | 4 | Second largest, strong in large companies
++ Fits with Windows, Office and Entra ID; Strong for .NET; Good for mixed setups with own servers
+- Names change often; Many ways to do the same thing; Documentation is uneven
+* Large companies; Public services; .NET teams
+> Companies near you use Microsoft 365 and Windows servers.
+## Google Cloud | gcp | A cloud known for data, AI and Kubernetes | 3 | Third largest, strong in data and AI
++ BigQuery is excellent; Best home of Kubernetes; Clear and tidy
+- Fewer jobs; Fewer services; Smaller partner network
+* Data platforms; AI projects; Containers
+> You want to work with data or Kubernetes.
+
+== ml-libraries | TensorFlow, PyTorch and scikit-learn compared | Machine learning libraries | Which machine learning library should I learn?
+## scikit-learn | sklearn | Classic machine learning on tables | 2 | The standard for everyday machine learning
++ Easy and consistent; Works on a normal laptop; Perfect for tables
+- Not for deep learning; No graphics card in most parts; Data must fit in memory
+* Predictions from tables; First projects; Baselines
+> You begin with machine learning, or your data is a table.
+## PyTorch | pytorch | Deep learning and research | 4 | Used by most new research and open models
++ Feels like normal Python; Easy to find mistakes; Largest choice of open models
+- You write the training loop; Needs a graphics card for real work; Putting it on phones takes extra steps
+* Neural networks; Language models; Research
+> You want to work with deep learning or language models.
+## TensorFlow | tensorflow | Deep learning with strong support for devices | 3 | Found in many existing products, less in new research
++ Keras is easy to start; Good for phones and small devices; Tools for serving models
+- Fewer new open models; Old and new styles are mixed; Smaller role in research
+* Phones and small devices; Existing projects
+> A project already uses it, or the model must run on small devices.
+
+== ai-vs-software | Traditional software engineering and AI engineering compared | Software or AI engineering | How does AI engineering differ from normal software engineering?
+## Software engineering | - | Programs that follow exact rules | 3 | The base of every digital product
++ Same input, same output; Clear tests; Easy to explain why something happened
+- Every rule must be written; Weak with language and pictures; Special cases pile up
+* Payments; Bookings; Everything with exact rules
+> The right answer can be written as a rule.
+## AI engineering | - | Products built around models that can be wrong | 4 | Growing fast in nearly every industry
++ Understands language and pictures; Handles messy input; New features in days
+- Answers differ and can be wrong; Costs money for every use; Needs its own tests and guards
+* Assistants; Search; Reading documents; Sorting text
+> The task needs understanding, and a small error rate is acceptable.
+
+== ai-roles | AI Engineer, ML Engineer, Data Scientist and LLM Engineer compared | AI jobs | What is the difference between the AI jobs?
+## AI Engineer | - | Builds products with existing models | 3 | Many new jobs, often open to web developers
++ Results in weeks; Close to users; Little maths at the start
+- Models change all the time; You depend on providers; Quality is hard to measure
+* People who like to build products
+> You like building apps and want AI inside them.
+## Machine Learning Engineer | - | Trains models and runs them reliably | 5 | Steady demand in larger companies
++ Deep and lasting knowledge; Full control over the model; Work at large scale
+- More maths; Needs data and time; Fewer beginner jobs
+* People who like both maths and engineering
+> You want to train models and run them for many users.
+## Data Scientist | - | Answers questions with statistics and models | 4 | Found in every industry
++ Close to decisions; Varied questions; Statistics never gets old
+- Much time goes into cleaning data; Results are not always used; Meaning of the title differs
+* People who like questions more than systems
+> You enjoy finding out why something happens.
+## LLM Engineer | - | Tunes, serves and tests large language models | 5 | A young, small and fast-growing field
++ Works at the front of the field; Rare knowledge; Strong pay in some places
+- Needs expensive hardware; Changes every month; Few beginner jobs
+* People who want to know language models inside out
+> You already know Python and deep learning basics.
+
+== testing-types | Manual, automation and performance testing compared | Types of testing | Which kind of testing should I learn?
+## Manual testing | - | People use the product and look for problems | 2 | Part of every team
++ Finds what nobody expected; No code needed; Judges look and feel
+- Slow to repeat; People get tired; Hard to do on every change
+* New features; Look and feel; Exploring
+> You are starting in software, or the feature is brand new.
+## Automation testing | - | Programs check the product on every change | 3 | Expected in most software teams
++ Runs in minutes, day and night; Same steps every time; Gives courage to change code
+- Costs time to build; Must be looked after; Checks only what you told it
+* Repeated checks; Large products; Frequent releases
+> You can code a little and the same checks come back every week.
+## Performance testing | - | Finds out how much load a system can take | 4 | Mostly in larger products and before big days
++ Prevents failures on big days; Shows the weakest part; Saves server cost
+- Needs a realistic test system; Results need knowledge; Easy to measure the wrong thing
+* Sales days; Ticket shops; Public services
+> Many people will arrive at the same time.
+
+== devops-sre-platform | DevOps, SRE and Platform Engineering compared | DevOps, SRE and platform | What is the difference between DevOps, SRE and platform engineering?
+## DevOps | - | A way of working in which builders also run their software | 3 | The most common of the three words in job offers
++ Faster releases; Fewer walls between teams; Works in small companies
+- The word means different things; Can turn into one person doing everything; Needs a change of habits
+* Teams of any size that want to release often
+> Your company still releases by hand.
+## SRE | - | Reliability with goals, numbers and software | 4 | Common in large online services
++ Clear goals; Calm incidents; Less repeated work
+- Needs scale to pay off; On-call duty; Needs strong engineers
+* Services that must not stop
+> Many people depend on your service at every hour.
+## Platform engineering | - | An internal product that developers use to ship software | 4 | Growing in companies with many teams
++ Same good setup for all teams; New projects start in minutes; Developers can focus on the product
+- Useless without users inside the company; Needs its own team; Easy to build too much
+* Companies with many development teams
+> Ten teams solve the same deployment problem ten times.

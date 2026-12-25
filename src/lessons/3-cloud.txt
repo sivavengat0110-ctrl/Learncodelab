@@ -1,0 +1,1065 @@
+@@@ networking | Computer networks | NET | python | python | main.py | How data travels from one computer to another | Learn networking for developers: IP addresses, subnets, DNS, ports, TCP and HTTP. Small Python programs make every idea visible.
+=== addresses | IP addresses and subnets | See how addresses are split into network and device parts.
+Every device on a network has an **IP address**, such as [[192.168.1.20]]. It is four numbers from 0 to 255.
+
+An address has two parts: the **network** and the **device**. The number after the slash says how many bits belong to the network.
+
+~~~
+192.168.1.0/24   ->  256 addresses, 254 for devices
+192.168.1.0/26   ->   64 addresses,  62 for devices
+~~~
+
+Each step down cuts the size in half. Two addresses are never given to devices: the first names the network, the last (**broadcast**) speaks to everyone.
+
+Some ranges are **private**: 10.x.x.x, 172.16 to 172.31 and 192.168.x.x. Your home uses one of them. The router swaps your private address for one public address on the way out. This is called **NAT**.
+
+Python has a module for all this: [[ipaddress]].
+--- quiz
+How many addresses are in a /24 network? ¦ 256 ¦ 24 ¦ 1024 ¦ 32 minus 24 leaves 8 bits for devices, and 2 to the power of 8 is 256.
+--- start
+import ipaddress
+
+office = ipaddress.ip_network("192.168.1.0/24")
+print("addresses:", office.num_addresses)
+
+for a in ["192.168.1.77", "192.168.2.5"]:
+    print(a, "in the office?", ipaddress.ip_address(a) in office)
+--- task
+A small team needs its own network. Make a <strong>/28</strong> network at <code>192.168.1.0</code>, and print <code>team:</code> followed by its number of addresses.
+--- solve
+import ipaddress
+
+office = ipaddress.ip_network("192.168.1.0/24")
+print("addresses:", office.num_addresses)
+
+for a in ["192.168.1.77", "192.168.2.5"]:
+    print(a, "in the office?", ipaddress.ip_address(a) in office)
+
+team = ipaddress.ip_network("192.168.1.0/28")
+print("team:", team.num_addresses)
+--- expect out
+/team: 16\b/
+=== dns | DNS, the phone book | Follow how a name becomes an address, with caching.
+People remember names. Computers need addresses. **DNS** connects the two.
+
+When you open [[www.example.com]]:
+
+1. Your computer looks in its own memory (**cache**).
+2. If it is not there, it asks a **resolver**, often from your internet provider.
+3. The resolver asks step by step: who knows [[.com]]? Who knows [[example.com]]? What is the address of [[www]]?
+4. The answer comes back with a **TTL**, the number of seconds it may be kept.
+
+Common records:
+
+- **A** and **AAAA**: the IPv4 and IPv6 address
+- **CNAME**: this name is another name
+- **MX**: where the email goes
+- **TXT**: free text, used to prove that a domain is yours
+
+Because of the TTL, a change can take minutes or hours until everybody sees it. When you move a website, make the TTL small a day before.
+--- quiz
+You changed the address of your site, but some people still see the old server. Why? ¦ Their DNS answer is still in the cache ¦ Their browser is broken ¦ The CNAME was deleted ¦ Old answers are kept until the TTL is over.
+--- start
+RECORDS = {
+    "www.shop.in": ("CNAME", "shop.in"),
+    "shop.in": ("A", "203.0.113.10"),
+}
+
+def find(name):
+    kind, value = RECORDS[name]
+    print(f"{name} {kind} {value}")
+    return value
+
+print("address:", find("www.shop.in"))
+--- task
+The answer for www is another name, not an address. When the kind is <code>"CNAME"</code>, call <code>find(value)</code> again and return its result.
+--- solve
+RECORDS = {
+    "www.shop.in": ("CNAME", "shop.in"),
+    "shop.in": ("A", "203.0.113.10"),
+}
+
+def find(name):
+    kind, value = RECORDS[name]
+    print(f"{name} {kind} {value}")
+    if kind == "CNAME":
+        return find(value)
+    return value
+
+print("address:", find("www.shop.in"))
+--- expect out
+/address: 203\.0\.113\.10/
+=== http | What a web request looks like | Read a raw HTTP request and response line by line.
+A web page is a conversation in plain text. The browser sends:
+
+~~~
+GET /courses HTTP/1.1
+Host: learncodelab.in
+Accept: text/html
+~~~
+
+The first line has the **method**, the **path** and the version. Then come **headers**, one per line. An empty line ends them. After it comes the body, if there is one.
+
+@@anim http
+
+The server answers with a status line, headers and a body:
+
+~~~
+HTTP/1.1 200 OK
+Content-Type: text/html
+~~~
+
+Before this talk, **TCP** opens a connection and makes sure nothing is lost. **TLS** encrypts it, and that makes HTTP into **HTTPS**. A **port** is a door number on the server: 80 for HTTP, 443 for HTTPS, 22 for SSH.
+--- quiz
+Which port does HTTPS normally use? ¦ 443 ¦ 80 ¦ 22 ¦ 80 is plain HTTP and 22 is SSH.
+--- start
+raw = """GET /courses?level=1 HTTP/1.1
+Host: learncodelab.in
+Accept: text/html
+
+"""
+
+lines = raw.split("\n")
+print("first line:", lines[0])
+--- task
+Split the first line into <code>method</code>, <code>path</code> and <code>version</code>. Then print them like this: <code>method = GET</code> and <code>path = /courses?level=1</code>.
+--- solve
+raw = """GET /courses?level=1 HTTP/1.1
+Host: learncodelab.in
+Accept: text/html
+
+"""
+
+lines = raw.split("\n")
+method, path, version = lines[0].split(" ")
+print("method =", method)
+print("path =", path)
+--- expect out
+/method = GET\s+path = \/courses\?level=1/
+=== find-the-fault | Find the fault | Check a connection layer by layer, like a network engineer.
+"The internet is broken" can mean many things. Work from the bottom to the top and stop at the first thing that fails:
+
+1. **Cable or Wi-Fi**: is there a connection at all?
+2. **Address**: do I have an IP address? ([[ip addr]] or [[ipconfig]])
+3. **Router**: can I reach it? ([[ping]])
+4. **DNS**: does the name become an address? ([[nslookup example.com]])
+5. **Port**: does the service answer? ([[curl -v https://example.com]])
+6. **App**: what does the log say?
+
+One useful trick: if the site opens with its address but not with its name, the problem is DNS.
+
+**Timeout** and **refused** are not the same. "Refused" means the machine is there but nothing listens on that port. "Timeout" means nobody answered, often because a firewall dropped the packet.
+--- quiz
+You see "connection refused". What does it tell you? ¦ The machine is reachable, but nothing listens on that port ¦ The cable is out ¦ DNS does not work ¦ A refusal is an answer, so the way to the machine is fine.
+--- start
+checks = {"wifi": True, "address": True, "router": True, "dns": False, "port": False}
+
+def first_fault(checks):
+    return "none"
+
+print("start looking at:", first_fault(checks))
+--- task
+Finish <code>first_fault</code>: go through the checks in order and return the <strong>name</strong> of the first one that is <code>False</code>. If all are fine, return <code>"none"</code>.
+--- solve
+checks = {"wifi": True, "address": True, "router": True, "dns": False, "port": False}
+
+def first_fault(checks):
+    for name, ok in checks.items():
+        if not ok:
+            return name
+    return "none"
+
+print("start looking at:", first_fault(checks))
+--- expect out
+/start looking at: dns/
+
+@@@ cicd | CI/CD pipelines | CI | remote | yaml | .github/workflows/main.yml | Test and release by themselves | Learn continuous integration and delivery with GitHub Actions: run tests on every push, build an image, deploy safely and roll back.
+=== first-pipeline | Tests on every push | Write a workflow that runs your tests when code changes.
+**Continuous integration** (CI) means: every change is tested by a machine, at once. Nobody has to remember it.
+
+With **GitHub Actions** you describe the work in a YAML file inside [[.github/workflows/]].
+
+~~~
+name: Tests
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: pytest
+~~~
+
+- [[on]] says when it starts.
+- A **job** runs on a fresh computer. [[steps]] run one after the other.
+- [[uses]] takes a ready action. [[run]] is a normal command.
+
+When a step fails, the job stops and the pull request gets a red cross. Look up the newest version number of each action when you start a project.
+--- quiz
+What happens when the step "run: pytest" fails? ¦ The job stops and the change is marked as failed ¦ The next steps run anyway ¦ GitHub fixes the test ¦ A failed command ends the job. That is what protects your main branch.
+--- start
+name: Tests
+on: [push]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+--- task
+The machine gets the code and Node.js, but runs nothing. Add two steps: <code>run: npm ci</code> and <code>run: npm test</code>.
+--- solve
+name: Tests
+on: [push]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+--- expect code
+/node-version:\s*22\s*\n\s{6}- run: npm ci\s*\n\s{6}- run: npm test/
+--- shows
+Run npm ci
+  added 214 packages
+Run npm test
+  12 passed
+Job "test" succeeded
+=== build-and-deploy | From test to release | Deploy only after the tests pass, and keep secrets out of the code.
+**Continuous delivery** (CD) goes one step further: when the tests are green, the new version is built and sent out.
+
+Jobs run at the same time unless you say [[needs]]:
+
+~~~
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - run: ./deploy.sh
+        env:
+          API_KEY: ${{ secrets.API_KEY }}
+~~~
+
+- [[needs: test]] waits for the tests and stops if they fail.
+- [[if]] makes sure that only the main branch goes live.
+- [[secrets]] are stored in the settings of the repository. They are never written in the file, and GitHub hides them in the log.
+
+@@anim docker
+
+Build **once** and move the same package from test to live. If you build again for each place, you never know exactly what is running.
+--- quiz
+Where do passwords and keys for a pipeline belong? ¦ In the secrets of the repository ¦ In the YAML file ¦ In a comment ¦ The file is visible to everyone who can read the code.
+--- start
+name: Release
+on: [push]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm test
+
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./deploy.sh
+--- task
+Deploy starts even when the tests fail. Add <code>needs: test</code> to the deploy job, and <code>if: github.ref == 'refs/heads/main'</code> so that only main goes live.
+--- solve
+name: Release
+on: [push]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm test
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./deploy.sh
+--- expect code
+/deploy:(?=[\s\S]*\n\s{4}needs:\s*test\b)(?=[\s\S]*\n\s{4}if:\s*github\.ref == 'refs\/heads\/main')/
+--- shows
+test    passed
+deploy  waited for test, then released version 41
+=== safe-releases | Release without fear | Send a new version to a few users first and roll back quickly. | mode=python | lang=python
+Even good tests miss things. Smart teams plan for a bad release.
+
+- **Rolling**: replace servers a few at a time.
+- **Blue-green**: two full copies. The new one is tested, then all traffic moves at once. Going back takes seconds.
+- **Canary**: 5 percent of users get the new version. If the error rate stays low, more users follow.
+- **Feature flag**: the code is live, but switched off. You switch it on for some people first.
+
+The most important question is not "Can we release?" but "How fast can we go **back**?"
+
+Database changes need care: first add the new column, then release code that uses it, and remove the old column much later. Then old and new code can both work.
+
+The little Python program shows the decision a canary tool makes.
+--- quiz
+What is a canary release? ¦ A few users get the new version first ¦ All users change at the same moment ¦ A release without tests ¦ The name comes from the birds that warned miners of bad air.
+--- start
+def decide(old_errors, new_errors):
+    return "go on"
+
+print(decide(old_errors=0.5, new_errors=0.4))
+print(decide(old_errors=0.5, new_errors=6.0))
+--- task
+Finish <code>decide</code>: if the new version has more than <strong>twice</strong> the errors of the old one, return <code>"roll back"</code>. Otherwise return <code>"go on"</code>.
+--- solve
+def decide(old_errors, new_errors):
+    if new_errors > old_errors * 2:
+        return "roll back"
+    return "go on"
+
+print(decide(old_errors=0.5, new_errors=0.4))
+print(decide(old_errors=0.5, new_errors=6.0))
+--- expect out
+/go on\s+roll back/
+
+@@@ kubernetes | Kubernetes | K8S | remote | yaml | app.yaml | Run containers on many machines | Learn Kubernetes step by step: pods, deployments, services, settings, health checks and how to find problems with kubectl.
+=== deployment | Pods and deployments | Describe how many copies of your app should run.
+Docker runs a container on **one** machine. **Kubernetes** (short: K8s) looks after many containers on many machines. It starts them again when they crash and moves them when a machine dies.
+
+The smallest unit is a **pod**: one container, sometimes with a helper. You almost never make pods yourself. You make a **deployment** that says how many you want:
+
+~~~
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: web }
+  template:
+    metadata:
+      labels: { app: web }
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27
+~~~
+
+You do not say **how**. You describe the **goal**, and Kubernetes works until reality matches it. Delete a pod and a new one appears. Send the file with [[kubectl apply -f app.yaml]].
+--- quiz
+A deployment has replicas: 3 and one pod crashes. What happens? ¦ Kubernetes starts a new one ¦ The app stays at two pods ¦ All pods restart ¦ It always works towards the number you described.
+--- start
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: shop
+  template:
+    metadata:
+      labels:
+        app: shop
+    spec:
+      containers:
+        - name: shop
+          image: myshop:1.0
+--- task
+One copy is not enough. Set <code>replicas</code> to <strong>3</strong> and update the image to <code>myshop:1.1</code>.
+--- solve
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: shop
+  template:
+    metadata:
+      labels:
+        app: shop
+    spec:
+      containers:
+        - name: shop
+          image: myshop:1.1
+--- expect code
+/replicas:\s*3\b[\s\S]*image:\s*myshop:1\.1\b/
+--- shows
+$ kubectl apply -f app.yaml
+deployment.apps/shop configured
+$ kubectl get pods
+NAME                    READY   STATUS    RESTARTS
+shop-7d9c6b5f4d-2xk8p   1/1     Running   0
+shop-7d9c6b5f4d-9lmqz   1/1     Running   0
+shop-7d9c6b5f4d-vt4rj   1/1     Running   0
+=== service | Services | Give your pods one stable address.
+Pods come and go, and each gets a new address. So other programs should not talk to a pod directly. A **service** gives a group of pods one fixed name and shares the work between them.
+
+~~~
+apiVersion: v1
+kind: Service
+metadata:
+  name: shop
+spec:
+  selector:
+    app: shop
+  ports:
+    - port: 80
+      targetPort: 8080
+~~~
+
+- [[selector]] finds the pods by their **label**. This must be the same label as in the deployment.
+- [[port]] is the door of the service. [[targetPort]] is the door of the container.
+
+Now any pod in the cluster can call [[http://shop]].
+
+Types: [[ClusterIP]] (only inside, the default), [[NodePort]] and [[LoadBalancer]] (from outside). For websites you normally put an **Ingress** or a **Gateway** in front. It handles the domain and HTTPS.
+--- quiz
+How does a service know which pods belong to it? ¦ By their labels ¦ By their IP address ¦ By the image name ¦ The selector of the service must match the labels of the pods.
+--- start
+apiVersion: v1
+kind: Service
+metadata:
+  name: shop
+spec:
+  selector:
+    app: website
+  ports:
+    - port: 80
+      targetPort: 80
+--- task
+The service finds no pods. The pods have the label <code>app: shop</code> and listen on port <strong>8080</strong>. Fix the selector and the <code>targetPort</code>.
+--- solve
+apiVersion: v1
+kind: Service
+metadata:
+  name: shop
+spec:
+  selector:
+    app: shop
+  ports:
+    - port: 80
+      targetPort: 8080
+--- expect code
+/selector:\s*\n\s+app:\s*shop\b[\s\S]*targetPort:\s*8080\b/
+--- shows
+$ kubectl get endpoints shop
+NAME   ENDPOINTS                                      AGE
+shop   10.1.0.7:8080,10.1.0.8:8080,10.1.0.9:8080      5s
+=== health-and-settings | Health checks and settings | Add probes, limits and settings so pods run safely.
+How does Kubernetes know that your app is well? You tell it where to look:
+
+- **readinessProbe**: is it ready for visitors? If not, it gets no traffic.
+- **livenessProbe**: is it still alive? If not, it is restarted.
+
+~~~
+readinessProbe:
+  httpGet: { path: /health, port: 8080 }
+resources:
+  requests: { cpu: 100m, memory: 128Mi }
+  limits:   { memory: 256Mi }
+~~~
+
+- **requests** is what the pod needs. The scheduler uses it to pick a machine.
+- **limits** is the most it may use. Above the memory limit the container is stopped ([[OOMKilled]]).
+
+Settings do not belong in the image. Put normal values in a **ConfigMap** and passwords in a **Secret**. A Secret is only encoded, not encrypted, so also limit who may read it.
+--- quiz
+What does Kubernetes do when the readiness probe fails? ¦ It sends no traffic to that pod ¦ It deletes the deployment ¦ It adds more memory ¦ Readiness controls traffic. A failing liveness probe leads to a restart.
+--- start
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: shop }
+  template:
+    metadata:
+      labels: { app: shop }
+    spec:
+      containers:
+        - name: shop
+          image: myshop:1.1
+--- task
+Add a <code>readinessProbe</code> with <code>httpGet: { path: /health, port: 8080 }</code>, and <code>resources</code> with <code>requests: { cpu: 100m, memory: 128Mi }</code>.
+--- solve
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: shop }
+  template:
+    metadata:
+      labels: { app: shop }
+    spec:
+      containers:
+        - name: shop
+          image: myshop:1.1
+          readinessProbe:
+            httpGet: { path: /health, port: 8080 }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+--- expect code
+/(?=[\s\S]*readinessProbe:\s*\n\s+httpGet:\s*\{\s*path:\s*\/health,\s*port:\s*8080\s*\})(?=[\s\S]*resources:\s*\n\s+requests:\s*\{\s*cpu:\s*100m,\s*memory:\s*128Mi\s*\})/
+--- shows
+$ kubectl get pods
+shop-6f7b8   0/1   Running   (not ready yet, no traffic)
+shop-6f7b8   1/1   Running   (health check passed, traffic starts)
+=== debugging | When a pod does not start | Find the reason with get, describe and logs. | lang=shell
+Things go wrong. Go through these commands in this order:
+
+~~~
+kubectl get pods                 # what is the state?
+kubectl describe pod shop-abc    # read the events at the bottom
+kubectl logs shop-abc            # what did the program say?
+kubectl logs shop-abc --previous # ... before it crashed
+~~~
+
+The state already tells you a lot:
+
+- [[ImagePullBackOff]]: the image name is wrong, or the login to the registry is missing.
+- [[CrashLoopBackOff]]: the program starts and stops again and again. Read the logs.
+- [[Pending]]: no machine has room. Look at the requests.
+- [[OOMKilled]]: too much memory was used.
+
+A bad release? [[kubectl rollout undo deployment/shop]] brings back the last version.
+--- quiz
+A pod shows CrashLoopBackOff. Where do you look first? ¦ In the logs of the pod ¦ In the DNS settings ¦ In the price list of the cloud ¦ The program starts and then fails. Its own messages usually say why.
+--- start
+# 1. see the state of all pods
+
+# 2. read the messages from before the crash of the pod shop-abc
+
+# 3. go back to the last version of the deployment shop
+--- task
+Write the three commands: <code>kubectl get pods</code>, then the logs of <code>shop-abc</code> with <code>--previous</code>, then <code>kubectl rollout undo deployment/shop</code>.
+--- solve
+# 1. see the state of all pods
+kubectl get pods
+# 2. read the messages from before the crash of the pod shop-abc
+kubectl logs shop-abc --previous
+# 3. go back to the last version of the deployment shop
+kubectl rollout undo deployment/shop
+--- expect code
+/^kubectl get pods\s*$[\s\S]*^kubectl logs (?:shop-abc --previous|--previous shop-abc)\s*$[\s\S]*^kubectl rollout undo deployment[\/ ]shop\s*$/m
+--- shows
+NAME       READY   STATUS             RESTARTS
+shop-abc   0/1     CrashLoopBackOff   5
+
+Error: the setting DATABASE_URL is missing
+
+deployment.apps/shop rolled back
+
+@@@ terraform | Terraform | TF | remote | hcl | main.tf | Write your servers as code | Learn infrastructure as code with Terraform: resources, variables, plan and apply, state and modules. The ideas also fit OpenTofu.
+=== first-resource | Your first resource | Describe a storage bucket in code and create it with plan and apply.
+Clicking in a cloud website works once. The tenth time you forget a setting. With **infrastructure as code** you write down what you want, keep it in Git and let a tool build it.
+
+~~~
+provider "aws" {
+  region = "ap-south-1"
+}
+
+resource "aws_s3_bucket" "photos" {
+  bucket = "learncodelab-photos"
+}
+~~~
+
+A **resource** has a type ([[aws_s3_bucket]]) and your own name for it ([[photos]]). The block says how it should look.
+
+Three commands do the work:
+
+1. [[terraform init]] loads the provider.
+2. [[terraform plan]] shows what would change. Read it!
+3. [[terraform apply]] does it.
+
+Run it again and nothing happens, because everything already is as described.
+--- quiz
+What does terraform plan do? ¦ It shows what would change, without changing anything ¦ It creates the resources ¦ It deletes old servers ¦ Always read the plan before you apply it.
+--- start
+provider "aws" {
+  region = "ap-south-1"
+}
+--- task
+Add a resource of type <code>aws_s3_bucket</code> with the name <code>backups</code>. Its <code>bucket</code> value should be <strong>"learncodelab-backups"</strong>.
+--- solve
+provider "aws" {
+  region = "ap-south-1"
+}
+
+resource "aws_s3_bucket" "backups" {
+  bucket = "learncodelab-backups"
+}
+--- expect code
+/resource\s+"aws_s3_bucket"\s+"backups"\s*\{[^}]*bucket\s*=\s*"learncodelab-backups"[^}]*\}/
+--- shows
+Terraform will perform the following actions:
+  # aws_s3_bucket.backups will be created
+Plan: 1 to add, 0 to change, 0 to destroy.
+=== variables | Variables and outputs | Use the same code for test and live.
+You want the same setup twice: a small one for tests and a big one for customers. **Variables** make that possible.
+
+~~~
+variable "env" {
+  type        = string
+  description = "test or live"
+}
+
+resource "aws_s3_bucket" "files" {
+  bucket = "shop-files-${var.env}"
+}
+
+output "bucket_name" {
+  value = aws_s3_bucket.files.bucket
+}
+~~~
+
+- [[var.env]] reads a variable. [[${...}]] puts it inside a text.
+- An **output** prints a value at the end, for example the address of a server.
+- [[aws_s3_bucket.files.bucket]] points at another resource. Terraform then knows which one must be built first.
+
+Choose the values with a file: [[terraform apply -var-file=live.tfvars]].
+--- quiz
+How do you use the variable env in Terraform? ¦ var.env ¦ $env ¦ env() ¦ Inside a text you write it as ${var.env}.
+--- start
+variable "env" {
+  type = string
+}
+
+resource "aws_s3_bucket" "files" {
+  bucket = "shop-files"
+}
+--- task
+Put the environment at the end of the bucket name, so you get <code>shop-files-test</code>. Then add an <code>output</code> called <code>bucket_name</code> with the value <code>aws_s3_bucket.files.bucket</code>.
+--- solve
+variable "env" {
+  type = string
+}
+
+resource "aws_s3_bucket" "files" {
+  bucket = "shop-files-${var.env}"
+}
+
+output "bucket_name" {
+  value = aws_s3_bucket.files.bucket
+}
+--- expect code
+/bucket\s*=\s*"shop-files-\$\{var\.env\}"[\s\S]*output\s+"bucket_name"\s*\{\s*value\s*=\s*aws_s3_bucket\.files\.bucket\s*\}/
+--- shows
+$ terraform apply -var env=test
+Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
+Outputs:
+bucket_name = "shop-files-test"
+=== state | State and teamwork | Keep the state file safe and shared.
+How does Terraform know what it has already built? It keeps a **state** file with everything it made.
+
+Alone on your laptop that is fine. In a team it is not: two people with two state files would build things twice or destroy each other's work. So put the state in one shared place with a **lock**:
+
+~~~
+terraform {
+  backend "s3" {
+    bucket       = "learncodelab-state"
+    key          = "shop/live.tfstate"
+    region       = "ap-south-1"
+    use_lockfile = true
+  }
+}
+~~~
+
+Good habits:
+
+- Never edit the state by hand, and never commit it to Git. It can contain secrets.
+- Do not change things by clicking in the cloud website. The code and the real world would drift apart.
+- Use one state for each environment, so a mistake in test cannot touch live.
+- Watch for the word **destroy** in every plan.
+--- quiz
+Why should a team store the state in a shared place with a lock? ¦ So two people cannot change the same things at the same time ¦ To make Terraform faster ¦ So customers can read it ¦ The lock lets only one apply run at a time.
+--- start
+terraform {
+  required_version = ">= 1.10"
+}
+--- task
+Add a <code>backend "s3"</code> block inside <code>terraform</code> with <code>bucket = "learncodelab-state"</code>, <code>key = "shop/live.tfstate"</code>, <code>region = "ap-south-1"</code> and <code>use_lockfile = true</code>.
+--- solve
+terraform {
+  required_version = ">= 1.10"
+
+  backend "s3" {
+    bucket       = "learncodelab-state"
+    key          = "shop/live.tfstate"
+    region       = "ap-south-1"
+    use_lockfile = true
+  }
+}
+--- expect code
+/backend\s+"s3"\s*\{(?=[^}]*bucket\s*=\s*"learncodelab-state")(?=[^}]*key\s*=\s*"shop\/live\.tfstate")(?=[^}]*region\s*=\s*"ap-south-1")(?=[^}]*use_lockfile\s*=\s*true)/
+--- shows
+$ terraform init
+Successfully configured the backend "s3"!
+
+@@@ azure | Microsoft Azure basics | AZ | remote | shell | commands.sh | The Microsoft cloud, first steps | Learn the basics of Microsoft Azure: resource groups, the az command line, web apps, identities and costs. Your commands are checked as you go.
+=== groups | Resource groups and the command line | Organise everything in resource groups with the az tool.
+In **Azure** everything you make is a **resource**: a server, a database, a network. Each one lives in a **resource group**, like files in a folder. Delete the group and all of it is gone. That is perfect for tests.
+
+Above the groups is the **subscription**. It gets the bill.
+
+The tool [[az]] works in the terminal or in Cloud Shell on the Azure website:
+
+~~~
+az login
+az group create --name rg-learn --location centralindia
+az group list --output table
+az group delete --name rg-learn
+~~~
+
+A **location** is a region of data centres. Choose one near your users.
+
+Good names save time later. Many teams start with the kind of thing: [[rg-]] for a resource group, [[app-]] for a web app.
+--- quiz
+What happens when you delete a resource group? ¦ Everything inside it is deleted too ¦ Only the empty group is deleted ¦ The subscription ends ¦ Groups are great for tests: delete one thing and no cost stays behind.
+--- start
+az login
+--- task
+Create a resource group called <code>rg-shop</code> in the location <code>centralindia</code>.
+--- solve
+az login
+az group create --name rg-shop --location centralindia
+--- expect code
+/az group create (?=.*(?:--name|-n) rg-shop\b)(?=.*(?:--location|-l) centralindia\b)/
+--- shows
+{
+  "location": "centralindia",
+  "name": "rg-shop",
+  "properties": { "provisioningState": "Succeeded" }
+}
+=== web-app | Put a web app online | Deploy a website with App Service.
+Azure has several ways to run your code:
+
+- **App Service**: give it your code, it runs a website. The easiest start.
+- **Functions**: small pieces of code that run when something happens. You pay per use.
+- **Container Apps**: run containers without managing a cluster.
+- **AKS**: full Kubernetes, for bigger teams.
+- **Virtual machines**: a whole computer that you look after yourself.
+
+Start at the top of this list and go down only when you must.
+
+~~~
+az webapp up --name app-learn-123 --runtime "PYTHON:3.12" --sku B1
+~~~
+
+One command makes the plan and the app, and uploads the code from the current folder. The name must be unique in the world, because it becomes the address [[app-learn-123.azurewebsites.net]].
+--- quiz
+Which Azure service is the easiest way to run a normal website? ¦ App Service ¦ A virtual machine ¦ AKS ¦ With App Service you do not manage servers or clusters.
+--- start
+cd shop
+--- task
+Deploy the app: use <code>az webapp up</code> with the name <code>app-shop-2027</code>, the runtime <code>"NODE:22-lts"</code> and the size <code>B1</code> (<code>--sku</code>).
+--- solve
+cd shop
+az webapp up --name app-shop-2027 --runtime "NODE:22-lts" --sku B1
+--- expect code
+/az webapp up (?=.*(?:--name|-n) app-shop-2027\b)(?=.*(?:--runtime|-r) ["']?NODE:22-lts["']?)(?=.*--sku B1\b)/
+--- shows
+You can launch the app at http://app-shop-2027.azurewebsites.net
+=== identity-and-cost | Identities and costs | Give an app rights without a password and set a budget.
+Passwords in settings get lost and leaked. Azure has a better way: a **managed identity**. The app gets its own identity, and you give that identity a **role**.
+
+~~~
+az webapp identity assign --name app-shop --resource-group rg-shop
+
+az role assignment create \
+  --assignee <id-of-the-app> \
+  --role "Storage Blob Data Reader" \
+  --scope <id-of-the-storage>
+~~~
+
+A role assignment has three parts: **who**, **what** and **where**. Give the smallest role in the smallest place. [[Owner]] on the whole subscription is almost never right.
+
+## Costs
+
+Set a **budget** with an alert on the first day. Beginners often forget a running machine. Delete test groups when you finish, and look at Cost Management once a week.
+--- quiz
+What does a managed identity replace? ¦ Passwords and keys stored in the app ¦ The resource group ¦ The monthly bill ¦ Azure gives the app short-lived tokens, so there is no password to leak.
+--- start
+# give the web app app-shop in the group rg-shop its own identity
+
+# delete the test group rg-test
+--- task
+Write the command that gives <code>app-shop</code> a managed identity (<code>az webapp identity assign</code>), then delete the group <code>rg-test</code>.
+--- solve
+# give the web app app-shop in the group rg-shop its own identity
+az webapp identity assign --name app-shop --resource-group rg-shop
+# delete the test group rg-test
+az group delete --name rg-test
+--- expect code
+/az webapp identity assign (?=.*(?:--name|-n) app-shop\b)(?=.*(?:--resource-group|-g) rg-shop\b)[\s\S]*az group delete .*(?:--name|-n) rg-test\b/
+--- shows
+{ "type": "SystemAssigned", "principalId": "..." }
+Are you sure you want to perform this operation? (y/n): y
+
+@@@ gcp | Google Cloud basics | GCP | remote | shell | commands.sh | Google's cloud, first steps | Learn the basics of Google Cloud: projects, the gcloud tool, Cloud Run, BigQuery and permissions. Your commands are checked as you go.
+=== projects | Projects and gcloud | Set up a project and switch on the services you need.
+In **Google Cloud** everything belongs to a **project**. A project has its own bill, its own permissions and its own data. Use one project for tests and another for live.
+
+~~~
+gcloud auth login
+gcloud config set project learncodelab-test
+gcloud config set run/region asia-south1
+gcloud services enable run.googleapis.com
+~~~
+
+Services are off until you **enable** them. If a command says that an API is not enabled, this is the fix.
+
+You can also use **Cloud Shell**, a terminal in the browser where everything is installed.
+--- quiz
+Why use two projects for test and live? ¦ Mistakes in test cannot touch live data ¦ Google requires two ¦ It makes the code shorter ¦ Each project has its own data, permissions and bill.
+--- start
+gcloud auth login
+--- task
+Choose the project <code>shop-test</code> with <code>gcloud config set project</code>, then enable <code>run.googleapis.com</code>.
+--- solve
+gcloud auth login
+gcloud config set project shop-test
+gcloud services enable run.googleapis.com
+--- expect code
+/gcloud config set project shop-test\b[\s\S]*gcloud services enable run\.googleapis\.com\b/
+--- shows
+Updated property [core/project].
+Operation finished successfully.
+=== cloud-run | Cloud Run | Put a container online that scales to zero.
+**Cloud Run** runs a container and gives it a web address with HTTPS. When nobody visits, it goes down to **zero** and costs almost nothing. When many people come, it starts more copies.
+
+~~~
+gcloud run deploy shop \
+  --source . \
+  --region asia-south1 \
+  --allow-unauthenticated
+~~~
+
+- [[--source .]] builds the container from your folder. You do not even need Docker on your computer.
+- [[--allow-unauthenticated]] makes it public. Leave it out for internal services.
+
+Your program must listen on the port in the variable [[PORT]]. This is the most common beginner mistake:
+
+~~~
+port = int(os.environ.get("PORT", 8080))
+~~~
+
+After a quiet time the first visitor waits a little longer. This is a **cold start**. [[--min-instances 1]] avoids it, but then you pay all day.
+--- quiz
+Which port must a Cloud Run app listen on? ¦ The one in the PORT variable ¦ Always 80 ¦ Any free port ¦ Cloud Run tells your app the port. If you use another one, the start fails.
+--- start
+gcloud config set project shop-test
+--- task
+Deploy the service <code>shop</code> from the current folder (<code>--source .</code>) in the region <code>asia-south1</code> and make it public.
+--- solve
+gcloud config set project shop-test
+gcloud run deploy shop --source . --region asia-south1 --allow-unauthenticated
+--- expect code
+/gcloud run deploy shop\b(?=[\s\S]*--source[ =]\.)(?=[\s\S]*--region[ =]asia-south1\b)(?=[\s\S]*--allow-unauthenticated)/
+--- shows
+Building Container... done
+Service [shop] revision [shop-00001] has been deployed and is serving 100 percent of traffic.
+Service URL: https://shop-....run.app
+=== bigquery | BigQuery | Ask questions of huge tables with SQL and watch the cost. | mode=remote | lang=sql
+**BigQuery** is a data warehouse. You write normal SQL, and Google uses many machines at once. A table with a billion rows is no problem.
+
+The normal price depends on how much data a query **reads**. So the way you write it matters:
+
+- Name the columns you need. [[SELECT *]] reads everything.
+- [[LIMIT 10]] does **not** make it cheaper. The whole column is still read.
+- Use **partitions**, often by day, and filter on them.
+
+~~~
+SELECT city, COUNT(*) AS orders
+FROM `shop.sales.orders`
+WHERE order_date >= '2026-12-01'
+GROUP BY city
+ORDER BY orders DESC
+~~~
+
+A table name has three parts: project, dataset and table, inside backticks. Before you run a query, the editor shows how much it will read. Look at that number every time.
+--- quiz
+What makes a BigQuery query cheaper? ¦ Reading fewer columns and fewer partitions ¦ Adding LIMIT 10 ¦ Writing it in capital letters ¦ You pay for the data that is read, and LIMIT does not change that.
+--- start
+SELECT *
+FROM `shop.sales.orders`
+LIMIT 10
+--- task
+Make it cheap: select only <code>city</code> and <code>amount</code>, and read only days from <code>'2026-12-01'</code> on, with <code>WHERE order_date &gt;=</code>.
+--- solve
+SELECT city, amount
+FROM `shop.sales.orders`
+WHERE order_date >= '2026-12-01'
+LIMIT 10
+--- expect code
+/SELECT\s+city\s*,\s*amount\s+FROM\s+`shop\.sales\.orders`\s+WHERE\s+order_date\s*>=\s*(?:DATE\s*)?['"]2026-12-01['"]/i
+--- shows
+This query will process 12 MB when run.  (before: 48 GB)
+
+@@@ sre | Site reliability and monitoring | SRE | python | python | main.py | Keep systems running, with numbers | Learn site reliability engineering: service goals, error budgets, metrics with Prometheus and calm incident response.
+=== error-budget | Goals and error budgets | Calculate how much downtime your goal allows.
+"The site must always work" is not a useful goal. Nothing works 100 percent of the time, and the last bit costs a fortune. Reliability teams use numbers:
+
+- **SLI**: what you measure, for example the share of requests that work.
+- **SLO**: your goal, for example 99.9 percent in 30 days.
+- **Error budget**: what is left, here 0.1 percent. You are allowed to use it.
+
+~~~
+budget = 30 days * 24 h * 60 min * 0.001 = 43.2 minutes
+~~~
+
+The budget ends an old fight. If there is budget left, the team may release new things quickly. If it is used up, everybody works on stability first.
+
+An **SLA** is different: it is a contract with a customer, with money behind it. Your own goal should be a little stricter.
+--- quiz
+Your goal is 99.9 percent and the budget is used up. What now? ¦ Work on stability before releasing new features ¦ Change nothing ¦ Set the goal to 100 percent ¦ The budget is a signal that everyone agreed on before.
+--- start
+MINUTES = 30 * 24 * 60
+
+def budget(goal):
+    return 0
+
+for goal in [99, 99.9, 99.99]:
+    print(goal, "->", round(budget(goal), 1), "minutes")
+--- task
+Finish <code>budget</code>: return how many of the <code>MINUTES</code> may fail for this goal. For 99.9 the answer is <strong>43.2</strong>.
+--- solve
+MINUTES = 30 * 24 * 60
+
+def budget(goal):
+    return MINUTES * (100 - goal) / 100
+
+for goal in [99, 99.9, 99.99]:
+    print(goal, "->", round(budget(goal), 1), "minutes")
+--- expect out
+/99 -> 432(\.0)? minutes\s+99\.9 -> 43\.2 minutes\s+99\.99 -> 4\.3 minutes/
+=== metrics | The four golden signals | Measure latency, traffic, errors and saturation with percentiles.
+If you can watch only four things, watch these:
+
+1. **Latency**: how long do answers take?
+2. **Traffic**: how many requests come in?
+3. **Errors**: how many fail?
+4. **Saturation**: how full is the system?
+
+Do not trust the **average**. Ninety-nine quick answers hide one terrible one. Use **percentiles**: p95 = 300 ms means that 95 of 100 requests were faster than 300 ms, and 5 were slower.
+
+**Prometheus** collects such numbers from your services every few seconds, and **Grafana** draws them. A Prometheus question looks like this:
+
+~~~
+rate(http_requests_total{status="500"}[5m])
+~~~
+
+It means: how many errors per second, looking at the last five minutes.
+
+The three kinds of signals together are called **observability**: metrics (numbers), logs (events) and traces (the way of one request through all services).
+--- quiz
+p95 is 300 ms. What does that mean? ¦ 95 percent of requests took 300 ms or less ¦ The average is 300 ms ¦ 95 requests failed ¦ Percentiles show what the slow part of your users feels.
+--- start
+times = [80, 82, 85, 88, 90, 90, 92, 95, 99, 101, 103, 105, 110, 112, 118, 120, 125, 130, 900, 2400]
+
+average = sum(times) / len(times)
+print("average:", round(average))
+
+def percentile(values, p):
+    return 0
+
+print("p50:", percentile(times, 50))
+print("p95:", percentile(times, 95))
+--- task
+Finish <code>percentile</code>: sort the values, take the position <code>math.ceil(p / 100 * len(values)) - 1</code> and return the value there.
+--- solve
+import math
+
+times = [80, 82, 85, 88, 90, 90, 92, 95, 99, 101, 103, 105, 110, 112, 118, 120, 125, 130, 900, 2400]
+
+average = sum(times) / len(times)
+print("average:", round(average))
+
+def percentile(values, p):
+    ordered = sorted(values)
+    return ordered[math.ceil(p / 100 * len(ordered)) - 1]
+
+print("p50:", percentile(times, 50))
+print("p95:", percentile(times, 95))
+--- expect out
+/p50: 101\s+p95: 900/
+=== alerts-and-incidents | Good alerts and calm incidents | Write an alert rule that matters and know what to do when it rings. | mode=remote | lang=yaml
+An alert at 3 in the morning must be worth it. A good alert is about something **users feel** and something a person can **do** now. "CPU at 80 percent" is usually neither.
+
+~~~
+groups:
+  - name: shop
+    rules:
+      - alert: TooManyErrors
+        expr: error_rate > 0.05
+        for: 5m
+        labels:
+          severity: page
+        annotations:
+          summary: "More than 5 percent of requests fail"
+~~~
+
+[[for: 5m]] waits five minutes, so a short hiccup wakes nobody.
+
+## When it rings
+
+1. **Say it**: "I am looking at it." One person leads.
+2. **Stop the pain first**: roll back, switch off the feature, add capacity. Look for the cause later.
+3. **Write updates** every 15 to 30 minutes, also when nothing is new.
+4. **Afterwards** write a review without blame: what happened, why it was possible, what we change.
+
+People make mistakes everywhere. Good systems make mistakes harmless.
+--- quiz
+What comes first in an incident? ¦ Stop the pain for users, for example with a rollback ¦ Find out who made the mistake ¦ Write the full report ¦ The cause can wait. The users cannot.
+--- start
+groups:
+  - name: shop
+    rules:
+      - alert: SlowAnswers
+        expr: p95_seconds > 1
+        labels:
+          severity: page
+--- task
+This alert rings at every small hiccup. Add <code>for: 10m</code>, and <code>annotations</code> with a <code>summary</code> that says <strong>"Answers take longer than one second"</strong>.
+--- solve
+groups:
+  - name: shop
+    rules:
+      - alert: SlowAnswers
+        expr: p95_seconds > 1
+        for: 10m
+        labels:
+          severity: page
+        annotations:
+          summary: "Answers take longer than one second"
+--- expect code
+/^(?=[\s\S]*\n\s{8}for:\s*10m\b)(?=[\s\S]*\n\s{8}annotations:\s*\n\s+summary:\s*["']?Answers take longer than one second["']?)/
+--- shows
+SlowAnswers  pending  (waits 10 minutes)
+SlowAnswers  firing   "Answers take longer than one second"

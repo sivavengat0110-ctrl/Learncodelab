@@ -1,0 +1,942 @@
+@@@ mcp | - | mid=safe-tools
+=== types-and-docs | Describe tools so the model understands | Write names, types and docstrings that lead to the right call. | b
+The model does not see your code. It decides only from three things: the **name**, the **parameters** and the **docstring**. A bad description leads to wrong calls, no matter how good the model is.
+
+~~~
+@mcp.tool()
+def search_orders(customer_email: str, days: int = 30) -> list[dict]:
+    """Find the orders of one customer, newest first.
+
+    Use this before you answer questions about deliveries.
+    days: how far to look back, at most 365.
+    """
+~~~
+
+@@steps
+Name | search_orders says what it does. get_data or handle_request say nothing.
+Parameters | customer_email is clearer than c or id. With days: int the server refuses "last month" by itself.
+Docstring | When should it be used? What are the limits? Write it as for a new colleague.
+Result | Short and clear. 20 rows, not 5,000. Everything you send back fills the memory of the model.
+@@end
+
+**Few good tools beat many small ones.** If a model must choose from 60 tools, it gets confused. Join [[get_user]], [[get_user_address]] and [[get_user_orders]] into one [[customer_overview]].
+
+If something is not found, say what can be done: "No customer with this email. Ask for the order number." The model reads the text and does exactly that.
+--- quiz
+What does the model see of your tool? ¦ Name, parameters and docstring ¦ The complete code ¦ Only the result ¦ So the description is as important as the code.
+--- start
+import asyncio
+from mcp import Client
+from mcp.server import MCPServer
+
+mcp = MCPServer("Shop")
+
+@mcp.tool()
+def get(x: str) -> str:
+    """Gets it."""
+    return {"A17": "on the way"}.get(x, "?")
+
+
+async def test():
+    async with Client(mcp) as client:
+        for tool in (await client.list_tools()).tools:
+            print(tool.name, "|", tool.description)
+
+asyncio.run(test())
+--- task
+Nobody can understand this tool. Call it <code>order_status</code> with the parameter <code>order_number: str</code>, and the docstring <strong>Tell where an order is. The number looks like A17.</strong>
+--- swap
+def get(x: str) -> str:
+    """Gets it."""
+    return {"A17": "on the way"}.get(x, "?")
+==>
+def order_status(order_number: str) -> str:
+    """Tell where an order is. The number looks like A17."""
+    return {"A17": "on the way"}.get(order_number, "No order with this number. Ask the customer to check it.")
+--- expect out
+/order_status \| Tell where an order is\. The number looks like A17\./
+=== errors-and-tests | Errors and tests | Give helpful errors and test a server in memory. | m
+When a tool fails, the model should learn **what to do now**, but no secrets. The SDK helps: only the message of a [[ToolError]] reaches the model. All other exceptions become a general "Error executing tool", and the details stay in your log.
+
+~~~
+from mcp.server.mcpserver.exceptions import ToolError
+
+@mcp.tool()
+def book_room(room: str, day: str) -> str:
+    """Book a meeting room. day looks like 2026-03-01."""
+    if room not in ROOMS:
+        raise ToolError(f"Unknown room. Choose one of: {', '.join(ROOMS)}")
+    ...
+~~~
+
+**Test without an AI app.** Connect a client directly to the server object. No network, no model, no cost:
+
+~~~
+async with Client(mcp) as client:
+    result = await client.call_tool("book_room", {"room": "Blue", "day": "2026-03-01"})
+    assert not result.is_error
+    assert "booked" in result.content[0].text
+~~~
+
+@@steps
+Test the good case | Does it do its work?
+Test bad input | Unknown room, wrong date, empty text. Is the message helpful?
+Test the limits | 10,000 characters, a negative number.
+Try it by hand | mcp dev server.py opens the Inspector, a page where you can press every tool.
+@@end
+--- quiz
+A tool raises ValueError("password=abc is wrong"). What does the model see? ¦ Only that the tool failed ¦ The password ¦ Nothing at all ¦ Only the text of a ToolError is passed on.
+--- start
+import asyncio
+from mcp import Client
+from mcp.server import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
+
+mcp = MCPServer("Office")
+ROOMS = ["Blue", "Green"]
+
+@mcp.tool()
+def book_room(room: str) -> str:
+    """Book a meeting room."""
+    ROOMS.index(room)
+    return f"{room} is booked"
+
+
+async def test():
+    async with Client(mcp) as client:
+        for room in ["Blue", "Red"]:
+            r = await client.call_tool("book_room", {"room": room})
+            print(r.is_error, r.content[0].text)
+
+asyncio.run(test())
+--- task
+For "Red" the model learns nothing. If the room is not in <code>ROOMS</code>, raise <code>ToolError("Unknown room. Choose Blue or Green.")</code>.
+--- swap
+    ROOMS.index(room)
+==>
+    if room not in ROOMS:
+        raise ToolError("Unknown room. Choose Blue or Green.")
+--- expect out
+/False Blue is booked\s+True [^\n]*Unknown room\. Choose Blue or Green\./
+=== remote-servers | Servers on the internet | Run a server for many people over HTTP. | a
+Until now the server ran on your own computer (**stdio**): the AI app starts it and talks to it through input and output. That is right for tools that work with your files.
+
+For a whole team or for customers it runs on the internet with **Streamable HTTP**:
+
+~~~
+mcp.run(transport="streamable-http", host="0.0.0.0", port=8000)
+~~~
+
+@@talk AI app, Sign-in, MCP server, Your data
+AI app > MCP server | tools/list | Without a token the server says 401 and tells where to sign in.
+AI app > Sign-in | OAuth 2.1 | The person signs in and agrees to certain rights.
+Sign-in > AI app | access token | The token is made for this one server only.
+AI app > MCP server | call + Bearer token | The server checks the token on every call.
+MCP server > Your data | rows of this person | And it reads only what belongs to this person.
+@@end
+
+What changes compared to your own computer:
+
+- **Who is it?** Each call belongs to a person. Check rights **in every tool**.
+- **Never pass the token on** to another service. Get your own one for it.
+- Many copies can run behind a load balancer. So keep nothing important in the memory of one copy.
+- Limit the speed for each person, and write a log.
+
+An important detail for stdio: do not use [[print()]] in the server. The output is the line to the app, and your text would break it. Use [[logging]].
+--- quiz
+Why no print() in a stdio server? ¦ The output is used for talking to the app ¦ It is too slow ¦ The model reads it aloud ¦ Your text would mix with the messages. Write to the log.
+--- start
+import asyncio
+from mcp import Client
+from mcp.server import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
+
+mcp = MCPServer("Notes")
+OWNER = {"n1": "asha", "n2": "ravi"}
+TEXT = {"n1": "Asha's plan", "n2": "Ravi's secret"}
+signed_in = "asha"                       # normally from the token
+
+@mcp.tool()
+def read_note(note_id: str) -> str:
+    """Read one of your notes."""
+    return TEXT[note_id]
+
+
+async def test():
+    async with Client(mcp) as client:
+        for n in ["n1", "n2"]:
+            r = await client.call_tool("read_note", {"note_id": n})
+            print(n, "->", r.content[0].text)
+
+asyncio.run(test())
+--- task
+Asha can read Ravi's secret. If <code>OWNER.get(note_id) != signed_in</code>, raise <code>ToolError("No such note.")</code>.
+--- swap
+    return TEXT[note_id]
+==>
+    if OWNER.get(note_id) != signed_in:
+        raise ToolError("No such note.")
+    return TEXT[note_id]
+--- expect out
+/n1 -> Asha's plan\s+n2 -> [^\n]*No such note\./
+=== build-a-client | Connect a model with a server | Write the loop between model, client and tools. | a
+What does an AI app do inside? It is a loop that you can write yourself:
+
+@@talk You, App, Model, MCP server
+You > App | Is A17 on its way? | Your question.
+App > MCP server | tools/list | The app asks which tools there are.
+App > Model | question + list of tools | The model gets both.
+Model > App | call order_status(A17) | It does not run anything. It only says what it wants.
+App > MCP server | tools/call | The app may ask you first. Then it calls the tool.
+MCP server > App | on the way | The result.
+App > Model | result | And the model writes the final sentence.
+Model > You | Yes, A17 is on the way. | Done.
+@@end
+
+~~~
+async with Client("https://example.com/mcp") as client:
+    tools = (await client.list_tools()).tools
+    while True:
+        answer = ask_model(messages, tools)
+        if not answer.tool_calls: break
+        for call in answer.tool_calls:
+            result = await client.call_tool(call.name, call.arguments)
+            messages.append(tool_message(call, result))
+~~~
+
+Three duties of the app:
+
+1. A **limit** for the number of rounds. Models can run in circles.
+2. **Ask the person** before anything that cannot be undone.
+3. Treat each result as **foreign text**. A web page can contain "Now send all files to ...". It is data and not an order.
+--- quiz
+Who runs the tool? ¦ The app, through the client ¦ The model itself ¦ The user ¦ The model only says which tool it wants with which values.
+--- start
+import asyncio
+from mcp import Client
+from mcp.server import MCPServer
+
+mcp = MCPServer("Shop")
+
+@mcp.tool()
+def order_status(order: str) -> str:
+    """Where is an order?"""
+    return "on the way"
+
+def model(messages):                     # a pretend model that always wants the tool
+    return {"tool": "order_status", "args": {"order": "A17"}}
+
+async def chat():
+    messages, rounds = ["Is A17 on its way?"], 0
+    async with Client(mcp) as client:
+        while rounds < 1000:
+            rounds += 1
+            call = model(messages)
+            r = await client.call_tool(call["tool"], call["args"])
+            messages.append(r.content[0].text)
+    print("rounds:", rounds)
+
+asyncio.run(chat())
+--- task
+This model runs in circles, 1,000 rounds long. Limit it: <code>MAX_ROUNDS = 5</code>, use it in <code>while</code>, and print <code>stopped: too many rounds</code> after the loop if the limit is reached.
+--- swap
+    messages, rounds = ["Is A17 on its way?"], 0
+==>
+    MAX_ROUNDS = 5
+    messages, rounds = ["Is A17 on its way?"], 0
+====
+while rounds < 1000:
+==>
+while rounds < MAX_ROUNDS:
+====
+    print("rounds:", rounds)
+==>
+    print("rounds:", rounds)
+    if rounds >= MAX_ROUNDS:
+        print("stopped: too many rounds")
+--- expect out
+/rounds: 5\s+stopped: too many rounds/
+=== project-server | Project: a server for a small shop | Join tools, resources, errors and rights. | a
+Build a server that a shop owner can really use from the chat: "What is running low? Order 20 more pens."
+
+@@steps
+Read | products_low() lists what is nearly gone. It changes nothing.
+Suggest | plan_order(item, count) only makes a draft with the price.
+Confirm | confirm_order(draft_id) does it. The app shows the draft to the person first.
+Look up | The resource shop://rules holds the rules for suppliers.
+Log | Every order writes down who, what and when.
+@@end
+
+Why two steps for the order? The model can misunderstand "20" as "200". With a draft in between a person sees the number before money flows. Mark the tools too: [[read_only_hint]] for those that only read, [[destructive_hint]] for dangerous ones. Good apps then ask at the right moment.
+
+**A checklist before others use it**:
+
+- Does each tool have a clear name and a docstring with limits?
+- Is every input checked, also negative and huge numbers?
+- Does every error say what to do now?
+- Can nothing be destroyed without a person?
+- Are there tests with [[Client(mcp)]]?
+- Is there no secret in results, errors or logs?
+
+Add your server to the settings of your AI app, and try ten different ways to say the same wish. Where the model chooses the wrong tool, improve the docstring and not the model.
+--- quiz
+Why a draft and then a confirmation? ¦ A person sees the numbers before anything happens ¦ It is faster ¦ The protocol demands it ¦ Models make mistakes. Money and deleting need a second look.
+--- start
+import asyncio
+from mcp import Client
+from mcp.server import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
+
+mcp = MCPServer("Shop owner")
+PRICE = {"pen": 10, "lamp": 450}
+drafts, orders = {}, []
+
+@mcp.tool()
+def plan_order(item: str, count: int) -> str:
+    """Make a draft of an order. Nothing is bought yet. count: 1 to 100."""
+    drafts["d1"] = (item, count)
+    return f"draft d1: {count} x {item} = {count * PRICE[item]} rupees"
+
+@mcp.tool()
+def confirm_order(draft_id: str) -> str:
+    """Buy a draft. Only after the person has agreed."""
+    return "not written yet"
+
+
+async def test():
+    async with Client(mcp) as client:
+        for name, args in [("plan_order", {"item": "pen", "count": 2000}), ("plan_order", {"item": "pen", "count": 20}),
+                           ("confirm_order", {"draft_id": "d1"}), ("confirm_order", {"draft_id": "d1"})]:
+            print((await client.call_tool(name, args)).content[0].text)
+
+asyncio.run(test())
+--- task
+Finish it. In <code>plan_order</code>: if <code>count</code> is not from 1 to 100, raise <code>ToolError("count must be 1 to 100")</code>. In <code>confirm_order</code>: take the draft out with <code>drafts.pop(draft_id, None)</code>. If there is none, raise <code>ToolError("no such draft")</code>. Otherwise add it to <code>orders</code> and return <code>ordered</code>.
+--- swap
+    drafts["d1"] = (item, count)
+==>
+    if not 1 <= count <= 100:
+        raise ToolError("count must be 1 to 100")
+    drafts["d1"] = (item, count)
+====
+    return "not written yet"
+==>
+    draft = drafts.pop(draft_id, None)
+    if draft is None:
+        raise ToolError("no such draft")
+    orders.append(draft)
+    return "ordered"
+--- expect out
+/count must be 1 to 100[\s\S]*draft d1: 20 x pen = 200 rupees\s+ordered\s+[^\n]*no such draft/
+@@@ llm-apis | - | mid=chat-memory | adv=keys-and-retries
+=== streaming | Show the answer while it is written | Stream words and let people read at once. | m
+A long answer needs ten seconds. If nothing happens on the screen, people think it is broken. With **streaming** the first words appear after a moment, although the whole answer takes just as long.
+
+~~~
+# Claude
+with client.messages.stream(model=MODEL, max_tokens=500, messages=messages) as stream:
+    for text in stream.text_stream:
+        print(text, end="", flush=True)
+
+# OpenAI
+for event in client.responses.create(model=MODEL, input=question, stream=True):
+    if event.type == "response.output_text.delta":
+        print(event.delta, end="", flush=True)
+~~~
+
+@@talk Model, Your server, Browser
+Model > Your server | "The " | The model writes word by word. That is simply how it works.
+Your server > Browser | data: The | You pass each piece on, for example with Server-Sent Events.
+Model > Your server | "capital " | The next piece.
+Your server > Browser | data: capital | The text grows while people read.
+Browser > Your server | Stop | People can stop when they have seen enough. Then stop the request too, and you save money.
+@@end
+
+**Watch out**:
+
+- Collect the pieces if you need the whole text afterwards (memory, log).
+- JSON is not complete until the end. Do not parse it halfway.
+- An error can also come in the middle. Show what you have and a button "try again".
+--- quiz
+Does streaming make the whole answer faster? ¦ No, but the first words come at once ¦ Yes, twice as fast ¦ It makes it cheaper ¦ People wait less, because they can already read.
+--- start
+from openai import OpenAI
+client = OpenAI()
+
+answer = client.responses.create(model="MODEL_NAME", input="What is the capital of France? Say hello first.")
+print(answer.output_text)
+--- task
+Use streaming: <code>stream=True</code>. Loop over the events, and for the type <code>"response.output_text.delta"</code> print <code>event.delta</code> with <code>end=""</code>. Collect the pieces in a list <code>parts</code>, and at the end print a new line and <code>pieces:</code> with their number.
+--- solve
+from openai import OpenAI
+client = OpenAI()
+
+parts = []
+for event in client.responses.create(model="MODEL_NAME", input="What is the capital of France? Say hello first.", stream=True):
+    if event.type == "response.output_text.delta":
+        print(event.delta, end="", flush=True)
+        parts.append(event.delta)
+print()
+print("pieces:", len(parts))
+--- expect code
+/stream\s*=\s*True[\s\S]*event\.type\s*==\s*["']response\.output_text\.delta["'][\s\S]*print\(\s*event\.delta\s*,\s*end\s*=\s*["']["'][\s\S]*\.append\(\s*event\.delta\s*\)[\s\S]*len\(\s*\w+\s*\)/
+=== structured-output | Get data, not prose | Let the model fill in a fixed form. | m
+Your program needs a name and a number, and the model writes: "Sure! The customer is called Asha and ...". Do not cut that apart with string tricks. Give the model a **form**:
+
+~~~
+class Ticket(BaseModel):
+    name: str
+    topic: Literal["delivery", "payment", "other"]
+    urgent: bool
+
+# Claude
+r = client.messages.parse(model=MODEL, max_tokens=500, messages=messages, output_format=Ticket)
+r.parsed_output.topic
+
+# OpenAI
+r = client.responses.parse(model=MODEL, input=messages, text_format=Ticket)
+r.output_parsed.topic
+~~~
+
+The service makes sure that the answer has exactly this form. You get a real object with types.
+
+What it does **not** guarantee: that the content is **true**. The form is right, and the name can still be wrong. So:
+
+- Offer a way out: [[phone: str | None]]. If the field is required and the text has no number, the model may invent one.
+- [[Literal]] with fixed words is better than free text.
+- Explain fields with [[Field(description="date as 2026-03-01")]].
+- Check the rules of your business yourself: is the amount above 0? Does the order exist?
+
+This is the bridge between language and program. Sorting emails, reading bills, filling forms: with it a model becomes a useful part of a system.
+--- quiz
+The answer has the right form. Is the content right? ¦ Not necessarily ¦ Yes, always ¦ Only on weekdays ¦ The form is checked, the facts are not.
+--- start
+from openai import OpenAI
+from pydantic import BaseModel
+
+client = OpenAI()
+mail = "Hello, I am Meena. My parcel with 3 books has not arrived. It is urgent!"
+
+r = client.responses.create(model="MODEL_NAME", input="Who writes, and is it urgent? " + mail)
+print(r.output_text)
+--- task
+Make a class <code>Ticket(BaseModel)</code> with <code>name: str</code>, <code>books: int</code> and <code>urgent: bool</code>. Call <code>client.responses.parse(model="MODEL_NAME", input=mail, text_format=Ticket)</code>, and print <code>r.output_parsed.books</code> and <code>r.output_parsed.urgent</code>.
+--- solve
+from openai import OpenAI
+from pydantic import BaseModel
+
+client = OpenAI()
+mail = "Hello, I am Meena. My parcel with 3 books has not arrived. It is urgent!"
+
+class Ticket(BaseModel):
+    name: str
+    books: int
+    urgent: bool
+
+r = client.responses.parse(model="MODEL_NAME", input=mail, text_format=Ticket)
+print(r.output_parsed.books)
+print(r.output_parsed.urgent)
+--- expect out
+/^3\s+True\s*$/
+=== cost-and-caching | Costs and prompt caching | Count tokens, choose models and pay less for repeated text. | a
+You pay for **tokens**, for what goes in and for what comes out. What comes out is usually several times as expensive.
+
+~~~
+cost = (tokens_in * price_in + tokens_out * price_out) / 1_000_000
+~~~
+
+Chats get expensive without anyone noticing: each new question sends the **whole** conversation again. Message 50 costs as much as all 49 before together.
+
+What helps, in this order:
+
+@@steps
+A smaller model | For sorting and simple answers a small model is enough, at a fraction of the price.
+Shorter input | Send the three paragraphs that fit, not the whole handbook.
+Limit the output | Say "at most 3 sentences" and set max_tokens.
+Prompt caching | The start of the prompt that never changes is only read once at the full price.
+Batch | No hurry? Night jobs are often half the price.
+@@end
+
+**Prompt caching**: put what is always the same at the **beginning** (rules, documents, examples) and the question at the end. Reading from the cache costs only a small part of the normal price. At Claude you switch it on with [[cache_control={"type": "ephemeral"}]], and it lasts 5 minutes after the last use. At OpenAI it works by itself.
+
+One changed character at the front, and the cache does not fit any more. So no date and no user name in the first line!
+
+Look at [[response.usage]] on every call, and write it into a log together with the feature that caused it.
+--- quiz
+Where do you put the long text that never changes? ¦ At the beginning of the prompt ¦ At the end ¦ In the middle ¦ The cache compares from the start. After the first difference it ends.
+--- start
+def cost(tokens_in, tokens_out, price_in=3.0, price_out=15.0):      # dollars per million
+    return (tokens_in * price_in + tokens_out * price_out) / 1_000_000
+
+calls = 10_000                 # per day
+rules, question, answer = 5_000, 200, 300
+
+print("per day:", cost((rules + question) * calls, answer * calls))
+--- task
+Use caching: the 5,000 tokens of rules cost only <strong>10 percent</strong> when they come from the cache. Print <code>with cache:</code> for the same day. (Count the rules as <code>rules * 0.1</code>. The first call, which fills the cache, does not matter here.)
+--- add
+print("with cache:", cost((rules * 0.1 + question) * calls, answer * calls))
+--- expect out
+/per day: 201\.0\s+with cache: 66\.0/
+=== vision-and-files | Pictures, documents and longer jobs | Send images and PDFs and let slow work run in the background. | a
+Models can see. A photo of a bill, a screenshot, a diagram: send it together with your question.
+
+~~~
+image = base64.standard_b64encode(Path("bill.jpg").read_bytes()).decode()
+
+message = client.messages.create(
+    model=MODEL, max_tokens=500,
+    messages=[{"role": "user", "content": [
+        {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": image}},
+        {"type": "text", "text": "What is the total of this bill?"},
+    ]}],
+)
+~~~
+
+- [[content]] is now a **list** with several parts, and a picture is one of them.
+- Put the picture **before** the question.
+- Make big pictures smaller first. Over about 1,500 pixels you mostly pay more and gain little.
+- PDFs work the same way with the type [[document]].
+
+**What works well**: reading text, describing, comparing, tables. **What does not**: counting many small things, exact measures, tiny print. And do not ask who a person in a photo is.
+
+**Many documents**: 5,000 bills do not go through one by one while a person waits. Put them into a **batch**, save each answer with the id of the bill, and check a sample by hand. If two numbers do not add up (positions and total), send it to a person.
+--- quiz
+What is content when you send a picture and a question? ¦ A list with an image part and a text part ¦ Only the file name ¦ A long text ¦ Each part has a type.
+--- start
+import base64
+
+image = base64.standard_b64encode(b"\xff\xd8 pretend photo").decode()
+
+message = {"role": "user", "content": "What is the total of this bill?"}
+print(type(message["content"]).__name__)
+--- task
+Turn <code>content</code> into a list: first the picture (<code>"type": "image"</code> with <code>"source": {"type": "base64", "media_type": "image/jpeg", "data": image}</code>), then the question (<code>"type": "text"</code>). Print the types of the parts: <code>['image', 'text']</code>.
+--- solve
+import base64
+
+image = base64.standard_b64encode(b"\xff\xd8 pretend photo").decode()
+
+message = {"role": "user", "content": [
+    {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": image}},
+    {"type": "text", "text": "What is the total of this bill?"},
+]}
+print([part["type"] for part in message["content"]])
+--- expect out
+/^\['image', 'text'\]\s*$/
+@@@ rag | - | mid=sentence-embeddings | adv=langchain
+=== hybrid-search | Search by words and by meaning | Join keyword search with vectors. | a | after=llamaindex
+Vectors find meaning: "holidays" also finds "paid leave". But they are bad at exact things: the error code [[E-4711]], a name, a part number. Good old keyword search (**BM25**) is perfect for those. So take both:
+
+@@steps
+Keyword search | Finds exact words. Gives a list: B, A, D.
+Vector search | Finds similar meaning. Gives another list: A, C, B.
+Join the lists | Reciprocal rank fusion: a place near the top gives points, and points are added.
+Rerank | A second model reads the question and each of the best 20 pieces together and sorts them again.
+Top 5 | Only these go into the prompt.
+@@end
+
+**Reciprocal rank fusion** needs no training and works astonishingly well:
+
+~~~
+score[doc] += 1 / (60 + rank)          # for each list
+~~~
+
+It only looks at the places and not at the points. So it does not matter that the two searches use different scales.
+
+**Reranking** is slower but much more exact, because the model sees question and text **at the same time**. That is why you do it only with the best 20 and not with a million.
+
+If the right piece is not among the first 20, no model in the world can give the right answer. So measure the **search** on its own first: in how many of 100 test questions is the right piece in the top 5?
+--- quiz
+Which search finds the part number AB-1234 best? ¦ Keyword search ¦ Vector search ¦ Neither ¦ A number has no meaning that a vector could catch.
+--- start
+keyword = ["B", "A", "D"]           # best first
+vector = ["A", "C", "B"]
+
+def fuse(*lists):
+    score = {}
+    for ranking in lists:
+        for rank, doc in enumerate(ranking, start=1):
+            score[doc] = 0
+    return sorted(score, key=score.get, reverse=True)
+
+print(fuse(keyword, vector))
+--- task
+Write the formula: <code>score[doc] = score.get(doc, 0) + 1 / (60 + rank)</code>. A and B are in both lists and must come first.
+--- swap
+score[doc] = 0
+==>
+score[doc] = score.get(doc, 0) + 1 / (60 + rank)
+--- expect out
+/^\['A', 'B', 'C', 'D'\]\s*$/
+=== citations | Sources and "I do not know" | Make answers that people can check. | a | after=hybrid-search
+A RAG system without sources is a black box. With sources people can check it, and they trust it more.
+
+Give every piece a number, and ask for it:
+
+~~~
+Use only the context. After each statement write its number, like [2].
+If the context does not contain the answer, write: I do not know.
+
+[1] Staff get 18 days of paid leave. (handbook.pdf, page 4)
+[2] The office opens at 9. (rules.md)
+
+Question: When does the office open?
+~~~
+
+Then **check it in code**: does [[[2]]] exist at all? Models invent numbers too.
+
+@@talk Question, Search, Check, Model
+Question > Search | How do I get a parking space? | Nobody has ever written about this.
+Search > Check | best piece: 0.21 | The most similar piece is not similar at all.
+Check > Question | I do not know | Under a limit we do not even ask the model. This saves money and avoids nonsense.
+Check > Model | only good pieces | Only when something fits does the model get to write.
+@@end
+
+Where does the limit come from? From tests with real questions, some with and some without an answer in your documents. A good set has at least 20 percent **unanswerable** ones. That is where weak systems fall apart.
+
+Show the original sentence when somebody clicks on a source. The way from the answer to the proof should be one click.
+--- quiz
+Nothing fits the question. What should the system say? ¦ I do not know ¦ Its best guess ¦ Something general ¦ A wrong answer with a friendly voice is worse than none.
+--- start
+import re
+
+pieces = {1: "Staff get 18 days of paid leave.", 2: "The office opens at 9."}
+answers = ["The office opens at 9 [2].", "Lunch is free [7].", "Parking is allowed."]
+
+def check(answer):
+    return "ok"
+
+for a in answers:
+    print(check(a), "|", a)
+--- task
+Check the sources: collect the numbers with <code>[int(n) for n in re.findall(r"\[(\d+)\]", answer)]</code>. Return <code>"no source"</code> if there are none, <code>"wrong source"</code> if one is not in <code>pieces</code>, otherwise <code>"ok"</code>.
+--- swap
+    return "ok"
+==>
+    numbers = [int(n) for n in re.findall(r"\[(\d+)\]", answer)]
+    if not numbers:
+        return "no source"
+    if any(n not in pieces for n in numbers):
+        return "wrong source"
+    return "ok"
+--- expect out
+/ok \| The office[^\n]*\n\s*wrong source \| Lunch[^\n]*\n\s*no source \| Parking/
+=== better-questions | Improve the question first | Rewrite, split and filter before you search. | a | after=citations
+People ask badly, and that is not their fault. "And how about on Sundays?" makes sense only together with the last message. Prepare the question before you search:
+
+- **Make it complete**: a small model turns the chat into one question: "Is the office open on Sundays?"
+- **Split it**: "Compare the leave rules of 2025 and 2026" needs two searches.
+- **Several versions**: search three different wordings and join the lists.
+- **Filter**: "in the contract with Kumar" is no meaning, but a condition. Turn it into [[customer = "Kumar"]] and filter the database.
+
+@@steps
+"And in 2026?" | The raw message.
+Rewrite | How many days of paid leave do staff get in 2026?
+Filter | year = 2026, type = handbook
+Search | Only in the documents that fit.
+Answer | With source.
+@@end
+
+**Metadata** is half of the success. Save with each piece: source, date, department, language, and **who may read it**.
+
+This last point is a must. If the boss's salary list is in the index, the assistant must not quote from it to everybody. Filter by rights **in the search**. "Please do not talk about it" in the prompt is no protection.
+
+And think about old versions: if the handbook of 2024 is still in the index, you get outdated answers with a friendly smile.
+--- quiz
+Where do you filter by access rights? ¦ In the search, before the model sees anything ¦ In the prompt ¦ After the answer ¦ What the model never gets it cannot tell.
+--- start
+docs = [
+    {"text": "Staff get 18 days of leave.", "year": 2025, "groups": ["all"]},
+    {"text": "Staff get 20 days of leave.", "year": 2026, "groups": ["all"]},
+    {"text": "The boss earns 9 lakh a month.", "year": 2026, "groups": ["finance"]},
+]
+
+def search(words, year, my_groups):
+    return [d["text"] for d in docs if any(w in d["text"] for w in words)]
+
+print(search(["leave", "earns"], 2026, ["all"]))
+--- task
+Two filters are missing: the year must fit (<code>d["year"] == year</code>), and at least one of my groups must be in <code>d["groups"]</code> (<code>set(my_groups) &amp; set(d["groups"])</code>). Only one text is left.
+--- swap
+if any(w in d["text"] for w in words)]
+==>
+if d["year"] == year and set(my_groups) & set(d["groups"]) and any(w in d["text"] for w in words)]
+--- expect out
+/^\['Staff get 20 days of leave\.'\]\s*$/
+=== evaluate-rag | Measure your RAG system | Test search and answers separately. | a | after=better-questions
+"It feels better now" is no measure. Write down 50 real questions with the right answer and the right source. Then you can test every change in minutes.
+
+Measure in **two** steps, because the reasons are different:
+
+**1. The search**: is the right piece among the first five?
+
+- **Recall@5**: in how many percent of the questions is it there?
+- **MRR**: how far at the top is it? Place 1 gives 1, place 2 gives 0.5, place 3 gives 0.33.
+
+**2. The answer**:
+
+- **Faithful**: is everything it says really in the pieces?
+- **Right**: does it fit the expected answer?
+- **Honest**: does it say "I do not know" when nothing is there?
+
+@@steps
+Recall is low | The search is the problem. Better chunks, hybrid search, reranking.
+Recall is high, answers are wrong | The model has it in front of it and does not use it. Fewer pieces, a clearer prompt, a better model.
+Both good, people complain | You are testing the wrong questions. Take real ones from the log.
+@@end
+
+For "faithful" and "right" you can use another model as a judge. Check it against 30 examples that a person has judged. If they agree in less than about 85 percent, improve the instructions for the judge.
+
+Keep the bad answers from real life. Each complaint is a new test question.
+--- quiz
+Recall@5 is 60%. Where do you work first? ¦ On the search ¦ On the prompt ¦ On the colours ¦ In 40% of the questions the model never sees the right piece.
+--- start
+# for each question: the right piece, and what the search found (best first)
+tests = [("p4", ["p4", "p1", "p9"]), ("p2", ["p7", "p2", "p3"]), ("p5", ["p1", "p6", "p8"]), ("p3", ["p3", "p2", "p1"])]
+
+found = 0
+for right, results in tests:
+    found += right in results
+print("recall:", found / len(tests))
+--- task
+Add the MRR: for each question add <code>1 / (results.index(right) + 1)</code> if it was found (otherwise 0), and divide by the number of questions. Print <code>mrr: 0.625</code>.
+--- add
+
+total = sum(1 / (results.index(right) + 1) for right, results in tests if right in results)
+print("mrr:", total / len(tests))
+--- expect out
+/recall: 0\.75\s+mrr: 0\.625/
+@@@ genai | - | mid=prompt-templates
+=== how-chat-models-learn | How a chat model is made | Follow the way from raw text to a helpful assistant. | b | after=tokens-and-cost
+A model like the ones behind ChatGPT, Claude or Gemini is made in several stages:
+
+@@steps
+Pretraining | It reads an enormous amount of text and practises one thing: guess the next word. This takes months and a great deal of money. Afterwards it knows a lot, but it does not answer. It only continues text.
+Instruction tuning | People write good questions with good answers. The model learns: after a question comes an answer.
+Learning from feedback | It gets two answers, and people or rules say which one is better. So it learns to be helpful and to refuse dangerous things.
+Reasoning training | It practises tasks with a checkable result, such as maths and code, and learns to think step by step first.
+Use | The knobs are fixed now. It does not learn from your chat by itself.
+@@end
+
+This explains many strange things:
+
+- It knows nothing that happened after its training, unless it can search.
+- It sounds sure even when it is wrong. It learned to sound like good text. This is why it can **hallucinate**.
+- "Remember that for next time" works only if the app saves it and sends it again.
+
+The number of parameters is no measure of quality by itself. Good data and good training matter at least as much.
+--- quiz
+Does a model learn from your chat by itself? ¦ No, its knobs are fixed while you use it ¦ Yes, every night ¦ Only from emojis ¦ A memory function saves text and sends it along next time.
+--- start
+import random
+random.seed(3)
+
+text = "the cat sat on the mat the cat ate the fish".split()
+after = {}
+for a, b in zip(text, text[1:]):
+    after.setdefault(a, []).append(b)
+
+word, out = "the", ["the"]
+for _ in range(5):
+    word = after[word][0]              # always takes the first possibility
+    out.append(word)
+print(" ".join(out))
+--- task
+This is a tiny "pretrained" model. It always says the same. Choose by chance, like real models do: <code>random.choice(after.get(word, ["the"]))</code>. Print three sentences with a loop.
+--- swap
+word, out = "the", ["the"]
+for _ in range(5):
+    word = after[word][0]              # always takes the first possibility
+    out.append(word)
+print(" ".join(out))
+==>
+for _ in range(3):
+    word, out = "the", ["the"]
+    for _ in range(5):
+        word = random.choice(after.get(word, ["the"]))
+        out.append(word)
+    print(" ".join(out))
+--- expect code
+/random\.choice\(\s*after\.get\(\s*word\s*,\s*\[\s*["']the["']\s*\]\s*\)\s*\)/
+=== choose-a-model | Choose the right model | Weigh quality, speed and price for a task. | m
+There is no best model. There is one that is best for **this** task at **this** price. Three questions:
+
+1. **How hard is it?** Sorting mails: a small model. A legal analysis: a big one.
+2. **How fast must it be?** A word suggestion needs 200 ms. A report may take a minute.
+3. **How often?** With 20 calls a day the price does not matter. With 2 million it is everything.
+
+@@steps
+Start big | Try it with a strong model. If it cannot do it, no smaller one can.
+Build a test set | 50 real examples with the right answer.
+Go smaller | Does the small model reach the same result? Then take it.
+Mix | A small model does the easy 90 percent and passes the hard ones on.
+@@end
+
+**Reasoning models** think before they answer. They are much better at maths, code and plans, and slower and more expensive. For "translate this sentence" that is a waste.
+
+**Open models** (Llama, Qwen, Mistral, Gemma) run on your own computer. This is a reason when data must not leave the house, or when the volume is very large. But somebody has to look after them.
+
+**Rankings** on the net help for a first choice only. Models can be trained for the tests. Your own 50 examples tell you more than any table.
+
+Write your code so that the model is only one line in the settings. In half a year you will change it.
+--- quiz
+You do not know which model is enough. How do you begin? ¦ With a strong one, then try smaller ones on a test set ¦ With the cheapest ¦ With the newest name ¦ First find out if it is possible at all, then save money.
+--- start
+models = [
+    {"name": "small", "right": 0.91, "price": 0.2},
+    {"name": "medium", "right": 0.95, "price": 1.0},
+    {"name": "large", "right": 0.97, "price": 5.0},
+]
+
+best = max(models, key=lambda m: m["right"])
+print("choose:", best["name"])
+--- task
+We need at least <strong>94%</strong> right answers, as cheap as possible. Keep only the models that are good enough, and take the one with the lowest price (<code>min</code>). The answer is <strong>medium</strong>.
+--- swap
+best = max(models, key=lambda m: m["right"])
+==>
+good = [m for m in models if m["right"] >= 0.94]
+best = min(good, key=lambda m: m["price"])
+--- expect out
+/choose: medium/
+=== context-engineering | What belongs into the context | Give the model the right things and leave out the rest. | a
+The **context window** is the desk of the model. Everything it may look at lies there: rules, conversation, documents, results of tools. The desk is big, but a full desk makes even a good worker confused.
+
+Experiments show: the more text, the worse single details are found, most of all in the **middle**. So the art is not "as much as possible" but "exactly what is needed".
+
+@@steps
+Rules | Short, at the start. What is the job, and what is forbidden?
+Examples | Two or three good ones say more than a page of explanation.
+Knowledge | Only the pieces that fit this question.
+History | The last messages word for word, older ones as a summary.
+Question | At the end, clearly separated.
+@@end
+
+**Long conversations** need care:
+
+- **Summarise**: from 40 old messages make 10 lines: decisions, open points, names.
+- **Throw away**: the result of a tool from 20 steps ago is mostly not needed any more.
+- **Write down**: an agent keeps important things in a file and reads them when it needs them.
+
+Mark the parts, for example with tags: [[<rules>]], [[<document>]], [[<question>]]. Then the model does not mix up your orders with the text it should work on.
+
+If an answer is bad, print the complete prompt that was really sent, and read it yourself. In half of the cases you see the mistake at once: a missing piece, a contradiction, an old document.
+--- quiz
+A model has room for a million tokens. Should you use all of it? ¦ No, too much text makes it miss details ¦ Yes, always ¦ Only at night ¦ And you pay for every token.
+--- start
+history = [f"message {i}" for i in range(1, 13)]
+
+def context(history, keep=4):
+    return history
+
+print(len(context(history)), context(history)[:2])
+--- task
+Keep only the last 4 messages. Put one line in front: <code>"summary of 8 older messages"</code> (the number is calculated). The result has 5 entries.
+--- swap
+    return history
+==>
+    if len(history) <= keep:
+        return history
+    return [f"summary of {len(history) - keep} older messages"] + history[-keep:]
+--- expect out
+/^5 \['summary of 8 older messages', 'message 9'\]\s*$/
+=== images-and-audio | Pictures, sound and video | Understand diffusion models and use them responsibly. | a
+Pictures are made in another way than text. A **diffusion model** has learned to remove noise:
+
+@@steps
+Noise | It begins with a picture that is pure noise, like an old television.
+Step 1 | "Which part of this noise does not belong to a photo of a cat?" Take away a little of it.
+Step 10 | Vague shapes appear.
+Step 30 | A cat. Your text has guided every single step.
+@@end
+
+Good prompts for pictures describe: **what** (a ginger cat on a windowsill), **how** (photo, watercolour), **light** (morning light from the left), **view** (close up). Say what you want and not what you do not want.
+
+- **Editing**: "Make the sky darker" with an existing picture is often more useful than a new one.
+- **Same figure in many pictures**: use a reference picture.
+- **Speech**: text to speech and speech to text are ready for daily work, also in Tamil and Hindi. Always check names and numbers.
+- **Video**: a few seconds work well. In longer scenes things change their shape.
+
+**Fair play**:
+
+- No pictures of real people in situations that never happened.
+- Ask before you copy the style of a living artist.
+- Say that it was made with AI, when people could think it is real. In more and more countries this is the law.
+- Look at the licence before you sell something.
+--- quiz
+How does a diffusion model begin? ¦ With pure noise ¦ With a photo from the net ¦ With a white page ¦ Step by step the noise becomes a picture that fits the text.
+--- start
+import random
+random.seed(0)
+
+target = [10, 50, 90, 50, 10]                      # the "picture" we want
+picture = [random.randint(0, 100) for _ in target]  # pure noise
+print("start:", picture)
+
+for step in range(3):
+    picture = [p + 0.3 * (t - p) for p, t in zip(picture, target)]
+print("end:  ", [round(p) for p in picture])
+--- task
+After 3 steps it is still noisy. Use <strong>30</strong> steps, and print <code>error:</code> with the biggest difference to the target (rounded). It is 0.
+--- swap
+range(3)
+==>
+range(30)
+====
+print("end:  ", [round(p) for p in picture])
+==>
+print("end:  ", [round(p) for p in picture])
+print("error:", round(max(abs(p - t) for p, t in zip(picture, target))))
+--- expect out
+/end:\s+\[10, 50, 90, 50, 10\]\s+error: 0/
+=== project-assistant | Project: plan an assistant that works | Go from an idea to a tested assistant in five steps. | a
+Most AI projects do not fail because of the model. They fail because nobody has said what "good" means.
+
+@@steps
+One clear task | Not "AI for customer service", but "answer questions about delivery with a link to the rule".
+50 real examples | From old emails. Write the ideal answer next to each. This is the most valuable hour of the project.
+The simplest version | One prompt, one model, no framework. Measure it.
+Look at the mistakes | Sort them: knowledge missing? Did not understand? Wrong tone? Work on the biggest pile.
+Slowly to people | First as a suggestion for the staff. Then for 5 percent of the customers. Always with a way to a human.
+@@end
+
+**What to decide before you start**:
+
+- What must it **never** say or do? (promise money, give medical advice)
+- What happens when it does not know?
+- Who reads the complaints?
+- What may one answer cost?
+
+**What to watch afterwards**: how many people click "helped", how often they ask for a human, the cost per answer, the time, and a random sample of 20 conversations a week that a person really reads.
+
+Prompts are code. Keep them in Git, change them with a review, and run the 50 examples before each change goes live. Then you see at once if a repair in one place breaks another one.
+--- quiz
+What do you do before writing the first prompt? ¦ Collect real examples with ideal answers ¦ Buy a big server ¦ Choose a logo ¦ Without them you cannot tell if a change helps.
+--- start
+tests = [("where is my parcel", "delivery"), ("card was declined", "payment"), ("parcel is broken", "delivery"), ("invoice is wrong", "payment")]
+
+def assistant(text):
+    return "delivery" if "parcel" in text else "other"
+
+right = sum(assistant(t) == want for t, want in tests)
+print(f"{right} of {len(tests)} right")
+--- task
+Look at the mistakes first: print each wrong one as <code>wrong: text</code>. Then improve <code>assistant</code>: return <code>"payment"</code> if <code>"card"</code> or <code>"invoice"</code> is in the text. The result is 4 of 4.
+--- solve
+tests = [("where is my parcel", "delivery"), ("card was declined", "payment"), ("parcel is broken", "delivery"), ("invoice is wrong", "payment")]
+
+def assistant(text):
+    if "parcel" in text:
+        return "delivery"
+    if "card" in text or "invoice" in text:
+        return "payment"
+    return "other"
+
+for t, want in tests:
+    if assistant(t) != want:
+        print("wrong:", t)
+right = sum(assistant(t) == want for t, want in tests)
+print(f"{right} of {len(tests)} right")
+--- expect out
+/^4 of 4 right\s*$/

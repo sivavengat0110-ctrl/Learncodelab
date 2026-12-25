@@ -1,0 +1,275 @@
+== frontend-developer | Frontend Developer | Web development
+sum: Builds the part of a website that people see, touch and judge.
+does: A front-end developer turns designs into fast, accessible screens that work on every phone and computer.
+day: Build screens from designs; Connect them to APIs; Test on phones and different browsers; Fix layout and speed problems; Talk with designers
+builds: Marketing sites; Dashboards; Shops; Design systems
+where: Almost every company with a website or web app.
+lang: html! The structure and meaning of every page | css! Layout, spacing and responsive design | javascript! Behaviour and data | typescript! Standard in most teams now | sql? Only when you also touch a back end
+fw: react! nextjs+ tailwind! vue~ angular~ reactquery+ shadcn~ framer~ storybook+
+db: firestore~ supabase~
+tool: git! vscode! devtools! npm! vite+ figma+ jest+ playwright+ axe+ lighthouse+ aitools+
+cloud: vercel+ ghactions~ cloudflare~ sentry~
+con: Semantic HTML; Flexbox and grid; Responsive design; Accessibility; The DOM; Async code; State management; Core Web Vitals; HTTP and caching; Browser security
+b: HTML and CSS; Responsive layout; JavaScript basics; Git @html css javascript git
+i: React; TypeScript; APIs; Tailwind; Tests @react typescript tailwind rest-api
+a: Next.js; State and caching; Accessibility; Performance @nextjs accessibility auth playwright
+p: Design systems; Front-end architecture; Monitoring; Mentoring @ux cicd system-design
+cert: optional: github-c was
+pb: Personal page that looks good on a phone; Landing page copied from a design
+pi: Movie search with loading and error states; Dashboard with charts
+pa: Online shop front end with cart and checkout
+px: Component library used by two apps, with tests, docs and accessibility checks
+hire: T Strong HTML, CSS and JavaScript before any framework; P Split a design into reusable parts; D Find layout and state bugs with DevTools; C Give designers useful feedback; A Keep state small and close to where it is used; F Explain and improve Core Web Vitals; O Ship behind feature flags and watch errors
+
+== backend-developer | Backend Developer | Web development
+sum: Builds the part nobody sees: data, rules, security and speed.
+does: A back-end developer builds the server side of a product: APIs, databases, login, payments and everything that must be right even when many people use it at once.
+day: Design and build APIs; Write database queries; Fix slow requests; Add tests and logs; Help with incidents
+builds: APIs; Login systems; Payment flows; Background jobs
+where: Every product with accounts, data or money in it.
+lang: python+ A clear choice with Django or FastAPI | java+ Common in large companies | javascript+ Node.js lets you share a language with the front end | go~ For services with heavy traffic | sql! Needed whatever language you choose | bash+ Servers run Linux
+fw: fastapi+ springboot+ express+ django+ graphql~ grpc~ kafka~ jwt! oauth+ openapi+
+db: postgresql! redis! mongodb+ mysql+ elasticsearch~ dynamodb~
+tool: git! vscode! postman! pytest+ aitools+ jira~
+cloud: docker! linux! aws+ ghactions+ nginx+ kubernetes~ prometheus+ sentry+
+con: REST and GraphQL; Database design and indexes; Transactions; Authentication and authorisation; Caching; Queues; Testing; Security (OWASP); System design; Concurrency
+b: One language well; HTTP; SQL; Git; Linux basics @python sql git bash networking
+i: A framework; REST APIs; Login; Tests; Docker @fastapi rest-api auth testing docker
+a: Caching; Queues; Performance; Security @redis system-design cybersec mongodb
+p: Distributed systems; Observability; On-call; Architecture @kubernetes sre design-patterns
+cert: useful: aws-dva | optional: ckad gc-pcd ai-200
+pb: Notes API with a database; URL shortener
+pi: Blog API with login, roles and tests; File upload service
+pa: Booking system that never sells the same seat twice
+px: Order service with queues, caching, tracing and automatic releases
+hire: T One language and SQL in real depth; P Think about what happens when things fail; D Follow one request through logs; C Write API docs others can use; A Choose simple designs first; F Read a query plan; O Have run something in production
+
+== full-stack-developer | Full Stack Developer | Web development
+sum: Can build a whole feature alone, from the button to the database.
+does: A full stack developer works on both sides of a web product and understands how they fit together.
+day: Build features end to end; Switch between screen and server work; Fix bugs wherever they are; Deploy; Talk with product and design
+builds: Web apps; Internal tools; First versions of new products
+where: Start-ups, small teams, agencies and product companies.
+lang: javascript! One language for both sides | typescript! Shared types between screen and server | html! The base of the screen | css! You finish the look yourself | sql! The base of the data | python~ Common second back-end language
+fw: react! nextjs! nodejs! express+ tailwind+ prisma+ nestjs~ graphql~ jwt+ oauth+
+db: postgresql! redis+ mongodb+ firestore~ supabase~
+tool: git! vscode! npm! postman+ jest+ playwright+ figma~ aitools+
+cloud: vercel! docker+ aws+ ghactions+ cloudflare~ sentry+
+con: HTTP from end to end; REST and GraphQL; Database design; Authentication; State management; Caching; Testing; Deployment; Web security; Performance
+b: HTML, CSS, JavaScript; Git; Simple pages @html css javascript git
+i: React; Node.js; SQL; APIs @react nodejs express sql rest-api
+a: Next.js; TypeScript; Login; Docker; Tests @nextjs typescript auth docker testing
+p: Architecture; Cloud; Monitoring; Payments; Leading a product @aws system-design cicd redis
+cert: optional: aws-dva aws-ccp github-c
+pb: Notes app with a database; Personal site with a contact form
+pi: Recipe site with accounts and search; Expense sharing app
+pa: Course platform with payments and progress
+px: SaaS product with teams, roles, billing, tests and monitoring
+hire: T Good on one side, solid on the other; P Cut a big idea into a first version that ships; D Know on which side a bug lives; C Speak with design, product and operations; A Draw the system on one page; F Fix the slowest step first; O Have a live product people can click
+
+== react-developer | React Developer | Web development
+sum: Builds user interfaces from components with the most used front-end library.
+does: A React developer builds screens as small, reusable parts and keeps them fast as the product grows.
+day: Build components; Load data from APIs; Write tests; Review code; Remove unneeded renders
+builds: Dashboards; Shops; Social apps; Admin panels
+where: Start-ups and large product companies alike.
+lang: javascript! React is plain JavaScript with components | typescript! Expected in most React jobs | html! JSX becomes HTML | css! You style what you build
+fw: react! nextjs! reactquery! tailwind+ redux+ zustand~ shadcn+ rtl+ framer~ reactnative?
+db: supabase~ firestore~
+tool: git! vscode! vite! devtools! jest! playwright+ storybook+ figma+ aitools+
+cloud: vercel! ghactions+ sentry+
+con: Components and props; State and effects; Rendering and keys; Server components; Forms; Accessibility; Caching server data; Performance; Testing
+b: JavaScript; HTML and CSS; First components @html css javascript react
+i: Hooks; Forms; APIs; TypeScript; Routing @typescript rest-api tailwind
+a: Next.js; Server components; Testing; State @nextjs playwright testing
+p: Design systems; Performance budgets; Architecture @accessibility ux cicd
+cert: optional: github-c
+pb: Counter and to-do list; Tip calculator
+pi: Movie app with search and favourites; Multi-step form
+pa: Project board with drag and drop and live updates
+px: Design system plus an app that uses it, with visual tests
+hire: T Explain why a component renders again; P Turn a screen into a clean component tree; D Use React DevTools and the profiler; C Agree on component APIs with others; A Separate server data from screen state; F Fix a slow list with proof; O Handle loading, empty and error states every time
+
+== angular-developer | Angular Developer | Web development
+sum: Builds large, well-organised web apps in TypeScript.
+does: An Angular developer works on big business applications where many teams share one code base and clear structure matters.
+day: Build components and services; Work with typed forms; Write tests; Update Angular versions; Review code
+builds: Banking portals; Insurance systems; Admin tools; Company dashboards
+where: Banks, insurers, governments and large companies.
+lang: typescript! Angular is written in it | html! Templates are HTML with extras | css! Usually as Sass | javascript! The base below TypeScript
+fw: angular! rxjs! ngrx~ sass+ tailwind~ mui~ storybook~
+db: firestore~
+tool: git! vscode! npm! jest+ playwright+ devtools! figma~ aitools+
+cloud: docker~ azure~ azuredevops+ ghactions+
+con: Components and signals; Dependency injection; Routing and guards; Reactive forms; Observables; Change detection; Lazy loading; Testing; Accessibility
+b: JavaScript and TypeScript; HTML and CSS; First components @html css typescript angular
+i: Services; Routing; Forms; HTTP @rest-api sass
+a: RxJS; State; Testing; Performance @playwright testing auth
+p: Architecture for many teams; Upgrades; Shared libraries @design-patterns system-design cicd
+cert: optional: github-c
+pb: Unit converter; Contact list
+pi: Employee directory with search and forms; Budget planner
+pa: Insurance quote wizard with saved steps
+px: Admin platform with roles, lazy-loaded areas and shared components
+hire: T Signals, RxJS and dependency injection; P Bring order to a complex form; D Track down a leaking subscription; C Work with back-end teams on contracts; A Split a large app into areas; F Know what triggers change detection; O Keep Angular up to date without drama
+
+== vue-developer | Vue.js Developer | Web development
+sum: Builds friendly, fast web apps with a framework that is easy to read.
+does: A Vue developer builds interfaces with single-file components, often in smaller teams that value simple code.
+day: Build components; Connect APIs; Style screens; Write tests; Improve speed
+builds: Shops; Dashboards; Company sites; Admin panels for Laravel apps
+where: Agencies, shops, and many companies in Asia and Europe.
+lang: javascript! The base of everything | typescript+ Works well with Vue 3 | html! Templates are HTML | css! Styles live next to the component
+fw: vue! nuxt+ pinia! tailwind+ laravel~ storybook~
+db: supabase~ firestore~
+tool: git! vscode! vite! devtools! jest+ playwright+ figma~ aitools+
+cloud: vercel+ docker~ ghactions~ sentry~
+con: Reactivity; Composition API; Components and slots; Routing; State; Server rendering; Accessibility; Testing; Performance
+b: HTML, CSS, JavaScript; First Vue app @html css javascript vue
+i: Components; Routing; Pinia; APIs @typescript rest-api tailwind
+a: Nuxt; Testing; Animations; Login @auth playwright testing
+p: Architecture; Shared component libraries; Performance @accessibility ux cicd
+cert: optional: github-c
+pb: Shopping list; Colour palette maker
+pi: Recipe finder; Booking calendar
+pa: Shop front end with Nuxt and payments
+px: White-label dashboard sold to several customers, with themes and tests
+hire: T Reactivity and the composition API; P Choose the simplest component design; D Find why something does not update; C Explain progress to clients; A Structure a project others can join; F Lazy-load what is not needed; O Release small changes often
+
+== nextjs-developer | Next.js Developer | Web development
+sum: Builds React products that load quickly and are found by search engines.
+does: A Next.js developer decides what runs on the server and what runs in the browser, and builds full products around that choice.
+day: Build pages and server actions; Tune caching; Connect a database; Improve SEO and speed; Deploy previews
+builds: SaaS products; Shops; Content sites; AI chat apps
+where: Start-ups, media, online shops and product teams.
+lang: typescript! The normal choice for Next.js | javascript! Everything underneath | html! Good structure helps SEO | css+ Usually through Tailwind | sql+ Server code talks to databases
+fw: nextjs! react! tailwind! prisma+ drizzle~ shadcn+ reactquery~ oauth+ graphql~
+db: postgresql! supabase+ redis+ mongodb~
+tool: git! vscode! npm! playwright+ jest+ lighthouse+ aitools+
+cloud: vercel! docker~ aws~ cloudflare~ sentry+ ghactions~
+con: Server and client components; Routing and layouts; Caching and revalidation; Server actions; Streaming; SEO; Authentication; Images and fonts; Edge and server runtimes
+b: React; TypeScript; Pages and layouts @react typescript nextjs
+i: Loading data; Forms; Database; Styling @tailwind sql postgres
+a: Caching; Login; Payments; Tests @auth redis playwright
+p: Large apps; Monitoring; Costs; Architecture @system-design cicd accessibility
+cert: optional: aws-ccp
+pb: Portfolio site; Blog from Markdown files
+pi: Recipe site with a database; Event page with sign-up
+pa: SaaS starter with login, teams and billing
+px: AI writing tool with streaming answers, limits, analytics and tests
+hire: T Say exactly where each piece of code runs; P Choose static, cached or live for every page; D Find a caching surprise; C Explain SEO and speed to marketing; A Keep server secrets out of the browser; F Reach good Core Web Vitals; O Use preview releases for every change
+
+== nodejs-developer | Node.js Developer | Web development
+sum: Builds servers and APIs in JavaScript or TypeScript.
+does: A Node.js developer writes back ends that handle many connections at once: APIs, chat, streaming and small services.
+day: Build endpoints; Work with databases; Write tests; Watch logs; Improve response times
+builds: APIs; Chat and live apps; Serverless functions; Back ends for mobile apps
+where: Start-ups, streaming, travel and any team that shares JavaScript across its product.
+lang: javascript! The language Node.js runs | typescript! Expected for larger services | sql! Most data is relational | bash~ For servers and scripts
+fw: nodejs! express! nestjs+ fastify~ prisma+ websocket+ graphql~ jwt! kafka~
+db: postgresql! mongodb+ redis! dynamodb~
+tool: git! vscode! npm! jest! postman! openapi+ aitools+
+cloud: docker! linux+ aws+ serverless+ ghactions+ prometheus~ sentry+
+con: The event loop; Streams; Middleware; REST; Authentication; Error handling; Queues; Security; Testing; Memory leaks
+b: JavaScript; Async code; HTTP; First server @javascript nodejs git
+i: Express; SQL; Login; Tests @express sql auth testing
+a: TypeScript; Queues; Live updates; Docker @typescript redis docker mongodb
+p: Service design; Monitoring; Scaling; Security @system-design sre cybersec cicd
+cert: optional: aws-dva
+pb: Joke API; File renaming tool
+pi: Notes API with login; Image resizing service
+pa: Live chat with rooms and history
+px: Notification service with queues, retries, limits and dashboards
+hire: T Explain the event loop and what blocks it; P Design an API that is easy to use; D Find a memory leak; C Agree contracts with front-end teams; A Keep business rules out of routes; F Stream large data; O Handle shutdowns, retries and time limits
+
+== django-developer | Django Developer | Web development
+sum: Builds complete, secure web products in Python with batteries included.
+does: A Django developer uses a framework that already has login, an admin area and database tools, so products are finished quickly.
+day: Build models and views; Write tests; Improve queries; Review code; Work on the admin area
+builds: Content sites; Marketplaces; Internal systems; APIs for apps
+where: Publishers, start-ups, science and public services.
+lang: python! The language of Django | sql! You must understand what the ORM sends | html! Templates and forms | javascript+ For the interactive parts | css~ To finish screens
+fw: django! drf! celery+ tailwind~ react~ graphql~
+db: postgresql! redis! sqlite+ mysql~
+tool: git! vscode! pycharm~ pip! pytest! postman+ aitools+
+cloud: docker! linux+ nginx+ aws+ ghactions+ sentry+
+con: Models and migrations; The ORM and N+1 queries; Forms and validation; Permissions; Middleware; Caching; Background jobs; Security; Testing
+b: Python; HTML; First Django app @python html django git
+i: Models; Forms; Login; Tests; SQL @sql testing auth
+a: REST APIs; Celery; Caching; Docker @rest-api redis docker
+p: Large projects; Zero-downtime changes; Monitoring @system-design sre cicd
+cert: optional: py-inst aws-dva
+pb: Reading list; Simple blog
+pi: Recipe site with ratings; Clinic appointment system
+pa: Marketplace with payments and messages
+px: Multi-customer platform with an API, background jobs and audit log
+hire: T The ORM, permissions and migrations; P Use what Django already has; D Spot N+1 queries; C Show progress through the admin early; A Split apps sensibly; F Use select_related, indexes and caching; O Change the database without downtime
+
+== fastapi-developer | FastAPI Developer | Web development
+sum: Builds fast, typed Python APIs, often in front of AI models.
+does: A FastAPI developer builds APIs that check their input, document themselves and answer quickly.
+day: Design endpoints; Write Pydantic models; Test; Tune async code; Connect models and databases
+builds: APIs for apps; AI model servers; Data services; Internal platforms
+where: AI start-ups, data teams, fintech and research groups.
+lang: python! With type hints everywhere | sql! Data behind the API | bash+ For servers and scripts | typescript~ To help the front end that calls you
+fw: fastapi! pydantic! sqlalchemy! celery~ llmapi+ jwt! oauth+ openapi!
+db: postgresql! redis! pgvector~ mongodb~
+tool: git! vscode! pip! pytest! postman+ aitools+
+cloud: docker! linux+ aws+ kubernetes~ ghactions+ prometheus~ sentry+
+con: Type hints; Async and await; Dependency injection; Validation; Authentication; Streaming answers; Background jobs; API versioning; Testing
+b: Python; HTTP; First endpoints @python fastapi git
+i: Pydantic; SQL; Login; Tests @pydantic sql auth testing
+a: Async databases; Queues; Docker; AI models @redis docker llm-apis
+p: Scaling; Observability; Limits; API design @system-design sre rest-api
+cert: optional: aws-dva
+pb: Unit converter API; Quote of the day
+pi: Task API with login; Image upload with checks
+pa: Chat API that streams answers from a language model
+px: AI gateway with keys, limits, cost tracking and tests
+hire: T Types, Pydantic and async without confusion; P Design input models that prevent mistakes; D Find code that blocks the loop; C Write docs people do not have to ask about; A Separate routes, services and data; F Load-test before launch; O Health checks, limits and clear errors
+
+== spring-boot-developer | Spring Boot Developer | Web development
+sum: Builds services for large companies with the leading Java framework.
+does: A Spring Boot developer builds and runs services that must be secure, tested and easy to change over many years.
+day: Build endpoints; Work with JPA; Write integration tests; Review code; Look at dashboards
+builds: Payment services; Customer portals; Integration services; Event-driven systems
+where: Banks, telecoms, shops and public services.
+lang: java! Modern Java with records and streams | sql! Needed behind JPA | kotlin~ Works very well with Spring | bash~ For servers and pipelines
+fw: springboot! springsecurity! hibernate! springcloud+ kafka+ grpc~ openapi+ junit!
+db: postgresql! oracle+ redis+ mongodb~ elasticsearch~ flyway+
+tool: git! intellij! maven! postman+ sonarqube+ jira+
+cloud: docker! kubernetes+ aws+ jenkins~ ghactions+ prometheus+ otel~
+con: Dependency injection; Configuration and profiles; Transactions; REST; Security filters; Messaging; Circuit breakers; Testing with containers; Observability
+b: Java; Classes; First Spring app @java oop springboot git
+i: REST; JPA; Validation; Tests @rest-api sql testing
+a: Security; Kafka; Caching; Docker @auth data-engineering redis docker
+p: Microservices; Kubernetes; Tracing; Upgrades @kubernetes system-design sre
+cert: useful: spring-c | optional: ocp-java ckad
+pb: Book API; Currency converter service
+pi: Ticket system with roles; Invoice service with PDF export
+pa: Order, stock and email services joined by events
+px: Bank-style transfer service with audit, tracing and blue-green releases
+hire: T Know what Spring does for you and how; P Model the business before the tables; D Read a failing bean error; C Document decisions; A Draw service borders by business area; F Tune queries and connection pools; O Use health checks, metrics and safe rollouts
+
+== dotnet-developer | .NET Developer | Web development
+sum: Builds web services and business apps on Microsoft's modern, open platform.
+does: A .NET developer builds APIs, websites and background services with ASP.NET Core and runs them on Windows, Linux or Azure.
+day: Build features; Write tests; Work with SQL Server; Deploy through pipelines; Support users
+builds: Business apps; APIs; Portals; Background services
+where: Large companies, health care, finance and consultancies.
+lang: csharp! The main language of .NET | sql! Data is at the centre of business apps | javascript+ For web screens | typescript~ With Angular or React | powershell~ For automation
+fw: aspnet! efcore! blazor~ angular~ react~ xunit! grpc~ rabbitmq~
+db: sqlserver! postgresql+ redis+ cosmosdb~
+tool: git! visualstudio! rider~ nuget! postman+ sonarqube~ azuredevops+ aitools+
+cloud: azure! docker+ kubernetes~ ghactions+ otel~
+con: Dependency injection; Middleware; Minimal APIs and controllers; Entity Framework; Identity and roles; Async code; Clean architecture; Testing; Messaging
+b: C#; Collections; First API @csharp dotnet git
+i: Entity Framework; SQL; Login; Tests @sql auth testing
+a: Azure; Caching; Queues; Docker @azure redis docker
+p: Architecture; Monitoring; Cloud costs; Security @system-design cicd cybersec
+cert: useful: ai-200 | optional: az-900 az-104 az-400
+pb: Address book API; Time sheet tool
+pi: Help desk with roles; Stock control for a small shop
+pa: Customer portal with documents and email
+px: Multi-tenant platform on Azure with messaging, tests and automatic releases
+hire: T ASP.NET Core and Entity Framework in depth; P Understand the business process first; D Use Visual Studio's tools well; C Work with analysts and users; A Keep layers clear, not many; F Fix slow queries and allocations; O Release through a pipeline, never by hand

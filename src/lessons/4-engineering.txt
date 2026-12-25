@@ -1,0 +1,1192 @@
+@@@ oop | Object-oriented programming | OOP | python | python | main.py | Classes, objects and good structure | Learn object-oriented programming with clear Python examples: classes, encapsulation, inheritance, polymorphism and the SOLID ideas.
+=== classes-and-objects | Classes and objects | Build a class that keeps its data and actions together.
+A **class** is a plan. An **object** is a thing built from the plan. From one plan for a house you can build many houses.
+
+~~~
+class Account:
+    def __init__(self, owner):
+        self.owner = owner
+        self.balance = 0
+
+    def deposit(self, amount):
+        self.balance += amount
+
+a = Account("Asha")
+a.deposit(500)
+~~~
+
+- [[__init__]] runs when the object is made. It sets the first values.
+- [[self]] is the object itself. [[self.balance]] belongs to this one account.
+- A function inside a class is a **method**.
+
+Why do this? The data and the code that changes it live in one place. When something is wrong with a balance, you know where to look.
+--- quiz
+What is self in a Python method? ¦ The object the method was called on ¦ The class ¦ A keyword that starts the program ¦ In a.deposit(500), self is a.
+--- start
+class Account:
+    def __init__(self, owner):
+        self.owner = owner
+        self.balance = 0
+
+    def deposit(self, amount):
+        self.balance += amount
+
+
+a = Account("Asha")
+b = Account("Ravi")
+a.deposit(500)
+b.deposit(80)
+print(a.owner, a.balance)
+print(b.owner, b.balance)
+--- task
+Add a method <code>withdraw(self, amount)</code> that takes money out. Then withdraw 200 from Asha before the prints, so she has <strong>300</strong>.
+--- solve
+class Account:
+    def __init__(self, owner):
+        self.owner = owner
+        self.balance = 0
+
+    def deposit(self, amount):
+        self.balance += amount
+
+    def withdraw(self, amount):
+        self.balance -= amount
+
+
+a = Account("Asha")
+b = Account("Ravi")
+a.deposit(500)
+b.deposit(80)
+a.withdraw(200)
+print(a.owner, a.balance)
+print(b.owner, b.balance)
+--- expect out
+/Asha 300\s+Ravi 80/
+=== encapsulation | Protect the inside | Let the object check its own rules.
+Nothing stops other code from writing [[account.balance = -5000]]. **Encapsulation** means: outside code uses the methods, and the object protects its own data.
+
+~~~
+class Account:
+    def __init__(self):
+        self._balance = 0          # _ says: please do not touch
+
+    @property
+    def balance(self):             # read only
+        return self._balance
+
+    def withdraw(self, amount):
+        if amount > self._balance:
+            raise ValueError("Not enough money")
+        self._balance -= amount
+~~~
+
+[[@property]] lets you read [[account.balance]] like a normal value, but writing to it gives an error.
+
+The rule "never below zero" now stands in **one** place. Every part of the program follows it, even code that will be written next year.
+--- quiz
+What is the main benefit of encapsulation? ¦ The rules for the data are checked in one place ¦ The program uses less memory ¦ Nobody can read the code ¦ An object that protects itself cannot get into a wrong state.
+--- start
+class Account:
+    def __init__(self, start):
+        self._balance = start
+
+    @property
+    def balance(self):
+        return self._balance
+
+    def withdraw(self, amount):
+        self._balance -= amount
+
+
+a = Account(100)
+for amount in [30, 500]:
+    try:
+        a.withdraw(amount)
+        print("took", amount, "left", a.balance)
+    except ValueError as error:
+        print("refused:", error)
+--- task
+The account goes below zero. In <code>withdraw</code>, raise <code>ValueError("Not enough money")</code> when the amount is bigger than the balance.
+--- solve
+class Account:
+    def __init__(self, start):
+        self._balance = start
+
+    @property
+    def balance(self):
+        return self._balance
+
+    def withdraw(self, amount):
+        if amount > self._balance:
+            raise ValueError("Not enough money")
+        self._balance -= amount
+
+
+a = Account(100)
+for amount in [30, 500]:
+    try:
+        a.withdraw(amount)
+        print("took", amount, "left", a.balance)
+    except ValueError as error:
+        print("refused:", error)
+--- expect out
+/took 30 left 70\s+refused: Not enough money/
+=== inheritance | Inheritance and polymorphism | Share code between classes and let each one act in its own way.
+**Inheritance** lets a class take over everything from another class and change a part.
+
+~~~
+class Shape:
+    def area(self):
+        raise NotImplementedError
+
+class Square(Shape):
+    def __init__(self, side):
+        self.side = side
+
+    def area(self):
+        return self.side ** 2
+~~~
+
+**Polymorphism** means "many forms". The same call does the right thing for each object:
+
+~~~
+for shape in shapes:
+    print(shape.area())
+~~~
+
+The loop does not know or care which shape it has. You can add a triangle next week and the loop stays the same.
+
+Use inheritance only when you can say "a square **is a** shape". If you would say "a car **has an** engine", put the engine inside as a value. This is **composition**, and it is often the better choice.
+--- quiz
+A car has an engine. Which fits better? ¦ Composition: the car holds an engine object ¦ Inheritance: Car(Engine) ¦ One class for both ¦ "Has a" points to composition, "is a" points to inheritance.
+--- start
+import math
+
+class Shape:
+    def area(self):
+        raise NotImplementedError
+
+class Square(Shape):
+    def __init__(self, side):
+        self.side = side
+
+    def area(self):
+        return self.side ** 2
+
+
+shapes = [Square(3)]
+for shape in shapes:
+    print(type(shape).__name__, round(shape.area(), 2))
+--- task
+Add a class <code>Circle(Shape)</code> with a <code>radius</code> and an <code>area</code> of <code>math.pi * radius ** 2</code>. Put <code>Circle(2)</code> into the list. The loop does not change.
+--- solve
+import math
+
+class Shape:
+    def area(self):
+        raise NotImplementedError
+
+class Square(Shape):
+    def __init__(self, side):
+        self.side = side
+
+    def area(self):
+        return self.side ** 2
+
+class Circle(Shape):
+    def __init__(self, radius):
+        self.radius = radius
+
+    def area(self):
+        return math.pi * self.radius ** 2
+
+
+shapes = [Square(3), Circle(2)]
+for shape in shapes:
+    print(type(shape).__name__, round(shape.area(), 2))
+--- expect out
+/Square 9\s+Circle 12\.57/
+=== solid | The SOLID ideas | Learn five short rules that keep big programs easy to change.
+Five ideas that help when a program grows:
+
+- **S**ingle responsibility: one class, one reason to change.
+- **O**pen-closed: add new behaviour with new code, not by editing old code.
+- **L**iskov substitution: a child class must work everywhere the parent works.
+- **I**nterface segregation: small, focused interfaces are better than one giant one.
+- **D**ependency inversion: depend on an idea ("something that can send"), not on one fixed class.
+
+The last one helps every day:
+
+~~~
+class Shop:
+    def __init__(self, sender):
+        self.sender = sender      # anything that has send()
+~~~
+
+Now the shop can use email, SMS or a fake sender for tests. The shop itself stays the same.
+
+These are helpers, not laws. In a script of thirty lines they only add weight.
+--- quiz
+What does dependency inversion make easy? ¦ Swapping a part, for example with a fake one in tests ¦ Making the program shorter ¦ Avoiding all classes ¦ The class depends on what the part can do, not on which part it is.
+--- start
+class EmailSender:
+    def send(self, text):
+        print("email:", text)
+
+class Shop:
+    def __init__(self):
+        self.sender = EmailSender()      # fixed inside
+
+    def order(self, item):
+        self.sender.send("You ordered " + item)
+
+class SmsSender:
+    def send(self, text):
+        print("sms:", text)
+
+
+Shop().order("a lamp")
+--- task
+Let <code>Shop</code> take the sender as a parameter: <code>def __init__(self, sender)</code>. Then make a shop with <code>SmsSender()</code> and order a lamp.
+--- solve
+class EmailSender:
+    def send(self, text):
+        print("email:", text)
+
+class Shop:
+    def __init__(self, sender):
+        self.sender = sender
+
+    def order(self, item):
+        self.sender.send("You ordered " + item)
+
+class SmsSender:
+    def send(self, text):
+        print("sms:", text)
+
+
+Shop(SmsSender()).order("a lamp")
+--- expect out
+/sms: You ordered a lamp/
+
+@@@ design-patterns | Design patterns | DP | python | python | main.py | Known answers to common problems | Learn the design patterns you meet most in real code: strategy, observer, factory, adapter and decorator. Short Python programs you can change.
+=== strategy | Strategy | Swap a rule without a long chain of ifs.
+A **design pattern** is a known answer to a problem that comes again and again. It also gives your team a word: "Let us use a strategy here."
+
+**Strategy** is for rules that can change. A long chain of [[if]] grows with every new rule:
+
+~~~
+if kind == "student": price = price * 0.5
+elif kind == "senior": price = price * 0.7
+elif ...
+~~~
+
+Put each rule in its own function and choose one:
+
+~~~
+RULES = {"student": half, "senior": seventy}
+price = RULES[kind](price)
+~~~
+
+To add a rule, you add a function and one line. The old code is not touched, so it cannot break.
+--- quiz
+When is the strategy pattern useful? ¦ When there are several rules and you choose one ¦ When there is only one object ¦ When code must run faster ¦ Each rule stands alone and can be swapped.
+--- start
+def normal(price):
+    return price
+
+def student(price):
+    return price * 0.5
+
+RULES = {"normal": normal, "student": student}
+
+for kind in ["normal", "student", "festival"]:
+    rule = RULES.get(kind, normal)
+    print(kind, rule(200))
+--- task
+Add a rule <code>festival</code> that takes <strong>50 off</strong> the price (200 becomes 150). Do not change the loop.
+--- solve
+def normal(price):
+    return price
+
+def student(price):
+    return price * 0.5
+
+def festival(price):
+    return price - 50
+
+RULES = {"normal": normal, "student": student, "festival": festival}
+
+for kind in ["normal", "student", "festival"]:
+    rule = RULES.get(kind, normal)
+    print(kind, rule(200))
+--- expect out
+/normal 200\s+student 100(\.0)?\s+festival 150/
+=== observer | Observer | Tell many parts of a program that something happened.
+An order is paid. Now an email must go out, the stock must go down and a statistic must be updated. If the order code calls all of them, it must know them all.
+
+With **observer** it only says "this happened". Whoever is interested has signed up before.
+
+~~~
+listeners = []
+
+def on_paid(function):
+    listeners.append(function)
+
+def pay(order):
+    for function in listeners:
+        function(order)
+~~~
+
+You already use this pattern: [[button.addEventListener("click", ...)]] in the browser is an observer. Message systems such as Kafka are the same idea between computers.
+
+One warning: when many listeners start other listeners, it becomes hard to see what happens. Keep the chains short.
+--- quiz
+Which everyday web code is an observer? ¦ addEventListener ¦ console.log ¦ getElementById ¦ You sign up for an event and your function is called later.
+--- start
+listeners = []
+
+def on_paid(function):
+    listeners.append(function)
+
+def pay(order):
+    print("paid:", order)
+    for function in listeners:
+        function(order)
+
+def send_email(order):
+    print("email for", order)
+
+on_paid(send_email)
+pay("lamp")
+--- task
+Write a function <code>reduce_stock(order)</code> that prints <code>stock down: lamp</code>, and sign it up with <code>on_paid</code>. Do not change <code>pay</code>.
+--- solve
+listeners = []
+
+def on_paid(function):
+    listeners.append(function)
+
+def pay(order):
+    print("paid:", order)
+    for function in listeners:
+        function(order)
+
+def send_email(order):
+    print("email for", order)
+
+def reduce_stock(order):
+    print("stock down:", order)
+
+on_paid(send_email)
+on_paid(reduce_stock)
+pay("lamp")
+--- expect out
+/paid: lamp[\s\S]*stock down: lamp/
+=== factory-and-adapter | Factory and adapter | Create objects in one place and make a foreign class fit.
+**Factory**: one function decides which object to make. The rest of the program only asks for "a storage".
+
+~~~
+def make_storage(kind):
+    if kind == "memory":
+        return MemoryStorage()
+    if kind == "file":
+        return FileStorage("data.json")
+    raise ValueError("Unknown storage: " + kind)
+~~~
+
+**Adapter**: a class from someone else does the right thing, but its methods have other names. You do not change it. You write a small wrapper, like a travel plug.
+
+~~~
+class PayAdapter:
+    def __init__(self, bank):
+        self.bank = bank
+
+    def pay(self, amount):               # our name
+        self.bank.make_transfer(amount)  # their name
+~~~
+
+If the other company changes its library, you change only the adapter.
+--- quiz
+What does an adapter do? ¦ It wraps a class so that it fits the names your code expects ¦ It makes a class faster ¦ It creates many objects ¦ Think of a travel plug: same power, other shape.
+--- start
+class OldPrinter:                 # from another company, we cannot change it
+    def print_text(self, text):
+        print("[old printer]", text)
+
+class Screen:
+    def show(self, text):
+        print("[screen]", text)
+
+class PrinterAdapter:
+    pass
+
+for device in [Screen()]:
+    device.show("Hello")
+--- task
+Finish <code>PrinterAdapter</code>: keep an <code>OldPrinter</code> in <code>__init__</code>, and add <code>show(text)</code> that calls <code>print_text</code>. Add <code>PrinterAdapter(OldPrinter())</code> to the list.
+--- solve
+class OldPrinter:                 # from another company, we cannot change it
+    def print_text(self, text):
+        print("[old printer]", text)
+
+class Screen:
+    def show(self, text):
+        print("[screen]", text)
+
+class PrinterAdapter:
+    def __init__(self, printer):
+        self.printer = printer
+
+    def show(self, text):
+        self.printer.print_text(text)
+
+for device in [Screen(), PrinterAdapter(OldPrinter())]:
+    device.show("Hello")
+--- expect out
+/\[screen\] Hello\s+\[old printer\] Hello/
+=== decorator | Decorator | Wrap extra behaviour around a function.
+Sometimes you want to add the same thing to many functions: a log line, a time measurement, a second try. A **decorator** wraps a function without changing it.
+
+~~~
+def logged(function):
+    def wrapper(*args):
+        print("call", function.__name__, args)
+        return function(*args)
+    return wrapper
+
+@logged
+def add(a, b):
+    return a + b
+~~~
+
+[[@logged]] means: [[add = logged(add)]]. When you call [[add]], the wrapper runs first.
+
+You have seen this already: [[@app.get("/")]] in FastAPI, [[@property]], [[@pytest.fixture]].
+
+A very common use is **retry**: networks fail for a moment, and a second try often works.
+--- quiz
+What does @logged above a function do? ¦ It replaces the function with a wrapped version ¦ It runs the function at once ¦ It adds a comment ¦ The name now points to the wrapper, and the wrapper calls the original.
+--- start
+def retry(function):
+    def wrapper():
+        return function()
+    return wrapper
+
+calls = 0
+
+@retry
+def load():
+    global calls
+    calls += 1
+    if calls < 3:
+        raise ConnectionError("network is slow")
+    return "data"
+
+try:
+    print(load(), "after", calls, "tries")
+except ConnectionError as error:
+    print("failed:", error)
+--- task
+Finish the wrapper: try up to <strong>3</strong> times. When a <code>ConnectionError</code> comes, try again. If the last try fails too, raise the error.
+--- solve
+def retry(function):
+    def wrapper():
+        for attempt in range(3):
+            try:
+                return function()
+            except ConnectionError:
+                if attempt == 2:
+                    raise
+    return wrapper
+
+calls = 0
+
+@retry
+def load():
+    global calls
+    calls += 1
+    if calls < 3:
+        raise ConnectionError("network is slow")
+    return "data"
+
+try:
+    print(load(), "after", calls, "tries")
+except ConnectionError as error:
+    print("failed:", error)
+--- expect out
+/data after 3 tries/
+
+@@@ system-design | System design | SYS | python | python | main.py | Plan systems for many users | Learn system design for interviews and real work: estimates, load balancing, caching, queues, rate limits and spreading data. You build a small model of each idea.
+=== estimate | Start with numbers | Estimate requests and storage before you draw any boxes.
+A design for a hundred users and one for a hundred million are different things. So start with a rough estimate. Exact numbers are not needed. The size is.
+
+Example: a photo app with 10 million users a day. Each looks at 20 photos and uploads 1.
+
+~~~
+views per second   = 10,000,000 * 20 / 86,400  = about 2,300
+storage for a day  = 10,000,000 * 2 MB         = 20 TB
+~~~
+
+A day has 86,400 seconds. Round it to 100,000 when you calculate in your head. Then plan for **peaks**: the evening can be three to five times busier.
+
+The numbers show where the problem is. Here reading is 20 times more than writing, so a cache for photos will help most.
+
+In an interview ask first: who uses it, how many, what must be fast, and what must never be lost?
+--- quiz
+Why do you estimate the numbers first? ¦ They show which part of the system will be the problem ¦ Interviewers like long sums ¦ To find the exact price ¦ The size decides whether one server is enough or not.
+--- start
+SECONDS_A_DAY = 86_400
+users = 5_000_000
+messages_each = 40
+bytes_each = 200
+
+per_second = 0
+gb_per_day = 0
+print("messages per second:", round(per_second))
+print("storage per day in GB:", round(gb_per_day))
+--- task
+A chat app: calculate the messages <strong>per second</strong> (all messages of a day divided by the seconds) and the storage per day in <strong>GB</strong> (divide the bytes by <code>1_000_000_000</code>).
+--- solve
+SECONDS_A_DAY = 86_400
+users = 5_000_000
+messages_each = 40
+bytes_each = 200
+
+per_second = users * messages_each / SECONDS_A_DAY
+gb_per_day = users * messages_each * bytes_each / 1_000_000_000
+print("messages per second:", round(per_second))
+print("storage per day in GB:", round(gb_per_day))
+--- expect out
+/per second: 2315\s+storage per day in GB: 40\b/
+=== load-balancing | Many servers and a load balancer | Share the work and leave out servers that are down.
+One server has a limit. You have two choices:
+
+- **Scale up**: a bigger machine. Simple, but there is a biggest one, and it is still a single point of failure.
+- **Scale out**: more machines with a **load balancer** in front.
+
+The load balancer sends each request to one server. The simplest way is **round robin**: one after the other. It also asks each server again and again "are you well?" and leaves out the sick ones.
+
+For this to work, servers must be **stateless**. If the login of a visitor is kept in the memory of server 1, server 2 does not know them. So keep sessions, files and data in a shared place such as Redis, a storage service or the database.
+--- quiz
+Why should web servers be stateless? ¦ So any server can answer any request ¦ So they use less power ¦ So they need no database ¦ If state sits in one server, the user is stuck to it and loses everything when it stops.
+--- start
+servers = {"a": True, "b": False, "c": True}    # b is down
+turn = 0
+
+def pick():
+    global turn
+    names = list(servers)
+    name = names[turn % len(names)]
+    turn += 1
+    return name
+
+print([pick() for _ in range(6)])
+--- task
+Server <code>b</code> is down but still gets work. Use only the names whose value is <code>True</code>. The result should be a, c, a, c, a, c.
+--- solve
+servers = {"a": True, "b": False, "c": True}    # b is down
+turn = 0
+
+def pick():
+    global turn
+    names = [name for name, healthy in servers.items() if healthy]
+    name = names[turn % len(names)]
+    turn += 1
+    return name
+
+print([pick() for _ in range(6)])
+--- expect out
+/\['a', 'c', 'a', 'c', 'a', 'c'\]/
+=== lru-cache | Caching | Build a small cache that forgets what was not used for a long time.
+The fastest work is work you do not do. A **cache** keeps answers that were asked before. You find caches everywhere: in the browser, in a CDN near the user, in Redis, inside the database.
+
+A cache has little room, so something must go. **LRU** (least recently used) removes the entry that nobody has used for the longest time.
+
+~~~
+from collections import OrderedDict
+cache.move_to_end(key)          # just used: put it at the end
+cache.popitem(last=False)       # throw away the oldest
+~~~
+
+Two questions decide whether a cache is a good idea:
+
+1. How often is the same thing asked? This is the **hit rate**.
+2. How bad is an old answer? A like counter may be a minute old. A bank balance may not.
+
+This exact task, an LRU cache, is a favourite in job interviews.
+--- quiz
+Which entry does an LRU cache throw away? ¦ The one that was not used for the longest time ¦ The biggest one ¦ The newest one ¦ LRU stands for least recently used.
+--- start
+from collections import OrderedDict
+
+class LRU:
+    def __init__(self, room):
+        self.room = room
+        self.data = OrderedDict()
+
+    def get(self, key):
+        if key not in self.data:
+            return None
+        self.data.move_to_end(key)
+        return self.data[key]
+
+    def put(self, key, value):
+        self.data[key] = value
+        self.data.move_to_end(key)
+
+
+c = LRU(2)
+c.put("a", 1)
+c.put("b", 2)
+c.get("a")          # a was just used
+c.put("c", 3)       # no room: b must go
+print(list(c.data))
+--- task
+The cache grows without end. At the end of <code>put</code>, when there are more than <code>self.room</code> entries, remove the oldest with <code>popitem(last=False)</code>.
+--- solve
+from collections import OrderedDict
+
+class LRU:
+    def __init__(self, room):
+        self.room = room
+        self.data = OrderedDict()
+
+    def get(self, key):
+        if key not in self.data:
+            return None
+        self.data.move_to_end(key)
+        return self.data[key]
+
+    def put(self, key, value):
+        self.data[key] = value
+        self.data.move_to_end(key)
+        if len(self.data) > self.room:
+            self.data.popitem(last=False)
+
+
+c = LRU(2)
+c.put("a", 1)
+c.put("b", 2)
+c.get("a")          # a was just used
+c.put("c", 3)       # no room: b must go
+print(list(c.data))
+--- expect out
+/\['a', 'c'\]/
+=== rate-limiter | Rate limits | Protect a service from too many requests with a token bucket.
+One broken script can send a thousand requests per second and take the service away from everyone. A **rate limiter** says stop.
+
+A popular way is the **token bucket**:
+
+- Each user has a bucket with room for, say, 3 tokens.
+- Every request costs one token.
+- The bucket fills up slowly, for example one token per second.
+- No token? Then the answer is [[429 Too Many Requests]].
+
+Short bursts are fine, but nobody can be fast forever.
+
+With many servers, the buckets must be in a shared place such as Redis. Otherwise every server counts for itself, and the real limit is much higher.
+
+Tell the client when to come back, with the header [[Retry-After]].
+--- quiz
+What does status 429 mean? ¦ Too many requests, slow down ¦ The page was not found ¦ The server crashed ¦ A polite client waits and then tries again.
+--- start
+class Bucket:
+    def __init__(self, room, per_second):
+        self.room, self.per_second = room, per_second
+        self.tokens, self.last = room, 0.0
+
+    def allow(self, now):
+        self.tokens = min(self.room, self.tokens + (now - self.last) * self.per_second)
+        self.last = now
+        return True
+
+
+b = Bucket(room=3, per_second=1)
+times = [0, 0, 0, 0, 2, 2, 2]
+print([b.allow(t) for t in times])
+--- task
+Finish <code>allow</code>: when there is at least one token, take one and return <code>True</code>. Otherwise return <code>False</code>. Three fast requests pass, the fourth is refused.
+--- solve
+class Bucket:
+    def __init__(self, room, per_second):
+        self.room, self.per_second = room, per_second
+        self.tokens, self.last = room, 0.0
+
+    def allow(self, now):
+        self.tokens = min(self.room, self.tokens + (now - self.last) * self.per_second)
+        self.last = now
+        if self.tokens < 1:
+            return False
+        self.tokens -= 1
+        return True
+
+
+b = Bucket(room=3, per_second=1)
+times = [0, 0, 0, 0, 2, 2, 2]
+print([b.allow(t) for t in times])
+--- expect out
+/\[True, True, True, False, True, True, False\]/
+=== queues-and-failure | Queues and safe repeats | Move slow work to a queue and handle the same message twice.
+A user uploads a video. Converting it takes five minutes. Nobody wants to wait that long, so the web server puts a **message** in a **queue** and answers at once: "We are working on it." A **worker** takes messages one by one.
+
+Good things happen: a sudden rush only makes the queue longer, and if a worker crashes, another one takes the message.
+
+But this brings a trap. If a worker finishes the job and crashes just before it says "done", the message comes **again**. Most queues promise "at least once", not "exactly once".
+
+So make the work **idempotent**: doing it twice has the same result as doing it once. The easy way is to remember the ids you have finished.
+
+~~~
+if message["id"] in done:
+    continue
+~~~
+
+This is vital for money. Payment systems ask you to send an **idempotency key** with each payment.
+--- quiz
+What does idempotent mean? ¦ Doing it twice gives the same result as doing it once ¦ It can never fail ¦ It runs only at night ¦ Setting a value is idempotent. Adding 10 is not.
+--- start
+messages = [
+    {"id": "m1", "user": "asha", "amount": 100},
+    {"id": "m2", "user": "ravi", "amount": 50},
+    {"id": "m1", "user": "asha", "amount": 100},   # came twice
+]
+balance = {"asha": 0, "ravi": 0}
+
+for m in messages:
+    balance[m["user"]] += m["amount"]
+
+print(balance)
+--- task
+Asha gets her money twice. Keep a <code>set</code> of finished ids and skip a message that was already done. The result should be asha 100 and ravi 50.
+--- solve
+messages = [
+    {"id": "m1", "user": "asha", "amount": 100},
+    {"id": "m2", "user": "ravi", "amount": 50},
+    {"id": "m1", "user": "asha", "amount": 100},   # came twice
+]
+balance = {"asha": 0, "ravi": 0}
+
+done = set()
+for m in messages:
+    if m["id"] in done:
+        continue
+    balance[m["user"]] += m["amount"]
+    done.add(m["id"])
+
+print(balance)
+--- expect out
+/\{'asha': 100, 'ravi': 50\}/
+
+@@@ agile | Agile teamwork | AGI | python | python | main.py | How software teams work together | Learn Agile and Scrum the practical way: user stories, estimates, sprints, boards and useful meetings.
+=== user-stories | User stories | Write a task so that everyone knows when it is finished. | mode=remote | lang=markdown
+**Agile** means: build a small useful part, show it, learn, and go on. It is the opposite of planning a whole year in detail.
+
+Work is written as **user stories**. They say who wants what, and why:
+
+~~~
+As a learner
+I want to see my finished lessons
+so that I know where to continue.
+~~~
+
+The "so that" part is the most important. It often shows a simpler way.
+
+Then come **acceptance criteria**. They say when the story is really finished:
+
+~~~
+Given I have finished two lessons
+When I open the course page
+Then both lessons are marked as done
+~~~
+
+A good story is small. If it takes longer than a few days, cut it, but cut it so that each part is useful for someone. "Build the database" is not a story, because no user can use it.
+--- quiz
+What do acceptance criteria tell the team? ¦ When the story is really finished ¦ Who gets the credit ¦ How many hours it takes ¦ Developer, tester and customer then have the same picture of "done".
+--- start
+As a
+I want
+so that
+
+Given
+When
+Then
+--- task
+Write a story for a shop: a customer wants to <strong>save a cart</strong> so that they can buy later. Fill in all six lines. Each line must have at least three words after the first word.
+--- solve
+As a customer of the shop
+I want to save my cart
+so that I can buy later
+
+Given I have two items in my cart
+When I close the page and come back
+Then both items are still there
+--- expect code
+/^As an? (?:\S+ ?){1,}\nI want (?=[^\n]*cart)(?:\S+ ?){2,}\nso that (?:\S+ ?){3,}\n+Given (?:\S+ ?){3,}\nWhen (?:\S+ ?){3,}\nThen (?:\S+ ?){3,}/im
+--- shows
+This story is ready. The team knows who, what, why, and how to check it.
+=== estimates | Estimates and speed | Plan the next sprint from what the team really finished.
+People are bad at guessing hours, but good at comparing: "this is about twice as big as that". So many teams use **points**: 1, 2, 3, 5, 8, 13. The gaps grow because big things are harder to guess.
+
+In **planning poker** everybody shows a card at the same time. If one says 2 and another says 13, they talk. Often one of them knows something the others do not. That talk is worth more than the number.
+
+A **sprint** is a fixed time, often two weeks. The points finished in a sprint are the **velocity**. Take the average of the last three to plan the next one.
+
+Velocity is a tool for planning. It is not a school mark, and you cannot compare two teams with it. When people are judged by points, the points simply get bigger.
+--- quiz
+What is velocity good for? ¦ Planning how much fits in the next sprint ¦ Comparing two teams ¦ Paying a bonus ¦ Every team counts points in its own way.
+--- start
+finished = [18, 24, 21]
+backlog = 105
+
+velocity = 0
+sprints = 0
+print("velocity:", velocity)
+print("sprints left:", sprints)
+--- task
+Calculate the <strong>average</strong> of the finished points, and how many sprints the backlog needs. Round up with <code>math.ceil</code>.
+--- solve
+import math
+
+finished = [18, 24, 21]
+backlog = 105
+
+velocity = sum(finished) / len(finished)
+sprints = math.ceil(backlog / velocity)
+print("velocity:", velocity)
+print("sprints left:", sprints)
+--- expect out
+/velocity: 21(\.0)?\s+sprints left: 5/
+=== board-and-meetings | Boards and useful meetings | Limit the work in progress and keep meetings short.
+A **board** shows the work in columns: To do, Doing, Review, Done. One look tells you where things are stuck.
+
+The secret rule of **Kanban** is a **limit** for each column. If "Review" allows two cards and is full, do not start something new. Help with a review. Ten things half finished are worth nothing, and one finished thing is.
+
+**Scrum** has a few fixed meetings:
+
+- **Planning**: what do we want to reach in this sprint?
+- **Daily** (15 minutes): what is in the way today? It is for the team, not a report to the boss.
+- **Review**: show real, working software to the people who use it.
+- **Retrospective**: what do we change in the way we work? Pick one thing and really do it.
+
+Three roles: the **product owner** decides what matters most, the **Scrum master** helps the team work well, and the **developers** decide how to build it.
+--- quiz
+The Review column is full. What should a developer do? ¦ Help with a review before starting something new ¦ Start the next card ¦ Raise the limit ¦ Finishing beats starting. The limit makes the traffic jam visible.
+--- start
+board = {"To do": 6, "Doing": 5, "Review": 4, "Done": 9}
+limits = {"Doing": 3, "Review": 2}
+
+for column in limits:
+    print(column, "ok")
+--- task
+For each column with a limit print <code>Doing: 2 too many</code> style lines when there are more cards than allowed. Calculate the number.
+--- solve
+board = {"To do": 6, "Doing": 5, "Review": 4, "Done": 9}
+limits = {"Doing": 3, "Review": 2}
+
+for column in limits:
+    extra = board[column] - limits[column]
+    if extra > 0:
+        print(f"{column}: {extra} too many")
+    else:
+        print(column, "ok")
+--- expect out
+/Doing: 2 too many\s+Review: 2 too many/
+
+@@@ performance-testing | Performance testing | LOAD | remote | javascript | test.js | Find the limits before your users do | Learn performance testing: load scripts with k6, percentiles, types of tests and finding the slow part.
+=== first-load-test | Your first load test with k6 | Simulate many users with a short JavaScript file.
+A page can be quick for you alone and break when a thousand people come. A **load test** sends that traffic before the real day.
+
+**k6** is a popular free tool. The test is a JavaScript file, and you start it with [[k6 run test.js]].
+
+~~~
+import http from "k6/http";
+import { check, sleep } from "k6";
+
+export const options = { vus: 20, duration: "30s" };
+
+export default function () {
+  const res = http.get("https://test.example.com/");
+  check(res, { "status is 200": (r) => r.status === 200 });
+  sleep(1);
+}
+~~~
+
+- **vus** are virtual users. Each runs the function again and again.
+- [[sleep(1)]] is **think time**. Real people read before they click.
+- [[check]] tests the answer. A quick error page is not a success.
+
+Only test systems that you own or are allowed to test. A load test on someone else's site is an attack.
+--- quiz
+Why do load tests contain sleep(1)? ¦ Real users pause between clicks ¦ To let k6 cool down ¦ To make the test shorter ¦ Without think time, 20 virtual users act like hundreds of real ones.
+--- start
+import http from "k6/http";
+import { check, sleep } from "k6";
+
+export const options = { vus: 1, duration: "10s" };
+
+export default function () {
+  const res = http.get("https://test.example.com/");
+  sleep(1);
+}
+--- task
+Use <strong>50</strong> virtual users for <strong>1m</strong>, and add a <code>check</code> that the status is 200.
+--- solve
+import http from "k6/http";
+import { check, sleep } from "k6";
+
+export const options = { vus: 50, duration: "1m" };
+
+export default function () {
+  const res = http.get("https://test.example.com/");
+  check(res, { "status is 200": (r) => r.status === 200 });
+  sleep(1);
+}
+--- expect code
+/vus:\s*50\s*,\s*duration:\s*["'](?:1m|60s)["'][\s\S]*check\(\s*res\s*,\s*\{[\s\S]*?(\w+)\.status\s*===?\s*200/
+--- shows
+checks.........................: 100.00%  2950 out of 2950
+http_req_duration..............: avg=92ms  p(95)=180ms
+http_reqs......................: 2950    49.1/s
+(example numbers, yours will differ)
+=== goals-and-shapes | Goals and test shapes | Let the test fail by itself when the system is too slow.
+A test without a goal only gives numbers. Write the goal into the test. In k6 it is called a **threshold**:
+
+~~~
+thresholds: {
+  http_req_duration: ["p(95)<500"],
+  http_req_failed:   ["rate<0.01"],
+}
+~~~
+
+It says: 95 percent of the answers in under 500 ms, and less than 1 percent errors. If not, k6 ends with an error, and your pipeline stops.
+
+Different questions need different shapes:
+
+- **Load test**: the normal busy day. Does it hold?
+- **Stress test**: more and more until it breaks. Where is the limit?
+- **Spike test**: a sudden rush, such as a ticket sale.
+- **Soak test**: normal load for many hours. It finds memory leaks.
+
+A slow start ([[stages]]) is fairer than everybody at once:
+
+~~~
+stages: [
+  { duration: "1m", target: 50 },
+  { duration: "3m", target: 50 },
+  { duration: "1m", target: 0 },
+]
+~~~
+--- quiz
+Which test finds a slow memory leak? ¦ A soak test over many hours ¦ A spike test ¦ A test with one user ¦ A leak needs time to grow, so the test must run long.
+--- start
+import http from "k6/http";
+
+export const options = {
+  stages: [
+    { duration: "1m", target: 50 },
+    { duration: "1m", target: 0 },
+  ],
+};
+
+export default function () {
+  http.get("https://test.example.com/search?q=lamp");
+}
+--- task
+Add <code>thresholds</code> to the options: <code>http_req_duration</code> must have <code>p(95)&lt;500</code>, and <code>http_req_failed</code> must have <code>rate&lt;0.01</code>.
+--- solve
+import http from "k6/http";
+
+export const options = {
+  stages: [
+    { duration: "1m", target: 50 },
+    { duration: "1m", target: 0 },
+  ],
+  thresholds: {
+    http_req_duration: ["p(95)<500"],
+    http_req_failed: ["rate<0.01"],
+  },
+};
+
+export default function () {
+  http.get("https://test.example.com/search?q=lamp");
+}
+--- expect code
+/thresholds:\s*\{(?=[^}]*http_req_duration:\s*\[\s*["']p\(95\)\s*<\s*500["'])(?=[^}]*http_req_failed:\s*\[\s*["']rate\s*<\s*0?\.01["'])/
+--- shows
+http_req_duration: p(95)=430ms   passed (goal: under 500 ms)
+http_req_failed:   0.20%         passed (goal: under 1 %)
+=== find-the-bottleneck | Find the slow part | Use Little's law and time per step to see what limits the system. | mode=python | lang=python
+The test says "too slow". Now what? A request goes through many steps. Speeding up the wrong one changes nothing. Look for the **bottleneck**, the one step that limits all the others.
+
+Measure the time for each step first. Tools such as Grafana or a trace show it. Then ask:
+
+- Is the database slow? Often one index is missing.
+- Is one page asking the database 100 times? This is the N+1 problem.
+- Is the processor full, or is everybody waiting for something?
+
+A small formula helps with planning. It is **Little's law**:
+
+~~~
+requests in progress = requests per second * seconds per request
+~~~
+
+With 100 requests per second that take 0.3 seconds each, 30 are in progress at any moment. If your server has only 20 workers, a line builds up.
+
+Change **one** thing, then measure again.
+--- quiz
+200 requests per second, each takes 0.1 seconds. How many are in progress? ¦ 20 ¦ 2000 ¦ 200 ¦ 200 times 0.1 is 20.
+--- start
+steps = {"login check": 12, "database": 410, "build page": 35, "send": 18}
+
+total = sum(steps.values())
+print("total:", total, "ms")
+--- task
+Find the slowest step and print it with its share of the total, like this: <code>slowest: database 86%</code>. Round the percent to a whole number.
+--- solve
+steps = {"login check": 12, "database": 410, "build page": 35, "send": 18}
+
+total = sum(steps.values())
+print("total:", total, "ms")
+slowest = max(steps, key=steps.get)
+print(f"slowest: {slowest} {round(steps[slowest] / total * 100)}%")
+--- expect out
+/slowest: database 86%/
+
+@@@ support | Technical support skills | SUP | python | python | main.py | Solve problems and keep people calm | Learn the craft of technical support: good questions, reading logs, clear answers and handing over a problem.
+=== good-questions | Ask the right questions | Narrow a problem down with few questions.
+"It does not work." Every support case begins like this. Your job is to turn it into something you can test.
+
+Five questions solve half of the work:
+
+1. What did you want to do?
+2. What did you do, step by step?
+3. What happened, and what does the message say **exactly**?
+4. Since when? What changed before that?
+5. Is it only you, or others too?
+
+Question 5 is powerful. Only one person: look at their computer or account. Everyone: look at the service.
+
+Then **reproduce** it: do the same steps yourself and see the same problem. A problem you can repeat is almost solved. Say back what you understood in your own words. People feel heard, and mistakes show up early.
+--- quiz
+Several people in different cities report the same problem at the same time. Where do you look first? ¦ At the service itself ¦ At each person's computer ¦ At one person's Wi-Fi ¦ When it hits many people at once, the common part is the service.
+--- start
+reports = [
+    {"user": "asha", "city": "Chennai", "page": "login"},
+    {"user": "ravi", "city": "Madurai", "page": "login"},
+    {"user": "meena", "city": "Salem", "page": "login"},
+    {"user": "john", "city": "Chennai", "page": "profile"},
+]
+
+def look_at(page):
+    return "?"
+
+for page in ["login", "profile"]:
+    print(page, "->", look_at(page))
+--- task
+Finish <code>look_at</code>: count the reports for the page. For <strong>two or more</strong> return <code>"the service"</code>, otherwise return <code>"the user's computer"</code>.
+--- solve
+reports = [
+    {"user": "asha", "city": "Chennai", "page": "login"},
+    {"user": "ravi", "city": "Madurai", "page": "login"},
+    {"user": "meena", "city": "Salem", "page": "login"},
+    {"user": "john", "city": "Chennai", "page": "profile"},
+]
+
+def look_at(page):
+    count = sum(1 for r in reports if r["page"] == page)
+    return "the service" if count >= 2 else "the user's computer"
+
+for page in ["login", "profile"]:
+    print(page, "->", look_at(page))
+--- expect out
+/login -> the service\s+profile -> the user's computer/
+=== read-logs | Read a log file | Find the first error in a long log and count what repeats.
+A **log** is the diary of a program. It looks scary because it is long. You need only a few lines.
+
+~~~
+2026-12-24 10:02:11 INFO  user asha logged in
+2026-12-24 10:02:15 ERROR payment: timeout after 30s
+~~~
+
+Each line has a time, a level ([[INFO]], [[WARN]], [[ERROR]]) and a message.
+
+How to read it:
+
+1. Get the **time** of the problem from the customer. Mind the time zone.
+2. Search for ERROR around that time.
+3. Look at the **first** error. The ones after it are often only results of it.
+4. Read a few lines **above** it. What happened just before?
+
+On Linux: [[grep ERROR app.log | head -5]]. Never send a customer's log around without removing names, emails and tokens.
+--- quiz
+A log shows forty errors in a row. Which one matters most? ¦ The first one ¦ The last one ¦ The longest one ¦ The first error usually causes the others.
+--- start
+log = """10:02:11 INFO user asha logged in
+10:02:12 WARN database answer took 4s
+10:02:15 ERROR database: too many connections
+10:02:15 ERROR payment failed
+10:02:16 ERROR email failed
+10:02:17 INFO user ravi logged in"""
+
+lines = log.split("\n")
+print(len(lines), "lines")
+--- task
+Print the <strong>first</strong> line that contains <code>ERROR</code>, and then the number of errors like this: <code>errors: 3</code>.
+--- solve
+log = """10:02:11 INFO user asha logged in
+10:02:12 WARN database answer took 4s
+10:02:15 ERROR database: too many connections
+10:02:15 ERROR payment failed
+10:02:16 ERROR email failed
+10:02:17 INFO user ravi logged in"""
+
+lines = log.split("\n")
+print(len(lines), "lines")
+errors = [line for line in lines if "ERROR" in line]
+print(errors[0])
+print("errors:", len(errors))
+--- expect out
+/10:02:15 ERROR database: too many connections\s+errors: 3/
+=== answer-and-hand-over | Clear answers and good handovers | Write replies people can follow and bug reports developers can use. | mode=remote | lang=markdown
+A good answer has three parts: I understand, here is what to do, here is what happens next.
+
+~~~
+Hello Asha,
+you cannot pay because your card was refused by the bank.
+Please try these steps:
+1. Open Settings, then Payment.
+2. Choose "Add another card".
+If it still fails, answer this mail and I will check it with our payment team today.
+~~~
+
+Short sentences, numbered steps, no inner words of your company. Never blame the person.
+
+When you cannot solve it, hand it over. A developer needs:
+
+~~~
+Title: Payment page stays empty in Safari 18
+Steps: 1. ... 2. ... 3. ...
+Expected: the card form
+Actual: an empty page, console says "x is undefined"
+Affects: 12 customers since Monday
+~~~
+
+With "Steps", "Expected" and "Actual", nobody has to ask back. The customer hears from you again, even when there is nothing new yet.
+--- quiz
+What does a developer need most in a bug report? ¦ Exact steps that show the problem ¦ A long story ¦ The word URGENT ¦ If they can see the problem themselves, they can fix it.
+--- start
+Title:
+Steps:
+Expected:
+Actual:
+--- task
+Write a bug report: on the <strong>login</strong> page, pressing Enter does nothing. The steps need at least the numbers <code>1.</code> and <code>2.</code> Fill in every line.
+--- solve
+Title: Login page ignores the Enter key
+Steps: 1. Open the login page. 2. Type the email and password. 3. Press Enter.
+Expected: The account opens
+Actual: Nothing happens, only a mouse click on the button works
+--- expect code
+/^Title: *(?=[^\n]*login)\S[^\n]{8,}\nSteps:[\s\S]*1\.[\s\S]*2\.[\s\S]*\nExpected: *\S[^\n]{4,}\nActual: *\S[^\n]{4,}/i
+--- shows
+A developer can start with this report at once.

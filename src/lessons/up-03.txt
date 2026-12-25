@@ -1,0 +1,588 @@
+@@@ html | - | mid=semantic-layout
+=== how-the-web-works | How a web page reaches you | Watch what happens between typing an address and seeing the page. | b | after=first-page
+A web page is a text file on a computer somewhere. Your **browser** (Chrome, Safari, Firefox) asks for it, reads it and draws it. Watch the steps:
+
+@@talk You, Browser, Server
+You > Browser | learncodelab.in | You type an address and press Enter.
+Browser > Server | please send index.html | The browser asks the server, a computer that is always on.
+Server > Browser | <h1>Hello</h1> ... | The server sends back a text file written in HTML.
+Browser | drawing the page | The browser reads the file from top to bottom and draws what it says.
+Browser > Server | please send style.css and cat.jpg | The HTML mentions other files. The browser fetches them too.
+Browser > You | the finished page | Now you see the page. All this takes less than a second.
+@@end
+
+Three languages work together:
+
+- **HTML** says what is there: a heading, a text, a picture.
+- **CSS** says how it looks: colours, sizes, places.
+- **JavaScript** says what it does when you click.
+
+You need no special program. HTML is plain text in a file that ends in [[.html]]. The first page of a folder is called [[index.html]], and servers send it by themselves.
+
+In every browser you can look behind a page: press the right mouse button and choose "View page source" or "Inspect".
+--- quiz
+What does a server send to the browser? ¦ A text file with HTML ¦ A photo of the page ¦ A video ¦ The browser reads the text and draws the page itself.
+--- start
+<h1>My first site</h1>
+<p>This text came from a server.</p>
+--- task
+Add a second paragraph with the text <strong>My browser draws this page.</strong>
+--- add
+<p>My browser draws this page.</p>
+--- expect code
+/<p>\s*My browser draws this page\.?\s*<\/p>/i
+=== attributes | Attributes | Give tags extra information with id, class, title and lang. | b | after=page-structure
+A tag can carry extra information. This is called an **attribute**. It stands in the opening tag as a name, an equals sign and a value in quotes:
+
+~~~
+<a href="courses.html" title="See all courses">Courses</a>
+~~~
+
+Here [[href]] says where the link goes, and [[title]] shows a small text when the mouse rests on it.
+
+Some attributes work on **every** tag. They are called global attributes:
+
+- [[id]] is a name that exists only once on the page.
+- [[class]] is a name that many tags can share. CSS uses it for the look.
+- [[lang]] is the language. Screen readers need it to speak correctly, and browsers to translate.
+- [[hidden]] hides the tag.
+- [[data-price="499"]]: you may invent your own, if they start with [[data-]]. JavaScript can read them.
+
+Some attributes need no value. Being there is enough: [[<input required>]], [[<button disabled>]].
+
+A common mistake is a missing quote at the end. Then the browser takes half of your page for the value. If text disappears, look there first.
+--- quiz
+Which attribute may be used only once with the same value on a page? ¦ id ¦ class ¦ title ¦ An id is like a passport number. A class is like a team shirt.
+--- start
+<p>Namaste, welcome!</p>
+<button>Buy</button>
+--- task
+Give the paragraph <code>lang="hi"</code>, and switch off the button with the attribute <code>disabled</code>.
+--- solve
+<p lang="hi">Namaste, welcome!</p>
+<button disabled>Buy</button>
+--- expect code
+/<p[^>]*\blang="hi"[^>]*>[\s\S]*<button[^>]*\bdisabled\b/i
+=== headings-paragraphs | Headings, paragraphs and line breaks | Build a clear text with the right heading levels. | b | after=attributes
+There are six headings, from [[<h1>]] (the title) to [[<h6>]]. Think of a book: one title, some chapters, sections inside the chapters.
+
+~~~
+<h1>Cooking for beginners</h1>
+  <h2>Breakfast</h2>
+    <h3>Idli</h3>
+    <h3>Dosa</h3>
+  <h2>Lunch</h2>
+~~~
+
+Rules that make a good page:
+
+1. One [[<h1>]] for each page.
+2. Do not jump from [[<h2>]] to [[<h4>]].
+3. Never choose a heading because of its size. Size is the job of CSS. Search engines and screen readers use the headings like a table of contents.
+
+A paragraph is [[<p>]]. The browser ignores extra spaces and empty lines in your file: ten spaces become one. If you want a new line inside a paragraph, for example in an address or a poem, use [[<br>]].
+
+[[<hr>]] draws a line and means "now comes another topic".
+
+If every space must stay as it is, use [[<pre>]]. It is made for code.
+--- quiz
+You write three empty lines between two words in a paragraph. What does the browser show? ¦ One space ¦ Three empty lines ¦ An error ¦ All spaces and line breaks in the file count as one space.
+--- start
+<h1>My travel plan</h1>
+<p>Chennai</p>
+<h4>Day one</h4>
+<p>LearnCodeLab
+12 Beach Road
+Chennai</p>
+--- task
+Repair two things: <strong>Day one</strong> should be an <code>&lt;h2&gt;</code>, and the address needs a <code>&lt;br&gt;</code> after <strong>LearnCodeLab</strong> and after <strong>12 Beach Road</strong>.
+--- solve
+<h1>My travel plan</h1>
+<p>Chennai</p>
+<h2>Day one</h2>
+<p>LearnCodeLab<br>
+12 Beach Road<br>
+Chennai</p>
+--- expect code
+/<h2>\s*Day one\s*<\/h2>[\s\S]*LearnCodeLab\s*<br\s*\/?>\s*12 Beach Road\s*<br\s*\/?>\s*Chennai/i
+=== entities-and-comments | Special characters and comments | Show a less-than sign and leave notes in your code. | b | after=text-formatting
+How do you write about the tag [[<p>]] on a page? If you type it, the browser makes a paragraph. So characters with a special meaning have a code name, an **entity**:
+
+- [[&lt;]] shows <
+- [[&gt;]] shows >
+- [[&amp;]] shows &
+- [[&nbsp;]] is a space where the line may not break: [[10&nbsp;kg]] stays together
+- [[&copy;]] shows ©
+
+An entity starts with [[&]] and ends with [[;]].
+
+You do not need them for ₹, é, த or an emoji. Write these directly. Only the first line of the head must say which character set you use:
+
+~~~
+<meta charset="utf-8">
+~~~
+
+If you forget it, you may see strange signs like Ã©.
+
+A **comment** is a note for people. The browser does not show it:
+
+~~~
+<!-- Change the price before the sale starts -->
+~~~
+
+But anyone can read it in the page source. So never write a password or a secret into a comment.
+--- quiz
+Can visitors read your HTML comments? ¦ Yes, in the page source ¦ No, never ¦ Only on phones ¦ The comment is not drawn, but it is sent with the page.
+--- start
+<p>A paragraph starts with the tag p.</p>
+<p>Price: 499 rupees</p>
+--- task
+Show the real tag in the first line: replace <strong>the tag p</strong> with <code>&amp;lt;p&amp;gt;</code>. Then add a comment above the price: <code>&lt;!-- new price --&gt;</code>
+--- solve
+<p>A paragraph starts with &lt;p&gt;.</p>
+<!-- new price -->
+<p>Price: 499 rupees</p>
+--- expect code
+/starts with &lt;p&gt;[\s\S]*<!--\s*new price\s*-->\s*<p>Price/i
+=== head-and-meta | What belongs in the head | Set the title, the small icon, the description and the phone view. | m | after=semantic-layout
+The [[<head>]] is not visible on the page, but it decides a lot: what stands in the browser tab, what Google shows, and how the page looks on a phone.
+
+~~~
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learn HTML step by step</title>
+  <meta name="description" content="Short lessons with a live editor.">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+~~~
+
+- **viewport**: without this line a phone shows the page like a tiny desktop page.
+- **title**: the most important line for search engines. Around 50 to 60 characters, different on each page.
+- **description**: the text below the title in the search result. Google may choose other words, but a good one is often used.
+- **defer**: the script waits until the HTML is read. Then it does not block the page.
+
+When someone shares your link in WhatsApp, the picture and text come from **Open Graph** tags: [[<meta property="og:title" content="...">]] and [[og:image]].
+--- quiz
+On a phone your page looks tiny, like a desktop page. Which line is missing? ¦ The viewport meta tag ¦ The title ¦ The icon ¦ It tells the phone to use its real width.
+--- start
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Page</title>
+</head>
+<body>
+  <h1>Learn HTML</h1>
+</body>
+</html>
+--- task
+Add the viewport line, change the title to <strong>Learn HTML step by step</strong>, and add a description: <code>&lt;meta name="description" content="Short lessons with a live editor."&gt;</code>
+--- swap
+  <title>Page</title>
+==>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learn HTML step by step</title>
+  <meta name="description" content="Short lessons with a live editor.">
+--- expect code
+/^(?=[\s\S]*<meta\s+name="viewport"\s+content="width=device-width,\s*initial-scale=1")(?=[\s\S]*<title>\s*Learn HTML step by step\s*<\/title>)(?=[\s\S]*<meta\s+name="description"\s+content="Short lessons with a live editor\.?")/i
+=== file-paths | File paths | Link to files in other folders without getting lost. | m | after=head-and-meta
+A picture is broken in nine of ten cases because the **path** is wrong. Look at this project:
+
+~~~
+shop/
+  index.html
+  about.html
+  images/logo.png
+  blog/first.html
+~~~
+
+A path always starts at the file you are writing in:
+
+- From [[index.html]]: [[images/logo.png]] (go into the folder images)
+- From [[blog/first.html]]: [[../images/logo.png]] (one folder **up**, then into images)
+- From anywhere: [[/images/logo.png]] (a slash at the start means: the top of the website)
+
+@@steps
+blog/first.html | You are here. The file is inside the folder blog.
+.. | Two dots mean: go up one folder. Now you are in shop.
+images | From there, go into the folder images.
+logo.png | And there is the file. Together: ../images/logo.png
+@@end
+
+Three traps:
+
+1. Big and small letters count on most servers. [[Logo.png]] and [[logo.png]] are different files. On Windows it works, online it breaks.
+2. No spaces in file names. Use a hyphen: [[my-photo.jpg]].
+3. Never use a path from your own computer such as [[C:\Users\...]]. No visitor has it.
+--- quiz
+You are in blog/first.html. How do you link to about.html in the folder above? ¦ ../about.html ¦ about.html ¦ blog/about.html ¦ Two dots go up one folder.
+--- start
+<!-- This file is blog/first.html -->
+<img src="images/logo.png" alt="Logo of the shop">
+<a href="index.html">Home</a>
+--- task
+Both paths are wrong, because <code>images</code> and <code>index.html</code> are one folder up. Put <code>../</code> in front of both.
+--- solve
+<!-- This file is blog/first.html -->
+<img src="../images/logo.png" alt="Logo of the shop">
+<a href="../index.html">Home</a>
+--- expect code
+/src="\.\.\/images\/logo\.png"[\s\S]*href="\.\.\/index\.html"/
+=== form-controls | Input types and checks | Use the right input type and let the browser check the values. | m
+The browser can do a lot for your forms, without any JavaScript. Choose the right [[type]]:
+
+- [[email]], [[tel]], [[url]]: a phone shows the matching keyboard.
+- [[number]] with [[min]], [[max]] and [[step]]
+- [[date]] and [[time]]: a calendar opens.
+- [[password]]: hides the letters.
+- [[checkbox]] for yes or no, [[radio]] for one of many (same [[name]] for the group).
+
+And add rules:
+
+~~~
+<input type="text" name="pin" required
+       pattern="[0-9]{6}" title="Six digits">
+~~~
+
+- [[required]]: must not be empty.
+- [[minlength]] and [[maxlength]]: how long.
+- [[pattern]]: an exact form. The [[title]] tells people what you want.
+
+If a rule is broken, the browser does not send the form and shows a message at the right field.
+
+Help people type less: [[autocomplete="email"]] lets the browser fill in what it knows.
+
+Important: these checks are only for comfort. Anyone can get around them. The **server must check everything again**.
+--- quiz
+The browser checks the form. Must the server check it too? ¦ Yes, always ¦ No, that is double work ¦ Only on Sundays ¦ A request can be sent without your form, so never trust it.
+--- start
+<form>
+  <label>Email <input type="text" name="email"></label>
+  <label>Age <input type="text" name="age"></label>
+  <button>Join</button>
+</form>
+--- task
+Make the email field <code>type="email"</code> and <code>required</code>. Make the age field <code>type="number"</code> with <code>min="13"</code> and <code>max="120"</code>.
+--- solve
+<form>
+  <label>Email <input type="email" name="email" required></label>
+  <label>Age <input type="number" name="age" min="13" max="120"></label>
+  <button>Join</button>
+</form>
+--- expect code
+/<input(?=[^>]*type="email")(?=[^>]*\brequired\b)[^>]*>[\s\S]*<input(?=[^>]*type="number")(?=[^>]*min="13")(?=[^>]*max="120")[^>]*>/i
+=== select-and-fieldset | Dropdowns, long texts and groups | Use select, textarea, datalist and fieldset. | m
+Not everything fits into one line of text:
+
+~~~
+<label for="city">City</label>
+<select id="city" name="city">
+  <option value="">Please choose</option>
+  <option value="chn">Chennai</option>
+  <option value="mdu">Madurai</option>
+</select>
+
+<label for="msg">Message</label>
+<textarea id="msg" name="msg" rows="4"></textarea>
+~~~
+
+The [[value]] is what the server gets. The text between the tags is what people see.
+
+When there are up to about five choices, radio buttons are better than a dropdown: everything is visible at once. For long lists let people type and suggest answers:
+
+~~~
+<input name="city" list="cities">
+<datalist id="cities">
+  <option value="Chennai"><option value="Coimbatore">
+</datalist>
+~~~
+
+Fields that belong together go into a [[<fieldset>]] with a [[<legend>]]. A screen reader then says "Delivery, by bike" and not only "by bike".
+--- quiz
+What does the server get from this option: &lt;option value="chn"&gt;Chennai? ¦ chn ¦ Chennai ¦ option ¦ People see the text, the server gets the value.
+--- start
+<form>
+  <label for="size">T-shirt size</label>
+  <input id="size" name="size">
+</form>
+--- task
+Replace the input by a <code>&lt;select&gt;</code> with the same <code>id</code> and <code>name</code>, and three options with the values <strong>s</strong>, <strong>m</strong> and <strong>l</strong> (texts: Small, Medium, Large).
+--- solve
+<form>
+  <label for="size">T-shirt size</label>
+  <select id="size" name="size">
+    <option value="s">Small</option>
+    <option value="m">Medium</option>
+    <option value="l">Large</option>
+  </select>
+</form>
+--- expect code
+/<select(?=[^>]*id="size")(?=[^>]*name="size")[^>]*>\s*<option value="s">\s*Small\s*<\/option>\s*<option value="m">\s*Medium\s*<\/option>\s*<option value="l">\s*Large\s*<\/option>\s*<\/select>/i
+=== details-and-dialog | Open, close and pop up without JavaScript | Build a FAQ, a window and a menu with details, dialog and popover. | m
+Many things that needed JavaScript before are now part of HTML.
+
+**A question that opens** ([[details]]):
+
+~~~
+<details>
+  <summary>Is the course free?</summary>
+  <p>Yes, all lessons are free.</p>
+</details>
+~~~
+
+Give several of them the same [[name]], and only one stays open at a time.
+
+**A small box that pops up** ([[popover]]): the button names the box, and the browser does the rest. It closes with Escape or a click outside.
+
+~~~
+<button popovertarget="help">Help</button>
+<div id="help" popover>Write to us at help@example.com</div>
+~~~
+
+**A window in front of the page** ([[dialog]]): for something the user must answer first. One line of JavaScript opens it: [[box.showModal()]]. The keyboard then stays inside the window, and the page behind it is locked. A form with [[method="dialog"]] closes it.
+
+Also useful: [[<progress value="3" max="10">]] shows how far a task is, and [[<meter>]] shows a value in a range, such as a full disk.
+--- quiz
+Which element fits a FAQ with answers that open? ¦ details with summary ¦ table ¦ iframe ¦ It works with mouse, touch and keyboard, without any JavaScript.
+--- start
+<h2>Questions</h2>
+<p>Is it free? Yes, all lessons are free.</p>
+--- task
+Turn the paragraph into <code>&lt;details&gt;</code>: the question <strong>Is it free?</strong> goes into <code>&lt;summary&gt;</code>, the answer <strong>Yes, all lessons are free.</strong> into a <code>&lt;p&gt;</code>.
+--- solve
+<h2>Questions</h2>
+<details>
+  <summary>Is it free?</summary>
+  <p>Yes, all lessons are free.</p>
+</details>
+--- expect code
+/<details[^>]*>\s*<summary>\s*Is it free\?\s*<\/summary>\s*<p>\s*Yes, all lessons are free\.?\s*<\/p>\s*<\/details>/i
+=== responsive-images | Pictures that load fast | Send small pictures to phones with srcset, sizes and lazy loading. | a
+Pictures are the heaviest part of most pages. A phone that is 400 points wide does not need a picture of 3,000. Offer several sizes and let the browser choose:
+
+~~~
+<img src="cat-800.jpg"
+     srcset="cat-400.jpg 400w, cat-800.jpg 800w, cat-1600.jpg 1600w"
+     sizes="(max-width: 600px) 100vw, 600px"
+     width="800" height="500"
+     alt="Brown cat on a wall" loading="lazy">
+~~~
+
+- [[400w]] tells how wide each file really is.
+- [[sizes]] tells how wide the picture is shown: on small screens the full width, otherwise 600 points.
+- [[width]] and [[height]] reserve the space. Without them the text jumps when the picture arrives.
+- [[loading="lazy"]]: load only when the visitor scrolls near it. Do **not** use it for the big picture at the top.
+
+A newer file format can halve the size. With [[<picture>]] old browsers still get a JPG:
+
+~~~
+<picture>
+  <source srcset="cat.avif" type="image/avif">
+  <source srcset="cat.webp" type="image/webp">
+  <img src="cat.jpg" alt="Brown cat on a wall">
+</picture>
+~~~
+--- quiz
+Which picture should NOT be lazy? ¦ The big one at the top of the page ¦ The one in the footer ¦ The tenth in a list ¦ It is visible at once, so it must load at once.
+--- start
+<img src="https://placehold.co/800x500" alt="A grey sample picture">
+--- task
+Stop the page from jumping: add <code>width="800"</code> and <code>height="500"</code>. And because it is far down on the page, add <code>loading="lazy"</code>.
+--- solve
+<img src="https://placehold.co/800x500" alt="A grey sample picture" width="800" height="500" loading="lazy">
+--- expect code
+/<img(?=[^>]*\bwidth="800")(?=[^>]*\bheight="500")(?=[^>]*\bloading="lazy")[^>]*>/i
+=== svg-and-canvas | Draw with SVG and canvas | Make sharp icons with SVG and pixels with canvas. | a
+There are two ways to draw inside a page.
+
+**SVG** describes shapes in text. It stays sharp at any size, CSS can colour it, and each shape can be clicked. Best for icons, logos and charts.
+
+~~~
+<svg viewBox="0 0 100 100" width="200" role="img" aria-label="A blue circle">
+  <circle cx="50" cy="50" r="40" fill="#2f5bd8" />
+  <rect x="40" y="40" width="20" height="20" fill="white" />
+</svg>
+~~~
+
+[[viewBox="0 0 100 100"]] is your drawing paper: 100 by 100 units, no matter how big it is shown. The point 0,0 is at the top left, and y grows **downwards**.
+
+**Canvas** is an empty picture. JavaScript paints pixels on it and forgets them at once. Best for games, photo tools and thousands of points.
+
+~~~
+<canvas id="c" width="200" height="100"></canvas>
+<script>
+  const g = document.getElementById("c").getContext("2d");
+  g.fillStyle = "#2f5bd8";
+  g.fillRect(20, 20, 60, 40);
+</script>
+~~~
+
+A screen reader cannot see inside a canvas. Put a text between the tags that says what is shown.
+--- quiz
+A logo must be sharp on a phone and on a poster. What do you take? ¦ SVG ¦ canvas ¦ A small JPG ¦ SVG describes the shape, so it can be drawn at every size.
+--- start
+<svg viewBox="0 0 100 100" width="200" role="img" aria-label="A traffic light">
+  <rect x="30" y="5" width="40" height="90" rx="8" fill="#222" />
+  <circle cx="50" cy="25" r="11" fill="tomato" />
+</svg>
+--- task
+Add the other two lights: a circle at <code>cy="50"</code> with <code>fill="gold"</code>, and one at <code>cy="75"</code> with <code>fill="seagreen"</code> (both with <code>cx="50"</code> and <code>r="11"</code>).
+--- swap
+  <circle cx="50" cy="25" r="11" fill="tomato" />
+==>
+  <circle cx="50" cy="25" r="11" fill="tomato" />
+  <circle cx="50" cy="50" r="11" fill="gold" />
+  <circle cx="50" cy="75" r="11" fill="seagreen" />
+--- expect code
+/<circle(?=[^>]*cy="50")(?=[^>]*fill="gold")[^>]*>[\s\S]*<circle(?=[^>]*cy="75")(?=[^>]*fill="seagreen")[^>]*>/i
+=== seo-and-data | HTML that search engines understand | Use clean headings, structured data and canonical links. | a
+A search engine reads your HTML, not your design. Help it:
+
+1. **One topic for each page**, with a clear [[<title>]], one [[<h1>]] and short paragraphs that answer a question.
+2. **Real links**: [[<a href="...">]] with words that say what comes. "HTML course" is better than "click here". A [[<div>]] with a click is not a link for a search engine.
+3. **One address for each content**. If the same page can be reached in two ways, name the main one: [[<link rel="canonical" href="https://example.com/html/">]]
+4. **Structured data**: facts in a form that a machine can read. Google may then show stars, prices or questions in the result.
+
+~~~
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Course",
+  "name": "HTML Tutorial",
+  "description": "Learn HTML step by step",
+  "provider": { "@type": "Organization", "name": "LearnCodeLab" }
+}
+</script>
+~~~
+
+Only write what is really visible on the page. Made-up stars can get a site punished.
+
+No one can promise you the first place on Google. Useful content, fast pages and time are what works.
+--- quiz
+Which link text helps a search engine and a blind visitor most? ¦ HTML course for beginners ¦ Click here ¦ Link ¦ The words should tell where the link goes, even without the text around it.
+--- start
+<h1>HTML course</h1>
+<p>We have a course for beginners. <a href="html.html">Click here</a></p>
+<h1>CSS course</h1>
+--- task
+Two repairs: the link text should be <strong>HTML course for beginners</strong>, and the second <code>&lt;h1&gt;</code> must become an <code>&lt;h2&gt;</code>.
+--- solve
+<h1>HTML course</h1>
+<p>We have a course for beginners. <a href="html.html">HTML course for beginners</a></p>
+<h2>CSS course</h2>
+--- expect code
+/<a href="html\.html">\s*HTML course for beginners\s*<\/a>[\s\S]*<h2>\s*CSS course\s*<\/h2>/i
+=== web-components | Make your own tag | Create a custom element with a template and a shadow root. | a
+With JavaScript you can invent your own HTML tag. It works in every framework and in plain pages. The name must contain a hyphen, so it never collides with a real tag.
+
+~~~
+<course-card name="HTML" lessons="24"></course-card>
+
+<script>
+class CourseCard extends HTMLElement {
+  connectedCallback() {
+    const box = this.attachShadow({ mode: "open" });
+    box.innerHTML = `
+      <style> h3 { color: #2f5bd8; } </style>
+      <h3>${this.getAttribute("name")}</h3>
+      <p>${this.getAttribute("lessons")} lessons</p>`;
+  }
+}
+customElements.define("course-card", CourseCard);
+</script>
+~~~
+
+- [[connectedCallback]] runs when the tag appears on the page.
+- The **shadow root** is a small world of its own. The style inside does not get out, and the style of the page does not get in. So the blue heading cannot change your other headings.
+- A [[<slot>]] is the place where the content between the tags appears.
+
+Do not put text from users into [[innerHTML]]. It could contain a script. For such text use [[textContent]].
+--- quiz
+Why must the name contain a hyphen? ¦ So it can never be the same as a real HTML tag ¦ It looks nice ¦ It is faster ¦ New HTML tags never get a hyphen, so your name stays free.
+--- start
+<hello-user name="Asha"></hello-user>
+
+<script>
+class HelloUser extends HTMLElement {
+  connectedCallback() {
+    this.textContent = "Hello " + this.getAttribute("name");
+  }
+}
+</script>
+--- task
+Nothing appears, because the browser does not know the tag yet. Register it with <code>customElements.define("hello-user", HelloUser);</code> and add a second tag above for <strong>Ravi</strong>.
+--- solve
+<hello-user name="Asha"></hello-user>
+<hello-user name="Ravi"></hello-user>
+
+<script>
+class HelloUser extends HTMLElement {
+  connectedCallback() {
+    this.textContent = "Hello " + this.getAttribute("name");
+  }
+}
+customElements.define("hello-user", HelloUser);
+</script>
+--- expect code
+/<hello-user name="Ravi">\s*<\/hello-user>[\s\S]*customElements\.define\(\s*["']hello-user["'],\s*HelloUser\s*\)/
+=== project-profile | Project: your own profile page | Put everything together in one complete page. | a
+Time to build a whole page. A plan makes it easy: first the frame, then the parts, then the details.
+
+@@steps
+Frame | Start with doctype, html with lang, head with title and viewport, and body.
+Areas | Put a header, a main and a footer into the body.
+Content | Fill them: name, about me, a list of skills, a photo, a contact form.
+Check | Look at it on a phone width. Is there one h1? Does each picture have an alt text?
+@@end
+
+A checklist that professionals use too:
+
+- The page has [[lang]], a good [[<title>]] and the viewport line.
+- There is exactly one [[<h1>]].
+- [[<header>]], [[<main>]] and [[<footer>]] are there, each once.
+- Every [[<img>]] has a useful [[alt]].
+- Every input has a [[<label>]].
+- No heading level is skipped.
+
+You can test your page with the validator of the W3C (validator.w3.org). It finds tags that are not closed and attributes that do not exist.
+
+When the page is ready, you can put it online for free, for example with GitHub Pages. You learn that in the Git course. After that, the CSS course makes it beautiful.
+--- quiz
+How many &lt;main&gt; elements should be visible on a page? ¦ One ¦ Two ¦ As many as you like ¦ It marks the main content, and a page has one main content.
+--- start
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Asha Kumar, web developer</title>
+</head>
+<body>
+  <header>
+    <h1>Asha Kumar</h1>
+  </header>
+
+</body>
+</html>
+--- task
+Fill the page. Below the header add a <code>&lt;main&gt;</code> with an <code>&lt;h2&gt;</code> <strong>My skills</strong> and a <code>&lt;ul&gt;</code> with at least two <code>&lt;li&gt;</code>. Then add a <code>&lt;footer&gt;</code> with a link to <code>mailto:asha@example.com</code>.
+--- swap
+  </header>
+
+==>
+  </header>
+  <main>
+    <h2>My skills</h2>
+    <ul>
+      <li>HTML</li>
+      <li>CSS</li>
+    </ul>
+  </main>
+  <footer>
+    <a href="mailto:asha@example.com">Write to me</a>
+  </footer>
+--- expect code
+/<\/header>\s*<main>\s*<h2>\s*My skills\s*<\/h2>\s*<ul>\s*(?:<li>[^<]+<\/li>\s*){2,}<\/ul>[\s\S]*<\/main>\s*<footer>[\s\S]*<a href="mailto:asha@example\.com">[^<]+<\/a>[\s\S]*<\/footer>/i

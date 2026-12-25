@@ -1,0 +1,425 @@
+@@@ salesforce | Salesforce development | SF | remote | java | Code.cls | Build on the Salesforce platform | Learn Salesforce development: objects and SOQL, Apex triggers that handle many records, tests and Lightning Web Components. Your code is checked as you go.
+=== objects-and-soql | Objects and SOQL | Read customer data with Salesforce's own query language. | lang=sql
+**Salesforce** is a platform where companies keep their customers, sales and service cases. Much can be done by clicking: new fields, forms, and automation with **Flow**. Code comes in when clicking is not enough.
+
+A table is called an **object**: [[Account]] (a company), [[Contact]] (a person), [[Opportunity]] (a possible sale), [[Case]] (a problem). Your own objects end with [[__c]].
+
+You read data with **SOQL**. It looks like SQL, but there is no [[SELECT *]]:
+
+~~~
+SELECT Id, Name, Industry
+FROM Account
+WHERE Industry = 'Banking'
+ORDER BY Name
+LIMIT 50
+~~~
+
+You do not write joins. You follow the relation with a dot:
+
+~~~
+SELECT LastName, Account.Name FROM Contact
+~~~
+
+A free **Developer Edition** and the learning site Trailhead are the best places to practise.
+--- quiz
+How do you get the company name of a contact in SOQL? ¦ Account.Name in the SELECT ¦ With a JOIN ¦ With SELECT * ¦ SOQL follows relations with a dot.
+--- start
+SELECT Id
+FROM Contact
+--- task
+Select <code>LastName</code>, <code>Email</code> and <code>Account.Name</code> of contacts <code>WHERE Email != null</code>, with <code>LIMIT 10</code>.
+--- solve
+SELECT LastName, Email, Account.Name
+FROM Contact
+WHERE Email != null
+LIMIT 10
+--- expect code
+/SELECT\s+(?=[^;]*\bLastName\b)(?=[^;]*\bEmail\b)(?=[^;]*\bAccount\.Name\b)[\w\s.,]+FROM\s+Contact\s+WHERE\s+Email\s*!=\s*null\s+LIMIT\s+10/i
+--- shows
+LastName | Email              | Account.Name
+Kumar    | kumar@example.com  | Sunrise Traders
+Devi     | devi@example.com   | Blue Bank
+=== bulk-triggers | Triggers for many records | Write an Apex trigger that respects the platform limits.
+**Apex** is the programming language of Salesforce. It looks like Java. A **trigger** runs when records are saved.
+
+Many customers share the same servers, so there are strict **governor limits**: for example at most 100 SOQL queries in one go. A data import can save 200 records at once. So the golden rule is: **no query and no save inside a loop**.
+
+~~~
+trigger ContactTrigger on Contact (before insert) {
+    Set<Id> ids = new Set<Id>();
+    for (Contact c : Trigger.new) ids.add(c.AccountId);
+
+    Map<Id, Account> accounts = new Map<Id, Account>(
+        [SELECT Id, Phone FROM Account WHERE Id IN :ids]
+    );
+    for (Contact c : Trigger.new) {
+        if (accounts.containsKey(c.AccountId)) c.Phone = accounts.get(c.AccountId).Phone;
+    }
+}
+~~~
+
+First collect the ids, then ask **once**, then loop again. This is called **bulkified** code.
+
+Keep one trigger for each object, and put the logic into a class. In [[before]] triggers you only change the record. No save is needed.
+--- quiz
+Why must there be no SOQL query inside a loop? ¦ With many records it breaks the limit of queries ¦ Loops cannot read data ¦ It is only a question of style ¦ 200 records would mean 200 queries, and the limit is 100.
+--- start
+trigger ContactTrigger on Contact (before insert) {
+    for (Contact c : Trigger.new) {
+        Account a = [SELECT Id, Phone FROM Account WHERE Id = :c.AccountId];
+        c.Phone = a.Phone;
+    }
+}
+--- task
+This breaks with 200 contacts. Collect the ids in a <code>Set&lt;Id&gt;</code>, load the accounts once into a <code>Map&lt;Id, Account&gt;</code> with <code>WHERE Id IN :ids</code>, then set the phone in a second loop.
+--- solve
+trigger ContactTrigger on Contact (before insert) {
+    Set<Id> ids = new Set<Id>();
+    for (Contact c : Trigger.new) {
+        ids.add(c.AccountId);
+    }
+    Map<Id, Account> accounts = new Map<Id, Account>(
+        [SELECT Id, Phone FROM Account WHERE Id IN :ids]
+    );
+    for (Contact c : Trigger.new) {
+        if (accounts.containsKey(c.AccountId)) {
+            c.Phone = accounts.get(c.AccountId).Phone;
+        }
+    }
+}
+--- expect code
+/Set<Id>\s+(\w+)[\s\S]*for\s*\([\s\S]*\1\.add\([\s\S]*new Map<Id,\s*Account>\(\s*\[\s*SELECT[\s\S]*IN\s*:\s*\1\s*\]\s*\)[\s\S]*for\s*\([\s\S]*\.Phone\s*=/i
+--- shows
+200 contacts saved with 1 query (before: 200 queries, error "Too many SOQL queries: 101")
+=== lightning | Lightning Web Components | Build a screen part that reads data from Apex. | lang=javascript
+For your own screens you write **Lightning Web Components** (LWC). They are normal web components: one HTML file, one JavaScript file and a small settings file.
+
+~~~
+import { LightningElement, wire } from "lwc";
+import getContacts from "@salesforce/apex/ContactController.getContacts";
+
+export default class ContactList extends LightningElement {
+    @wire(getContacts) contacts;
+}
+~~~
+
+[[@wire]] calls an Apex method and gives you [[contacts.data]] or [[contacts.error]]. It also refreshes and caches for you.
+
+In the HTML file:
+
+~~~
+<template lwc:if={contacts.data}>
+    <template for:each={contacts.data} for:item="c">
+        <p key={c.Id}>{c.LastName}</p>
+    </template>
+</template>
+~~~
+
+The Apex method needs [[@AuraEnabled(cacheable=true)]] and should follow the rights of the user ([[WITH USER_MODE]] in the query).
+
+At least 75 percent of your Apex code must be covered by tests before it can go live. Good teams aim for tests that really check something, not only for the number.
+--- quiz
+What does @wire do in a Lightning Web Component? ¦ It connects a property to data from an Apex method ¦ It adds a style ¦ It opens a new page ¦ The component gets data or an error and is drawn again when it arrives.
+--- start
+import { LightningElement } from "lwc";
+import getCases from "@salesforce/apex/CaseController.getCases";
+
+export default class CaseList extends LightningElement {
+}
+--- task
+Import <code>wire</code> from <code>"lwc"</code> too, and connect the property <code>cases</code> to <code>getCases</code> with <code>@wire(getCases) cases;</code>
+--- solve
+import { LightningElement, wire } from "lwc";
+import getCases from "@salesforce/apex/CaseController.getCases";
+
+export default class CaseList extends LightningElement {
+    @wire(getCases) cases;
+}
+--- expect code
+/import\s*\{(?=[^}]*\bLightningElement\b)(?=[^}]*\bwire\b)[^}]*\}\s*from\s*["']lwc["'][\s\S]*@wire\(\s*getCases\s*\)\s*cases\s*;/
+--- shows
+The component shows the list of cases and refreshes by itself.
+
+@@@ servicenow | ServiceNow development | SN | remote | javascript | script.js | Automate work in large companies | Learn ServiceNow development: tables and GlideRecord, business rules, client scripts and Flow Designer. Your code is checked as you go.
+=== gliderecord | Read records with GlideRecord | Query a ServiceNow table from a server script.
+**ServiceNow** runs the inner work of large companies: a broken laptop, a new colleague, an approval. Everything is a **record** in a **table**, for example [[incident]] or [[sys_user]].
+
+You can build a lot without code. When you need a script on the server, you use **GlideRecord**:
+
+~~~
+var gr = new GlideRecord('incident');
+gr.addQuery('priority', 1);
+gr.addQuery('active', true);
+gr.orderByDesc('sys_created_on');
+gr.setLimit(10);
+gr.query();
+while (gr.next()) {
+    gs.info(gr.number + ': ' + gr.short_description);
+}
+~~~
+
+1. Make the object and name the table.
+2. Add conditions.
+3. [[query()]] asks the database.
+4. [[next()]] goes to the next record.
+
+A free **developer instance** from the ServiceNow developer site is a good place to practise. A classic mistake is a wrong field name: the condition is then ignored, and an update could hit **all** records. Test with [[setLimit]] first.
+--- quiz
+Which method moves to the next record? ¦ next() ¦ query() ¦ addQuery() ¦ next() returns false when there are no more records, so the loop ends.
+--- start
+var gr = new GlideRecord('incident');
+gr.query();
+while (gr.next()) {
+    gs.info(gr.number);
+}
+--- task
+This reads every incident of all time. Add <code>gr.addQuery('active', true);</code> and <code>gr.setLimit(20);</code> before <code>gr.query();</code>
+--- solve
+var gr = new GlideRecord('incident');
+gr.addQuery('active', true);
+gr.setLimit(20);
+gr.query();
+while (gr.next()) {
+    gs.info(gr.number);
+}
+--- expect code
+/new GlideRecord\('incident'\);(?=[\s\S]*gr\.addQuery\(\s*['"]active['"]\s*,\s*true\s*\);)(?=[\s\S]*gr\.setLimit\(\s*20\s*\);)[\s\S]*gr\.setLimit[\s\S]*gr\.query\(\);/
+--- shows
+INC0010023
+INC0010024
+INC0010031
+... (at most 20 lines)
+=== business-rules | Business rules | Run a script when a record is saved.
+A **business rule** is a script on the server that runs when a record is read, added, changed or deleted.
+
+When should it run?
+
+- **before**: check or change values before they are saved
+- **after**: update other records
+- **async**: slow work, such as calling another system, a little later
+
+You get two objects: [[current]] is the record now, and [[previous]] is how it was before.
+
+~~~
+(function executeRule(current, previous) {
+    if (current.state.changesTo(6) && current.close_notes.nil()) {
+        gs.addErrorMessage('Please write how it was solved.');
+        current.setAbortAction(true);
+    }
+})(current, previous);
+~~~
+
+Never call [[current.update()]] in a before rule. The record is saved anyway, and you could start an endless circle.
+
+A business rule protects the data always, also for imports and APIs. A check that lives only in the browser does not.
+--- quiz
+Where do you change a value just before it is saved? ¦ In a before business rule ¦ In an after rule with current.update() ¦ In a report ¦ In a before rule the changed value is saved without another update.
+--- start
+(function executeRule(current, previous) {
+    // when the priority is 1 and nobody is responsible, stop the save
+})(current, previous);
+--- task
+Write the check: if <code>current.priority == 1 &amp;&amp; current.assigned_to.nil()</code>, call <code>gs.addErrorMessage('Please assign a person')</code> and <code>current.setAbortAction(true)</code>.
+--- solve
+(function executeRule(current, previous) {
+    // when the priority is 1 and nobody is responsible, stop the save
+    if (current.priority == 1 && current.assigned_to.nil()) {
+        gs.addErrorMessage('Please assign a person');
+        current.setAbortAction(true);
+    }
+})(current, previous);
+--- expect code
+/if\s*\(\s*current\.priority\s*={2,3}\s*['"]?1['"]?\s*&&\s*current\.assigned_to\.nil\(\)\s*\)\s*\{\s*gs\.addErrorMessage\(\s*['"]Please assign a person['"]\s*\);\s*current\.setAbortAction\(\s*true\s*\);\s*\}/
+--- shows
+Saving a priority 1 incident without a person shows: Please assign a person
+=== flows-and-forms | Forms, flows and access | Choose between a client script, a flow and an access rule.
+Not every problem needs a script. A good developer picks the simplest tool:
+
+- **UI policy**: make a field visible, required or read-only. No code.
+- **Client script**: react in the browser when someone types.
+- **Flow Designer**: steps such as "ask the manager, then create a task". Mostly without code.
+- **Access control (ACL)**: who may read or write which field. This is the real protection.
+
+A client script looks like this:
+
+~~~
+function onChange(control, oldValue, newValue, isLoading) {
+    if (isLoading || newValue === '') return;
+    g_form.setMandatory('comments', newValue === 'other');
+}
+~~~
+
+[[g_form]] is the form in the browser. The first line stops the script while the page loads. Nearly every client script needs it.
+
+Hiding a field in the form does not make it secret. Someone can still read it in a list or through the API. For that you need an ACL.
+
+Stay close to the standard. Every special script is something to check at the next upgrade.
+--- quiz
+A field with a salary must be seen only by HR. What do you use? ¦ An access control rule (ACL) ¦ A UI policy that hides it ¦ A client script ¦ Only an ACL protects the data everywhere, also in lists and the API.
+--- start
+function onChange(control, oldValue, newValue, isLoading) {
+    g_form.setMandatory('serial_number', newValue === 'hardware');
+}
+--- task
+Stop the script while the form loads or when the new value is empty: add <code>if (isLoading || newValue === '') return;</code> as the first line.
+--- solve
+function onChange(control, oldValue, newValue, isLoading) {
+    if (isLoading || newValue === '') return;
+    g_form.setMandatory('serial_number', newValue === 'hardware');
+}
+--- expect code
+/isLoading\)\s*\{\s*if\s*\(\s*isLoading\s*\|\|\s*newValue\s*={2,3}\s*''\s*\)\s*\{?\s*return;?\s*\}?\s*g_form\.setMandatory/
+--- shows
+Category "hardware"  ->  the serial number becomes required
+
+@@@ rpa | RPA: software robots | RPA | python | python | main.py | Let robots do the boring office work | Learn robotic process automation: choose the right process, handle exceptions, use queues, and know tools such as UiPath and Power Automate.
+=== pick-a-process | Which work suits a robot? | Score a process before you automate it.
+A software **robot** does what a person does at a computer: open a program, copy a number, paste it, press save. It does not get tired, and it works at night. This is **robotic process automation** (RPA).
+
+Known tools are **UiPath**, **Microsoft Power Automate**, **Automation Anywhere** and the open tool **n8n**.
+
+Not every job suits a robot. Good signs:
+
+- It happens **often**, and always in the same way.
+- The rules are **clear**. No feeling is needed.
+- The data is **digital**.
+- The screens do not change every week.
+
+Ask one more question before all others: is the process needed at all? Many teams automate a report that nobody reads. Make it simple first, then automate.
+
+And if a system has an **API**, use it. A robot that clicks on screens breaks when a button moves. An API call does not.
+--- quiz
+A system offers an API and a screen. What should the robot use? ¦ The API ¦ The screen, because people use it too ¦ Both at the same time ¦ An API is faster and does not break when the layout changes.
+--- start
+work = [
+    {"name": "copy invoices", "times_a_month": 900, "minutes": 3, "clear_rules": True},
+    {"name": "choose new staff", "times_a_month": 20, "minutes": 60, "clear_rules": False},
+    {"name": "yearly report", "times_a_month": 0.1, "minutes": 240, "clear_rules": True},
+]
+
+for w in work:
+    hours = 0
+    print(w["name"], hours)
+--- task
+Calculate the <strong>hours a month</strong> (times * minutes / 60). Print <code>copy invoices 45.0 automate</code> when the rules are clear <strong>and</strong> it is more than 10 hours, otherwise print <code>leave</code> at the end.
+--- solve
+work = [
+    {"name": "copy invoices", "times_a_month": 900, "minutes": 3, "clear_rules": True},
+    {"name": "choose new staff", "times_a_month": 20, "minutes": 60, "clear_rules": False},
+    {"name": "yearly report", "times_a_month": 0.1, "minutes": 240, "clear_rules": True},
+]
+
+for w in work:
+    hours = w["times_a_month"] * w["minutes"] / 60
+    good = w["clear_rules"] and hours > 10
+    print(w["name"], hours, "automate" if good else "leave")
+--- expect out
+/copy invoices 45\.0 automate\s+choose new staff 20\.0 leave\s+yearly report 0\.4 leave/
+=== exceptions | When something is wrong | Separate business problems from technical problems.
+A robot that stops at the first strange invoice is useless. Real work is full of exceptions. There are two kinds, and they need different answers:
+
+- **Business exception**: the data is wrong, for example an invoice without a number. Trying again does not help. Put it on a list for a person and go on.
+- **System exception**: the program is slow or the network is down. Wait a moment and **try again**, two or three times.
+
+~~~
+for item in items:
+    try:
+        do_work(item)
+    except BusinessError as e:
+        for_people.append((item, e))
+    except SystemError:
+        try_again.append(item)
+~~~
+
+One item must never stop the others. At the end the robot writes a short report: 95 done, 4 for people, 1 failed. People trust a robot that is honest about what it could not do.
+--- quiz
+An invoice has no amount. What should the robot do? ¦ Put it on a list for a person and go on ¦ Try it again ten times ¦ Guess the amount ¦ Wrong data stays wrong, however often you try.
+--- start
+class BusinessError(Exception):
+    pass
+
+def enter(invoice):
+    if invoice["amount"] is None:
+        raise BusinessError("no amount")
+    return "ok"
+
+invoices = [{"id": 1, "amount": 500}, {"id": 2, "amount": None}, {"id": 3, "amount": 80}]
+done, for_people = [], []
+
+for invoice in invoices:
+    enter(invoice)
+    done.append(invoice["id"])
+
+print("done:", done)
+print("for people:", for_people)
+--- task
+The robot stops at invoice 2. Catch the <code>BusinessError</code>, add the id to <code>for_people</code>, and go on. Result: done <strong>[1, 3]</strong>, for people <strong>[2]</strong>.
+--- solve
+class BusinessError(Exception):
+    pass
+
+def enter(invoice):
+    if invoice["amount"] is None:
+        raise BusinessError("no amount")
+    return "ok"
+
+invoices = [{"id": 1, "amount": 500}, {"id": 2, "amount": None}, {"id": 3, "amount": 80}]
+done, for_people = [], []
+
+for invoice in invoices:
+    try:
+        enter(invoice)
+        done.append(invoice["id"])
+    except BusinessError as error:
+        for_people.append(invoice["id"])
+
+print("done:", done)
+print("for people:", for_people)
+--- expect out
+/done: \[1, 3\]\s+for people: \[2\]/
+=== read-documents | Read data from documents | Take the important values out of an invoice text.
+Much office work begins with a document. The robot must find the number, the date and the amount.
+
+- In a digital PDF the text is already there. A small pattern ([[re]]) is often enough.
+- A scan is a picture. First **OCR** turns it into text.
+- When every sender has another layout, an **AI model** reads it better. Let it answer in a fixed form (JSON) and check the result with rules.
+
+~~~
+re.search(r"Total:\s*([\d.,]+)", text)
+~~~
+
+Always check: do the single lines add up to the total? Is the date possible? When a check fails, a person looks at it. This is called **human in the loop**.
+
+Passwords for the robot belong in the safe of the platform (in UiPath an **asset** or a credential store), never in the workflow. And give the robot its **own** account, so you can see later what it did.
+--- quiz
+Where do the passwords of a robot belong? ¦ In the safe of the platform ¦ In the workflow ¦ In an Excel file next to it ¦ Then nobody sees them, and you can change them in one place.
+--- start
+import re
+
+text = """Sunrise Traders
+Invoice No: INV-2041
+Date: 2026-12-20
+Lamp 900
+Desk 4500
+Total: 5400"""
+
+number = re.search(r"Invoice No:\s*(\S+)", text).group(1)
+print("number:", number)
+--- task
+Also find the total with <code>re.search(r"Total:\s*(\d+)", text)</code>, and print <code>total: 5400 correct</code> if it equals <code>900 + 4500</code>.
+--- solve
+import re
+
+text = """Sunrise Traders
+Invoice No: INV-2041
+Date: 2026-12-20
+Lamp 900
+Desk 4500
+Total: 5400"""
+
+number = re.search(r"Invoice No:\s*(\S+)", text).group(1)
+print("number:", number)
+total = int(re.search(r"Total:\s*(\d+)", text).group(1))
+print("total:", total, "correct" if total == 900 + 4500 else "check it")
+--- expect out
+/number: INV-2041\s+total: 5400 correct/

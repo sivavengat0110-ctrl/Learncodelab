@@ -1,0 +1,721 @@
+@@@ vue | - | mid=v-model
+=== computed-and-watch | Calculated values and watchers | Let Vue recalculate a total by itself. | m
+A total that depends on other values should never be stored by hand. [[computed]] calculates it and remembers the result until something it uses has changed:
+
+~~~
+const price = ref(100);
+const count = ref(2);
+const total = computed(() => price.value * count.value);
+~~~
+
+@@trace
+price.value = 100
+count.value = 2
+show total
+count.value = 5
+show total
+---
+1 | price=100 | A ref holds the price.
+2 | price=100, count=2 | Another one holds the number.
+3 | price=100, count=2, total=200 | The page asks for the total. Vue calculates it and notes which refs were used.
+4 | price=100, count=5, total=old | The count changes. Vue marks the total as out of date.
+5 | price=100, count=5, total=500 | The page asks again and gets the new value. You did nothing for it.
+@@end
+
+In JavaScript you write [[.value]], in the template you do not.
+
+[[watch]] is for something else: when a value changes, **do** something outside, for example save it or load data.
+
+~~~
+watch(count, (now, before) => localStorage.setItem("count", now));
+~~~
+
+Rule: to get a value, use computed. To do something, use watch. If a watcher only sets another ref, it should have been a computed.
+--- quiz
+You need the sum of a basket. computed or watch? ¦ computed ¦ watch ¦ Neither, use a timer ¦ It is a value that depends on others, so let Vue calculate it.
+--- start
+%%vue
+<div id="app">
+  <input type="number" v-model.number="count">
+  <p>Total: {{ total }}</p>
+</div>
+
+<script>
+  const { createApp, ref, computed } = Vue;
+  createApp({
+    setup() {
+      const price = 60;
+      const count = ref(2);
+      const total = 0;
+      return { count, total };
+    }
+  }).mount("#app");
+</script>
+--- task
+Make <code>total</code> a <code>computed</code> that multiplies <code>price</code> by <code>count.value</code>.
+--- swap
+const total = 0;
+==>
+const total = computed(() => price * count.value);
+--- expect code
+/const total\s*=\s*computed\(\s*\(\)\s*=>\s*(?:\{\s*return\s*)?(?:price\s*\*\s*count\.value|count\.value\s*\*\s*price)/
+=== components | Components, props and events | Cut the page into parts that talk to each other. | m
+A component is your own tag with its own template. Values go in through **props**, news come out through **events**:
+
+@@talk Parent, Child
+Parent > Child | :name="course.name" | The parent gives a value down. The child may read it, but not change it.
+Child > Parent | emit("open") | A click in the child. It only reports that something happened.
+Parent | openCourse() | The parent decides what to do.
+@@end
+
+In a real project each component is a file ending in [[.vue]]:
+
+~~~
+<script setup>
+defineProps({ name: String, done: Boolean });
+const emit = defineEmits(["open"]);
+</script>
+
+<template>
+  <article>
+    <h3>{{ name }} <span v-if="done">finished</span></h3>
+    <button @click="emit('open')">Open</button>
+  </article>
+</template>
+~~~
+
+The parent uses it like this: [[<CourseCard name="HTML" done @open="openCourse" />]].
+
+A **slot** is a place for content that the parent brings along: [[<slot />]] in the child, and the text between the tags in the parent.
+
+Why may a child not change its props? If ten children could change a value, you would never find out who did it.
+--- quiz
+How does a child tell its parent that a button was clicked? ¦ With an event: emit("open") ¦ It changes the prop ¦ With a cookie ¦ Values go down, events go up.
+--- start
+%%vue
+<div id="app">
+  <course-card name="HTML"></course-card>
+  <course-card name="CSS"></course-card>
+  <p>Opened: {{ opened }}</p>
+</div>
+
+<script>
+  const { createApp, ref } = Vue;
+  const app = createApp({
+    setup() {
+      const opened = ref("nothing");
+      return { opened };
+    }
+  });
+  app.component("course-card", {
+    props: { name: String },
+    template: `<p><b>{{ name }}</b> <button>Open</button></p>`
+  });
+  app.mount("#app");
+</script>
+--- task
+Let the child report a click: add <code>emits: ["open"]</code> and <code>@click="$emit('open')"</code> on the button. In the page add <code>@open="opened = 'HTML'"</code> to the first card and <code>@open="opened = 'CSS'"</code> to the second.
+--- swap
+<course-card name="HTML">
+==>
+<course-card name="HTML" @open="opened = 'HTML'">
+====
+<course-card name="CSS">
+==>
+<course-card name="CSS" @open="opened = 'CSS'">
+====
+    props: { name: String },
+==>
+    props: { name: String },
+    emits: ["open"],
+====
+<button>Open</button>
+==>
+<button @click="$emit('open')">Open</button>
+--- expect code
+/name="HTML"\s+@open="opened\s*=\s*'HTML'"[\s\S]*name="CSS"\s+@open="opened\s*=\s*'CSS'"[\s\S]*emits:\s*\[\s*["']open["']\s*\][\s\S]*@click="\$emit\('open'\)"/
+=== composables | Composables: share logic | Put logic into a function and use it in many components. | a
+Two components need the same logic, for example "load something and show if it is still loading". In Vue you write a function whose name begins with [[use]]. It is called a **composable**:
+
+~~~
+import { ref, onMounted, onUnmounted } from "vue";
+
+export function useMouse() {
+  const x = ref(0);
+  const move = (e) => { x.value = e.pageX; };
+  onMounted(() => window.addEventListener("mousemove", move));
+  onUnmounted(() => window.removeEventListener("mousemove", move));
+  return { x };
+}
+~~~
+
+Then in any component: [[const { x } = useMouse();]]. Each one gets its own values.
+
+**Lifecycle**: [[onMounted]] runs when the component is on the page, [[onUnmounted]] when it goes away. Clean up there: listeners, timers, connections. If you forget it, they stay for ever and the app becomes slower and slower.
+
+If a [[ref]] is made **outside** the function, all components share it. That is the simplest form of a shared store. Do this on purpose, not by accident.
+
+Before you write one, look at **VueUse**. It has more than 200 ready composables.
+--- quiz
+A component starts a timer. Where do you stop it? ¦ In onUnmounted ¦ In the template ¦ Nowhere, it stops by itself ¦ When the component leaves the page, its timers and listeners must go too.
+--- start
+%%vue
+<div id="app">
+  <p>{{ count }} <button @click="add">+1</button></p>
+</div>
+
+<script>
+  const { createApp, ref } = Vue;
+
+  createApp({
+    setup() {
+      const count = ref(0);
+      const add = () => count.value++;
+      return { count, add };
+    }
+  }).mount("#app");
+</script>
+--- task
+Take the logic out. Write <code>function useCounter()</code> above <code>createApp</code> with the three lines and <code>return { count, add }</code>. In <code>setup</code> only write <code>return useCounter();</code>.
+--- swap
+  createApp({
+    setup() {
+      const count = ref(0);
+      const add = () => count.value++;
+      return { count, add };
+    }
+==>
+  function useCounter() {
+    const count = ref(0);
+    const add = () => count.value++;
+    return { count, add };
+  }
+
+  createApp({
+    setup() {
+      return useCounter();
+    }
+--- expect code
+/function useCounter\(\s*\)\s*\{\s*const count\s*=\s*ref\(\s*0\s*\);?[\s\S]*return \{\s*count,\s*add\s*\};?\s*\}[\s\S]*setup\(\)\s*\{\s*return useCounter\(\);?\s*\}/
+=== router-and-store | Pages and a shared store | Use Vue Router for addresses and Pinia for shared data. | a
+**Vue Router** shows another component for each address, without a new page load:
+
+~~~
+const router = createRouter({
+  history: createWebHistory(),
+  routes: [
+    { path: "/", component: Home },
+    { path: "/course/:id", component: Course },
+    { path: "/admin", component: () => import("./Admin.vue"), meta: { login: true } },
+  ],
+});
+~~~
+
+- [[:id]] is a changing part. You read it with [[useRoute().params.id]].
+- [[() => import(...)]] loads the page only when somebody opens it.
+- Links are [[<RouterLink to="/">]], and the page appears in [[<RouterView />]].
+
+A **guard** checks before the change: [[router.beforeEach((to) => { if (to.meta.login && !user.value) return "/login"; })]]. This is only comfort for the user. The real protection must be on the server.
+
+**Pinia** is the store for data that many pages share:
+
+~~~
+export const useCart = defineStore("cart", () => {
+  const items = ref([]);
+  const count = computed(() => items.value.length);
+  function add(item) { items.value.push(item); }
+  return { items, count, add };
+});
+~~~
+
+Do not put everything into the store. A text field that only one component knows belongs into that component.
+--- quiz
+A route guard blocks /admin. Is the data now safe? ¦ No, the server must check too ¦ Yes ¦ Only with Pinia ¦ Everything in the browser can be changed by the visitor.
+--- start
+const routes = [
+  { path: "/", component: Home },
+  { path: "/course", component: Course },
+  { path: "/admin", component: Admin },
+];
+--- task
+Two changes: the course page needs a changing part, <code>/course/:id</code>, and the admin page should be loaded only when needed: <code>() =&gt; import("./Admin.vue")</code>. (This is project code, so it is checked and not run.)
+--- solve
+const routes = [
+  { path: "/", component: Home },
+  { path: "/course/:id", component: Course },
+  { path: "/admin", component: () => import("./Admin.vue") },
+];
+--- expect code
+/path:\s*["']\/course\/:id["'][\s\S]*component:\s*\(\)\s*=>\s*import\(\s*["']\.\/Admin\.vue["']\s*\)/
+=== project-tasks | Project: a task list in Vue | Join v-model, v-for, computed and events in one app. | a
+You know all the parts. Now build one app from them:
+
+@@steps
+Data | A list of tasks. Each has an id, a text and done.
+Show | v-for with a key draws the list.
+Change | v-model for the text, @submit to add, a check box for done.
+Calculate | computed counts what is open. No extra variable.
+Save | watch writes the list to localStorage on each change.
+@@end
+
+~~~
+const tasks = ref([{ id: 1, text: "Learn Vue", done: false }]);
+const open = computed(() => tasks.value.filter((t) => !t.done).length);
+
+watch(tasks, (now) => localStorage.setItem("tasks", JSON.stringify(now)), { deep: true });
+~~~
+
+Two details people forget:
+
+- [[:key="task.id"]] and not the position in the list. When you delete the first one, all positions move, and Vue mixes up the check boxes.
+- [[{ deep: true }]] for the watcher. Without it Vue sees only a new list, not a change inside a task.
+
+In the template [[@submit.prevent="add"]] is short for [[event.preventDefault()]].
+
+**Go further**: a filter (all, open, done), delete with a small animation ([[<TransitionGroup>]]), and sorting.
+--- quiz
+Why :key="task.id" and not the index? ¦ The index changes when an item is deleted ¦ The index is slower to type ¦ Vue does not know numbers ¦ The key must stay with the same task for ever.
+--- start
+%%vue
+<div id="app">
+  <form>
+    <input v-model="text"> <button>Add</button>
+  </form>
+  <ul>
+    <li v-for="t in tasks" :key="t.id">{{ t.text }}</li>
+  </ul>
+</div>
+
+<script>
+  const { createApp, ref } = Vue;
+  createApp({
+    setup() {
+      const text = ref("");
+      const tasks = ref([{ id: 1, text: "Learn Vue" }]);
+      function add() {
+      }
+      return { text, tasks, add };
+    }
+  }).mount("#app");
+</script>
+--- task
+Make it work: <code>@submit.prevent="add"</code> on the form. In <code>add</code>: if <code>text.value.trim()</code> is not empty, push <code>{ id: Date.now(), text: text.value.trim() }</code> into <code>tasks.value</code> and set <code>text.value = ""</code>.
+--- swap
+  <form>
+==>
+  <form @submit.prevent="add">
+====
+      function add() {
+==>
+      function add() {
+        const clean = text.value.trim();
+        if (!clean) return;
+        tasks.value.push({ id: Date.now(), text: clean });
+        text.value = "";
+--- expect code
+/<form @submit\.prevent="add(?:\(\))?">[\s\S]*function add\(\)\s*\{[\s\S]*\.trim\(\)[\s\S]*tasks\.value\.push\(\s*\{[\s\S]*text\.value\s*=\s*["']{2}/
+@@@ tailwind | - | mid=responsive-and-states
+=== build-a-card | Build a complete card | Read a long class list from left to right and build a product card. | b
+A Tailwind class list looks wild at first. Read it in groups, from the outside to the inside:
+
+~~~
+<article class="max-w-sm overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+~~~
+
+- **size**: [[max-w-sm]]
+- **shape**: [[overflow-hidden rounded-xl]]
+- **border and colour**: [[border border-gray-200 bg-white]]
+- **shadow**: [[shadow-sm]]
+
+The numbers follow a scale: 1 step is 4 pixels (0.25rem). So [[p-4]] is 16 pixels and [[gap-6]] is 24. If you always use these steps, the page looks tidy by itself.
+
+@@steps
+p-4 | Space inside on all sides: 16 px.
+px-4 | Only left and right (x). py is top and bottom (y).
+mt-2 | Space outside at the top (margin top): 8 px.
+text-lg font-semibold | Bigger and half-bold text.
+text-gray-600 | Grey. 50 is nearly white, 950 nearly black.
+@@end
+
+Do you need a value that is not in the scale? Square brackets take anything: [[w-[372px]]], [[bg-[#2f5bd8]]]. Use them seldom. If you need the same one three times, put it into the theme.
+
+The editor add-on "Tailwind CSS IntelliSense" shows the classes and their CSS while you type.
+--- quiz
+How many pixels is p-6? ¦ 24 ¦ 6 ¦ 60 ¦ One step is 4 pixels, and 6 times 4 is 24.
+--- start
+%%tailwind
+<div class="p-6 bg-gray-100">
+  <article>
+    <h2>Notebook</h2>
+    <p>200 pages, lined</p>
+  </article>
+</div>
+--- task
+Make a card: the <code>article</code> gets <code>max-w-sm rounded-xl bg-white p-6 shadow-sm</code>, the heading <code>text-lg font-semibold</code>, and the text <code>text-gray-600</code>.
+--- swap
+<article>
+==>
+<article class="max-w-sm rounded-xl bg-white p-6 shadow-sm">
+====
+<h2>
+==>
+<h2 class="text-lg font-semibold">
+====
+<p>
+==>
+<p class="text-gray-600">
+--- expect code
+/<article class="(?=[^"]*max-w-sm)(?=[^"]*rounded-xl)(?=[^"]*bg-white)(?=[^"]*p-6)(?=[^"]*shadow-sm)[^"]*">\s*<h2 class="(?=[^"]*text-lg)(?=[^"]*font-semibold)[^"]*">[\s\S]*<p class="[^"]*text-gray-600/
+=== groups-and-forms | Parents, children and forms | Change a child when its card is hovered and style form states. | m
+Sometimes one element should react to **another** one. Move the mouse over the card, and the arrow inside moves:
+
+~~~
+<a class="group rounded-xl border p-4" href="#">
+  Python <span class="inline-block transition group-hover:translate-x-1">→</span>
+</a>
+~~~
+
+[[group]] marks the parent, [[group-hover:]] is written on the child.
+
+[[peer]] does the same for a **neighbour that comes later**. A message appears when the field above it is wrong:
+
+~~~
+<input type="email" required class="peer rounded-lg border px-3 py-2">
+<p class="hidden text-sm text-red-600 peer-user-invalid:block">Please write your email with an @.</p>
+~~~
+
+More states you can put in front of any class:
+
+- [[focus-visible:ring-2]] for the keyboard
+- [[disabled:opacity-50]], [[checked:bg-blue-600]]
+- [[first:pt-0]], [[last:border-b-0]], [[odd:bg-gray-50]]
+- [[has-checked:border-blue-600]]: the frame changes when a check box inside is ticked
+- [[data-open:rotate-180]] for your own data attributes
+
+They can be combined, and the order is read from left to right: [[dark:md:hover:bg-gray-800]].
+--- quiz
+What does the class group do alone? ¦ Nothing visible, it marks the parent for group-hover ¦ It makes a grid ¦ It joins two pages ¦ The children listen to it with group-hover: or group-focus:.
+--- start
+%%tailwind
+<div class="p-6">
+  <a class="block max-w-sm rounded-xl border p-4" href="#">
+    Python course <span class="inline-block transition">→</span>
+  </a>
+</div>
+--- task
+Move the arrow when the mouse is on the card: add <code>group</code> to the link and <code>group-hover:translate-x-2</code> to the arrow.
+--- swap
+class="block max-w-sm
+==>
+class="group block max-w-sm
+====
+inline-block transition"
+==>
+inline-block transition group-hover:translate-x-2"
+--- expect code
+/<a class="(?:[^"]*\s)?group(?:\s[^"]*)?"[\s\S]*<span class="[^"]*group-hover:translate-x-2/
+=== dark-and-motion | Dark mode and animation | Add dark colours, transitions and small movements. | a
+Put [[dark:]] in front of a class, and it counts only in dark mode:
+
+~~~
+<div class="bg-white text-gray-900 dark:bg-gray-900 dark:text-gray-100">
+~~~
+
+By default it follows the system. If you want a button for it, tell Tailwind to look at a class on the page:
+
+~~~
+@custom-variant dark (&:where(.dark, .dark *));
+~~~
+
+Writing [[dark:]] on every element gets boring. Better: name your colours by their job and change them in one place:
+
+~~~
+@theme { --color-surface: #ffffff; --color-ink: #16203a; }
+@layer base {
+  @media (prefers-color-scheme: dark) {
+    :root { --color-surface: #0f172e; --color-ink: #e6ebf7; }
+  }
+}
+~~~
+
+Now [[bg-surface text-ink]] is right in both modes.
+
+**Movement**: [[transition duration-300 ease-out hover:-translate-y-1]]. Ready animations are [[animate-spin]] (loading) and [[animate-pulse]] (grey placeholder boxes). Your own go into the theme as [[--animate-...]].
+
+Respect people who get dizzy: [[motion-reduce:transition-none]] or [[motion-safe:animate-bounce]].
+--- quiz
+What does motion-safe:animate-bounce do? ¦ It moves only if the person has not asked for less motion ¦ It moves more slowly ¦ It is safe for old browsers ¦ The setting is in the system of the phone or computer.
+--- start
+%%tailwind
+<div class="p-6">
+  <button class="rounded-lg bg-blue-600 px-5 py-3 text-white">Start</button>
+</div>
+--- task
+Give the button a soft movement: <code>transition duration-300 hover:-translate-y-1 hover:shadow-lg</code>, and switch it off for people who want less motion with <code>motion-reduce:transition-none</code>.
+--- swap
+px-5 py-3 text-white"
+==>
+px-5 py-3 text-white transition duration-300 hover:-translate-y-1 hover:shadow-lg motion-reduce:transition-none"
+--- expect code
+/<button class="(?=[^"]*\btransition\b)(?=[^"]*duration-300)(?=[^"]*hover:-translate-y-1)(?=[^"]*hover:shadow-lg)(?=[^"]*motion-reduce:transition-none)/
+=== tailwind-in-projects | Tailwind in a real project | Avoid copied class lists and lost classes. | a
+In a project Tailwind runs as part of the build. With Vite it is one add-on and one line of CSS:
+
+~~~
+npm install tailwindcss @tailwindcss/vite
+/* style.css */
+@import "tailwindcss";
+~~~
+
+It reads your files, finds the classes and writes only those into the CSS. The result is often smaller than 15 KB.
+
+**Trap: classes made from pieces.** Tailwind reads your files as plain text. This class is never found:
+
+~~~
+`bg-${color}-600`          // wrong
+~~~
+
+Write whole names:
+
+~~~
+const colors = { ok: "bg-green-600", bad: "bg-red-600" };
+~~~
+
+**The same list 20 times?** Do not copy it. Make a **component** (React, Vue) for the button. Only without components use [[@apply]]:
+
+~~~
+@layer components {
+  .btn { @apply rounded-lg bg-blue-600 px-5 py-3 text-white; }
+}
+~~~
+
+**Two classes for the same thing** ([[p-2 p-4]]): not the last one in your list wins, but the order in the CSS file. In components use [[tailwind-merge]] to solve this.
+
+The Prettier add-on sorts classes for the whole team. Then nobody discusses the order.
+--- quiz
+Why does `bg-${color}-600` not work? ¦ Tailwind only finds complete class names in the text ¦ The colour does not exist ¦ Backticks are not allowed ¦ It does not run your code. It only looks for words.
+--- start
+function Badge({ state, text }) {
+  const color = state === "ok" ? "green" : "red";
+  return <span className={`rounded px-2 text-white bg-${color}-600`}>{text}</span>;
+}
+--- task
+The colour is missing in the finished site. Make <code>const colors = { ok: "bg-green-600", bad: "bg-red-600" }</code> and use <code>${colors[state]}</code> in the class list. (Project code: it is checked, not run.)
+--- solve
+const colors = { ok: "bg-green-600", bad: "bg-red-600" };
+
+function Badge({ state, text }) {
+  return <span className={`rounded px-2 text-white ${colors[state]}`}>{text}</span>;
+}
+--- expect code
+/^(?![\s\S]*bg-\$\{)(?=[\s\S]*ok:\s*["']bg-green-600["'])(?=[\s\S]*bad:\s*["']bg-red-600["'])(?=[\s\S]*\$\{\s*colors\[\s*state\s*\]\s*\})/
+@@@ nextjs | - | mid=client-components
+=== layouts-and-loading | Layouts, loading and errors | Use the special files of the app folder. | b
+In the [[app]] folder some file names have a meaning:
+
+- [[page.tsx]]: the page for this address
+- [[layout.tsx]]: a frame around all pages below. It stays when you change the page.
+- [[loading.tsx]]: what people see while the page is loading
+- [[error.tsx]]: what they see when something breaks (must be a client component)
+- [[not-found.tsx]]: for addresses that do not exist
+
+@@steps
+app/layout.tsx | The outer frame: html, body, the menu.
+app/shop/layout.tsx | Inside it a second frame, only for the shop: the list of categories.
+app/shop/loading.tsx | While the page is not ready, this shows at once.
+app/shop/page.tsx | Then the page itself comes in. The two frames do not blink.
+@@end
+
+~~~
+export default function ShopLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="shop">
+      <Categories />
+      <main>{children}</main>
+    </div>
+  );
+}
+~~~
+
+A folder in round brackets such as [[(marketing)]] groups pages without appearing in the address.
+
+[[loading.tsx]] is a frame of [[<Suspense>]] around the page. You can also put [[<Suspense fallback={...}>]] around a single slow part. Then the rest of the page is there at once.
+--- quiz
+You move from /shop/pens to /shop/books. What happens to app/shop/layout.tsx? ¦ It stays, only the page inside changes ¦ It is loaded again ¦ It disappears ¦ So a search text in the frame is not lost.
+--- start
+export default function ShopLayout() {
+  return (
+    <div className="shop">
+      <h2>Our shop</h2>
+    </div>
+  );
+}
+--- task
+The pages inside the frame are not shown. Take <code>{ children }: { children: React.ReactNode }</code> as the parameter, and put <code>{children}</code> below the heading.
+--- swap
+ShopLayout()
+==>
+ShopLayout({ children }: { children: React.ReactNode })
+====
+      <h2>Our shop</h2>
+==>
+      <h2>Our shop</h2>
+      {children}
+--- expect code
+/ShopLayout\(\s*\{\s*children\s*,?\s*\}\s*:\s*(?:Readonly<)?\{\s*children:\s*(?:React\.)?ReactNode;?\s*\}>?\s*\)[\s\S]*<h2>Our shop<\/h2>\s*\{children\}/
+--- shows
+/shop/pens  -> frame "Our shop" with the page inside
+=== dynamic-pages | Pages with a changing part | One file for a thousand products, and a clean 404. | m
+A folder in square brackets stands for any value: [[app/product/[id]/page.tsx]] answers [[/product/7]] and [[/product/8]].
+
+~~~
+export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const product = await getProduct(id);
+  if (!product) notFound();
+  return <h1>{product.name}</h1>;
+}
+~~~
+
+- [[params]] is a **promise** in the current versions, so [[await]] it. Many older examples on the net do not do this yet.
+- [[notFound()]] shows your [[not-found.tsx]] and sends the right status 404. Do not only write "not found" on a normal page: Google would put it into the search.
+
+**Make the pages before anyone asks**:
+
+~~~
+export async function generateStaticParams() {
+  const all = await getProducts();
+  return all.map((p) => ({ id: String(p.id) }));
+}
+~~~
+
+The build creates a finished HTML file for each product. It is as fast as it can be. Pages that are not in the list are made at the first visit.
+
+Each page also gets its own title with [[generateMetadata({ params })]].
+--- quiz
+A product does not exist. What should the page do? ¦ Call notFound(), so the status is 404 ¦ Show an empty page ¦ Show the start page ¦ Then browsers and search engines know that there is nothing here.
+--- start
+import { notFound } from "next/navigation";
+import { getProduct } from "@/lib/products";
+
+export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
+  const product = await getProduct("1");
+  return <h1>{product.name}</h1>;
+}
+--- task
+It always shows product 1. Read the id with <code>const { id } = await params;</code>, use it in <code>getProduct(id)</code>, and call <code>notFound()</code> if there is no product.
+--- swap
+  const product = await getProduct("1");
+==>
+  const { id } = await params;
+  const product = await getProduct(id);
+  if (!product) notFound();
+--- expect code
+/const \{\s*id\s*\}\s*=\s*await params;?[\s\S]*getProduct\(\s*id\s*\)[\s\S]*if\s*\(\s*!\s*product\s*\)\s*\{?\s*notFound\(\)/
+--- shows
+/product/7    200  Notebook
+/product/999  404  This page does not exist
+=== caching | Fresh or saved? | Decide how long an answer is kept and clear it at the right time. | a
+Two wishes work against each other: a page should be **fast** (use a saved answer) and **fresh** (ask again). You decide for each piece of data.
+
+- **Prices that change twice a day**: keep them and make them again after a time.
+- **The basket of a person**: never share it. Always ask.
+- **An article**: keep it until somebody edits it.
+
+~~~
+// keep for one hour
+const res = await fetch(url, { next: { revalidate: 3600 } });
+
+// keep, and give it a label
+const res = await fetch(url, { next: { tags: ["articles"] } });
+~~~
+
+After somebody has edited an article, a server action clears it by its label or by its path:
+
+~~~
+"use server";
+import { revalidatePath } from "next/cache";
+
+export async function saveArticle(data: FormData) {
+  await db.save(data);
+  revalidatePath("/articles");
+}
+~~~
+
+"My change is not visible" is the most common question with Next.js. In nine of ten cases this line is missing.
+
+The rules of the cache have changed between the big versions of Next.js. So always look at the documentation of **your** version. And test with [[next build]] and [[next start]]. In development everything is fresh, and you do not see the problem.
+--- quiz
+A form saves an article, but the list still shows the old text. What is missing? ¦ revalidatePath or a tag that clears the saved page ¦ A bigger server ¦ A second form ¦ The list was saved before. Tell Next.js that it is out of date.
+--- start
+"use server";
+import { db } from "@/lib/db";
+
+export async function saveArticle(data: FormData) {
+  await db.article.create({ data: { title: String(data.get("title")) } });
+}
+--- task
+Clear the saved list after saving: import <code>revalidatePath</code> from <code>"next/cache"</code> and call <code>revalidatePath("/articles")</code> as the last line of the function.
+--- swap
+import { db } from "@/lib/db";
+==>
+import { db } from "@/lib/db";
+import { revalidatePath } from "next/cache";
+====
+  await db.article.create({ data: { title: String(data.get("title")) } });
+==>
+  await db.article.create({ data: { title: String(data.get("title")) } });
+  revalidatePath("/articles");
+--- expect code
+/import \{\s*revalidatePath\s*\} from ["']next\/cache["'][\s\S]*await db\.article\.create\([\s\S]*revalidatePath\(\s*["']\/articles["']\s*\)/
+--- shows
+Saved. The list at /articles shows the new title at once.
+=== secure-and-ship | Protect it and put it online | Check rights on the server, keep secrets secret and deploy. | a
+**Secrets**: values in [[.env.local]] stay on the server. Only names that begin with [[NEXT_PUBLIC_]] go to the browser. So [[NEXT_PUBLIC_DB_PASSWORD]] would be a disaster.
+
+**Every server action is a public address.** It looks like a normal function, but anybody can call it from outside. So each one must check by itself:
+
+~~~
+export async function deleteArticle(id: string) {
+  const user = await getUser();
+  if (!user) throw new Error("Please sign in");
+  const article = await db.article.find(id);
+  if (article?.authorId !== user.id) throw new Error("Not allowed");
+  await db.article.delete(id);
+}
+~~~
+
+@@steps
+Who are you? | Is somebody signed in? If not, stop.
+May you? | Does this article belong to this person? Hiding the button is not enough.
+Is it valid? | Check the input, for example with Zod.
+Do it | Only now change the data.
+@@end
+
+A check only in [[proxy.ts]] (called [[middleware.ts]] in older versions) or in a layout is not enough. Check where the data is read or changed.
+
+**Before you go online**: [[next build]] without errors, pictures with [[<Image>]], a title for each page, [[app/sitemap.ts]], and an error page. Then deploy to Vercel, or as a Docker container ([[output: "standalone"]]) to your own server.
+--- quiz
+The delete button is hidden for guests. Is the action safe? ¦ No, anyone can call it directly. It must check by itself ¦ Yes ¦ Only on phones ¦ What is hidden in the page is not protected on the server.
+--- start
+"use server";
+import { db } from "@/lib/db";
+import { getUser } from "@/lib/auth";
+
+export async function deleteArticle(id: string) {
+  await db.article.delete({ where: { id } });
+}
+--- task
+Anyone can delete everything. Load the user with <code>const user = await getUser();</code>, throw <code>new Error("Please sign in")</code> if there is none, and delete only their own article: <code>where: { id, authorId: user.id }</code>.
+--- swap
+  await db.article.delete({ where: { id } });
+==>
+  const user = await getUser();
+  if (!user) throw new Error("Please sign in");
+  await db.article.delete({ where: { id, authorId: user.id } });
+--- expect code
+/const user\s*=\s*await getUser\(\);?\s*if\s*\(\s*!\s*user\s*\)\s*\{?\s*throw new Error\(\s*["']Please sign in["']\s*\);?\s*\}?\s*await db\.article\.delete\(\s*\{\s*where:\s*\{\s*id,\s*authorId:\s*user\.id\s*\}\s*\}\s*\)/
+--- shows
+Guest:       Error: Please sign in
+Other user:  No article found
+Owner:       deleted

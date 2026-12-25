@@ -1,0 +1,1332 @@
+@@@ lua | - | mid=functions
+=== decisions-and-loops | Decisions and loops | Use if, for and while, and count from 1. | b
+~~~
+if points >= 100 then
+  print("level up")
+elseif points >= 50 then
+  print("good")
+else
+  print("keep going")
+end
+
+for i = 1, 5 do print(i) end          -- 1 2 3 4 5, the end is included
+for i = 10, 0, -5 do print(i) end     -- 10 5 0
+while lives > 0 do lives = lives - 1 end
+repeat x = x + 1 until x > 10
+~~~
+
+Things that surprise people who come from other languages:
+
+- "not equal" is [[~=]], not [[!=]].
+- You write the words [[and]], [[or]], [[not]].
+- Only [[false]] and [[nil]] count as false. **0 is true.**
+- There is no [[x += 1]]. Write [[x = x + 1]].
+- Texts are joined with two dots: [["level " .. n]].
+- Blocks end with [[end]].
+
+A short replacement for "? :" is [[local name = nick or "guest"]]. If [[nick]] is nil, you get "guest".
+
+Always write [[local]] in front of a new variable. Without it the variable is global, and two parts of your game can disturb each other.
+--- quiz
+How do you write "not equal" in Lua? ¦ ~= ¦ != ¦ <> ¦ Lua uses the wave sign.
+--- start
+local total = 0
+
+for i = 1, 10 do
+  print(i)
+end
+
+print("total: " .. total)
+--- task
+Add up only the even numbers from 1 to 10: inside the loop, <code>if i % 2 == 0 then total = total + i end</code> (without the print). The result is 30.
+--- swap
+  print(i)
+==>
+  if i % 2 == 0 then total = total + i end
+--- expect out
+/^total: 30\s*$/
+=== strings | Text and patterns | Cut, search and replace text. | m
+~~~
+local s = "Learn Lua"
+#s                          -- 9, the length
+s:upper()                   -- "LEARN LUA"
+s:sub(1, 5)                 -- "Learn", counting starts at 1
+s:sub(-3)                   -- "Lua", the last three
+s:find("Lua")               -- 7  9  (start and end)
+s:gsub("a", "4")            -- "Le4rn Lu4"  2
+("ab"):rep(3)               -- "ababab"
+string.format("%.1f%%", 82.456)   -- "82.5%"
+~~~
+
+The colon is a short form: [[s:upper()]] means [[string.upper(s)]].
+
+**Patterns** are the small regular expressions of Lua:
+
+- [[%d]] digit, [[%a]] letter, [[%s]] space, [[%w]] letter or digit
+- [[+]] one or more, [[*]] zero or more, [[-]] as few as possible
+- [[(...)]] catches a part
+
+~~~
+local h, m = ("Start at 09:45"):match("(%d+):(%d+)")     -- "09"  "45"
+
+for word in ("tea milk sugar"):gmatch("%a+") do print(word) end
+~~~
+
+The sign for "escape" is [[%]] and not a backslash. For a real dot write [[%.]].
+
+If you join a long text in a loop with [[..]], each step makes a new copy. Collect the parts in a table, and at the end [[table.concat(parts, ", ")]].
+--- quiz
+What does %d+ match? ¦ One or more digits ¦ The letter d ¦ Exactly two digits ¦ %d is a digit and + means one or more.
+--- start
+local line = "Asha scored 82 points and Ravi 67 points"
+
+for word in line:gmatch("%a+") do
+  print(word)
+end
+--- task
+Find all <strong>numbers</strong> and add them: use <code>gmatch("%d+")</code> and <code>tonumber(n)</code>, and print <code>sum: 149</code>.
+--- solve
+local line = "Asha scored 82 points and Ravi 67 points"
+
+local sum = 0
+for n in line:gmatch("%d+") do
+  sum = sum + tonumber(n)
+end
+print("sum: " .. sum)
+--- expect out
+/^sum: 149\s*$/
+=== table-tools | Lists: add, remove and sort | Work with tables like a professional. | m
+A table is a list **and** a dictionary. The tools for lists:
+
+~~~
+local t = {"tea", "milk"}
+table.insert(t, "sugar")          -- at the end
+table.insert(t, 1, "water")       -- at place 1, the others move
+table.remove(t, 2)                -- takes out place 2
+#t                                -- the length
+table.sort(t)
+table.sort(scores, function(a, b) return a.points > b.points end)
+~~~
+
+Two loops, and the difference is important:
+
+~~~
+for i, v in ipairs(t) do ... end      -- 1, 2, 3 ... stops at the first gap
+for k, v in pairs(t) do ... end       -- everything, in no fixed order
+~~~
+
+**Trap: remove while walking.** If you remove place 3, the old place 4 moves to 3, and the loop skips it. Walk **backwards**:
+
+~~~
+for i = #enemies, 1, -1 do
+  if enemies[i].dead then table.remove(enemies, i) end
+end
+~~~
+
+**Trap: holes.** [[t[2] = nil]] makes a hole in the list, and then [[#t]] is not reliable. Use [[table.remove]].
+
+[[b = a]] does not copy a table. Both names point to the same one.
+--- quiz
+Why remove entries from the end to the start? ¦ Otherwise the next entry moves into the gap and is skipped ¦ It looks better ¦ Lua cannot count up ¦ Backwards, only entries move that you have already seen.
+--- start
+local enemies = {
+  {name = "bat", life = 0},
+  {name = "rat", life = 0},
+  {name = "dragon", life = 50}
+}
+
+for i, e in ipairs(enemies) do
+  if e.life <= 0 then table.remove(enemies, i) end
+end
+
+print("left: " .. #enemies)
+--- task
+Two enemies are left, but only the dragon is alive. Walk backwards: <code>for i = #enemies, 1, -1 do</code> and use <code>enemies[i].life</code>.
+--- swap
+for i, e in ipairs(enemies) do
+  if e.life <= 0 then
+==>
+for i = #enemies, 1, -1 do
+  if enemies[i].life <= 0 then
+--- expect out
+/left: 1\b/
+=== metatables | Metatables and objects | Build classes and teach tables new tricks. | a
+Lua has no classes, but it has something with which you can build them: the **metatable**. It says what a table does when it does not know a key, or when somebody uses + with it.
+
+~~~
+local Player = {}
+Player.__index = Player              -- look here if a key is missing
+
+function Player.new(name)
+  return setmetatable({ name = name, life = 100 }, Player)
+end
+
+function Player:hit(points)          -- the colon passes self
+  self.life = math.max(0, self.life - points)
+end
+
+local p = Player.new("Asha")
+p:hit(30)
+~~~
+
+@@steps
+p:hit(30) | Lua looks for "hit" in p. It is not there.
+metatable | p has the metatable Player, and its __index is Player.
+Player.hit | There it is! It is called with p as self.
+p.life = 70 | self is p, so only this player loses life.
+@@end
+
+**Dot or colon?** [[p:hit(30)]] is the same as [[p.hit(p, 30)]]. If you write a dot by mistake, [[self]] is 30, and you get "attempt to index a number value". This is the most common error in Lua.
+
+More tricks: [[__add]] (+), [[__eq]] (==), [[__tostring]] (print), [[__call]] (use it like a function).
+--- quiz
+p.hit(30) gives "attempt to index a number value (local 'self')". What is wrong? ¦ A colon is needed: p:hit(30) ¦ 30 is too big ¦ hit does not exist ¦ With a dot, 30 arrives as self.
+--- start
+local Account = {}
+Account.__index = Account
+
+function Account.new(owner)
+  return setmetatable({ owner = owner, balance = 0 }, Account)
+end
+
+local a = Account.new("Asha")
+a.balance = a.balance + 100
+print(a.owner .. ": " .. a.balance)
+--- task
+Write the method <code>function Account:deposit(n)</code> that adds to <code>self.balance</code>, and call <code>a:deposit(100)</code> and <code>a:deposit(50)</code>. It prints <code>Asha: 150</code>.
+--- swap
+local a = Account.new("Asha")
+a.balance = a.balance + 100
+==>
+function Account:deposit(n)
+  self.balance = self.balance + n
+end
+
+local a = Account.new("Asha")
+a:deposit(100)
+a:deposit(50)
+--- expect out
+/Asha: 150\b/
+=== coroutines | Coroutines | Pause a function and go on later. | a
+A **coroutine** is a function that can take a break and go on at the same place. Games use this for everything that happens step by step: walk to the door, wait, open it, say something.
+
+~~~
+local talk = coroutine.create(function()
+  print("Hello!")
+  coroutine.yield()                 -- break
+  print("Nice weather today.")
+  coroutine.yield()
+  print("Goodbye.")
+end)
+
+coroutine.resume(talk)              -- Hello!
+coroutine.resume(talk)              -- Nice weather today.
+~~~
+
+Without it you would need variables like "at which step am I?" and a long chain of ifs.
+
+Values can travel both ways: [[yield(x)]] hands x out, and what you give to [[resume]] comes back as the result of [[yield]].
+
+With [[coroutine.wrap]] you get a function that you can simply call. It is perfect as a **generator**:
+
+~~~
+local function countdown(n)
+  return coroutine.wrap(function()
+    for i = n, 1, -1 do coroutine.yield(i) end
+  end)
+end
+for x in countdown(3) do print(x) end      -- 3 2 1
+~~~
+
+Coroutines do not run at the same time. Only one runs, and it decides itself when to pause. So there are no data races.
+--- quiz
+What does coroutine.yield() do? ¦ It pauses the function until the next resume ¦ It ends the program ¦ It starts a second thread ¦ All local variables stay as they are.
+--- start
+local function squares(n)
+  return coroutine.wrap(function()
+    for i = 1, n do
+      print("inside", i)
+    end
+  end)
+end
+
+for x in squares(3) do
+  print(x)
+end
+--- task
+Make it a generator: inside the loop write <code>coroutine.yield(i * i)</code> instead of the print. The output is 1, 4 and 9.
+--- swap
+      print("inside", i)
+==>
+      coroutine.yield(i * i)
+--- expect out
+/^1\s+4\s+9\s*$/
+=== errors-and-modules | Errors and modules | Catch problems and split a game into files. | a
+**Errors**: [[error("...")]] throws, [[pcall]] ("protected call") catches:
+
+~~~
+local ok, result = pcall(function()
+  return load_level("cave")
+end)
+if ok then start(result)
+else print("Could not load: " .. result) end
+~~~
+
+[[pcall]] gives back two values: did it work, and the result or the error text.
+
+Many functions of Lua do it differently: they give back [[nil]] and a reason. A short form for "stop if it did not work" is [[assert]]:
+
+~~~
+local file = assert(io.open("save.txt", "r"))
+~~~
+
+**Modules**: a file makes a table and returns it.
+
+~~~
+-- weapons.lua
+local M = {}
+local secret = 7                       -- only visible in this file
+function M.damage(level) return level * secret end
+return M
+
+-- main.lua
+local weapons = require("weapons")     -- without .lua
+print(weapons.damage(3))
+~~~
+
+[[require]] runs a file only once and remembers the result. So all parts share the same table.
+
+Where is Lua used? In Roblox (a version of it called **Luau**, with types), in the free engine **LÖVE**, in World of Warcraft add-ons, in Neovim, and inside Redis and Nginx.
+--- quiz
+What does pcall give back when an error happens? ¦ false and the error text ¦ nil ¦ It stops the program ¦ With true you get the result as the second value.
+--- start
+local function divide(a, b)
+  if b == 0 then error("cannot divide by zero") end
+  return a / b
+end
+
+print(divide(10, 2))
+print(divide(1, 0))
+print("the game goes on")
+--- task
+The second call stops everything. Call it with <code>local ok, result = pcall(divide, 1, 0)</code> and print <code>caught</code> if <code>not ok</code>. The last line must be reached.
+--- swap
+print(divide(1, 0))
+==>
+local ok, result = pcall(divide, 1, 0)
+if not ok then print("caught") end
+--- expect out
+/5[\s\S]*caught\s+the game goes on/
+@@@ bash | - | mid=variables-and-loops
+=== files-and-rights | Copy, move and who may do what | Work with files safely and read the rights. | b
+~~~
+mkdir -p project/data        # folders, also in between
+cp notes.txt backup.txt      # copy
+cp -r project copy           # a folder with all inside
+mv old.txt new.txt           # move or rename
+rm notes.txt                 # delete, there is no bin!
+rm -r project                # delete a folder
+~~~
+
+**Look before you delete.** Run [[ls *.log]] first, and only then [[rm *.log]]. A space in the wrong place ([[rm -r project /]]) has destroyed many computers.
+
+**Rights**: [[ls -l]] shows them:
+
+~~~
+-rwxr-x--- 1 asha team 812 Mar  1 10:00 deploy.sh
+~~~
+
+@@steps
+- | A normal file. A d would be a folder.
+rwx | The owner (asha) may read, write and execute.
+r-x | The group (team) may read and execute.
+--- | Everybody else may do nothing.
+@@end
+
+Each letter has a number: r = 4, w = 2, x = 1. So [[rwxr-x---]] is **750**.
+
+~~~
+chmod +x deploy.sh           # make it executable
+chmod 600 key.pem            # only I may read and write
+chown asha:team file.txt     # change the owner
+~~~
+
+[[chmod 777]] ("everybody may do everything") is never the right answer. It only hides the real problem.
+--- quiz
+Which number is rw-r--r--? ¦ 644 ¦ 777 ¦ 600 ¦ rw is 4+2=6, and r is 4 for the group and for all others.
+--- start
+#!/bin/bash
+chmod 777 key.pem
+chmod 777 deploy.sh
+--- task
+Set safe rights: only the owner may read and write <code>key.pem</code> (<strong>600</strong>), and <code>deploy.sh</code> gets <strong>750</strong>.
+--- solve
+#!/bin/bash
+chmod 600 key.pem
+chmod 750 deploy.sh
+--- expect code
+/chmod\s+(?:0?600|u=rw,go=)\s+key\.pem[\s\S]*chmod\s+(?:0?750|u=rwx,g=rx,o=)\s+deploy\.sh/
+--- shows
+-rw------- 1 asha team 1674 key.pem
+-rwxr-x--- 1 asha team  812 deploy.sh
+=== search-files | Find anything | Search names with find and contents with grep. | m
+**By name, size or age**: [[find]]
+
+~~~
+find . -name "*.log"                     # all log files below here
+find . -type f -size +100M               # bigger than 100 MB
+find . -mtime -1                         # changed in the last day
+find . -name "*.tmp" -delete             # look without -delete first!
+~~~
+
+**By content**: [[grep]]
+
+~~~
+grep -r "TODO" src/                      # in all files of a folder
+grep -n "error" app.log                  # with line numbers
+grep -i "error"                          # big or small letters
+grep -v "debug"                          # everything except this
+grep -c "404" access.log                 # only count
+grep -E "50[0-9]" access.log             # with a pattern
+~~~
+
+**Do something with each hit**:
+
+~~~
+find . -name "*.jpg" -print0 | xargs -0 -n1 echo
+~~~
+
+[[-print0]] and [[-0]] belong together. Without them a file called [[my photo.jpg]] becomes two words.
+
+Faster modern tools are **ripgrep** ([[rg TODO]]) and **fd** ([[fd log]]). They skip what is in [[.gitignore]].
+
+"Where is my disk space?": [[du -sh * | sort -h]] shows the biggest folders at the end.
+--- quiz
+What does grep -v "debug" show? ¦ All lines without debug ¦ Only lines with debug ¦ The version of grep ¦ v turns the search around.
+--- start
+#!/bin/bash
+printf 'GET / 200\nGET /a 404\nGET /b 500\nGET /c 404\n' > access.log
+
+cat access.log
+--- task
+Show only the lines with <strong>404</strong> with <code>grep "404" access.log</code> (instead of cat). Then count them with <code>grep -c "404" access.log</code>.
+--- swap
+cat access.log
+==>
+grep "404" access.log
+grep -c "404" access.log
+--- expect code
+/grep\s+["']?404["']?\s+access\.log[\s\S]*grep\s+-c\s+["']?404["']?\s+access\.log/
+=== functions-and-arguments | Functions and arguments | Write scripts that take values and check them. | m
+What somebody types behind your script arrives in numbered variables:
+
+~~~
+./greet.sh Asha 3
+~~~
+
+- [[$1]] is the first word, [[$2]] the second
+- [[$#]] how many there are
+- [["$@"]] all of them, each kept whole
+- [[$0]] the name of the script
+
+~~~
+#!/bin/bash
+set -euo pipefail
+
+if [ "$#" -lt 1 ]; then
+  echo "Use: $0 NAME [TIMES]" >&2       # >&2 : to the error output
+  exit 1
+fi
+
+name="$1"
+times="${2:-1}"                         # 1 if nothing is given
+
+greet() {
+  local who="$1"                        # local: only inside
+  echo "Hello $who"
+}
+
+for ((i = 0; i < times; i++)); do greet "$name"; done
+~~~
+
+A function does not return text. It **prints** it, and you catch it: [[result=$(greet Asha)]].
+
+[[exit 0]] means "all good", every other number means "something went wrong". [[$?]] is the number of the last command. This is how pipelines know whether a step has failed.
+
+**Always put quotes around variables.** With [[rm $file]] and a file "my notes.txt" you delete "my" and "notes.txt".
+--- quiz
+What does ${2:-1} mean? ¦ The second word, or 1 if there is none ¦ 2 minus 1 ¦ The first two words ¦ :- gives a replacement for a missing value.
+--- start
+#!/bin/bash
+backup() {
+  echo "saving $1"
+}
+
+backup notes.txt
+backup
+--- task
+The second call has no file name. Inside the function check first: <code>if [ "$#" -lt 1 ]; then echo "which file?"; return 1; fi</code>. And put the variable into <code>local file="$1"</code> and use it.
+--- swap
+  echo "saving $1"
+==>
+  if [ "$#" -lt 1 ]; then
+    echo "which file?"
+    return 1
+  fi
+  local file="$1"
+  echo "saving $file"
+--- expect code
+/if \[+\s*(?:"?\$#"?\s+-(?:lt 1|eq 0)|-z "\$\{?1[^"]*")\s*\]+;?\s*then[\s\S]*return 1[\s\S]*fi[\s\S]*local file="\$1"[\s\S]*\$\{?file/
+--- shows
+saving notes.txt
+which file?
+=== text-tools | Read logs with awk and sed | Turn a log file into a report in one line. | a
+A log has a million lines. The boss asks: "Which page is called most?" One line answers it:
+
+~~~
+awk '{ print $2 }' access.log | sort | uniq -c | sort -rn | head -5
+~~~
+
+@@steps
+awk '{ print $2 }' | Take only the second word of each line: the page.
+sort | Put equal pages next to each other. uniq needs that.
+uniq -c | Join equal neighbours and write how many there were.
+sort -rn | Sort by the number, the biggest first.
+head -5 | Show only the first five.
+@@end
+
+**awk** can also calculate:
+
+~~~
+awk '$3 >= 500 { bad++ } END { print bad, "errors" }' access.log
+awk -F, '{ sum += $4 } END { print sum }' sales.csv
+~~~
+
+[[-F,]] says that commas separate the fields. [[END]] runs after the last line.
+
+**sed** changes text on the way through:
+
+~~~
+sed 's/http:/https:/g' page.html          # replace all, print
+sed -i.bak 's/old/new/g' config.txt       # change the file, keep a copy
+sed -n '10,20p' app.log                   # only lines 10 to 20
+~~~
+
+For JSON use [[jq]]: [[jq '.users[].name' data.json]]. Never cut JSON with sed.
+
+Live: [[tail -f app.log | grep --line-buffered ERROR]].
+--- quiz
+Why sort before uniq? ¦ uniq only joins neighbours that are equal ¦ sort makes it faster ¦ uniq cannot read files ¦ Equal lines must stand directly below each other.
+--- start
+#!/bin/bash
+printf 'GET /home 200\nGET /shop 500\nGET /home 200\nGET /cart 200\nGET /home 404\n' > access.log
+
+awk '{ print $2 }' access.log
+--- task
+Make the report: add <code>| sort | uniq -c | sort -rn | head -1</code> to the line, so only the page with the most visits is shown.
+--- swap
+awk '{ print $2 }' access.log
+==>
+awk '{ print $2 }' access.log | sort | uniq -c | sort -rn | head -1
+--- expect code
+/awk '\{\s*print \$2\s*\}' access\.log \| sort \| uniq -c \| sort -(?:rn|nr) \| head (?:-n ?)?-?1/
+=== services-and-cron | Processes, services and timers | Keep programs running and start them by the clock. | a
+**What is running?**
+
+~~~
+ps aux | grep node       # all processes with this name
+top                      # live, sorted by CPU
+kill 4711                # ask politely to stop
+kill -9 4711             # by force, only if nothing else helps
+df -h ; free -h          # disk and memory
+ss -tlnp                 # which program listens on which port
+~~~
+
+**A service** should start with the computer and come back after a crash. That is the job of **systemd**:
+
+~~~
+# /etc/systemd/system/shop.service
+[Unit]
+Description=Shop API
+After=network-online.target
+
+[Service]
+User=shop
+WorkingDirectory=/srv/shop
+ExecStart=/usr/bin/node server.js
+Restart=on-failure
+EnvironmentFile=/etc/shop.env
+
+[Install]
+WantedBy=multi-user.target
+~~~
+
+~~~
+systemctl enable --now shop
+systemctl status shop
+journalctl -u shop -f                 # the log, live
+~~~
+
+Never run a web service as [[root]].
+
+**By the clock**: [[crontab -e]]
+
+~~~
+30 2 * * * /srv/shop/backup.sh >> /var/log/backup.log 2>&1
+~~~
+
+Minute, hour, day, month, weekday. Cron knows nearly no environment variables, so write **full paths**. "It works by hand but not in cron" nearly always has this reason.
+--- quiz
+A script works by hand, but not in cron. What is the usual reason? ¦ cron does not know your PATH and variables ¦ cron is broken ¦ The script is too short ¦ Write full paths and set the variables in the script.
+--- start
+# crontab
+* * * * * backup.sh
+--- task
+Make it run every day at <strong>2:30</strong>, with the full path <code>/srv/shop/backup.sh</code>, and write output and errors into <code>/var/log/backup.log</code> (<code>&gt;&gt; ... 2&gt;&amp;1</code>).
+--- solve
+# crontab
+30 2 * * * /srv/shop/backup.sh >> /var/log/backup.log 2>&1
+--- expect code
+/^30 2 \* \* \* \/srv\/shop\/backup\.sh >> \/var\/log\/backup\.log 2>&1/m
+--- shows
+Mar  1 02:30:01 CRON: (root) CMD (/srv/shop/backup.sh >> /var/log/backup.log 2>&1)
+@@@ regex | - | mid=replace-mask
+=== character-classes | Letters, digits and sets | Describe one character and how often it appears. | b
+A pattern is built from two things: **which character** and **how often**.
+
+Which one:
+
+- [[\d]] digit, [[\w]] letter, digit or _, [[\s]] space
+- [[\D]], [[\W]], [[\S]]: the opposite
+- [[.]] any character
+- [[[aeiou]]] one of these
+- [[[a-z0-9]]] a range
+- [[[^0-9]]] anything except these
+
+How often:
+
+- [[+]] one or more
+- [[*]] zero or more
+- [[?]] zero or one
+- [[{6}]] exactly six, [[{2,4}]] two to four
+
+@@steps
+[A-Z]{2} | Two big letters: TN
+\s? | Perhaps a space
+\d{2} | Two digits: 09
+\s?[A-Z]{1,2}\s? | One or two letters: AB
+\d{4} | Four digits: 1234. Together: a car number such as TN 09 AB 1234
+@@end
+
+A dot in a pattern means "anything". For a real dot write [[\.]]. The same is true for [[+ * ? ( ) [ ] { } ^ $ |]] and the backslash.
+
+In Python always write patterns as [[r"..."]]. Then the backslash stays a backslash.
+--- quiz
+What does [^0-9] match? ¦ One character that is not a digit ¦ Only digits ¦ The sign ^ ¦ The hat at the start of the brackets means "not".
+--- start
+import re
+
+text = "Cars: TN 09 AB 1234, KA01C5678 and 12345."
+
+print(re.findall(r"\d+", text))
+--- task
+Find both car numbers. Use the pattern <code>r"[A-Z]{2}\s?\d{2}\s?[A-Z]{1,2}\s?\d{4}"</code>.
+--- swap
+r"\d+"
+==>
+r"[A-Z]{2}\s?\d{2}\s?[A-Z]{1,2}\s?\d{4}"
+--- expect out
+/\['TN 09 AB 1234', 'KA01C5678'\]/
+=== anchors-and-check | Start, end and complete checks | Check that a whole text fits and not only a part. | b
+You check a PIN code with [[\d{6}]], and "abc600001xyz" passes. Why? [[re.search]] only asks: is there such a part **somewhere**?
+
+**Anchors** fix the place:
+
+- [[^]] the start, [[$]] the end
+- [[\b]] the edge of a word: [[\bcat\b]] finds "cat" but not "category"
+
+~~~
+re.search(r"^\d{6}$", text)
+re.fullmatch(r"\d{6}", text)       # best for checking input
+~~~
+
+[[$]] also accepts a line break at the end. [[fullmatch]] does not. So take it for input from people.
+
+With the flag [[re.M]], [[^]] and [[$]] count for **every line** and not only for the whole text. [[re.I]] ignores big and small letters. [[re.X]] lets you write a pattern over several lines with comments:
+
+~~~
+PIN = re.compile(r"""
+    [1-9]      # Indian PIN codes do not begin with 0
+    \d{5}      # five more digits
+""", re.X)
+~~~
+
+**Do not check too much.** A perfect pattern for email addresses is a page long, and it is still wrong sometimes. Check for something, an @, something, a dot, something. Then send an email. That is the only real test.
+--- quiz
+Which function is best to check if a complete input is valid? ¦ re.fullmatch ¦ re.search ¦ re.findall ¦ search is happy with a part in the middle.
+--- start
+import re
+
+def is_pin(text):
+    return bool(re.search(r"\d{6}", text))
+
+for t in ["600001", "abc600001xyz", "060001", "60001"]:
+    print(t, is_pin(t))
+--- task
+Only the first one is valid. Use <code>re.fullmatch</code> with the pattern <code>r"[1-9]\d{5}"</code>.
+--- swap
+re.search(r"\d{6}", text)
+==>
+re.fullmatch(r"[1-9]\d{5}", text)
+--- expect out
+/600001 True\s+abc600001xyz False\s+060001 False\s+60001 False/
+=== greedy | Greedy and lazy | Stop a pattern from taking too much. | m
+You want the text between the quotes in [[say "hello" and "bye"]]. The pattern [["(.+)"]] gives [[hello" and "bye]]. Too much!
+
+[[+]] and [[*]] are **greedy**: they take as much as they can and give back only what they must.
+
+@@steps
+".+" starts | The first quote is found.
+.+ takes all | It runs to the very end of the line.
+back, back | Now a quote is needed. It goes back until it finds one: the last quote of the line.
+.+? is lazy | With a question mark it takes as little as possible and stops at the first quote.
+[^"]+ is best | It says exactly what you mean: everything that is not a quote.
+@@end
+
+~~~
+re.findall(r'"(.+?)"', text)        # ['hello', 'bye']
+re.findall(r'"([^"]+)"', text)      # the same, and faster
+~~~
+
+The third way is the best. It cannot run too far, so it never has to go back.
+
+**Danger**: patterns such as [[(a+)+$]] can need years for a short text. The computer tries every possible way to split it. An attacker can stop your server with one line. This is called **ReDoS**. So avoid a repeated group with a repeat inside, and limit the length of the input.
+
+And do not read HTML with regex. Use a parser such as BeautifulSoup.
+--- quiz
+What does the ? do in .+? ¦ The pattern takes as little as possible ¦ It makes the dot optional ¦ It asks the user ¦ Behind + or * the question mark means lazy.
+--- start
+import re
+
+html = '<b>tea</b> and <b>milk</b>'
+
+print(re.findall(r"<b>(.+)</b>", html))
+--- task
+The result is one long piece. Change the pattern, so it gives <code>['tea', 'milk']</code> (lazy, or with <code>[^&lt;]+</code>).
+--- swap
+<b>(.+)</b>
+==>
+<b>([^<]+)</b>
+--- expect out
+/\['tea', 'milk'\]/
+=== named-groups | Named groups and smart replacing | Read log lines and change the order of parts. | m
+When a pattern has five brackets, nobody remembers what number 4 was. Give them names:
+
+~~~
+LINE = re.compile(r"(?P<time>\d{2}:\d{2}) (?P<level>\w+) (?P<text>.*)")
+
+m = LINE.search("09:45 ERROR disk full")
+m["level"]          # 'ERROR'
+m.groupdict()       # {'time': '09:45', 'level': 'ERROR', 'text': 'disk full'}
+~~~
+
+Use the parts in a replacement:
+
+~~~
+re.sub(r"(\d{2})/(\d{2})/(\d{4})", r"\3-\2-\1", "29/03/2026")     # 2026-03-29
+re.sub(r"(?P<d>\d+) rupees", r"₹\g<d>", "499 rupees")             # ₹499
+~~~
+
+Is the replacement more difficult? Then give a **function**. It gets each hit and returns the new text:
+
+~~~
+re.sub(r"\d+", lambda m: str(int(m[0]) * 2), "2 teas and 3 cakes")
+# '4 teas and 6 cakes'
+~~~
+
+**Brackets without catching**: [[(?:https?|ftp)://]] groups, but does not get a number. Good when you only need the "or".
+
+[[|]] means "or" and reaches far: [[cat|dog food]] is "cat" or "dog food". Use brackets: [[(?:cat|dog) food]].
+
+[[re.split(r"[,;\s]+", text)]] cuts at commas, semicolons and spaces at once.
+--- quiz
+What does (?:...) do? ¦ It groups without saving the part ¦ It makes the part optional ¦ It is a comment ¦ Useful for "or" when you do not need the text.
+--- start
+import re
+
+text = "Ravi joined on 05/11/2025, Asha on 29/03/2026."
+
+print(text)
+--- task
+Turn all dates into the form <code>2026-03-29</code> with <code>re.sub(r"(\d{2})/(\d{2})/(\d{4})", r"\3-\2-\1", text)</code>.
+--- swap
+print(text)
+==>
+print(re.sub(r"(\d{2})/(\d{2})/(\d{4})", r"\3-\2-\1", text))
+--- expect out
+/Ravi joined on 2025-11-05, Asha on 2026-03-29\./
+=== lookaround | Look ahead and behind | Check what stands beside, without taking it. | a
+Sometimes you want to say: "a number, but only if ₹ stands before it". The sign itself should not be part of the result:
+
+- [[(?=...)]] ahead: this must follow
+- [[(?!...)]] ahead: this must **not** follow
+- [[(?<=...)]] behind: this must stand before
+- [[(?<!...)]] behind: this must **not** stand before
+
+~~~
+re.findall(r"(?<=₹)\d+", "₹499, 12 pieces, ₹80")       # ['499', '80']
+re.findall(r"\b\w+(?=\.py\b)", "main.py and notes.txt")  # ['main']
+~~~
+
+They look, but they do not move forward. So you can put several at the same place. That is how password rules are checked:
+
+~~~
+^(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}$
+~~~
+
+@@steps
+(?=.*\d) | From the start: is there a digit somewhere? Then back to the start.
+(?=.*[a-z]) | Is there a small letter? Back to the start.
+(?=.*[A-Z]) | A big letter? Back to the start.
+.{8,}$ | Now really read: at least eight characters to the end.
+@@end
+
+(By the way: long passwords are better than complicated ones. Many sites have given up such rules.)
+
+A classic: thousands separators with [[re.sub(r"(?<=\d)(?=(\d{3})+$)", ",", "1234567")]]. In real life write [[f"{n:,}"]]. If a pattern needs a page of explanation, two simple steps are better.
+--- quiz
+What does (?=...) take out of the text? ¦ Nothing, it only looks ¦ The first letter ¦ Everything ¦ The hit is not longer because of it.
+--- start
+import re
+
+text = "Pen ₹10, 25 left. Lamp ₹450, 3 left."
+
+print(re.findall(r"\d+", text))
+--- task
+We want only the prices. Use a look behind: <code>r"(?&lt;=₹)\d+"</code>. Then print also the <strong>numbers in stock</strong> with a look ahead: <code>r"\d+(?= left)"</code>.
+--- solve
+import re
+
+text = "Pen ₹10, 25 left. Lamp ₹450, 3 left."
+
+print(re.findall(r"(?<=₹)\d+", text))
+print(re.findall(r"\d+(?= left)", text))
+--- expect out
+/\['10', '450'\]\s+\['25', '3'\]/
+@@@ php | - | mid=functions
+=== strings-and-forms | Text and forms | Read a form safely and show text without danger. | b
+PHP was made for web pages. A form sends its values, and you find them in [[$_POST]] or, from the address, in [[$_GET]]:
+
+~~~
+$name = trim($_POST['name'] ?? '');
+
+if ($name === '') {
+    echo 'Please write your name.';
+} else {
+    echo 'Hello ' . htmlspecialchars($name);
+}
+~~~
+
+Three things in this small code are important:
+
+1. [[?? '']]: if the field does not exist, take an empty text. No warning.
+2. [[trim]]: remove spaces at the ends.
+3. [[htmlspecialchars]]: turns < into [[&lt;]]. Without it somebody can type a [[<script>]], and it runs on your page. This attack is called **XSS**.
+
+Useful for texts:
+
+~~~
+strlen('tea')                       // 3 (bytes!)
+mb_strlen('தேநீர்')                   // characters
+strtoupper('tea'); ucfirst('asha');
+str_contains('Learn PHP', 'PHP')    // true
+explode(',', 'a,b,c')               // an array
+implode(' - ', ['a', 'b'])          // 'a - b'
+number_format(1234.5, 2)            // 1,234.50
+"Hello $name"                       // double quotes put values in
+'Hello $name'                       // single quotes do not
+~~~
+
+Compare with [[===]]. The double [[==]] changes types and gives surprises.
+--- quiz
+What is htmlspecialchars for? ¦ So typed HTML is shown as text and does not run ¦ It makes text bigger ¦ It checks spelling ¦ Use it each time you print something that came from outside.
+--- start
+<?php
+$_POST = ['name' => '  <b>Asha</b> '];      // pretend a form was sent
+
+$name = $_POST['name'];
+echo 'Hello ' . $name;
+--- task
+Clean it: use <code>trim($_POST['name'] ?? '')</code>, and show it with <code>htmlspecialchars($name)</code>. The tags must be visible as text.
+--- swap
+$_POST['name'];
+==>
+trim($_POST['name'] ?? '');
+====
+'Hello ' . $name;
+==>
+'Hello ' . htmlspecialchars($name);
+--- expect out
+/Hello &lt;b&gt;Asha&lt;\/b&gt;\s*$/
+=== array-functions | Work with arrays | Filter, change, sort and add up without loops. | m
+~~~
+$prices = ['pen' => 10, 'book' => 120, 'lamp' => 450];
+
+array_sum($prices)                              // 580
+array_keys($prices)                             // ['pen', 'book', 'lamp']
+array_key_exists('pen', $prices)                // true
+array_map(fn($p) => $p * 1.18, $prices)         // change each
+array_filter($prices, fn($p) => $p > 100)       // keep some
+arsort($prices);                                // sort by value, biggest first
+[$first, $second] = ['a', 'b'];                 // unpack
+$all = [...$a, ...$b];                          // join
+~~~
+
+[[fn($p) => ...]] is a short function. It sees the variables around it. The long form needs [[use]]: [[function ($p) use ($tax) { ... }]].
+
+**Lists of rows** are the daily bread:
+
+~~~
+$names  = array_column($users, 'name');         // one column
+$byId   = array_column($users, null, 'id');     // find by id quickly
+usort($users, fn($a, $b) => $b['marks'] <=> $a['marks']);
+~~~
+
+[[<=>]] is the **spaceship**: it gives -1, 0 or 1. For the biggest first, change the two sides.
+
+After [[array_filter]] the old keys stay: 0, 2, 5. For a clean list use [[array_values(...)]]. This matters when you make JSON from it. With gaps you get an object and not a list.
+--- quiz
+What does <=> give? ¦ -1, 0 or 1 ¦ true or false ¦ The bigger value ¦ Exactly what a sort function needs.
+--- start
+<?php
+$users = [
+    ['name' => 'Asha', 'marks' => 82],
+    ['name' => 'Ravi', 'marks' => 45],
+    ['name' => 'Meena', 'marks' => 91],
+];
+
+foreach ($users as $u) {
+    echo $u['name'], "\n";
+}
+--- task
+Print only those with 50 marks or more, the best first, in one line: <code>Meena, Asha</code>. Use <code>array_filter</code>, <code>usort</code> with <code>&lt;=&gt;</code>, and <code>implode(', ', array_column(...))</code>.
+--- swap
+foreach ($users as $u) {
+    echo $u['name'], "\n";
+}
+==>
+$passed = array_filter($users, fn($u) => $u['marks'] >= 50);
+usort($passed, fn($a, $b) => $b['marks'] <=> $a['marks']);
+echo implode(', ', array_column($passed, 'name'));
+--- expect out
+/^\s*Meena, Asha\s*$/
+=== errors-and-types | Types and exceptions | Let PHP be strict and handle problems. | m
+The first line of each file should be:
+
+~~~
+<?php
+declare(strict_types=1);
+~~~
+
+Now PHP does not quietly turn "5 apples" into 5. Say what goes in and what comes out:
+
+~~~
+function share(float $total, int $people): float {
+    if ($people < 1) {
+        throw new InvalidArgumentException('At least one person');
+    }
+    return round($total / $people, 2);
+}
+~~~
+
+[[?string]] may also be null, [[int|string]] is one of both, [[void]] gives nothing back.
+
+~~~
+try {
+    echo share(100, 0);
+} catch (InvalidArgumentException $e) {
+    echo 'Problem: ', $e->getMessage();
+} finally {
+    echo ' (done)';
+}
+~~~
+
+**match** is the better switch. It compares strictly, gives back a value, and throws an error if nothing fits:
+
+~~~
+$text = match (true) {
+    $marks >= 80 => 'great',
+    $marks >= 50 => 'passed',
+    default      => 'try again',
+};
+~~~
+
+**Enums** for fixed choices: [[enum Status: string { case Open = 'open'; case Paid = 'paid'; }]] and [[Status::from('paid')]].
+
+On your computer show all errors. On the real website write them into a log and never show them to visitors ([[display_errors = Off]]).
+--- quiz
+What happens in match when nothing fits and there is no default? ¦ An error is thrown ¦ It gives null ¦ It takes the first line ¦ So a forgotten case does not go unnoticed.
+--- start
+<?php
+declare(strict_types=1);
+
+function share(float $total, int $people): float {
+    return round($total / $people, 2);
+}
+
+echo share(100, 3), "\n";
+echo share(100, 0), "\n";
+--- task
+Dividing by zero stops the program. Throw <code>new InvalidArgumentException('At least one person')</code> if <code>$people &lt; 1</code>, and put the second call into <code>try / catch</code> that prints <code>Problem: </code> and the message.
+--- swap
+    return round($total / $people, 2);
+==>
+    if ($people < 1) {
+        throw new InvalidArgumentException('At least one person');
+    }
+    return round($total / $people, 2);
+====
+echo share(100, 0), "\n";
+==>
+try {
+    echo share(100, 0), "\n";
+} catch (InvalidArgumentException $e) {
+    echo 'Problem: ', $e->getMessage();
+}
+--- expect out
+/33\.33\s+Problem: At least one person/
+=== database-pdo | Databases with PDO | Read and write MySQL without a hole for attackers. | a
+**PDO** talks to all databases in the same way:
+
+~~~
+$db = new PDO('mysql:host=localhost;dbname=shop;charset=utf8mb4', $user, $password, [
+    PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+]);
+
+$q = $db->prepare('SELECT id, name FROM users WHERE city = ? AND marks > ?');
+$q->execute(['Chennai', 50]);
+foreach ($q as $row) echo htmlspecialchars($row['name']), "\n";
+~~~
+
+@@talk Visitor, PHP, Database
+Visitor > PHP | x' OR '1'='1 | An attacker types this into the search field.
+PHP > Database | prepare("... WHERE name = ?") | First the command goes out, with a question mark.
+PHP > Database | execute([typed]) | Then the value, on its own way.
+Database > PHP | 0 rows | It looks for a person who really has this strange name. The attack does nothing.
+@@end
+
+**Never** put a variable into the SQL text. That was the reason for thousands of stolen databases.
+
+Several changes together:
+
+~~~
+$db->beginTransaction();
+try { ...; $db->commit(); }
+catch (Throwable $e) { $db->rollBack(); throw $e; }
+~~~
+
+**Passwords**: [[password_hash($p, PASSWORD_DEFAULT)]] to save, [[password_verify($typed, $hash)]] to check. Never md5 or sha1.
+--- quiz
+What protects against SQL injection? ¦ prepare with question marks and execute with the values ¦ htmlspecialchars ¦ A long password ¦ htmlspecialchars is for showing text in HTML, not for SQL.
+--- start
+<?php
+function findUser(string $typed): array {
+    $sql = "SELECT * FROM users WHERE name = '$typed'";
+    return [$sql, []];
+}
+
+[$sql, $values] = findUser("x' OR '1'='1");
+echo $sql;
+--- task
+The attack is now part of the command. Return <code>["SELECT * FROM users WHERE name = ?", [$typed]]</code>, so the command and the value stay apart.
+--- swap
+    $sql = "SELECT * FROM users WHERE name = '$typed'";
+    return [$sql, []];
+==>
+    return ["SELECT * FROM users WHERE name = ?", [$typed]];
+--- expect out
+/^\s*SELECT \* FROM users WHERE name = \?\s*$/
+=== composer-and-laravel | Composer, autoload and Laravel | Use packages and see how a framework works. | a
+**Composer** loads packages, like npm for JavaScript:
+
+~~~
+composer require nesbot/carbon
+composer install            # exactly what is in composer.lock
+~~~
+
+It also finds your own classes by themselves (**autoload**). With [["App\\": "src/"]] in [[composer.json]] the class [[App\Shop\Price]] lives in [[src/Shop/Price.php]]. You write [[use App\Shop\Price;]] and never again a [[require]].
+
+**Laravel** is the most used PHP framework. A request goes this way:
+
+@@talk Browser, Route, Controller, Model, View
+Browser > Route | GET /courses/7 | routes/web.php says who is responsible.
+Route > Controller | show(Course $course) | The controller gets the course already loaded.
+Controller > Model | $course->lessons | Eloquent asks the database. You write no SQL.
+Controller > View | view('course', ...) | Blade makes the HTML. {{ $name }} is made safe by itself.
+View > Browser | the page | And back it goes.
+@@end
+
+~~~
+Route::get('/courses/{course}', [CourseController::class, 'show']);
+
+public function store(Request $request) {
+    $data = $request->validate(['name' => 'required|max:100', 'price' => 'numeric|min:0']);
+    return Course::create($data);
+}
+~~~
+
+Modern classes are short: [[readonly class Course { public function __construct(public string $name, public int $lessons) {} }]].
+
+Test with **PHPUnit** or **Pest**, and let **PHPStan** look for wrong types.
+--- quiz
+What does autoload do? ¦ It finds the file of a class by its name ¦ It loads the page again ¦ It installs PHP ¦ You need no require for each class.
+--- start
+<?php
+class Course {
+    public $name;
+    public $lessons;
+
+    public function __construct($name, $lessons) {
+        $this->name = $name;
+        $this->lessons = $lessons;
+    }
+}
+
+$c = new Course('PHP', 10);
+echo "$c->name has $c->lessons lessons";
+--- task
+Write it in the modern way: <code>public function __construct(public readonly string $name, public readonly int $lessons) {}</code>, without the four other lines.
+--- swap
+    public $name;
+    public $lessons;
+
+    public function __construct($name, $lessons) {
+        $this->name = $name;
+        $this->lessons = $lessons;
+    }
+==>
+    public function __construct(
+        public readonly string $name,
+        public readonly int $lessons,
+    ) {}
+--- expect code
+/__construct\(\s*public readonly string \$name\s*,\s*public readonly int \$lessons\s*,?\s*\)\s*\{\s*\}/
+@@@ r | - | mid=data-frames
+=== factors-and-if | Decisions and missing values | Use ifelse, missing values and simple functions. | b
+R works with whole vectors at once. So a decision for each value needs no loop:
+
+~~~
+marks <- c(82, 45, 91)
+ifelse(marks >= 50, "pass", "fail")     # "pass" "fail" "pass"
+marks[marks >= 50]                       # 82 91
+sum(marks >= 50)                         # 2, TRUE counts as 1
+~~~
+
+For a single value there is the normal [[if (x > 5) { ... } else { ... }]].
+
+**Missing values** are called [[NA]]. They infect everything:
+
+~~~
+x <- c(10, NA, 30)
+mean(x)                    # NA
+mean(x, na.rm = TRUE)      # 20
+is.na(x)                   # FALSE TRUE FALSE
+x == NA                    # NA NA NA, never write it like this!
+~~~
+
+That is good. R tells you that something is missing and does not simply calculate on.
+
+**Your own function**:
+
+~~~
+percent <- function(part, all = 100) {
+  round(part / all * 100, 1)
+}
+percent(45, 60)            # 75
+~~~
+
+The last value is the result. In R counting starts at **1**, not at 0.
+
+[[<-]] is the usual arrow to save a value. [[=]] works too, but people use it for the names inside a function call.
+--- quiz
+What is mean(c(10, NA, 30))? ¦ NA ¦ 20 ¦ 40 ¦ One value is unknown, so the mean is unknown. Use na.rm = TRUE.
+--- start
+marks <- c(82, 45, NA, 91)
+
+print(mean(marks))
+--- task
+Print the mean without the missing value (<code>na.rm = TRUE</code>). Then print <code>ifelse(marks &gt;= 50, "pass", "fail")</code>.
+--- solve
+marks <- c(82, 45, NA, 91)
+
+print(mean(marks, na.rm = TRUE))
+print(ifelse(marks >= 50, "pass", "fail"))
+--- expect out
+/72\.6+7[\s\S]*"pass" "fail" NA\s+"pass"/
+=== apply-and-loops | apply and friends | Do something with each column or group. | m
+R has loops ([[for (x in values) { ... }]]), but mostly you use functions that go over the data for you:
+
+~~~
+sapply(c(1, 4, 9), sqrt)                         # 1 2 3
+sapply(df, class)                                # the type of each column
+tapply(df$marks, df$city, mean)                  # mean for each city
+aggregate(marks ~ city, data = df, FUN = mean)   # the same as a table
+~~~
+
+Read [[marks ~ city]] as "marks by city". This is a **formula**, and you meet it everywhere in R.
+
+- [[lapply]] always gives a list.
+- [[sapply]] makes a vector out of it if it can.
+- [[vapply]] checks that each result has the right type. It is the safest in real code.
+- [[apply(m, 1, sum)]] goes over the rows of a matrix, [[2]] over the columns.
+
+A small function without a name: [[sapply(x, function(v) v * 2)]], or shorter [[\(v) v * 2]].
+
+A slow habit from other languages is a result that grows inside a loop: [[r <- c(r, value)]]. Each step copies everything. Make the space first with [[numeric(1000)]], or use [[sapply]].
+--- quiz
+What does tapply(marks, city, mean) give? ¦ The mean for each city ¦ The mean of all ¦ A chart ¦ It cuts the first vector into groups of the second one.
+--- start
+df <- data.frame(
+  name = c("Asha", "Ravi", "Meena", "Suresh"),
+  city = c("Chennai", "Madurai", "Chennai", "Madurai"),
+  marks = c(82, 67, 91, 48)
+)
+
+print(mean(df$marks))
+--- task
+Print the mean for each city: <code>tapply(df$marks, df$city, mean)</code>.
+--- swap
+print(mean(df$marks))
+==>
+print(tapply(df$marks, df$city, mean))
+--- expect out
+/Chennai\s+Madurai\s+86\.5\s+57\.5/
+=== dplyr | dplyr: data step by step | Filter, change and sum up with a readable pipe. | m
+**dplyr** is the reason why many people love R. A few verbs, joined with a pipe, read like a recipe:
+
+~~~
+library(dplyr)
+
+students |>
+  filter(marks >= 50) |>
+  mutate(grade = if_else(marks >= 80, "A", "B")) |>
+  group_by(city) |>
+  summarise(students = n(), average = mean(marks)) |>
+  arrange(desc(average))
+~~~
+
+@@steps
+filter | Keep some rows.
+mutate | Make a new column or change one.
+group_by | Put equal cities together. You see nothing yet.
+summarise | One row for each group.
+arrange | Sort. desc() puts the biggest first.
+@@end
+
+[[|>]] takes what is on the left and puts it into the function on the right as the first value. Older code uses [[%>%]], which does nearly the same.
+
+More verbs: [[select(name, marks)]] picks columns, [[left_join(a, b, by = "id")]] joins tables, [[slice_max(marks, n = 3)]] takes the best three, [[count(city)]] counts.
+
+**tidyr** changes the shape: [[pivot_longer]] turns many columns into rows. Charts and models want the data **tidy**: each row one observation, each column one variable.
+
+All these packages come together: [[install.packages("tidyverse")]].
+--- quiz
+What does |> do? ¦ It passes the left result into the next function ¦ It compares two values ¦ It draws a line ¦ You read from top to bottom and not from the inside out.
+--- start
+students <- data.frame(
+  name = c("Asha", "Ravi", "Meena", "Suresh"),
+  marks = c(82, 67, 91, 48)
+)
+
+print(students)
+--- task
+Without extra packages the pipe works too. Print the result of <code>students |&gt; subset(marks &gt;= 60) |&gt; transform(extra = marks + 5)</code>.
+--- swap
+print(students)
+==>
+print(students |> subset(marks >= 60) |> transform(extra = marks + 5))
+--- expect out
+/Asha\s+82\s+87[\s\S]*Ravi\s+67\s+72[\s\S]*Meena\s+91\s+96/
+=== ggplot | Charts with ggplot2 | Build a chart from layers. | a | mode=remote | runtime=none
+In **ggplot2** a chart is made of layers. First the data and which column goes where, then what is drawn:
+
+~~~
+library(ggplot2)
+
+ggplot(students, aes(x = hours, y = marks, colour = city)) +
+  geom_point(size = 3) +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(title = "More practice, better marks",
+       x = "Hours of practice", y = "Marks", colour = NULL) +
+  theme_minimal()
+~~~
+
+- [[aes()]] connects columns with places: x, y, colour, size.
+- A colour **inside** aes comes from the data. A fixed colour stands outside: [[geom_point(colour = "navy")]]. Mixing these two up is the classic beginner's mistake.
+- [[geom_col()]] bars, [[geom_line()]] lines, [[geom_histogram()]] distribution, [[geom_boxplot()]] compare groups.
+- [[facet_wrap(~ city)]] makes a small chart for each city.
+- [[ggsave("chart.png", width = 8, height = 5)]] saves it.
+
+The signs between the layers are [[+]] and not the pipe.
+
+**A good chart has one message**, and it stands in the title. "Sales by month" is a label. "Sales have doubled since March" is a message. Start bars at 0, and use colour only where it says something.
+--- quiz
+You want all points blue. Where does colour = "blue" stand? ¦ Outside of aes(), in geom_point() ¦ Inside aes() ¦ In labs() ¦ Inside aes() R would look for a column with the name blue.
+--- start
+library(ggplot2)
+
+ggplot(students, aes(x = city, y = marks)) +
+  geom_point()
+--- task
+Make bars and not points (<code>geom_col()</code>), and give the chart a title with <code>labs(title = "Chennai is ahead")</code>. (ggplot2 runs in RStudio on your computer. Here your code is checked.)
+--- swap
+  geom_point()
+==>
+  geom_col() +
+  labs(title = "Chennai is ahead")
+--- expect code
+/geom_col\([^)]*\)\s*\+\s*labs\(\s*title\s*=\s*"Chennai is ahead"/
+--- shows
+A bar chart with one bar for each city and the title "Chennai is ahead".
+=== statistics | Tests and models | Find out if a difference is real and predict values. | a
+R was made by people who work with statistics. A test and a model are one line each.
+
+**Is the difference real, or only luck?**
+
+~~~
+a <- c(12, 14, 11, 13, 15)
+b <- c(16, 18, 15, 17, 19)
+t.test(a, b)$p.value        # 0.0039
+~~~
+
+The **p-value** says: if there were no real difference, how often would luck alone give a difference like this? 0.0039 is about 4 times in 1,000. Under 0.05 people usually call it "significant". This does not mean that the difference is **big** or important.
+
+**A line through the points** (linear regression):
+
+~~~
+model <- lm(marks ~ hours, data = df)
+coef(model)                 # start value and slope
+summary(model)$r.squared    # how much the model explains, 0 to 1
+predict(model, data.frame(hours = 6))
+~~~
+
+Several reasons at once: [[marks ~ hours + sleep]].
+
+Be careful: "people who practise more have better marks" does not prove that practice is the reason. And do not predict far outside your data: with 100 hours nobody gets 700 marks.
+
+Write reports with **Quarto**: text, code and results in one file. When the data changes, you make the report again with one click, and no number is out of date.
+--- quiz
+What does a p-value of 0.004 say? ¦ Luck alone would rarely give such a difference ¦ The difference is huge ¦ The test is 0.4% wrong ¦ It says nothing about how big or important the effect is.
+--- start
+hours <- c(1, 2, 3, 4, 5)
+marks <- c(52, 58, 61, 70, 74)
+
+model <- lm(marks ~ hours)
+print(round(coef(model), 1))
+--- task
+What marks do we expect for <strong>6</strong> hours? Print <code>round(predict(model, data.frame(hours = 6)), 1)</code>.
+--- add
+print(round(predict(model, data.frame(hours = 6)), 1))
+--- expect out
+/79\.8/

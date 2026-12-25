@@ -1,0 +1,505 @@
+== cloud-engineer | Cloud Engineer | Cloud and operations
+sum: Builds and runs the rented computers, networks and storage behind modern software.
+does: A cloud engineer sets up servers, networks, storage and permissions with a cloud provider, describes them in code and keeps them safe, fast and affordable.
+day: Write infrastructure code; Fix access and network problems; Watch cost; Update and patch; Help developers deploy
+builds: Networks and accounts; Automatic scaling; Backups; Landing zones for new teams
+where: Nearly every company that has moved out of its own server room.
+lang: python! For automation | bash! You live in the terminal | yaml! Pipelines and settings are written in it | go~ For tools and Terraform plugins | sql? Helps with cost and log reports | powershell~ On Azure and Windows
+fw: serverless+ rest~
+db: postgresql+ dynamodb~ redis~
+tool: git! vscode! diagrams+ aitools~
+cloud: aws! azure+ gcp~ terraform! docker! linux! kubernetes+ ghactions+ prometheus+ vault~ cloudflare~
+con: Networks and subnets; Identity and permissions; Compute, storage and databases; High availability; Infrastructure as code; Backups and recovery; Cost control; Shared responsibility; Encryption
+b: Linux; Networking; Git; One cloud account @bash networking git aws
+i: Virtual networks; Permissions; Storage; Scripts @python auth docker cicd
+a: Terraform; Kubernetes; Monitoring @terraform kubernetes sre
+p: Many accounts; Security rules; Cost programmes; Recovery drills @system-design cybersec azure gcp
+cert: useful: aws-saa az-104 gc-ace terraform-a | optional: aws-ccp cka
+pb: Static site with a domain and HTTPS; Script that finds unused disks
+pi: Web app in two zones with a load balancer; Nightly backup with a restore test
+pa: Whole environment built from Terraform
+px: Multi-account setup with network rules, budgets, logging and a recovery plan
+hire: T Networking and permissions, not only button names; P Draw the path of a request; D Find out why two machines cannot talk; C Explain cost to a manager; A Plan for a zone going down; F Match machine size to real use; O Restore a backup for real, regularly
+
+== aws-engineer | AWS Engineer | Cloud and operations
+sum: Specialises in building on Amazon Web Services.
+does: An AWS engineer chooses the right AWS services, connects them safely and automates everything around them.
+day: Write Terraform or CDK; Manage IAM; Tune services; Read CloudWatch; Support teams
+builds: Serverless back ends; Container platforms; Data lakes; Secure networks
+where: Start-ups, media, banks and any company on AWS.
+lang: python! For Lambda and automation | bash! For the command line | yaml+ Templates and pipelines | typescript~ For AWS CDK | sql~ For Athena and databases
+fw: serverless! rest+
+db: dynamodb! postgresql+ redis~ redshift~
+tool: git! vscode! diagrams+ aitools~
+cloud: aws! terraform! docker! linux! kubernetes+ ghactions+ prometheus~ bedrock~ sagemaker?
+con: IAM policies; VPC; EC2, S3 and RDS; Lambda and API Gateway; ECS and EKS; CloudWatch; Well-Architected ideas; Cost; Encryption keys
+b: Linux; Networking; Core services @bash networking aws git
+i: IAM; VPC; Databases; Lambda @python auth postgres rest-api
+a: Terraform; Containers; Pipelines @terraform docker cicd kubernetes
+p: Many accounts; Security; Cost; Recovery @sre system-design cybersec
+cert: useful: aws-saa aws-dva aws-soa | optional: aws-ccp aws-sap aws-dop aws-sec
+pb: Static website on S3 with a CDN; Image resizer with Lambda
+pi: Serverless API with login; Web app with a managed database
+pa: Container platform with automatic releases
+px: Landing zone with accounts, guard rails, logging and budgets
+hire: T Core services and IAM in depth; P Pick few services that fit; D Read an access denied message; C Write clear run books; A Use managed services wisely; F Lower the bill without risk; O Set alarms that matter
+
+== azure-engineer | Azure Engineer | Cloud and operations
+sum: Builds and runs systems on Microsoft Azure.
+does: An Azure engineer sets up and operates Azure for companies that often already use Microsoft tools, including identity and hybrid networks.
+day: Manage resources; Write Bicep or Terraform; Handle identity; Build pipelines; Watch cost
+builds: Company networks; Web app hosting; Identity and access; Hybrid links to offices
+where: Large companies, public services, health care and consultancies.
+lang: powershell! The daily tool on Azure | python+ For automation | bash+ For Linux machines | yaml+ For pipelines | csharp~ For Azure Functions
+fw: aspnet~ rest+
+db: sqlserver+ cosmosdb+ postgresql~ redis~
+tool: git! vscode! diagrams+ jira~
+cloud: azure! terraform+ azuredevops! docker+ kubernetes+ ghactions~ linux+ foundry~
+con: Microsoft Entra ID; Resource groups and subscriptions; Virtual networks; App Service and Functions; Storage; AKS; Policies; Monitoring; Cost; Backup
+b: Networking; Linux and Windows basics; Azure basics @networking bash azure git
+i: Identity; Storage; Web apps; Scripts @auth python dotnet
+a: Terraform or Bicep; Containers; Pipelines @terraform docker cicd kubernetes
+p: Governance; Security; Hybrid; Recovery @sre system-design cybersec
+cert: useful: az-104 az-305 | optional: az-900 az-400 sc-500
+pb: Web app with a custom domain; Budget alert
+pi: Virtual network with a private database; Function that handles uploads
+pa: AKS cluster with pipelines and monitoring
+px: Company landing zone with policies, identity and recovery tests
+hire: T Entra ID and networking; P Fit into what the company already has; D Use logs and metrics together; C Work well with security teams; A Use policy instead of reminders; F Right-size and reserve; O Keep every change in code
+
+== gcp-engineer | Google Cloud Engineer | Cloud and operations
+sum: Builds on Google Cloud, known for data, AI and Kubernetes.
+does: A Google Cloud engineer runs applications, data platforms and clusters on Google's cloud.
+day: Manage projects; Write Terraform; Run clusters; Support data teams; Watch cost
+builds: Data platforms with BigQuery; Cloud Run services; GKE clusters; AI pipelines
+where: Data-heavy companies, media, shops, games and AI start-ups.
+lang: python! For automation and data work | bash! For gcloud | go~ For tools and services | sql+ For BigQuery | yaml+ For clusters and pipelines
+fw: rest+ serverless~
+db: bigquery! postgresql+ firestore~ redis~
+tool: git! vscode! diagrams+
+cloud: gcp! terraform! docker! kubernetes! linux! ghactions+ prometheus+ vertex~
+con: Projects and folders; IAM; VPC; Cloud Run and GKE; Cloud Storage; BigQuery; Pub/Sub; Logging; Cost
+b: Linux; Networking; First project @bash networking gcp git
+i: IAM; Cloud Run; Databases @python docker sql auth
+a: GKE; Terraform; Pipelines @kubernetes terraform cicd
+p: Data platforms; Security; Reliability @data-engineering sre system-design
+cert: useful: gc-ace gc-pca | optional: gc-cdl gc-pcdoe gc-pde
+pb: Small service on Cloud Run; Public dataset study in BigQuery
+pi: Web app with Cloud SQL and login; File processing with Pub/Sub
+pa: GKE cluster with automatic releases
+px: Data and AI platform with access rules, budgets and monitoring
+hire: T IAM, networking and GKE; P Prefer managed services; D Use Cloud Logging well; C Work with data people; A Separate projects cleanly; F Keep BigQuery costs low; O Set service goals and follow them
+
+== devops-engineer | DevOps Engineer | Cloud and operations
+sum: Makes the road from code to customers short, safe and automatic.
+does: A DevOps engineer builds pipelines, environments and monitoring so that teams can release often without fear.
+day: Improve pipelines; Write infrastructure code; Fix failed builds; Watch systems; Help teams release
+builds: CI/CD pipelines; Container platforms; Monitoring; Release tools
+where: Every company that releases software regularly.
+lang: bash! Glue for everything | python! For tools and automation | yaml! Pipelines and clusters | go~ Many DevOps tools are written in Go
+fw: rest~
+db: postgresql~ redis~
+tool: git! vscode! sonarqube~ jira+ aitools~
+cloud: linux! docker! kubernetes! terraform! ghactions! jenkins+ gitlabci+ aws! azure~ helm+ argocd+ ansible+ prometheus! elk~ vault+ nginx+
+con: CI/CD; Infrastructure as code; Containers; GitOps; Monitoring and alerts; Secrets; Networking; Release strategies; Rollbacks; Culture of shared ownership
+b: Linux; Git; Networking; Scripts @bash git networking python
+i: Docker; Pipelines; One cloud @docker cicd aws
+a: Kubernetes; Terraform; Monitoring @kubernetes terraform sre
+p: GitOps; Security in pipelines; Platforms; Cost @cybersec system-design
+cert: useful: cka terraform-a aws-dop | optional: az-400 cgoa rhcsa
+pb: Script that backs up a folder; Pipeline that tests a small app
+pi: App in Docker with automatic release; Server set up with Ansible
+pa: Kubernetes cluster with Helm, monitoring and alerts
+px: GitOps platform with preview environments, canary releases and secret management
+hire: T Linux, networking, containers and one cloud; P Automate what hurts most; D Follow a failure from pipeline to pod; C Bring developers and operations together; A Keep pipelines simple; F Shorten build times; O Roll back in minutes
+
+== sre | Site Reliability Engineer | Cloud and operations
+sum: Uses software engineering to keep large systems running.
+does: A site reliability engineer sets reliability goals, measures them, removes repeated manual work and leads the response when things break.
+day: Watch service goals; Improve alerts; Automate work; Handle incidents; Write reviews after incidents
+builds: Monitoring; Automatic repair; Load tests; On-call processes
+where: Online services, banks, streaming, travel and cloud providers.
+lang: python! For automation | go! For tools and services | bash! For daily work | sql+ For logs and reports | yaml+ For clusters
+fw: grpc~ rest+
+db: postgresql+ redis+ cassandra~
+tool: git! vscode! k6+ aitools~
+cloud: linux! kubernetes! docker! prometheus! otel! terraform+ aws+ pagerduty+ elk+ istio~ datadog~
+con: SLIs, SLOs and error budgets; Incident response; Blameless reviews; Capacity planning; Observability; Toil; Distributed systems; Chaos tests; Networking
+b: Linux; Networking; Python; Git @bash networking python git
+i: Containers; Monitoring; Scripts @docker sre cicd
+a: Kubernetes; Load tests; Tracing @kubernetes performance-testing go
+p: SLO programmes; Capacity; Large incidents @system-design terraform aws
+cert: useful: cka gc-pcdoe | optional: pca otca
+pb: Uptime checker with alerts; Dashboard for a small app
+pi: SLOs for a web app; Run book and practice incident
+pa: Automatic recovery for a common failure
+px: Reliability programme for several services with budgets, load tests and reviews
+hire: T Linux internals, networking and one language; P Ask what the user notices; D Stay calm and check one idea at a time; C Lead an incident with clear messages; A Design for failure; F Know your capacity limits; O Reduce alerts to those that need a person
+
+== platform-engineer | Platform Engineer | Cloud and operations
+sum: Builds the internal product that developers use to ship software.
+does: A platform engineer gives development teams a paved road: templates, self-service environments, pipelines and good defaults.
+day: Improve the platform; Talk with developer teams; Write tools; Document; Upgrade clusters
+builds: Developer portals; Service templates; Shared clusters; Self-service databases
+where: Medium and large companies with many development teams.
+lang: go! For controllers and tools | python+ For automation | typescript~ For portals such as Backstage | bash! For daily work | yaml! For everything declarative
+fw: backstage+ rest+ grpc~
+db: postgresql+ redis~
+tool: git! vscode! diagrams+ jira+
+cloud: kubernetes! terraform! docker! argocd! helm! ghactions+ aws+ prometheus+ vault+ istio~ pulumi~
+con: Platform as a product; Golden paths; Self-service; Kubernetes operators; GitOps; Policy as code; Multi-tenancy; Developer experience; Cost per team
+b: Linux; Git; Docker; Networking @bash git docker networking
+i: Kubernetes; Terraform; Pipelines @kubernetes terraform cicd
+a: Go; GitOps; Policies; Monitoring @go sre auth
+p: Portals; Product thinking; Cost; Adoption @system-design agile aws
+cert: useful: cka cnpa cnpe | optional: cba terraform-a cgoa
+pb: Template for a new service; Command-line helper for your team
+pi: Shared pipeline used by three projects; Preview environments
+pa: Self-service database with limits
+px: Internal platform with portal, golden paths, policies and usage numbers
+hire: T Kubernetes, infrastructure code and one real language; P Solve the problem most teams share; D Find platform faults before users do; C Treat developers as customers; A Offer good defaults and a way out; F Measure time from idea to release; O Upgrade without surprises
+
+== kubernetes-engineer | Kubernetes Engineer | Cloud and operations
+sum: Runs the system that runs the containers.
+does: A Kubernetes engineer designs, secures, upgrades and repairs clusters and helps teams use them properly.
+day: Watch clusters; Upgrade versions; Fix pods and networks; Review manifests; Set limits and policies
+builds: Clusters; Ingress and networking; Storage; Autoscaling; Operators
+where: Cloud providers, telecoms, banks and large online services.
+lang: yaml! Every object is described in it | go! For operators and reading the source | bash! For daily work | python~ For scripts
+fw: grpc~
+db: postgresql~ redis~
+tool: git! vscode! wireshark~
+cloud: kubernetes! docker! helm! linux! argocd+ terraform+ prometheus! istio+ aws+ gcp~ vault~
+con: Control plane; Pods, deployments and services; Ingress; Storage; Scheduling; RBAC; Network policies; Autoscaling; Operators; Upgrades; etcd backups
+b: Linux; Docker; Networking @bash docker networking git
+i: Core objects; Helm; Debugging @kubernetes cicd
+a: RBAC; Network policies; Storage; Monitoring @auth sre terraform
+p: Operators; Many clusters; Service mesh; Upgrades @go system-design cybersec
+cert: useful: cka ckad cks | optional: kcna pca
+pb: Small app on a local cluster; Health checks that restart a broken app
+pi: Helm chart for a web app and database; Ingress with HTTPS
+pa: Cluster with policies, autoscaling and dashboards
+px: Several clusters managed with GitOps, tested upgrades and restore of etcd
+hire: T Know what each control plane part does; P Set requests and limits from real data; D Work from event to pod to node; C Teach teams to help themselves; A Decide when Kubernetes is too much; F Pack nodes well; O Practise upgrades and restores
+
+== cybersecurity-engineer | Cybersecurity Engineer | Security
+sum: Protects systems, data and people from attacks.
+does: A cybersecurity engineer finds weak points, builds defences, watches for attacks and leads the technical response when something happens.
+day: Check alerts; Fix weak settings; Review designs; Test defences; Train colleagues
+builds: Monitoring rules; Secure networks; Access systems; Response plans
+where: Banks, public services, health care, telecoms and every larger company.
+lang: python! For automation and analysis | bash! For Linux systems | powershell+ For Windows systems | sql+ To search logs and understand injection | c? To understand memory attacks
+fw: owasp! mitre!
+db: elasticsearch+ postgresql~
+tool: git+ wireshark! nmap! siem! burp+ semgrep~ jira~
+cloud: linux! aws+ azure+ iam! docker+ vault+ cloudflare~
+con: Confidentiality, integrity and availability; Threat modelling; Identity and least privilege; Encryption; Network security; Logging and detection; Incident response; Patch management; Rules and audits
+b: Networking; Linux; Security basics @networking bash cybersec git
+i: Identity; Logs; Python; Scanning @auth python ethical-hacking
+a: Detection rules; Cloud security; Incident response @aws docker sre
+p: Security programmes; Audits; Architecture @system-design kubernetes ai-safety
+cert: useful: secplus cysa | optional: isc2-cc cissp sc-500 aws-sec
+pb: Home network check; Password policy with a manager and two-step login
+pi: Log collection with alerts; Hardened Linux server
+pa: Detection rules mapped to MITRE ATT&CK
+px: Response plan with a practice incident, evidence and lessons learned
+hire: T Networking, systems and identity; P Think like an attacker, act like an owner; D Read logs without jumping to conclusions; C Explain risk in business words; A Use several layers of defence; F Reduce false alarms; O Follow a plan under stress
+
+== appsec-engineer | Application Security Engineer | Security
+sum: Helps developers build software that is hard to break.
+does: An application security engineer reviews code and designs, tests applications and builds checks into the pipeline.
+day: Review designs; Read code; Tune scanners; Explain findings; Teach developers
+builds: Security checks in pipelines; Secure templates; Threat models; Training
+where: Software companies, banks, health care and shops.
+lang: python! For tools and tests | javascript! Most targets are web apps | java+ Common in the code you review | sql! Injection is still found today | bash+ For tools
+fw: owasp! oauth! jwt! semgrep! owaspllm+
+db: postgresql+ mongodb~
+tool: git! burp! zap+ snyk+ sonarqube+ postman+ vscode!
+cloud: docker+ ghactions! aws+ vault+ iam+ kubernetes~
+con: OWASP Top 10; Threat modelling; Secure code review; Authentication and sessions; Access control; Secrets; Dependencies and supply chain; Static and dynamic tests; Security of AI features
+b: Web basics; One language; OWASP @javascript cybersec rest-api git
+i: Login systems; Testing tools; Code review @auth ethical-hacking python
+a: Pipeline checks; Cloud; Containers @cicd docker aws
+p: Programmes; AI security; Design reviews @ai-safety system-design kubernetes
+cert: useful: burpcert secplus | optional: cissp cks
+pb: Fix five weak spots in a practice app; Checklist for safe login
+pi: Threat model of a small shop; Scanner in a pipeline
+pa: Safe-by-default service template
+px: Security programme for several teams with training, tooling and measured results
+hire: T Read code in two or three languages; P Fix a whole class of bugs, not one; D Prove that a finding is real; C Help, do not blame; A Put controls where they are hard to forget; F Keep pipeline checks quick; O Handle a reported weakness from start to finish
+
+== ethical-hacker | Ethical Hacker and Penetration Tester | Security
+sum: Breaks into systems with permission, so that others cannot.
+does: A penetration tester attacks systems under a written agreement, shows what is possible and explains how to fix it.
+day: Agree the scope; Look for weak points; Test them safely; Write reports; Present results
+builds: Test reports; Proofs of concept; Checks for fixed problems
+where: Security firms, banks, large companies and bug bounty programmes.
+lang: python! For scripts and tools | bash! For Linux work | javascript+ For web attacks | sql+ For injection tests | c~ For memory problems | powershell+ For Windows networks
+fw: owasp! mitre+
+db: postgresql~ mysql~
+tool: kali! burp! nmap! metasploit+ wireshark! zap~ git~
+cloud: linux! docker+ aws~ iam+
+con: Law, permission and scope; Reconnaissance; Web weaknesses; Networks; Windows and Linux privileges; Passwords and hashing; Reporting; Responsible disclosure
+b: Networking; Linux; Web basics; Law and ethics @networking bash cybersec ethical-hacking
+i: Web testing in legal labs; Python @python rest-api javascript
+a: Networks and Active Directory in a lab; Cloud @auth aws docker
+p: Full tests; Reports for managers; Teams @system-design ai-safety
+cert: useful: oscp pentest | optional: ceh burpcert
+pb: Finish ten rooms in a legal practice lab; Notes on one weakness and its fix
+pi: Test your own practice web app and write a report; Script that checks headers
+pa: Practice network with a full written test
+px: Complete test for a client with scope, evidence, clear fixes and a retest
+hire: T Web, network and system basics in depth; P Try many small ideas patiently; D Understand why an attack fails; C Write reports people act on; A See how small faults join up; F Use time where risk is high; O Never leave the agreed scope
+
+== network-engineer | Network Engineer | Networks
+sum: Keeps offices, data centres and clouds connected.
+does: A network engineer designs, sets up and repairs the routers, switches, firewalls and links that all other systems need.
+day: Check links; Fix connection problems; Change settings safely; Plan growth; Automate routine work
+builds: Office networks; Data centre links; VPNs; Wireless networks; Cloud networks
+where: Telecoms, providers, banks, hospitals, universities and large offices.
+lang: python! For automation | bash+ For Linux tools | yaml+ For Ansible
+fw: netmiko+ rest~
+db: influxdb~
+tool: cisco! wireshark! gns3! git+ diagrams!
+cloud: linux+ ansible+ aws~ azure~ cloudflare~ prometheus~
+con: OSI and TCP/IP; Subnetting; Switching and VLANs; Routing with OSPF and BGP; DNS and DHCP; Firewalls and VPN; Wireless; Quality of service; Monitoring; Automation
+b: TCP/IP; Subnetting; Cables and switches @networking bash
+i: VLANs; Routing; Firewalls @cybersec python
+a: BGP; VPN; Wireless; Automation @git cicd
+p: Large designs; Cloud links; Zero trust @system-design aws sre
+cert: useful: ccna netplus | optional: ccnp ccna-auto gc-pcne
+pb: Plan addresses for a small office; Home lab with a router and a switch
+pi: Three-office network in a simulator; Script that saves device settings
+pa: VPN between two sites with backup links
+px: Data centre design with redundancy, monitoring and automated changes
+hire: T Subnetting and routing without a calculator; P Split a problem layer by layer; D Read a packet capture; C Announce changes clearly; A Avoid single points of failure; F Find slow or full links; O Change safely, with a way back
+
+== database-administrator | Database Administrator | Databases
+sum: Keeps a company's data safe, available and fast.
+does: A database administrator installs, secures, backs up and tunes databases and is the person people call when data is at risk.
+day: Check backups; Tune queries; Manage access; Plan upgrades; Help developers
+builds: Backup systems; Replication; Monitoring; Upgrade plans
+where: Banks, hospitals, shops, public services and hosting companies.
+lang: sql! Your main language | plsql+ For Oracle and stored code | bash! For servers and jobs | python+ For automation | powershell~ For SQL Server on Windows
+fw: flyway~
+db: postgresql! mysql! oracle+ sqlserver+ mongodb~ redis~
+tool: git+ vscode~ jira~
+cloud: linux! aws+ azure~ prometheus+ ansible~ docker~
+con: Backup and recovery; Transactions and isolation; Indexes and query plans; Replication; High availability; Users and roles; Locks; Upgrades; Encryption; Capacity
+b: SQL; Linux; Install and connect @sql postgres bash
+i: Indexes; Backups; Users @mysql python auth
+a: Replication; Tuning; Monitoring @redis mongodb sre
+p: High availability; Migrations; Audits; Cloud databases @aws system-design cybersec
+cert: useful: oracle-db dp-300 | optional: mongo-dev
+pb: Back up and restore a practice database; Make one slow query fast
+pi: Primary and replica setup; Automatic backups with restore tests
+pa: Upgrade with almost no downtime
+px: Highly available cluster with monitoring, drills and access audits
+hire: T One database in real depth; P Protect the data before anything else; D Find the lock that blocks everyone; C Say no kindly and explain why; A Plan for loss of a machine or a building; F Read query plans; O Test restores, not only backups
+
+== database-developer | Database Developer | Databases
+sum: Designs tables and writes the SQL that applications depend on.
+does: A database developer models data, writes queries, functions and reports, and makes sure rules are kept inside the database.
+day: Design tables; Write queries and functions; Review migrations; Tune reports; Work with developers
+builds: Data models; Stored procedures; Reports; Data imports
+where: Banks, insurers, software companies and public services.
+lang: sql! At an expert level | plsql! For code inside the database | python+ For imports and tests | csharp~ Often next to SQL Server | java~ Often next to Oracle
+fw: flyway+ dbt~ ssis~
+db: postgresql! oracle+ sqlserver+ mysql+ mongodb~
+tool: git! vscode+ jira+
+cloud: docker+ aws~ ghactions+
+con: Normal forms; Keys and constraints; Joins and window functions; Indexes; Transactions; Functions and triggers; Migrations; Query plans; Security
+b: SQL; Tables and keys @sql postgres
+i: Joins; Indexes; Transactions @mysql git
+a: Functions; Window functions; Tuning @python data-engineering
+p: Large models; Safe migrations; Tests for SQL @system-design cicd mongodb
+cert: optional: oracle-db dp-300
+pb: Library database; Ten reports from a sample shop
+pi: Booking model that cannot double-book; Import of messy CSV files
+pa: History tables with an audit trail
+px: Data model for a large product with tested migrations and fast reports
+hire: T Write clear, fast SQL; P Turn business rules into constraints; D Explain why a query returns too many rows; C Discuss models with developers; A Know when to break normal forms; F Use the right index; O Change big tables safely
+
+== qa-engineer | QA Engineer | Testing
+sum: Finds problems before customers do.
+does: A QA engineer studies how a product should work, tests it with care and helps the team build quality in from the start.
+day: Read new requirements; Write test cases; Explore the product; Report bugs; Check fixes
+builds: Test plans; Test cases; Bug reports; Release checks
+where: Every software team, plus banks, health care and games.
+lang: sql+ To check data behind the screen | javascript~ A first step to automation | python~ A friendly first language | bash~ For logs
+fw: rest+ playwright~ pytest~
+db: postgresql+ mysql+
+tool: jira! testrail! postman! devtools+ confluence+ git+ aitools~
+cloud: ghactions~ docker~
+con: Test levels; Equivalence classes; Boundary values; Exploratory tests; Regression; Bug reports; Risk; API tests; Accessibility; Agile teamwork
+b: Testing basics; Bug reports; Web basics @testing html agile
+i: Test design; SQL; API tests @sql rest-api git
+a: First automation; Performance basics @playwright python performance-testing
+p: Test strategy; Quality numbers; Coaching @cicd accessibility
+cert: useful: istqb | optional: istqb-ai
+pb: Test plan for a login page; Twenty clear bug reports for a practice app
+pi: API test collection; Exploratory test session with notes
+pa: Regression suite with a mix of manual and automatic tests
+px: Quality strategy for a release with risks, coverage and results
+hire: T Test design, SQL and APIs; P Ask "what if" at the right places; D Find the smallest steps that show a bug; C Write reports nobody misunderstands; A See which parts affect each other; F Test the riskiest things first; O Decide with the team whether it is ready
+
+== qa-automation-engineer | QA Automation Engineer | Testing
+sum: Writes code that tests other code.
+does: A QA automation engineer builds test suites that run on every change and give quick, trusted answers.
+day: Write tests; Fix unstable tests; Improve the framework; Look at failures; Review code
+builds: Test frameworks; Browser tests; API tests; Pipelines with reports
+where: Product companies, banks, shops and consultancies.
+lang: javascript+ Common with Playwright and Cypress | typescript! The usual choice for new suites | python+ Common with pytest | java+ Common with Selenium | sql! For test data | bash~ For pipelines
+fw: playwright! selenium+ cypress~ pytest+ junit+ restassured~ appium~
+db: postgresql+ mysql~
+tool: git! vscode! postman! jira+ testrail~ aitools+
+cloud: ghactions! docker! jenkins+
+con: Test pyramid; Page objects; Fixtures; Stable selectors; Waiting correctly; Test data; Running in parallel; Mocking; Reports; API contracts
+b: One language; Testing basics; Git @javascript testing git html
+i: Playwright; API tests; SQL @playwright rest-api sql typescript
+a: Framework design; Pipelines; Docker @cicd docker performance-testing
+p: Strategy; Speed; Mobile; Coaching @accessibility system-design
+cert: useful: istqb | optional: istqb-ta
+pb: Five browser tests for a public practice site; API checks for a weather service
+pi: Test suite with page objects and reports; Tests in a pipeline
+pa: Framework used by two projects
+px: Full suite that runs in parallel in ten minutes, with trends and clear owners
+hire: T Clean code, not only recorded scripts; P Automate what gives value; D Find out why a test is unstable; C Agree test levels with developers; A Build a framework others can use; F Keep the suite quick; O Make failures easy to understand
+
+== performance-testing-engineer | Performance Testing Engineer | Testing
+sum: Finds out how much load a system can carry, before the big day.
+does: A performance testing engineer simulates many users, measures the system and helps the team remove the slowest parts.
+day: Write load scripts; Run tests; Study graphs; Find limits; Report to teams
+builds: Load tests; Test environments; Reports; Capacity plans
+where: Shops, banks, ticket sellers, streaming and public services.
+lang: javascript! For k6 scripts | java+ For JMeter and Gatling | python+ For data and Locust | sql! Databases are often the limit | bash+ For servers
+fw: k6! jmeter! gatling~ rest+
+db: postgresql! redis+
+tool: git! vscode+ postman+ devtools+ testrail~
+cloud: linux! docker+ prometheus! datadog~ aws+ ghactions+ otel+
+con: Response time and percentiles; Throughput; Load, stress, soak and spike tests; Think time; Bottlenecks; Little's law; Profiling; Caching; Capacity
+b: HTTP; Testing basics; JavaScript @networking testing javascript
+i: k6 or JMeter; Reading graphs; SQL @performance-testing sql rest-api
+a: Monitoring; Profiling; Databases @sre postgres redis
+p: Capacity plans; Tests in pipelines; Advice @cicd system-design aws
+cert: optional: istqb-pt istqb
+pb: Load test of your own small API; Report that explains percentiles
+pi: Test of login and search with realistic users; Dashboard during a test
+pa: Soak test that finds a memory leak
+px: Readiness test for a sale day with limits, fixes and a repeat test
+hire: T HTTP, databases and load tools; P Model real user behaviour; D Move from a slow page to its cause; C Make graphs easy to understand; A Know what each layer adds; F Think in percentiles, not averages; O Test safely, never on systems you do not own
+
+== mobile-app-developer | Mobile App Developer | Mobile
+sum: Builds the apps people carry in their pocket.
+does: A mobile app developer builds apps for Android and iOS, with one shared code base or with native tools, and takes them to the stores.
+day: Build screens; Connect APIs; Test on devices; Fix crashes; Prepare store releases
+builds: Shopping apps; Banking apps; Fitness and travel apps; Company apps
+where: Product companies, agencies, banks and start-ups.
+lang: kotlin+ For Android and shared code | swift+ For iOS | dart+ For Flutter | javascript+ For React Native | typescript+ With React Native | sql~ For data on the phone
+fw: flutter+ reactnative+ compose+ swiftui+ retrofit~ expo~
+db: sqlite! firestore+ room~ coredata~
+tool: git! androidstudio! xcode+ figma+ postman+ appium~ aitools+
+cloud: playstore! appstore! fastlane+ sentry+ ghactions+
+con: App life cycle; Navigation; State; Working offline; Push messages; Permissions; Battery and memory; Store rules; Accessibility; App security
+b: One language; First app; Layouts @flutter git ux
+i: APIs; Storage; Navigation; State @rest-api firebase react-native
+a: Offline use; Tests; Native features @android swift testing
+p: Releases; Monitoring; Large apps; Speed @cicd accessibility system-design
+cert: optional: github-c
+pb: Tip calculator; Notes app
+pi: Weather app with offline mode; Habit tracker with reminders
+pa: Delivery app with maps and live status
+px: Published app with login, analytics, crash reports and staged releases
+hire: T One stack well and a feeling for the other platform; P Think about poor networks; D Read crash reports; C Work closely with designers; A Separate screens, logic and data; F Keep start-up and scrolling smooth; O Know the store process
+
+== android-developer | Android Developer | Mobile
+sum: Builds native apps for the most used mobile system in the world.
+does: An Android developer writes apps in Kotlin with Jetpack Compose and makes them work on thousands of different devices.
+day: Build screens; Connect APIs; Test on devices; Fix crashes; Review code
+builds: Phone and tablet apps; Apps for watches, cars and TVs; Libraries
+where: Banks, shops, media, transport and device makers.
+lang: kotlin! The standard language | java+ In older code | sql+ For data on the device | cpp? For very fast parts | xmllang~ Older layouts use it
+fw: compose! androidsdk! retrofit! kmp~ junit!
+db: room! sqlite! firestore~
+tool: git! androidstudio! figma+ postman~ aitools+
+cloud: playstore! fastlane~ ghactions+ sentry+
+con: Life cycle; Compose and state; ViewModel; Coroutines and flows; Room; Dependency injection; Background work; Permissions; Accessibility; Release signing
+b: Kotlin; First screen; Layouts @android java git
+i: State; Lists; APIs; Storage @rest-api sql firebase
+a: Coroutines; Architecture; Tests @testing design-patterns oop
+p: Speed; Modules; Releases; Security @cicd cybersec accessibility
+cert: optional: github-c
+pb: Counter and tip calculator; Shopping list that is saved
+pi: News reader with offline mode; Expense tracker with charts
+pa: Chat app with notifications
+px: Published app in modules with tests, staged releases and crash tracking
+hire: T Kotlin, Compose and coroutines; P Handle rotation, sleep and lost signal; D Use Logcat and the profiler; C Discuss platform habits with designers; A Keep logic out of the screen; F Smooth scrolling on cheap phones; O Release in stages and watch
+
+== ios-developer | iOS Developer | Mobile
+sum: Builds native apps for iPhone and iPad.
+does: An iOS developer writes apps in Swift with SwiftUI and UIKit and brings them through the App Store review.
+day: Build screens; Connect APIs; Test on devices; Work with designers; Prepare releases
+builds: iPhone and iPad apps; Watch apps; Widgets; Frameworks
+where: Media, finance, health, travel and design-led companies.
+lang: swift! The standard language | objc~ In older code | sql~ For data on the device | cpp? For audio and graphics
+fw: swiftui! uikit+ kmp?
+db: coredata+ sqlite+ firestore~
+tool: git! xcode! figma+ postman~ aitools+
+cloud: appstore! fastlane+ ghactions~ sentry+
+con: Optionals; Value and reference types; SwiftUI state; Async and await; Memory counting; Navigation; Storage and Keychain; Accessibility; App review rules
+b: Swift; First screen; Layouts @swift git ux
+i: State; Lists; APIs; Storage @rest-api firebase
+a: Concurrency; UIKit; Tests @testing design-patterns oop
+p: Speed; Modules; Releases; Widgets @cicd accessibility
+cert: optional: github-c
+pb: Unit converter; Reading list
+pi: Recipe app with pictures; Habit tracker with a widget
+pa: Fitness app with health data and charts
+px: Published app with accessibility, tests, crash reports and staged release
+hire: T Swift and SwiftUI, with some UIKit; P Follow platform habits; D Use Instruments to find leaks; C Work in detail with designers; A Keep data flow in one direction; F Fast start and smooth animation; O Pass review and handle rejections calmly
+
+== flutter-developer | Flutter Developer | Mobile
+sum: Builds one app for Android, iOS, web and desktop from one code base.
+does: A Flutter developer writes Dart code that draws the same beautiful interface everywhere.
+day: Build widgets; Manage state; Connect APIs; Test on devices; Release
+builds: Start-up apps; Shop apps; Company apps; Prototypes
+where: Start-ups, agencies, banks and product teams with one mobile team.
+lang: dart! The language of Flutter | kotlin~ For Android-specific parts | swift~ For iOS-specific parts | sql~ For data on the device
+fw: flutter! bloc+ retrofit?
+db: firestore+ sqlite+ supabase~
+tool: git! vscode! androidstudio+ xcode~ figma+ postman+ aitools+
+cloud: playstore! appstore! fastlane+ ghactions+ sentry+
+con: Widgets; State management; Layout rules; Async code and streams; Navigation; Platform channels; Offline data; Animations; Tests
+b: Dart; Widgets; Layout @flutter git ux
+i: State; APIs; Storage @rest-api firebase
+a: BLoC or Riverpod; Tests; Animations @testing design-patterns
+p: Native code; Releases; Large apps @cicd android swift
+cert: optional: github-c
+pb: Quiz app; Colour mixer
+pi: Notes app with sync; Movie browser
+pa: Food delivery app with maps
+px: App in both stores with login, payments, tests and crash reports
+hire: T Dart and the widget tree; P Build custom widgets from simple ones; D Read overflow and rebuild problems; C Show early builds to clients; A Choose one state pattern and keep to it; F Avoid needless rebuilds; O Handle both stores
+
+== react-native-developer | React Native Developer | Mobile
+sum: Builds mobile apps with React and native parts.
+does: A React Native developer uses React skills to build real Android and iOS apps, usually with Expo.
+day: Build screens; Share code; Fix platform differences; Test; Release
+builds: Shop apps; Social apps; Company apps
+where: Companies that already use React on the web, start-ups and agencies.
+lang: typescript! Standard in new projects | javascript! The base | kotlin~ For Android modules | swift~ For iOS modules
+fw: reactnative! expo! react! reactquery+ zustand+ rtl+
+db: sqlite+ firestore+ supabase~
+tool: git! vscode! androidstudio+ xcode+ figma+ aitools+
+cloud: playstore! appstore! fastlane~ sentry+ ghactions+
+con: Components and hooks; Native layout; Navigation; Lists; Native modules; Offline use; Push messages; Over-the-air updates; Speed
+b: JavaScript; React; First app @javascript react react-native git
+i: Navigation; APIs; Storage @typescript rest-api firebase
+a: Native modules; Animations; Tests @testing android swift
+p: Releases; Updates; Large apps @cicd accessibility
+cert: optional: github-c
+pb: Water reminder; Flash cards
+pi: Recipe app with camera; Event app with maps
+pa: Chat app with notifications
+px: App in both stores that shares code with a website
+hire: T React, plus how the phone works; P Handle differences between platforms; D Tell JavaScript faults from native ones; C Plan with web and mobile teams; A Share logic, not every screen; F Smooth long lists; O Use updates safely

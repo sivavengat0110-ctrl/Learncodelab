@@ -1,0 +1,75 @@
+# Lessons are written as course:from-to (lesson numbers). Week lines: theme | lessons | five daily exercises | Saturday project | Sunday test | technologies for the documentation links
+== 30-days | 30-day beginner plan | 30 days | From zero to your first small app | You have never coded, or you stopped half-way. After 30 days you can write small programs, read data with SQL, build a page and put your work on GitHub. | days
+1 | Say hello to Python | python:1-2 | Print your name, your age, and your age in ten years.
+2 | Text | python:3-4 | Ask for a name and print it in capital letters with its length.
+3 | Decisions | python:5-6 | Write a ticket price check: child, adult, senior.
+4 | Repeat things | python:7-8 | Print the multiplication table of any number.
+5 | Lists | python:9-10 | Keep a shopping list: add, remove, print it sorted.
+6 | Small project: number guessing | python:24-24 | Build the game, then add a count of the tries.
+7 | Review and test | - | Without looking: write a program that prints the average of five numbers.
+8 | Dictionaries and sets | python:11-12 | Store three friends with their phone numbers and look one up.
+9 | Functions | python:13-14 | Turn your code from day 3 into a function with two parameters.
+10 | Shorter code and errors | python:15-16 | Make your ticket check survive wrong input such as "abc".
+11 | Modules and sorting | python:17-18 | Print six random lottery numbers in order.
+12 | Work with JSON | python:19-20 | Turn your phone book into JSON text and back.
+13 | Classes | python:21-22 | Write a class Book with a method that prints a nice line.
+14 | Small project: expense tracker | - | Add expenses, print the total for each kind. Save the code in a file.
+15 | Git | git:1-3 | Make a folder with your project and three commits.
+16 | GitHub | git:4-6 | Put the project on GitHub with a README.
+17 | Ask a database | sql:1-3 | Find the three best students of the practice table.
+18 | Count and group | sql:4-6 | Print the average marks for each city.
+19 | Change and join | sql:7-8 | Write a query that joins two tables of your own.
+20 | Your first page | html:1-3 | Write a page about yourself with a picture and a list.
+21 | Review and test | - | Draw your day-14 project as three SQL tables on paper.
+22 | Links, forms, tables | html:4-7 | Add a contact form to your page.
+23 | Make it look good | css:1-3 | Pick two colours and one font. Use them everywhere.
+24 | Layout | css:4-5 | Put three cards side by side, and below each other on a phone.
+25 | JavaScript | javascript:1-4 | Write the ticket price check from day 3 again, now in JavaScript.
+26 | Make the page react | javascript:10-12 | Add a button that switches between light and dark.
+27 | Talk to a server | rest-api:1-2 | Load data from a public API and show it in a list.
+28 | Final project, part 1 | - | Plan one small app on paper: three screens at most. Build the page.
+29 | Final project, part 2 | - | Make it work, put it on GitHub, and write the README.
+30 | Show it | - | Show the app to two people. Write down what they say, and choose your next plan.
+
+== 90-days | 90-day intermediate plan | 13 weeks | From basics to a full stack project | You know one language a little. After 90 days you can build, test and release a web app with a database and a login. | weeks
+Python with good habits | python:21-24 oop:1-4 | Write a class for a bank account with tests in your head: what could go wrong?; Add a second class that inherits; Replace inheritance with composition; Explain self to an imaginary friend in writing; Clean one old program: names, functions, no repeats | Library system in the terminal with books, members and loans | From memory: a class with a property and one rule, in 20 minutes | python
+Algorithms, part 1 | dsa:1-6 | Write down the big O of three of your old functions; Reverse a word with a stack; Solve two easy tasks on arrays; Do binary search on paper with ten numbers; Solve two-sum in two ways | Word counter for a whole book: ten most frequent words, quickly | Three easy practice tasks in 60 minutes | python
+Databases for real | sql:6-11 postgres:1-5 | Write five questions about a shop, then the queries; Draw the tables of a cinema; Add keys and rules to them; Explain a query plan in your words; Find the best customer of each month | Database for a cinema with bookings that cannot double | Design tables for a school in 30 minutes | postgresql sql
+JavaScript and TypeScript | javascript:5-10 typescript:1-6 | Write map and filter by hand; Turn one old script into TypeScript; Describe an API answer with types; Fix five type errors and note why; Write a function that accepts only three words | Quiz game in TypeScript with a high score | Explain closures and promises aloud, two minutes each | typescript javascript
+React | react:1-6 | Split a web page you like into components on paper; Build a counter, then two counters that share a total; Show loading, empty and error; Build a form with checks; Move shared logic into your own hook | Movie list with search and favourites | Build a to-do list from zero in 45 minutes | react
+A server with Node.js | nodejs:3-5 express:1-4 rest-api:3-5 | List the routes of a notes app; Answer 404 and 400 correctly; Write a middleware that logs time; Put all errors in one handler; Test five requests by script | Notes API with search and paging | Draw one request from the button to the database | express nodejs
+Login and security | auth:1-4 cybersec:3-6 | Hash a password and check it; Change a token by hand and see it fail; Write a rule for "only my own notes"; Try SQL injection on your own practice code, then fix it; Do a 30-minute threat model of your app | Add accounts and permissions to the notes API | Name five attacks and the cure for each | owasp oauth
+Testing | testing:1-6 playwright:1-5 | Write border tests for an old function; Replace the mail sender with a mock; Test one page as a user would; Make one flaky test calm; Count what is not tested, and decide if it matters | Test suite for your notes app: 10 unit, 3 API, 2 browser tests | Find the hidden bugs in a friend's code by testing only | pytest playwright
+Docker and pipelines | docker:1-4 cicd:1-3 bash:1-4 | Put your API into a container; Make the image half as big; Start app and database with one command; Run the tests on every push; Break the build on purpose and read the log | One push tests and releases your app | Explain image and container without the word "box" | docker ghactions
+A product with Next.js | nextjs:1-4 tailwind:1-4 | Decide for each page: server or browser?; Build the start page with Tailwind; Load data in a server component; Save a form with a server action; Reach a Lighthouse score above 90 | Start of your final project: pages, design, database | Say where each part of your code runs | nextjs tailwind
+Speed and size | redis:1-4 system-design:1-3 | Cache one slow answer; Add a limit for each user; Estimate the traffic of a site you use; Find the slowest query and add an index; Draw your app for 100,000 users | Final project: accounts, main feature, tests | Design a link shortener on one page | redis diagrams
+Final project | system-design:4-5 accessibility:1-4 | Use your app with only the keyboard; Fix the three worst problems; Write the README with pictures; Ask two people to try it; Fix what confused them | Release version 1.0 with your own domain | Demo in three minutes, recorded | wcag docker
+Portfolio and interviews | agile:1-3 dsa:7-11 | Put three projects on one page; Write a CV of one page; Solve two medium tasks aloud; Do a practice interview; Send five good applications | Publish your portfolio | Full practice interview: 45 minutes code, 15 minutes questions | git
+
+== 6-months | 6-month professional plan | 26 weeks | From zero to AI full stack engineer | Two hours a day for six months. You finish with three real projects: a web app, an AI assistant for documents, and a product that runs in the cloud with tests and monitoring. | weeks
+Python basics | python:1-12 | Print a receipt; Check a ticket price; Draw a triangle of stars; Keep a list of marks and print the best; Store a phone book | Number guessing game with a score | Write five small programs in 60 minutes | python
+Python, part 2 | python:13-27 | Turn three old programs into functions; Survive wrong input; Read and write JSON; Write a class for a lamp; Load three things at once with async | Expense tracker that saves its data | Explain list, tuple, set and dictionary with one example each | python
+Git and Linux | git:1-7 bash:1-4 | Make ten small commits with clear messages; Create and solve a conflict; Open a pull request to yourself; Find all errors in a log file; Write a backup script | Your tracker on GitHub with a README | Use only the terminal for a whole hour | git bash
+SQL | sql:1-11 | Ask ten questions of the practice table; Group by two things; Join two tables; Use a subquery; Make one query faster | Database for a small shop with ten reports | Design a school database in 30 minutes | sql postgresql
+Algorithms, part 1 | dsa:1-8 | Guess the big O before you measure; Use a stack for brackets; Do binary search by hand; Count with a dictionary; Solve two easy tasks | Autocomplete for 10,000 words | Three easy tasks in 60 minutes | python
+Web pages | html:1-10 css:1-11 | Build a page without any design; Add a form with labels; Rebuild the header of a site you like; Make it work at 360 pixels; Animate one thing, slowly | Your personal page, online | Rebuild a given picture as a page in 45 minutes | html css
+JavaScript | javascript:1-14 | Write the ticket check again; Change the page with a button; Work with a list of objects; Load data from an API; Save something in the browser | Weather page with search | Explain what happens when you press a button | javascript
+React and TypeScript | typescript:1-6 react:1-6 | Describe a course with types; Split a page into parts; Share state between two parts; Build a form with checks; Show loading and errors | Course list with filter and favourites | To-do list from zero in 45 minutes | react typescript
+APIs with FastAPI | rest-api:1-5 fastapi:1-5 | Draw the routes of a notes app; Check input with models; Answer errors correctly; Write tests for three routes; Connect your React page | Notes API with your own page | Explain GET, POST, 401 and 403 | fastapi rest
+Data and login | postgres:1-5 auth:1-4 | Move the notes to PostgreSQL; Add rules to the tables; Store passwords safely; Let users see only their own notes; Try to break your own login | Accounts for the notes app | Draw the login from click to token | postgresql oauth
+Tests and security | testing:1-6 cybersec:1-6 | Test the borders of one function; Use a mock; Fix an injection; Escape user text; Do a threat model | 15 tests and a security checklist for your app | Find five problems in an old project | pytest owasp
+Project 1: web app | playwright:1-5 | Write the plan on one page; Build the first screen; Build the main feature; Test with two people; Fix and polish | Project 1 online with README and tests | Three-minute demo, recorded | playwright
+Maths and data | mathai:1-5 data:1-7 | Multiply two matrices by hand; Clean a messy table; Answer five questions with Pandas; Join two datasets; Write down what surprised you | Study of a public dataset | Explain mean, median and spread to a friend | pandas numpy
+Statistics and charts | stats:1-4 dataviz:1-5 | Draw the same data in three ways; Find an outlier; Test an idea with numbers; Make one chart that needs no words; Improve an ugly chart | One-page report with three charts | Say what is wrong in five charts from the news | matplotlib scipy
+Machine learning | ai-basics:1-16 | Fit a line by hand; Watch the error go down; Split data into training and test; Find overfitting; Explain accuracy, precision and recall | House price predictor | Explain gradient descent with a hill | sklearn
+Models that work | ml-sklearn:1-4 pytorch:1-5 | Build a simple baseline first; Compare three models fairly; Read every line of a training loop; Change one thing and note the result; Save and load a model | Customer churn model with a report | Which metric for a rare illness, and why? | sklearn pytorch
+Generative AI | genai:1-6 llm-apis:1-6 | Count tokens; Write one prompt in five versions; Give the model a tool; Keep a chat history short; Work out the cost of 1,000 chats | Chat bot with a clear job and limits | Explain tokens, context and temperature | llmapi
+Clean answers and search | pydantic:1-4 rag:1-6 | Get typed data out of an email; Cut a text into good pieces; Compare two sentences by meaning; Show the source of an answer; Collect ten questions it gets wrong | Questions about your own notes, with sources | Draw a RAG system from memory | rag pydantic
+Quality and vector databases | vector-db:1-6 ai-safety:1-4 | Build a test set of 20 questions; Measure before and after one change; Hide private data; Attack your own bot; Add a "not sure" answer | Score of your bot rises from the first to the last day | How do you prove that an AI app got better? | evals pgvector
+Agents and MCP | ai-agents:1-5 mcp:1-3 | Write the loop of an agent on paper; Give it two tools; Limit the number of steps; Ask a person before sending; Build a small MCP server | Research helper that names its sources | Tool, agent, workflow: what is the difference? | langgraph mcp
+Project 2: AI assistant | ai-apps:1-3 | Choose one real person as your user; Build the smallest version; Test with 20 real questions; Fix the worst five; Add limits and costs | Project 2 online: assistant for real documents | Demo with a question you have never tried | streamlit
+Containers and pipelines | docker:1-4 cicd:1-3 redis:1-4 | Pack your API; Start everything with one command; Test on every push; Cache one answer; Add a rate limit | One push releases project 2 | Fix a broken build in 15 minutes | docker redis
+Cloud and MLOps | aws:1-5 mlops:1-4 cloud-ai:1-5 | Deploy a small service; Set a budget alarm; Log every model call; Watch for drift; Write a rollback plan | Project 2 in the cloud with logs and alarms | What do you do when quality drops at night? | aws mlflow
+Large systems | system-design:1-5 kubernetes:1-4 sre:1-3 | Estimate the load of a chat app; Draw it with a queue; Write a service goal; Run your app on a local cluster; Practise an incident | Design paper for project 3 | Design a photo app in 45 minutes | kubernetes diagrams
+Project 3: your product | nextjs:1-4 tailwind:1-4 | Decide what to leave out; Build the main path first; Add login and limits; Test, also with the keyboard; Release to ten people | Project 3: an AI product with accounts, tests and monitoring | Demo to someone who has never seen it | nextjs
+Portfolio and interviews | dsa:9-15 agile:1-3 | Put the three projects on one page; Write a CV of one page; Solve two medium tasks aloud; Do two practice interviews; Send five good applications | Final portfolio online | Full practice interview with feedback | git

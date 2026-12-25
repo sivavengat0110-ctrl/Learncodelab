@@ -1,0 +1,1540 @@
+@@@ dsa | - | mid=linked-list | adv=heap
+=== quicksort | Quicksort | Sort by dividing around one value. | m | after=merge-sort
+Take one value, the **pivot**. Put everything smaller on its left and everything bigger on its right. Now the pivot is in its final place for ever. Do the same with both sides.
+
+@@trace
+sort([5, 2, 8, 1, 9])
+sort([2, 1])
+sort([8, 9])
+join
+---
+1 | pivot=5, small=[2, 1], big=[8, 9] | 5 is the pivot. It already stands right between the two groups.
+2 | pivot=2, small=[1], big=[] | The left side does the same with 2.
+3 | pivot=8, small=[], big=[9] | And the right side with 8.
+4 | result=[1, 2, 5, 8, 9] | Lists with one value are sorted. Join: small, pivot, big.
+@@end
+
+If the pivot is somewhere in the middle, each round halves the work: **O(n log n)**. If it is always the smallest value, nothing is halved, and it is **O(n²)**. That happens when you take the first value of a list that is already sorted! So take a random one.
+
+Merge sort is always O(n log n), but needs a second list. Quicksort works in place and is very fast in practice.
+
+In real programs write [[sorted(x)]]. Python uses **Timsort**, a mix of merge sort and insertion sort, which is very good with data that is partly sorted. But interviewers love to ask how quicksort works.
+--- quiz
+When is quicksort slow? ¦ When the pivot is always the smallest or biggest value ¦ With numbers ¦ With short lists ¦ Then one side is empty, and nothing is halved.
+--- start
+def quicksort(a):
+    if len(a) <= 1:
+        return a
+    pivot = a[len(a) // 2]
+    small = [x for x in a if x < pivot]
+    big = [x for x in a if x > pivot]
+    return quicksort(small) + [pivot] + quicksort(big)
+
+print(quicksort([5, 2, 8, 1, 9]))
+print(quicksort([3, 1, 3, 3]))
+--- task
+In the second list two of the threes are lost. Make a third list <code>same = [x for x in a if x == pivot]</code> and return <code>quicksort(small) + same + quicksort(big)</code>.
+--- swap
+    return quicksort(small) + [pivot] + quicksort(big)
+==>
+    same = [x for x in a if x == pivot]
+    return quicksort(small) + same + quicksort(big)
+--- expect out
+/\[1, 2, 5, 8, 9\]\s+\[1, 3, 3, 3\]/
+=== prefix-sums | Prefix sums | Answer thousands of range questions at once. | m | after=sliding-window
+"How many visitors came from day 3 to day 7?" You could add five numbers. But if there are 100,000 such questions about a year, you add the same numbers again and again.
+
+Prepare a list once: the sum **up to** each day.
+
+~~~
+visits =     [3, 5, 2, 8, 4]
+prefix = [0,  3, 8, 10, 18, 22]
+~~~
+
+The sum from place [[a]] to place [[b]] is then one subtraction:
+
+~~~
+prefix[b + 1] - prefix[a]
+~~~
+
+@@steps
+prefix[5] = 22 | Everything from the start to the end of day 4.
+prefix[2] = 8 | Everything before day 2.
+22 - 8 = 14 | What is left: day 2, 3 and 4. That is 2 + 8 + 4.
+@@end
+
+The preparation is O(n), and each question is O(1).
+
+The same idea with a dictionary solves a well-known question: **how many pieces of a list have the sum k?** Walk along and keep the running sum. If [[sum - k]] has already been there, a piece ends here.
+
+The idea is everywhere: the bank balance after each day, or the brightness of a rectangle in a picture (there in two dimensions).
+--- quiz
+prefix = [0, 3, 8, 10]. What is the sum of the places 1 to 2? ¦ 7 ¦ 10 ¦ 8 ¦ prefix[3] - prefix[1] = 10 - 3 = 7.
+--- start
+visits = [3, 5, 2, 8, 4]
+
+prefix = [0]
+for v in visits:
+    prefix.append(v)              # not right yet
+print(prefix)
+
+def total(a, b):
+    return prefix[b + 1] - prefix[a]
+
+print("day 2 to 4:", total(2, 4))
+--- task
+Each entry must be the sum so far. Repair the line in the loop: <code>prefix.append(prefix[-1] + v)</code>. The answer is then 14.
+--- swap
+prefix.append(v)              # not right yet
+==>
+prefix.append(prefix[-1] + v)
+--- expect out
+/\[0, 3, 8, 10, 18, 22\]\s+day 2 to 4: 14/
+=== graph-dfs | Depth-first search | Go deep first, find groups and circles. | m | after=graph-bfs
+BFS goes out in rings: first all neighbours. **DFS** goes along one path as far as it can, and only then turns back. Like walking through a maze with one hand on the wall.
+
+~~~
+def dfs(node, seen):
+    seen.add(node)
+    for n in graph[node]:
+        if n not in seen:
+            dfs(n, seen)
+~~~
+
+@@steps
+A | Start. Neighbours are B and C. Go to B.
+B | Its neighbour is D. Go deeper.
+D | A dead end. Back to B, nothing new, back to A.
+C | Now the second neighbour of A.
+@@end
+
+[[seen]] is important. Without it a circle keeps you running for ever.
+
+Which one when?
+
+- **Shortest way** (number of steps): BFS
+- **Is there any way? Which things belong together? Is there a circle?** DFS
+
+**Topological sorting** is DFS with a small addition: "Before Django you need Python." It gives an order in which each thing comes after what it needs. This is how build tools, course plans and Excel formulas work. If there is a circle (A needs B, and B needs A), no order exists.
+
+DFS with recursion can hit the limit in Python (about 1,000 levels). For deep graphs use your own stack.
+--- quiz
+Which search finds the shortest way in steps? ¦ BFS ¦ DFS ¦ Both ¦ BFS visits all places at distance 1 first, then distance 2.
+--- start
+friends = {
+    "Asha": ["Ravi"], "Ravi": ["Asha", "Meena"], "Meena": ["Ravi"],
+    "Divya": ["Suresh"], "Suresh": ["Divya"],
+    "Karthik": [],
+}
+
+def visit(person, seen):
+    seen.add(person)
+    for f in friends[person]:
+        if f not in seen:
+            visit(f, seen)
+
+seen = set()
+visit("Asha", seen)
+print(sorted(seen))
+--- task
+How many groups of friends are there? Loop over all people. If a person is not in <code>seen</code> yet, call <code>visit</code> and add 1 to <code>groups</code>. Start with an empty <code>seen</code> and print <code>groups: 3</code>.
+--- swap
+seen = set()
+visit("Asha", seen)
+print(sorted(seen))
+==>
+seen = set()
+groups = 0
+for person in friends:
+    if person not in seen:
+        visit(person, seen)
+        groups += 1
+print("groups:", groups)
+--- expect out
+/groups: 3\b/
+=== dijkstra | Dijkstra: the cheapest way | Find the best route when roads have different lengths. | a | after=heap
+BFS counts steps. But roads have different lengths. **Dijkstra** always goes on from the place that is **nearest to the start** so far. For "give me the smallest" we have the heap.
+
+~~~
+def shortest(start):
+    best = {start: 0}
+    heap = [(0, start)]
+    while heap:
+        d, here = heapq.heappop(heap)
+        if d > best[here]: continue            # an old entry
+        for there, km in roads[here].items():
+            if d + km < best.get(there, inf):
+                best[there] = d + km
+                heapq.heappush(heap, (d + km, there))
+    return best
+~~~
+
+@@steps
+start: A = 0 | From A it is 4 km to B and 1 km to C.
+C = 1 is nearest | From C it is only 2 km to B. 1 + 2 = 3 is better than 4!
+B = 3 | Better value saved. From B it is 5 km to D: 3 + 5 = 8.
+D = 8 | The heap is empty, and all distances are final.
+@@end
+
+Why is it right? When you take the nearest place out of the heap, no detour can be shorter, because every detour is already longer.
+
+This is true only if there are **no negative** lengths. If there are, you need Bellman-Ford.
+
+Maps use a refinement called **A***. It also looks how far away the goal is as the crow flies, and so it does not search in the wrong direction.
+--- quiz
+Why does Dijkstra need a heap? ¦ It always needs the nearest open place quickly ¦ To save the map ¦ For negative numbers ¦ The heap gives the smallest value in O(log n).
+--- start
+import heapq
+
+roads = {"A": {"B": 4, "C": 1}, "B": {"D": 5}, "C": {"B": 2, "D": 9}, "D": {}}
+
+def shortest(start):
+    best = {start: 0}
+    heap = [(0, start)]
+    while heap:
+        d, here = heapq.heappop(heap)
+        for there, km in roads[here].items():
+            if there not in best:             # takes the first way, not the best
+                best[there] = d + km
+                heapq.heappush(heap, (d + km, there))
+    return best
+
+print(shortest("A"))
+--- task
+B should be 3 (over C) and not 4, and D 8. Change the condition: update if <code>d + km &lt; best.get(there, float("inf"))</code>.
+--- swap
+            if there not in best:             # takes the first way, not the best
+==>
+            if d + km < best.get(there, float("inf")):
+--- expect out
+/'B': 3[\s\S]*'D': 8|'D': 8[\s\S]*'B': 3/
+=== backtracking | Backtracking | Try, notice a dead end, go back. | a | after=dijkstra
+Some tasks have no clever formula: a Sudoku, a timetable, all possible teams. Then you try systematically: make a choice, go on. If it cannot work, **take the choice back** and try the next one.
+
+~~~
+def search(choice_so_far):
+    if finished(choice_so_far):
+        save(choice_so_far); return
+    for option in options():
+        if not allowed(option): continue      # cut early!
+        choice_so_far.append(option)          # choose
+        search(choice_so_far)                 # go deeper
+        choice_so_far.pop()                   # take it back
+~~~
+
+Choose, go deeper, take back. These three lines are the whole pattern.
+
+@@steps
+[] | All groups from 1, 2, 3. Start with nothing.
+[1] | Take 1.
+[1, 2] | Take 2. Then [1, 2, 3].
+back to [1] | 3 and 2 are taken back. Now without 2: [1, 3].
+back to [] | Without 1: [2], [2, 3], [3]. All 8 groups are found.
+@@end
+
+The number of possibilities explodes: 20 things have a million groups, 40 have a million millions. So **cutting early** decides everything. In Sudoku you do not fill in all fields and check at the end. You check after each digit.
+
+A common mistake: [[results.append(current)]] saves the **same** list again and again, and at the end all are empty. Save a copy: [[current[:]]].
+--- quiz
+Why append current[:] and not current? ¦ Otherwise all results are the same list, which is changed later ¦ It is shorter ¦ Lists cannot be saved ¦ [:] makes a copy of this moment.
+--- start
+prices = [30, 50, 20, 70, 40]
+target = 90
+results = []
+
+def search(i, current):
+    if sum(current) == target:
+        results.append(current)
+        return
+    for j in range(i, len(prices)):
+        current.append(prices[j])
+        search(j + 1, current)
+        current.pop()
+
+search(0, [])
+print(results)
+--- task
+Which prices add up to 90? All results are empty, because the list is changed later. Save a copy with <code>current[:]</code>. Then cut early: skip a price (<code>continue</code>) if <code>sum(current) + prices[j] &gt; target</code>.
+--- swap
+        results.append(current)
+==>
+        results.append(current[:])
+====
+        current.append(prices[j])
+==>
+        if sum(current) + prices[j] > target:
+            continue
+        current.append(prices[j])
+--- expect out
+/\[\[30, 20, 40\], \[50, 40\], \[20, 70\]\]/
+=== greedy | Greedy algorithms | Take the best right now, and know when that is wrong. | a | after=dynamic-programming
+**Greedy** means: at each step take what looks best at this moment, and never look back. It is quick and simple. Sometimes it is perfect, and sometimes completely wrong.
+
+**It works**: as many meetings as possible in one room. Always take the one that **ends first**. Then the most time is left for the others.
+
+@@steps
+Sort by the end | 9-10, 9-12, 10-11, 11-13
+Take 9-10 | It ends first.
+9-12? | It begins before 10. Skip it.
+10-11, 11-13 | Both fit. Three meetings, more is not possible.
+@@end
+
+**It does not work**: pay 6 rupees with coins of 1, 3 and 4. Greedy takes the biggest first: 4 + 1 + 1, three coins. The best is 3 + 3, two coins.
+
+How do you know? Try to find a small **counterexample**, as above. If you find none, try to say why an exchange never hurts: "If the best solution begins with another meeting, I can replace it by the one that ends first, and it is not worse."
+
+If greedy fails, you need **dynamic programming**: it looks at all possibilities, but each small part only once.
+
+Greedy algorithms that are really used: Dijkstra, Huffman coding (inside zip and jpg), and the cheapest network that connects all places (Kruskal).
+--- quiz
+As many meetings as possible: which one do you take first? ¦ The one that ends first ¦ The shortest ¦ The one that starts first ¦ After it the most time is left.
+--- start
+meetings = [(9, 12), (9, 10), (11, 13), (10, 11), (12, 14)]
+
+plan = []
+free_from = 0
+for start, end in meetings:
+    if start >= free_from:
+        plan.append((start, end))
+        free_from = end
+print(len(plan), plan)
+--- task
+Only 2 meetings fit, because the order is wrong. Sort by the end: <code>sorted(meetings, key=lambda m: m[1])</code>. Then there are 3.
+--- swap
+for start, end in meetings:
+==>
+for start, end in sorted(meetings, key=lambda m: m[1]):
+--- expect out
+/^3 \[\(9, 10\), \(10, 11\), \(11, 13\)\]\s*$/
+=== trie-and-union | Trie and union-find | Two special structures for words and groups. | a | after=greedy
+**Trie** (say "try"): a tree of letters. Words with the same beginning share the way:
+
+~~~
+c - a - t*
+      - r* - d*
+~~~
+
+The star says: here a word ends. "cat", "car" and "card" need only five letters. To find all words that begin with "ca", go two steps and collect everything below. The time does not depend on how many words there are. This is how suggestions in a search box work.
+
+~~~
+root = {}
+for word in words:
+    node = root
+    for letter in word:
+        node = node.setdefault(letter, {})
+    node["*"] = True
+~~~
+
+**Union-find**: who belongs together? It can do two things, and both nearly at once: join two groups, and ask whether two things are in the same one.
+
+@@steps
+Everyone is alone | Each points to itself: parent[x] = x.
+join(A, B) | The boss of A now points to the boss of B.
+join(B, C) | Again only the bosses are connected.
+same(A, C)? | Follow the arrows up. Both have the same boss, so yes.
+@@end
+
+A small trick makes it very fast: on the way up let everyone point directly to the boss (**path compression**).
+
+It is used for networks, for finding circles in graphs, for Kruskal, and in pictures: which pixels form one area?
+--- quiz
+What decides how long a search in a trie takes? ¦ The length of the word ¦ The number of words ¦ The number of files ¦ One step for each letter, even with a million words.
+--- start
+words = ["car", "card", "care", "cat", "dog"]
+
+root = {}
+for word in words:
+    node = root
+    for letter in word:
+        node = node.setdefault(letter, {})
+    node["*"] = True
+
+def words_below(node, so_far):
+    found = [so_far] if "*" in node else []
+    for letter, child in node.items():
+        if letter != "*":
+            found += words_below(child, so_far + letter)
+    return found
+
+print(words_below(root, ""))
+--- task
+Write <code>suggest(start)</code>: walk down from <code>root</code> letter by letter. If a letter is missing, return <code>[]</code>. At the end return <code>words_below(node, start)</code>. Print <code>suggest("car")</code> and <code>suggest("x")</code>.
+--- swap
+print(words_below(root, ""))
+==>
+def suggest(start):
+    node = root
+    for letter in start:
+        if letter not in node:
+            return []
+        node = node[letter]
+    return words_below(node, start)
+
+print(suggest("car"))
+print(suggest("x"))
+--- expect out
+/\['car', 'card', 'care'\]\s+\[\]/
+@@@ nodejs | - | mid=http-server
+=== npm-basics | npm and package.json | Install packages and write your own commands. | b
+Every Node project has a [[package.json]]. It is the identity card of your project:
+
+~~~
+{
+  "name": "shop",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  },
+  "dependencies": { "express": "^5.0.0" },
+  "devDependencies": { "typescript": "~5.8.0" }
+}
+~~~
+
+~~~
+npm init -y              make a package.json
+npm install express      add a package
+npm install -D eslint    only needed while developing
+npm run dev              your own command
+npm ci                   exactly what the lock file says
+~~~
+
+**Versions** have three numbers: 5.1.3 is big change, new feature, repair.
+
+- [[^5.1.0]]: all 5.x from 5.1 on
+- [[~5.1.0]]: only repairs, 5.1.x
+- [[5.1.0]]: exactly this one
+
+[[package-lock.json]] writes down what was really installed. It belongs into Git. The folder [[node_modules]] does not.
+
+Before you install something, look: how many people use it, when was the last update, and do you need it at all? Node can do a lot without packages: [[fetch]], tests, [[--watch]], [[--env-file]].
+
+[[npm audit]] shows known security holes.
+--- quiz
+What does ^5.1.0 allow? ¦ 5.2 and 5.9, but not 6.0 ¦ Only 5.1.0 ¦ Every version ¦ A new first number may break your program.
+--- start
+const parts = (v) => v.split('.').map(Number);
+
+function fits(version, wanted) {
+  const [a, b, c] = parts(version);
+  const [x, y, z] = parts(wanted);
+  return a === x;
+}
+
+console.log('5.2.0', fits('5.2.0', '5.1.0'));
+console.log('5.0.9', fits('5.0.9', '5.1.0'));
+console.log('6.0.0', fits('6.0.0', '5.1.0'));
+--- task
+Build the rule of <code>^5.1.0</code>: the same first number, and not older. Return <code>a === x &amp;&amp; (b &gt; y || (b === y &amp;&amp; c &gt;= z))</code>. The answers are true, false, false.
+--- swap
+return a === x;
+==>
+return a === x && (b > y || (b === y && c >= z));
+--- expect code
+/return\s+a\s*===\s*x\s*&&\s*\(\s*b\s*>\s*y\s*\|\|\s*\(\s*b\s*===\s*y\s*&&\s*c\s*>=\s*z\s*\)\s*\)/
+=== streams | Streams: big files, little memory | Read and write piece by piece. | m
+A file has 5 GB. [[readFile]] wants to load all of it into memory, and the program crashes. A **stream** works like a water pipe: a piece comes in, is used and goes out again.
+
+~~~
+import { createReadStream, createWriteStream } from 'node:fs';
+import { pipeline } from 'node:stream/promises';
+import { createGzip } from 'node:zlib';
+
+await pipeline(
+  createReadStream('big.log'),
+  createGzip(),
+  createWriteStream('big.log.gz')
+);
+~~~
+
+@@talk File, Gzip, New file
+File > Gzip | 64 KB | A small piece is read.
+Gzip > New file | 10 KB | It is packed and passed on.
+File > Gzip | the next 64 KB | The first piece is already gone from memory.
+New file > Gzip | slow down! | If writing is slower than reading, the pipe tells the source to wait. This is called backpressure.
+@@end
+
+[[pipeline]] does this for you, and it closes everything if an error happens. Do not use the older [[.pipe()]]: it forgets to clean up after errors.
+
+**Line by line**:
+
+~~~
+import { createInterface } from 'node:readline/promises';
+for await (const line of createInterface({ input: createReadStream('big.log') })) {
+  if (line.includes('ERROR')) count++;
+}
+~~~
+
+Web answers are streams too. So a server can send a big file without loading it.
+--- quiz
+What is backpressure? ¦ A slow receiver tells the sender to wait ¦ An error in the file ¦ A full disk ¦ Without it the pieces would pile up in memory.
+--- start
+const { Readable } = require('node:stream');
+
+const log = Readable.from(['ok\n', 'ERROR disk\n', 'ok\n', 'ERROR net\n']);
+
+async function main() {
+  let errors = 0;
+  // read the stream here
+  console.log('errors:', errors);
+}
+main();
+--- task
+Read piece by piece: <code>for await (const line of log)</code>, and count if <code>line.includes('ERROR')</code>. It prints 2.
+--- swap
+  // read the stream here
+==>
+  for await (const line of log) {
+    if (line.includes('ERROR')) errors++;
+  }
+--- expect code
+/for await\s*\(\s*const (\w+) of log\s*\)\s*\{?\s*if\s*\(\s*\1\.includes\(\s*['"]ERROR['"]\s*\)\s*\)\s*\{?\s*errors(?:\+\+|\s*\+=\s*1)/
+=== event-loop | One thread, many guests | Understand the event loop and keep it free. | a
+Node has **one** thread for your code, like a restaurant with one waiter. He takes an order, gives it to the kitchen, and goes to the next table. He does not stand beside the stove. That is why one waiter can serve hundreds of tables.
+
+It only breaks when the waiter has to cook himself:
+
+~~~
+app.get('/slow', (req, res) => {
+  const end = Date.now() + 5000;
+  while (Date.now() < end) {}        // for 5 seconds NOBODY gets an answer
+  res.send('done');
+});
+~~~
+
+What blocks:
+
+- long calculations, big [[JSON.parse]], a bad regex
+- everything that ends in **Sync**: [[readFileSync]] is fine at the start, but not in a request
+
+What does not block: network, database, [[await fs.readFile]].
+
+If you must calculate, move it to another thread:
+
+~~~
+import { Worker } from 'node:worker_threads';
+const worker = new Worker('./resize.js', { workerData: { file } });
+worker.on('message', (result) => ...);
+~~~
+
+Or to another computer, with a queue.
+
+**The order**: first your normal code, then [[process.nextTick]], then promises, then timers and network. A [[setImmediate]] in between lets others have a turn during a long job.
+
+Use all cores by starting several processes, for example with Docker, PM2 or the module [[cluster]].
+--- quiz
+What happens to other visitors during while (true) {}? ¦ They all wait ¦ Nothing, they have their own thread ¦ They get an error ¦ There is only one thread for all JavaScript.
+--- start
+const work = Array.from({ length: 5 }, (_, i) => i + 1);
+
+setTimeout(() => console.log('another visitor'), 0);
+
+async function main() {
+  for (const n of work) {
+    console.log('piece', n);
+  }
+}
+main();
+--- task
+The other visitor must wait until all pieces are done. Take a small break after each piece: <code>await new Promise((r) =&gt; setTimeout(r, 0));</code> inside the loop.
+--- swap
+    console.log('piece', n);
+==>
+    console.log('piece', n);
+    await new Promise((r) => setTimeout(r, 0));
+--- expect code
+/for\s*\(const n of work\)\s*\{\s*console\.log\([^)]*\);\s*await new Promise\(\s*\(?\s*(\w+)\s*\)?\s*=>\s*(?:setTimeout\(\s*\1\s*(?:,\s*0\s*)?\)|setImmediate\(\s*\1\s*\))\s*\)/
+=== test-and-log | Tests, logs and a clean end | Make a Node service ready for production. | a
+**Tests** are built in, without any package:
+
+~~~
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { price } from './price.js';
+
+test('adds tax', () => {
+  assert.equal(price(100), 118);
+});
+test('refuses negative prices', () => {
+  assert.throws(() => price(-1), /positive/);
+});
+~~~
+
+Run them with [[node --test --watch]].
+
+**Logs** should be JSON, one line per event, so that tools can read them. The package **pino** does it. Write with each line the id of the request. Never write passwords or tokens.
+
+**Errors nobody catches**:
+
+~~~
+process.on('unhandledRejection', (e) => { log.fatal(e); process.exit(1); });
+~~~
+
+Do not simply go on. The state may be broken. Stop, and let the system start you again.
+
+**A clean end**: at each new version your program gets the signal [[SIGTERM]]. Finish what you have started:
+
+@@steps
+SIGTERM | The system says: please stop.
+server.close() | Take no new requests. The running ones may finish.
+db.end() | Close the connections to the database.
+process.exit(0) | Done. After about 10 seconds the system would use force.
+@@end
+--- quiz
+What should happen on SIGTERM? ¦ Finish the running requests, close everything, then exit ¦ Exit at once ¦ Ignore it ¦ Then no visitor gets a broken answer during an update.
+--- start
+const assert = require('node:assert/strict');
+
+function price(net) {
+  return Math.round(net * 1.18);
+}
+
+function test(name, fn) {
+  try { fn(); console.log('ok   ' + name); } catch (e) { console.log('FAIL ' + name); }
+}
+
+test('adds tax', () => assert.equal(price(100), 118));
+test('refuses negative prices', () => assert.throws(() => price(-1), /positive/));
+--- task
+The second test fails. Let <code>price</code> throw <code>new Error('price must be positive')</code> when <code>net &lt; 0</code>.
+--- swap
+  return Math.round(net * 1.18);
+==>
+  if (net < 0) throw new Error('price must be positive');
+  return Math.round(net * 1.18);
+--- expect code
+/if\s*\(\s*net\s*<\s*0\s*\)\s*\{?\s*throw new (?:Range)?Error\(\s*['"][^'"]*positive[^'"]*['"]\s*\)/
+@@@ express | - | mid=middleware
+=== crud | A complete small API | Create, read, change and delete with the right status codes. | b
+Four actions are the base of nearly every API. Together they are called **CRUD**:
+
+~~~
+GET    /notes        list                200
+POST   /notes        create              201
+GET    /notes/7      one                 200 or 404
+PUT    /notes/7      replace             200 or 404
+DELETE /notes/7      delete              204, no body
+~~~
+
+~~~
+app.delete('/notes/:id', (req, res) => {
+  const i = notes.findIndex((n) => n.id === Number(req.params.id));
+  if (i < 0) return res.status(404).json({ error: 'Not found' });
+  notes.splice(i, 1);
+  res.sendStatus(204);
+});
+~~~
+
+Three details that beginners forget:
+
+1. [[req.params.id]] is always **text**. Turn it into a number, or [[===]] never fits.
+2. [[return]] in front of the error answer. Without it the code goes on and tries to send a second answer: "Cannot set headers after they are sent".
+3. The right number. [[200]] with [[{ error: ... }]] inside confuses every program that uses your API.
+
+Names of addresses are **things in the plural** ([[/notes]]), and the action is in the method. So not [[/getNotes]] or [[/deleteNote?id=7]].
+--- quiz
+Which status fits after successful creating? ¦ 201 ¦ 200 ¦ 404 ¦ 201 means "created".
+--- start
+const express = require("express");
+const request = require("supertest");
+const app = express();
+app.use(express.json());
+
+const notes = [{ id: 1, text: "Buy milk" }];
+
+app.get("/notes/:id", (req, res) => {
+  const note = notes.find((n) => n.id === req.params.id);
+  res.json(note);
+});
+
+async function test() {
+  for (const id of [1, 9]) {
+    const r = await request(app).get("/notes/" + id);
+    console.log(id, r.status, r.text);
+  }
+}
+test();
+--- task
+Note 1 is not found, and note 9 gives 200. Compare with <code>Number(req.params.id)</code>, and answer <code>res.status(404).json({ error: "Not found" })</code> (with <code>return</code>) if there is none.
+--- swap
+  const note = notes.find((n) => n.id === req.params.id);
+==>
+  const note = notes.find((n) => n.id === Number(req.params.id));
+  if (!note) return res.status(404).json({ error: "Not found" });
+--- expect out
+/1 200 \{"id":1,"text":"Buy milk"\}\s+9 404 \{"error":"Not found"\}/
+=== validation | Never trust the input | Check every request before you use it. | m
+Your form checks the fields. But anybody can send a request without your form. So check on the server, at the door, before anything else:
+
+~~~
+app.post('/users', (req, res) => {
+  const { name, age } = req.body ?? {};
+  const errors = [];
+  if (typeof name !== 'string' || !name.trim()) errors.push('name is needed');
+  if (!Number.isInteger(age) || age < 13) errors.push('age must be 13 or more');
+  if (errors.length) return res.status(400).json({ errors });
+
+  const user = { name: name.trim(), age };      // only what we know!
+  ...
+});
+~~~
+
+**Take only known fields.** If you write [[db.save(req.body)]], somebody sends [["admin": true]] with it, and becomes admin. This hole is called **mass assignment**.
+
+Say **all** errors at once and not only the first. Otherwise people have to try five times.
+
+For bigger data describe the form once with **Zod**:
+
+~~~
+const User = z.object({ name: z.string().trim().min(1).max(80), age: z.number().int().min(13) });
+const result = User.safeParse(req.body);
+if (!result.success) return res.status(400).json(result.error.flatten());
+~~~
+
+Limit the size too: [[express.json({ limit: '100kb' })]]. Otherwise one person sends 2 GB, and your server is busy.
+--- quiz
+Why not save req.body directly? ¦ Somebody could add fields such as admin: true ¦ It is too short ¦ JSON cannot be saved ¦ Take only the fields that you expect.
+--- start
+const express = require("express");
+const request = require("supertest");
+const app = express();
+app.use(express.json());
+
+app.post("/users", (req, res) => {
+  res.status(201).json(req.body);
+});
+
+async function test() {
+  for (const body of [{ name: "Asha", admin: true }, { name: " " }]) {
+    const r = await request(app).post("/users").send(body);
+    console.log(r.status, r.text);
+  }
+}
+test();
+--- task
+Check and choose: if <code>name</code> is not a string or empty after <code>trim()</code>, answer <strong>400</strong> with <code>{ error: "name is needed" }</code>. Otherwise answer 201 with only <code>{ name: name.trim() }</code>.
+--- swap
+  res.status(201).json(req.body);
+==>
+  const { name } = req.body ?? {};
+  if (typeof name !== "string" || !name.trim()) return res.status(400).json({ error: "name is needed" });
+  res.status(201).json({ name: name.trim() });
+--- expect out
+/201 \{"name":"Asha"\}\s+400 \{"error":"name is needed"\}/
+=== sign-in | Protect routes | Check who somebody is with middleware. | a
+Some addresses are only for signed-in people. Write the check **once**, as middleware, and put it in front of the routes:
+
+@@talk Client, auth, route
+Client > auth | GET /me + Bearer abc | Every request goes through the guard first.
+auth | who is abc? | It looks up the token. Unknown? Answer 401, and the route never runs.
+auth > route | req.user = Asha, next() | Known. It writes the user onto the request and opens the door.
+route > Client | 200 {"name":"Asha"} | The route can trust req.user.
+@@end
+
+~~~
+function auth(req, res, next) {
+  const token = (req.headers.authorization ?? '').replace('Bearer ', '');
+  const user = sessions.get(token);
+  if (!user) return res.status(401).json({ error: 'Please sign in' });
+  req.user = user;
+  next();
+}
+
+app.get('/me', auth, (req, res) => res.json(req.user));
+app.use('/admin', auth, onlyAdmins, adminRoutes);
+~~~
+
+**401 or 403?** 401: I do not know who you are. 403: I know you, but you may not do this.
+
+**Whose data is it?** Being signed in is not enough. [[GET /orders/7]] must also check that order 7 belongs to this user. Forgetting this is the most common hole in web APIs (**IDOR**).
+
+In a browser app a cookie is the best place for the session: [[res.cookie('sid', id, { httpOnly: true, secure: true, sameSite: 'lax' })]]. With httpOnly no script can read it.
+--- quiz
+A signed-in user asks for the order of another person. Which answer fits? ¦ 403 or 404 ¦ 200 ¦ 401 ¦ Many APIs answer 404, so that nobody learns that the order exists.
+--- start
+const express = require("express");
+const request = require("supertest");
+const app = express();
+
+const sessions = new Map([["abc", { name: "Asha" }]]);
+
+app.get("/me", (req, res) => res.json(req.user));
+
+async function test() {
+  let r = await request(app).get("/me").set("Authorization", "Bearer abc");
+  console.log(r.status, r.text);
+  r = await request(app).get("/me").set("Authorization", "Bearer wrong");
+  console.log(r.status, r.text);
+}
+test();
+--- task
+Write the function <code>auth(req, res, next)</code> like in the lesson, and put it into the route: <code>app.get("/me", auth, ...)</code>. The wrong token gets 401 with <code>{ error: "Please sign in" }</code>.
+--- swap
+app.get("/me", (req, res) => res.json(req.user));
+==>
+function auth(req, res, next) {
+  const token = (req.headers.authorization ?? "").replace("Bearer ", "");
+  const user = sessions.get(token);
+  if (!user) return res.status(401).json({ error: "Please sign in" });
+  req.user = user;
+  next();
+}
+
+app.get("/me", auth, (req, res) => res.json(req.user));
+--- expect out
+/200 \{"name":"Asha"\}\s+401 \{"error":"Please sign in"\}/
+=== layers-and-production | Structure and production | Split the app and switch on the protections. | a
+A single file with 40 routes becomes a swamp. Divide it by **job**:
+
+~~~
+src/
+  app.js               builds the app, exports it (so tests can use it)
+  server.js            app.listen(...)
+  routes/notes.js      reads the request, sends the answer
+  services/notes.js    the rules, knows nothing about HTTP
+  db/notes.js          the SQL
+~~~
+
+A route has three lines: read the input, call the service, answer. The rules in [[services]] can be tested without a web server.
+
+**Switch on before you go live**:
+
+~~~
+app.disable('x-powered-by');
+app.use(helmet());                                   // safe headers
+app.use(cors({ origin: 'https://example.com' }));    // not '*' with cookies
+app.use(rateLimit({ windowMs: 60_000, limit: 100 }));
+app.set('trust proxy', 1);                           // behind a load balancer
+~~~
+
+- **Error handler** at the end: write the details into the log, and give the visitor a friendly sentence and an id.
+- [[GET /health]] for the load balancer.
+- [[NODE_ENV=production]] makes Express faster and hides the details of errors.
+- Compression and HTTPS are usually done by the server in front (Nginx or your cloud).
+
+Since Express 5 errors in [[async]] routes land in the error handler by themselves. In version 4 you had to catch each one.
+--- quiz
+Why export the app without listen()? ¦ Tests can use it without opening a port ¦ It is faster ¦ listen is out of date ¦ server.js starts it, and the tests import only app.js.
+--- start
+const express = require("express");
+const request = require("supertest");
+const app = express();
+
+const hits = new Map();
+function limit(max) {
+  return (req, res, next) => {
+    next();
+  };
+}
+
+app.use(limit(2));
+app.get("/", (req, res) => res.send("ok"));
+
+async function test() {
+  for (let i = 1; i <= 3; i++) {
+    const r = await request(app).get("/");
+    console.log(i, r.status);
+  }
+}
+test();
+--- task
+Build a small rate limit: count the requests for each <code>req.ip</code> in <code>hits</code>. If there are more than <code>max</code>, answer <code>res.status(429).send("slow down")</code>. The third request gets 429.
+--- swap
+    next();
+  };
+==>
+    const n = (hits.get(req.ip) ?? 0) + 1;
+    hits.set(req.ip, n);
+    if (n > max) return res.status(429).send("slow down");
+    next();
+  };
+--- expect out
+/1 200\s+2 200\s+3 429/
+@@@ rest-api | - | mid=post-data
+=== design-good-apis | Design addresses that explain themselves | Name resources, use the right methods and filter lists. | b
+An API is used by people whom you never meet. They should be able to guess the next address.
+
+~~~
+GET    /courses                      all
+GET    /courses/7                    one
+GET    /courses/7/lessons            what belongs to it
+POST   /courses                      create
+PATCH  /courses/7                    change a part
+DELETE /courses/7                    delete
+GET    /courses?level=basic&sort=-likes&limit=20
+~~~
+
+Rules:
+
+1. **Things, not actions**: [[/courses]], not [[/getCourses]].
+2. Always plural, always small letters, hyphens between words.
+3. Filters, sorting and pages go behind the question mark.
+4. Not deeper than two levels.
+
+Each method makes a promise:
+
+- [[GET]] changes nothing. A robot may call it at any time.
+- [[PUT]] and [[DELETE]] can be repeated without harm (**idempotent**). Deleting twice leaves the same state.
+- [[POST]] can not. Two times POST makes two orders. For payments send an [[Idempotency-Key]].
+
+**Changes break other people's apps.** Adding a field is fine. Removing or renaming one is not. For that you need a new version: [[/v2/courses]].
+
+Describe everything in an **OpenAPI** file. Then documentation and client code can be made from it.
+--- quiz
+Which address is best for deleting course 7? ¦ DELETE /courses/7 ¦ GET /deleteCourse?id=7 ¦ POST /courses/7/delete ¦ The method says what happens, and the address says to what.
+--- start
+const requests = [
+  ["GET", "/getAllCourses"],
+  ["POST", "/deleteCourse?id=7"],
+];
+
+for (const [method, path] of requests) console.log(method, path);
+--- task
+Repair both: the list is <code>["GET", "/courses"]</code>, and deleting is <code>["DELETE", "/courses/7"]</code>.
+--- swap
+["GET", "/getAllCourses"]
+==>
+["GET", "/courses"]
+====
+["POST", "/deleteCourse?id=7"]
+==>
+["DELETE", "/courses/7"]
+--- expect code
+/\[\s*["']GET["'],\s*["']\/courses["']\s*\][\s\S]*\[\s*["']DELETE["'],\s*["']\/courses\/7["']\s*\]/
+=== keys-and-headers | Headers and API keys | Send a key safely and read useful headers. | m
+Next to the content each request has **headers**, like the notes on an envelope:
+
+~~~
+const res = await fetch("https://api.example.com/me", {
+  headers: {
+    "Authorization": "Bearer " + token,
+    "Accept": "application/json"
+  }
+});
+console.log(res.headers.get("content-type"));
+~~~
+
+Important ones:
+
+- [[Authorization]]: who I am
+- [[Content-Type]]: what I am sending
+- [[Accept]]: what I want back
+- [[Cache-Control]], [[ETag]]: may the answer be saved, and is it still fresh?
+- [[Retry-After]]: come back in so many seconds
+
+**A secret key must never be in the browser.** Everybody can see it in the Network tab. Let your own server call the other API:
+
+@@talk Browser, Your server, Weather API
+Browser > Your server | /weather?city=Chennai | The page asks your own server, without any key.
+Your server > Weather API | the request + secret key | Only the server knows the key. It is in an environment variable.
+Weather API > Your server | 31 degrees | The answer comes back.
+Your server > Browser | 31 degrees | The visitor gets the weather, but never sees the key.
+@@end
+
+**CORS**: a browser lets a page read answers from another domain only if that server allows it ([[Access-Control-Allow-Origin]]). The error appears in the browser, but it can only be repaired on the **server**. In curl or Postman it works, because they have no such rule.
+--- quiz
+A CORS error appears in the browser. Where is it repaired? ¦ On the server that answers ¦ In the CSS ¦ In the browser settings of the visitor ¦ The server must say which pages may read its answers.
+--- start
+async function main() {
+  const res = await fetch("https://jsonplaceholder.typicode.com/posts/1");
+  console.log(res.status);
+}
+main();
+--- task
+Send two headers with it: <code>"Accept": "application/json"</code> and <code>"Authorization": "Bearer demo"</code>.
+--- swap
+fetch("https://jsonplaceholder.typicode.com/posts/1");
+==>
+fetch("https://jsonplaceholder.typicode.com/posts/1", {
+    headers: { "Accept": "application/json", "Authorization": "Bearer demo" }
+  });
+--- expect code
+/headers\s*:\s*\{(?=[^}]*["']?Accept["']?\s*:\s*["']application\/json["'])(?=[^}]*["']?Authorization["']?\s*:\s*["']Bearer demo["'])/
+=== pages-and-limits | Pages and rate limits | Load long lists piece by piece and respect limits. | a
+No API sends you 100,000 entries at once. You get **pages**:
+
+- **Page number**: [[?page=3&limit=20]]. Easy, but if something new comes in while you are reading, you see entries twice.
+- **Cursor**: the answer contains [["next": "abc123"]], and you ask for [[?cursor=abc123]]. Safe and fast, also with millions of rows. You cannot jump to page 50.
+
+~~~
+async function* allCourses() {
+  let url = "https://api.example.com/courses?limit=100";
+  while (url) {
+    const page = await (await fetch(url)).json();
+    yield* page.items;
+    url = page.next;
+  }
+}
+for await (const c of allCourses()) console.log(c.name);
+~~~
+
+**Rate limit**: "at most 60 requests a minute". If you ask more, you get **429**. Do not go on at once. Wait as long as [[Retry-After]] says, or 1, 2, 4, 8 seconds.
+
+~~~
+if (res.status === 429) {
+  const wait = Number(res.headers.get("retry-after") ?? 1);
+  await new Promise((r) => setTimeout(r, wait * 1000));
+}
+~~~
+
+Which errors do you try again? 429 and 5xx, and lost connections. Never 400, 401 or 404: the same request gives the same answer.
+--- quiz
+You get a 400. Do you send the same request again? ¦ No, something in the request is wrong ¦ Yes, ten times ¦ Only at night ¦ 4xx is your mistake (except 429). Repeating does not help.
+--- start
+// a pretend API with three pages
+const pages = { "": { items: [1, 2], next: "b" }, b: { items: [3, 4], next: "c" }, c: { items: [5], next: null } };
+const getPage = async (cursor) => pages[cursor];
+
+async function main() {
+  const all = [];
+  const page = await getPage("");
+  all.push(...page.items);
+  console.log("found:", all.length);
+}
+main();
+--- task
+Only the first page is read. Use a loop: start with <code>let cursor = ""</code>, and as long as <code>cursor !== null</code> get the page, add its items and set <code>cursor = page.next</code>. It finds 5.
+--- swap
+  const page = await getPage("");
+  all.push(...page.items);
+==>
+  let cursor = "";
+  while (cursor !== null) {
+    const page = await getPage(cursor);
+    all.push(...page.items);
+    cursor = page.next;
+  }
+--- expect code
+/while\s*\(\s*cursor\s*!==?\s*null\s*\)\s*\{[\s\S]*await getPage\(\s*cursor\s*\)[\s\S]*cursor\s*=\s*\w+\.next/
+=== webhooks | Webhooks: do not call us, we call you | Receive events safely and answer fast. | a
+You want to know when a payment is finished. You could ask every ten seconds. Better: the payment service calls **your** address when it happens. This is a **webhook**.
+
+@@talk Payment service, Your server, Queue
+Payment service > Your server | POST /webhooks/pay | It sends the event with a signature.
+Your server | is the signature right? | Anybody could send something to this address. Check first.
+Your server > Queue | save the event | Put the real work into a queue.
+Your server > Payment service | 200 OK | Answer within seconds, or it thinks it failed.
+Payment service > Your server | the same event again | If the answer was lost, it comes a second time. You must notice that.
+@@end
+
+Three duties:
+
+1. **Check the signature.** Both sides know a secret. The sender calculates an HMAC over the body, and you calculate the same and compare.
+2. **Answer at once**, work later.
+3. **Expect doubles.** Each event has an id. Save it, and if it was already there, do nothing.
+
+~~~
+const mine = crypto.createHmac("sha256", SECRET).update(rawBody).digest("hex");
+if (!crypto.timingSafeEqual(Buffer.from(mine), Buffer.from(theirs))) return res.sendStatus(401);
+~~~
+
+Use the **raw** body for this. After [[JSON.parse]] and [[stringify]] a space may be different, and the signature does not fit any more.
+--- quiz
+The same event arrives twice. What do you do? ¦ Notice it by its id and do the work only once ¦ Send the parcel twice ¦ Answer with an error ¦ Webhooks promise "at least once", not "exactly once".
+--- start
+const done = new Set();
+let shipped = 0;
+
+function receive(event) {
+  shipped++;
+  return "200 shipped";
+}
+
+console.log(receive({ id: "evt_1" }));
+console.log(receive({ id: "evt_1" }));
+console.log("parcels:", shipped);
+--- task
+The customer gets two parcels. If <code>done.has(event.id)</code>, return <code>"200 already done"</code>. Otherwise save the id with <code>done.add(event.id)</code> and ship.
+--- swap
+  shipped++;
+==>
+  if (done.has(event.id)) return "200 already done";
+  done.add(event.id);
+  shipped++;
+--- expect code
+/if\s*\(\s*done\.has\(\s*event\.id\s*\)\s*\)\s*\{?\s*return\s*["']200 already done["'];?\s*\}?\s*done\.add\(\s*event\.id\s*\)/
+@@@ graphql | - | mid=mutations
+=== types-and-lists | Types, lists and nested data | Read the exclamation marks and ask through several levels. | b
+The **schema** describes everything that people may ask:
+
+~~~
+type Course {
+  id: ID!
+  name: String!
+  level: Level!
+  lessons: [Lesson!]!
+}
+enum Level { BASIC ADVANCED }
+type Query { courses(level: Level): [Course!]! }
+~~~
+
+The exclamation mark means "never null". Read [[[Lesson!]!]] from the inside: no lesson in the list is null, and the list itself is not null either. It may be empty.
+
+The great thing: the client says **exactly** what it needs, through as many levels as it likes, in one request:
+
+~~~
+query {
+  courses(level: BASIC) {
+    name
+    lessons { title }
+  }
+}
+~~~
+
+The answer has the same shape as the question. A phone asks for three fields, and the big website for twenty. The server needs no new address for that.
+
+With an **alias** you ask for the same thing twice: [[{ a: course(id: 1) { name } b: course(id: 2) { name } }]].
+
+A **fragment** is a piece that you use several times: [[fragment Card on Course { id name level }]] and then [[{ courses { ...Card } }]].
+--- quiz
+What does [Lesson!]! mean? ¦ A list that is never null, with no null inside ¦ At least two lessons ¦ An optional list ¦ An empty list is still allowed.
+--- start
+const { graphql, buildSchema } = require("graphql");
+
+const schema = buildSchema(`
+  type Lesson { title: String! }
+  type Course { name: String! }
+  type Query { courses: [Course!]! }
+`);
+
+const rootValue = {
+  courses: () => [{ name: "HTML", lessons: [{ title: "Links" }, { title: "Lists" }] }]
+};
+
+async function main() {
+  const result = await graphql({ schema, rootValue, source: `{ courses { name } }` });
+  console.log(JSON.stringify(result.data || result.errors[0].message));
+}
+main();
+--- task
+Add <code>lessons: [Lesson!]!</code> to the type <code>Course</code>, and ask also for <code>lessons { title }</code> in the query.
+--- swap
+type Course { name: String! }
+==>
+type Course { name: String! lessons: [Lesson!]! }
+====
+{ courses { name } }
+==>
+{ courses { name lessons { title } } }
+--- expect out
+/\{"courses":\[\{"name":"HTML","lessons":\[\{"title":"Links"\},\{"title":"Lists"\}\]\}\]\}/
+=== variables-and-errors | Variables and errors | Pass values safely and read partial answers. | m
+Never glue values into the text of a query. Use **variables**:
+
+~~~
+query OneCourse($id: ID!) {
+  course(id: $id) { name }
+}
+// variables: { "id": "2" }
+~~~
+
+This is safe, and the server can remember the query text and reuse it.
+
+**Errors are different from REST.** A GraphQL answer mostly has status 200, even if something went wrong. Look into the body:
+
+~~~
+{
+  "data":   { "course": null },
+  "errors": [ { "message": "Not found", "path": ["course"] } ]
+}
+~~~
+
+@@steps
+data | What worked. One part can be there while another one failed.
+errors | A list. path says which field it was.
+null | The field that failed. If it has an exclamation mark, the null moves up to the parent.
+@@end
+
+The last point surprises many. If [[name: String!]] fails, the whole course becomes null, and if this is not allowed either, the whole list. So use the exclamation mark only where a value is really always there. Data from another service should rather be allowed to be null.
+
+For expected problems ("this email is taken") a normal field is better than an error: [[type SignUpResult { user: User  problem: String }]].
+--- quiz
+The answer has status 200. Did everything work? ¦ Not sure, look for "errors" in the body ¦ Yes ¦ Only for mutations ¦ GraphQL can send good parts and errors together.
+--- start
+const { graphql, buildSchema } = require("graphql");
+
+const schema = buildSchema(`
+  type Course { name: String! }
+  type Query { course(id: ID!): Course }
+`);
+const rootValue = { course: ({ id }) => { if (id !== "1") throw new Error("Not found"); return { name: "HTML" }; } };
+
+async function show(id) {
+  const result = await graphql({ schema, rootValue, source: `query One($id: ID!) { course(id: $id) { name } }`, variableValues: { id } });
+  console.log(result.data.course.name);
+}
+
+async function main() { await show("1"); await show("9"); }
+main();
+--- task
+The second one crashes. In <code>show</code> check first: if <code>result.errors</code> exists, print <code>problem: Not found</code> (with <code>result.errors[0].message</code>) and <code>return</code>.
+--- swap
+  console.log(result.data.course.name);
+==>
+  if (result.errors) { console.log("problem:", result.errors[0].message); return; }
+  console.log(result.data.course.name);
+--- expect out
+/HTML\s+problem: Not found/
+=== n-plus-one | The N+1 problem | Ask the database once and not a hundred times. | a
+A query asks for 100 orders with their customers:
+
+~~~
+{ orders { id customer { name } } }
+~~~
+
+The resolver for [[customer]] runs for **each** order. So: 1 question for the orders plus 100 for the customers. This is the **N+1 problem**, and it is the most common reason for slow GraphQL servers.
+
+@@talk Resolvers, DataLoader, Database
+Resolvers > DataLoader | load(7) | The first order wants customer 7.
+Resolvers > DataLoader | load(3) | The second one wants customer 3.
+Resolvers > DataLoader | load(7) | Another order of customer 7. It is already on the list.
+DataLoader > Database | WHERE id IN (7, 3) | At the end of this moment it asks once for all.
+Database > DataLoader | 2 rows | And it gives every resolver its own customer.
+@@end
+
+~~~
+const customers = new DataLoader(async (ids) => {
+  const rows = await db.query("SELECT * FROM customers WHERE id = ANY($1)", [ids]);
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  return ids.map((id) => byId.get(id) ?? null);      // same order, same length!
+});
+
+const resolvers = { Order: { customer: (order) => customers.load(order.customerId) } };
+~~~
+
+The function must return the results in **exactly the order** of the ids. The database does not do that by itself.
+
+Make a new DataLoader for **each request**. Otherwise one user gets the saved data of another.
+--- quiz
+Why a new DataLoader for each request? ¦ Its memory must not be shared between users ¦ It wears out ¦ It is required by law ¦ Otherwise saved data could be shown to the wrong person.
+--- start
+let questions = 0;
+const db = { customers: { 3: "Ravi", 7: "Asha" } };
+const askDb = async (ids) => { questions++; return ids.map((id) => db.customers[id]); };
+
+const orders = [{ id: 1, customer: 7 }, { id: 2, customer: 3 }, { id: 3, customer: 7 }];
+
+async function main() {
+  const names = [];
+  for (const o of orders) names.push((await askDb([o.customer]))[0]);
+  console.log(names.join(", "), "| questions:", questions);
+}
+main();
+--- task
+Ask only once: collect the ids without doubles (<code>[...new Set(orders.map((o) =&gt; o.customer))]</code>), call <code>askDb(ids)</code> once, build a <code>Map</code> from id to name, and fill <code>names</code> from it. The questions go down to 1.
+--- swap
+  const names = [];
+  for (const o of orders) names.push((await askDb([o.customer]))[0]);
+==>
+  const ids = [...new Set(orders.map((o) => o.customer))];
+  const found = await askDb(ids);
+  const byId = new Map(ids.map((id, i) => [id, found[i]]));
+  const names = orders.map((o) => byId.get(o.customer));
+--- expect out
+/Asha, Ravi, Asha \| questions: 1\b/
+=== protect-graphql | Protect a GraphQL server | Limit deep queries and check rights for each field. | a
+With one address and free questions an attacker has free questions too:
+
+~~~
+{ courses { lessons { course { lessons { course { lessons { title } } } } } } }
+~~~
+
+Six levels, and the server calculates millions of rows. So set limits:
+
+- **Depth**: at most about 7 levels.
+- **Cost**: each field has points, lists cost more. Refuse a query with too many points.
+- **Pages**: every list needs [[first: 20]] and a maximum.
+- **Time limit** for the whole request.
+- For your own app: allow only **known queries** (persisted queries). Everything else is refused.
+
+**Rights** belong into the business code and not into the schema alone. The same user can be reached in five ways: [[me]], [[user(id: 7)]], [[order.customer]], [[search]]. If you check only at one door, the others are open. So check where the data is loaded.
+
+~~~
+const resolvers = {
+  User: {
+    email: (user, _, { me }) => (me?.id === user.id || me?.isAdmin ? user.email : null)
+  }
+};
+~~~
+
+**When GraphQL, when REST?** GraphQL is strong when many different clients need different pieces of connected data. REST is simpler, can be cached by every browser, and is the better choice for public APIs, files and small projects.
+--- quiz
+Where should rights be checked? ¦ Where the data is loaded, so every way is covered ¦ Only in the query "me" ¦ In the client ¦ The same data can be reached through many paths.
+--- start
+function depth(query) {
+  let now = 0, max = 0;
+  for (const c of query) {
+    if (c === "{") now++;
+  }
+  return max;
+}
+
+console.log("small:", depth("{ courses { name } }"));
+console.log("deep:", depth("{ a { b { c { d { e } } } } }"));
+--- task
+Complete the function: after <code>now++</code> set <code>max = Math.max(max, now)</code>, and at <code>"}"</code> do <code>now--</code>. Then print <code>refused</code> if the depth of the second query is more than <strong>4</strong>.
+--- solve
+function depth(query) {
+  let now = 0, max = 0;
+  for (const c of query) {
+    if (c === "{") { now++; max = Math.max(max, now); }
+    if (c === "}") now--;
+  }
+  return max;
+}
+
+console.log("small:", depth("{ courses { name } }"));
+console.log("deep:", depth("{ a { b { c { d { e } } } } }"));
+if (depth("{ a { b { c { d { e } } } } }") > 4) console.log("refused");
+--- expect out
+/small: 2\s+deep: 5\s+refused/
+=== subscriptions | Live data and federation | Push changes to clients and join many services. | a
+**Subscriptions** are the third kind of operation next to query and mutation. The client says what it wants to follow, and the server sends each change:
+
+~~~
+subscription { messageAdded(room: "7") { from text } }
+~~~
+
+~~~
+const resolvers = {
+  Subscription: {
+    messageAdded: {
+      subscribe: (_, { room }, { pubsub }) => pubsub.subscribe("room:" + room)
+    }
+  },
+  Mutation: {
+    sendMessage: async (_, { room, text }, { pubsub, me }) => {
+      const message = await save(room, me, text);
+      await pubsub.publish("room:" + room, { messageAdded: message });
+      return message;
+    }
+  }
+};
+~~~
+
+It runs over WebSocket or Server-Sent Events. With several servers the [[pubsub]] must be shared, for example in Redis. Otherwise only the people on the same server get the message. Often it is enough to ask again every 10 seconds, and that is much simpler to run.
+
+**Federation**: in a big company each team has its own service with its own schema. A **gateway** joins them into one. The team "orders" can add a field to the type [[User]] of the team "accounts". The client sees one single API.
+
+**Client tools**: Apollo Client, urql and Relay save answers and keep the page in step. From your schema **GraphQL Code Generator** makes TypeScript types, so a typing mistake in a query is found before anyone sees it.
+--- quiz
+Several servers run behind a load balancer. What do subscriptions need? ¦ A shared pub/sub, for example Redis ¦ A bigger screen ¦ Nothing ¦ The message may arrive at another server than the one the reader is connected to.
+--- start
+function pubsub() {
+  const listeners = {};
+  return {
+    subscribe(topic, fn) { (listeners[topic] ??= []).push(fn); },
+    publish(topic, data) { }
+  };
+}
+
+const bus = pubsub();
+bus.subscribe("room:7", (m) => console.log("Ravi sees:", m));
+bus.subscribe("room:8", (m) => console.log("Meena sees:", m));
+bus.publish("room:7", "Hello");
+--- task
+Complete <code>publish</code>: call every listener of this topic: <code>(listeners[topic] ?? []).forEach((fn) =&gt; fn(data))</code>. Only Ravi sees the message.
+--- swap
+    publish(topic, data) { }
+==>
+    publish(topic, data) { (listeners[topic] ?? []).forEach((fn) => fn(data)); }
+--- expect out
+/^Ravi sees: Hello\s*$/
+@@@ auth | - | mid=roles
+=== sessions-or-tokens | Cookies, sessions and tokens | Decide how a site remembers who you are. | b
+HTTP forgets everything after each request. So after the sign-in the browser needs something like a wristband at a festival.
+
+**Session**: the wristband has only a number. The server has a list with who it belongs to.
+
+**Token** (JWT): the wristband itself says "Asha, student, until 18:00" and has a seal that nobody can copy.
+
+@@talk Browser, Server, Session list
+Browser > Server | email + password | You sign in once.
+Server > Session list | 9f3c = Asha | The server makes a long random number and notes who it is.
+Server > Browser | cookie sid=9f3c | The browser keeps it and sends it along each time by itself.
+Browser > Server | GET /orders + cookie | The next request.
+Server > Session list | who is 9f3c? | One quick look, and the server knows: Asha.
+@@end
+
+- **Throw somebody out at once**: easy with sessions (delete the line). Hard with tokens, they stay valid until they end.
+- **Many services**: tokens are handy, because each one can check the seal by itself.
+
+For a normal website sessions with a cookie are the better choice.
+
+The cookie needs three words: [[HttpOnly]] (no script can read it), [[Secure]] (only over HTTPS), [[SameSite=Lax]] (other sites cannot misuse it).
+
+After the sign-in always make a **new** number. And use a real random generator: [[secrets.token_urlsafe(32)]].
+--- quiz
+What does HttpOnly do? ¦ JavaScript cannot read the cookie ¦ The cookie only works without HTTPS ¦ It makes the cookie smaller ¦ So a stolen script cannot take the session with it.
+--- start
+import secrets
+
+sessions = {}
+
+def sign_in(user):
+    sid = "1"
+    sessions[sid] = user
+    return sid
+
+def who(sid):
+    return sessions.get(sid, "nobody")
+
+asha = sign_in("Asha")
+ravi = sign_in("Ravi")
+print(who(asha), who(ravi))
+--- task
+Both are Ravi, and "1" can be guessed. Use <code>secrets.token_urlsafe(32)</code> for the id. Then write <code>sign_out(sid)</code> with <code>sessions.pop(sid, None)</code>, sign Asha out and print <code>who(asha)</code>.
+--- swap
+    sid = "1"
+==>
+    sid = secrets.token_urlsafe(32)
+====
+print(who(asha), who(ravi))
+==>
+print(who(asha), who(ravi))
+
+def sign_out(sid):
+    sessions.pop(sid, None)
+
+sign_out(asha)
+print(who(asha))
+--- expect out
+/Asha Ravi\s+nobody/
+=== refresh-tokens | Short tokens and refresh tokens | Stay signed in without a dangerous long key. | m
+A token that is valid for 30 days is comfortable, also for a thief. A token that ends after 10 minutes is safe, but nobody wants to sign in every 10 minutes. So use **two**:
+
+- **Access token**: 5 to 15 minutes. Goes with every request.
+- **Refresh token**: days or weeks. It is only good for getting a new access token.
+
+@@talk App, API, Sign-in server
+App > API | access token | Works for ten minutes.
+API > App | 401 expired | The time is over.
+App > Sign-in server | refresh token R1 | The app asks for new ones. You notice nothing.
+Sign-in server > App | new access token + R2 | R1 is now used up. This is called rotation.
+App > API | new access token | And on it goes.
+@@end
+
+**Rotation** finds thieves: each refresh token works only once. If R1 comes a second time, two people have it. Then the server stops the whole family of tokens, and the real user signs in again.
+
+Where to keep them? The refresh token in an [[HttpOnly]] cookie. The access token only in the memory of the page. Not in [[localStorage]], if you can avoid it: every script on the page can read it.
+
+Check in an access token: the signature, [[exp]] (time), [[iss]] (who made it) and [[aud]] (for whom). Many holes come from checking only the first one.
+--- quiz
+An already used refresh token comes again. What does the server do? ¦ It ends all tokens of this family ¦ It gives a new one ¦ Nothing ¦ Someone has a copy, and nobody can say who is the thief.
+--- start
+used, active = set(), {"R1": "asha"}
+
+def refresh(token):
+    user = active.get(token)
+    if not user:
+        return "please sign in"
+    new = "R" + str(int(token[1:]) + 1)
+    active[new] = user
+    return new
+
+print(refresh("R1"))
+print(refresh("R1"))
+--- task
+R1 works twice. Remove the old token (<code>active.pop(token)</code>) and remember it in <code>used</code>. If a used token comes again, empty everything (<code>active.clear()</code>) and return <code>"stolen, all signed out"</code>.
+--- swap
+    user = active.get(token)
+==>
+    if token in used:
+        active.clear()
+        return "stolen, all signed out"
+    user = active.get(token)
+====
+    new = "R" + str(int(token[1:]) + 1)
+==>
+    active.pop(token)
+    used.add(token)
+    new = "R" + str(int(token[1:]) + 1)
+--- expect out
+/^R2\s+stolen, all signed out\s*$/
+=== two-factor | Two factors and passkeys | Understand codes, app and passkey, and why passwords go. | a
+A password can be guessed, reused or typed into a fake site. A second factor helps: something you **know** (password), **have** (phone), or **are** (fingerprint).
+
+- **SMS code**: better than nothing. But numbers can be stolen (SIM swap).
+- **App code** (TOTP): phone and server share a secret. Both calculate the same six digits from the secret and the current time, every 30 seconds.
+- **Push**: "Is this you?" Good, if you must type in a number that is shown.
+- **Passkey**: the best. No password at all.
+
+@@talk You, Your phone, Website
+Website > Your phone | sign this: 8f2a | The site sends a random text.
+Your phone > You | fingerprint? | Your phone asks if it is you. The fingerprint never leaves it.
+Your phone > Website | signature | It signs with a private key that belongs only to this site.
+Website | public key fits | The site has only the public key. There is nothing worth stealing.
+@@end
+
+Why can a passkey not be phished? It belongs to the **address** of the site. On [[examp1e.com]] your phone finds no key and does nothing. People look at a page and are fooled. The browser compares letters.
+
+Give people **recovery codes**, and think about how somebody comes back after losing the phone. This way back is often the weakest door in the house.
+--- quiz
+Why does a passkey not work on a fake site? ¦ It is tied to the real address ¦ The fake site is too slow ¦ It needs a long password ¦ For another address the phone has no key.
+--- start
+import hmac, hashlib, struct
+
+def code(secret, time):
+    step = 0                                   # should change every 30 seconds
+    digest = hmac.new(secret, struct.pack(">Q", step), hashlib.sha1).digest()
+    at = digest[-1] & 15
+    number = struct.unpack(">I", digest[at:at + 4])[0] & 0x7FFFFFFF
+    return str(number % 1_000_000).zfill(6)
+
+secret = b"12345678901234567890"
+print(code(secret, 59), code(secret, 1111111109))
+--- task
+This is the real algorithm of the code apps. Only the time is missing: set <code>step = time // 30</code>. The first code must be <strong>287082</strong> (the official test value).
+--- swap
+    step = 0                                   # should change every 30 seconds
+==>
+    step = time // 30
+--- expect out
+/287082 081804/
+=== attacks-on-login | Attacks on the sign-in | Stop guessing, stolen lists and curious questions. | a
+Your sign-in page is the most attacked page you have. The usual tricks and what helps:
+
+- **Credential stuffing**: millions of stolen email and password pairs from other sites are tried out. It works because people use the same password everywhere. Help: check new passwords against known leaks (Have I Been Pwned), offer a second factor, limit the speed.
+- **Brute force**: one account, many passwords. Help: slow down after a few tries.
+- **Asking who exists**: "Unknown email" tells an attacker who has an account. Always say the same: "Email or password is wrong". The same goes for "forgot password".
+- **Time**: if the answer comes faster for unknown emails, this gives it away too. So calculate a hash even when the user does not exist.
+
+**Do not lock accounts for ever** after five mistakes. Then anybody can lock out anybody else. Better slow down, for account **and** network address.
+
+**Reset links**: long and random, valid for an hour, usable once, and only their hash is in your database. After a change of password end all other sessions and send a mail: "Was this you?"
+
+**CSRF**: a foreign page sends a form to your site, and the browser adds the cookie. [[SameSite=Lax]] stops most of it. For important actions also use a token in the form.
+
+The best advice of all: use a service or a well-known library, and do not build it all by yourself.
+--- quiz
+Why "Email or password is wrong" and not "Unknown email"? ¦ So nobody can find out who has an account ¦ It is shorter ¦ The server does not know ¦ With such lists attackers can work much more exactly.
+--- start
+tries = {}
+
+def sign_in(email, ok, now):
+    if ok:
+        return "welcome"
+    tries[email] = tries.get(email, 0) + 1
+    return "wrong"
+
+for second in range(1, 8):
+    print(second, sign_in("asha@example.com", False, second))
+--- task
+Slow down the attacker. Save for each email a pair <code>(count, last_time)</code>. If the count is 3 or more and less than <code>2 ** count</code> seconds have passed since the last try, return <code>"please wait"</code> without counting. The tries 1 to 3 give "wrong", and 4 to 7 "please wait".
+--- solve
+tries = {}
+
+def sign_in(email, ok, now):
+    count, last = tries.get(email, (0, 0))
+    if count >= 3 and now - last < 2 ** count:
+        return "please wait"
+    if ok:
+        tries.pop(email, None)
+        return "welcome"
+    tries[email] = (count + 1, now)
+    return "wrong"
+
+for second in range(1, 8):
+    print(second, sign_in("asha@example.com", False, second))
+--- expect out
+/1 wrong\s+2 wrong\s+3 wrong\s+4 please wait\s+5 please wait\s+6 please wait\s+7 please wait/

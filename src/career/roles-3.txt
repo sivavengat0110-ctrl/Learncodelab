@@ -1,0 +1,344 @@
+== ai-engineer | AI Engineer | AI and machine learning
+sum: Turns AI models into products that people use every day.
+does: An AI engineer connects models with data, tools and a normal software product, then measures whether the answers are good and keeps the system safe and affordable.
+day: Build features on top of models; Prepare data and prompts; Measure answer quality; Watch cost and speed; Work with product teams
+builds: Assistants; Search over company documents; Automation of office work; Recommendation features
+where: Software companies, banks, health care, shops and support teams.
+lang: python! The language of AI tools | sql! Your data lives in databases | typescript+ For the app around the model | bash+ For servers and jobs | rust? For very fast parts
+fw: llmapi! rag! pydantic! fastapi! langgraph+ langchain~ transformers+ pytorch+ sklearn+ mcp+ evals! guardrails+
+db: postgresql! pgvector! redis+ qdrant~ pinecone~ elasticsearch~
+tool: git! vscode! pip! jupyter+ pytest! langfuse+ aitools+
+cloud: docker! aws+ gcp~ azure~ bedrock~ foundry~ vertex~ ghactions+ kubernetes~ vllm~
+con: Tokens and context; Embeddings; Retrieval; Prompt design; Tool use; Evaluation; Cost and speed; Privacy; Prompt injection; API design; Machine learning basics
+b: Python; SQL; Git; How models work @python sql git ai-basics
+i: LLM APIs; Prompts; Structured output; FastAPI @llm-apis genai pydantic fastapi
+a: RAG; Agents; Evaluation; Vector databases @rag vector-db ai-agents ai-safety mcp
+p: Production systems; Monitoring; Security; Cost control @docker mlops system-design cloud-ai
+cert: useful: ai-103 aws-mla | optional: aws-aip gc-pmle gc-paa databricks-ga nvidia-g
+pb: Chat bot in the terminal; Text summariser
+pi: Questions about your own notes, with sources; Email sorter with typed output
+pa: Support assistant with tools, tests and human hand-over
+px: AI product with evaluation sets, tracing, limits, user feedback and safe releases
+hire: T Python, APIs, retrieval and evaluation; P Decide when AI is the wrong tool; D Tell whether the search, the prompt or the model failed; C Explain uncertainty honestly; A Design for a model that can be wrong; F Lower tokens, time and cost; O Show an AI feature that real people used
+
+== generative-ai-engineer | Generative AI Engineer | AI and machine learning
+sum: Builds products that write, draw, speak and code.
+does: A generative AI engineer works with models that create text, images, audio or code and shapes them into useful, controlled features.
+day: Test prompts and models; Build pipelines around them; Compare results; Add safety checks; Improve cost and speed
+builds: Writing assistants; Image tools; Code helpers; Voice bots; Content pipelines
+where: Media, marketing, software tools, games and education.
+lang: python! For models and pipelines | typescript+ For the product around them | sql+ For content and usage data | bash~ For jobs on servers
+fw: llmapi! prompting! rag! transformers+ langchain~ langgraph+ peft+ evals! guardrails! mcp+
+db: postgresql! pgvector+ redis+ chroma~ pinecone~
+tool: git! vscode! jupyter+ langfuse+ pytest+ aitools+
+cloud: docker! hfspaces+ bedrock~ vertex~ foundry~ vllm~ aws+
+con: Tokens and sampling; Prompt patterns; Few-shot examples; Multimodal models; Diffusion basics; Fine-tuning; Evaluation; Copyright and safety; Streaming; Caching
+b: Python; Prompts; First API calls @python genai llm-apis
+i: RAG; Structured output; Simple apps @rag pydantic ai-apps fastapi
+a: Agents; Fine-tuning; Evaluation @ai-agents transformers ai-safety mcp
+p: Scaling; Safety; Cost; Product work @mlops docker local-llms cloud-ai
+cert: useful: ai-103 databricks-ga | optional: aws-aip gc-gal nvidia-g
+pb: Story maker with style choices; Image caption tool
+pi: Marketing text tool with brand rules; Voice notes to clean summaries
+pa: Video script pipeline with review steps
+px: Content platform with moderation, evaluation, cost limits and versioned prompts
+hire: T Prompting, retrieval, tools and evaluation; P Turn "make it better" into something you can measure; D Reproduce a bad answer and fix its cause; C Show examples, not promises; A Keep models easy to swap; F Cache and choose smaller models; O Handle misuse and bad output
+
+== machine-learning-engineer | Machine Learning Engineer | AI and machine learning
+sum: Trains models and puts them to work reliably.
+does: A machine learning engineer builds the path from raw data to a model in production, and keeps that model good when the world changes.
+day: Prepare data; Train and compare models; Build pipelines; Deploy; Watch for drift
+builds: Recommendations; Fraud detection; Forecasts; Search ranking
+where: Shops, banks, streaming, transport and advertising.
+lang: python! For all training and most serving | sql! Features come from databases | bash+ For jobs and servers | java~ Some companies serve in Java or Scala | cpp? For very fast inference
+fw: sklearn! pytorch! xgboost! pandas! numpy! tensorflow~ transformers+ fastapi+ mlflow! feast~
+db: postgresql! bigquery+ snowflake~ redis+
+tool: git! vscode! jupyter! pytest! dvc+ wandb~ matplotlib!
+cloud: docker! aws+ sagemaker~ gcp~ kubernetes+ airflow+ ghactions+
+con: Probability and statistics; Linear algebra; Overfitting; Feature work; Metrics; Cross-validation; Data leakage; Training and serving gaps; Drift; A/B tests
+b: Python; NumPy and Pandas; Maths; Charts @python mathai data dataviz stats
+i: scikit-learn; Metrics; SQL @ml-sklearn ai-basics sql
+a: PyTorch; Pipelines; Tracking; APIs @pytorch mlops fastapi docker
+p: Systems that retrain; Monitoring; Experiments; Scale @data-engineering kubernetes system-design
+cert: useful: aws-mla gc-pmle | optional: databricks-ml ai-300
+pb: House price predictor; Spam filter
+pi: Customer churn model with a report; Film recommender
+pa: Fraud model behind an API with tests
+px: Demand forecast that retrains weekly, with drift alarms and a rollback
+hire: T Statistics, one library in depth and clean Python; P Start with a simple baseline; D Find leakage and bad data; C Explain a metric to a manager; A Design the data path, not only the model; F Balance quality, speed and cost; O Have watched a model in real use
+
+== deep-learning-engineer | Deep Learning Engineer | AI and machine learning
+sum: Designs and trains neural networks for hard problems.
+does: A deep learning engineer builds networks for images, sound, text or signals, trains them on graphics cards and makes them small enough to use.
+day: Read papers; Change models; Run training jobs; Study results; Speed things up
+builds: Vision systems; Speech models; Medical image tools; Models for robots and cars
+where: Research groups, health care, cars, robotics and large tech companies.
+lang: python! For models and experiments | cpp+ For fast inference and custom parts | cuda~ To understand the graphics card | bash+ For training servers
+fw: pytorch! keras~ tensorflow~ transformers+ opencv+ onnx+ numpy! peft~
+db: postgresql~ delta~
+tool: git! vscode! jupyter! wandb+ mlflow+ dvc~ matplotlib!
+cloud: linux! docker! aws+ gcp~ kubernetes~ sagemaker~
+con: Backpropagation; Optimisers and learning rates; Convolutions; Attention and transformers; Regularisation; Transfer learning; Mixed precision; Training on many cards; Quantisation; Reading papers
+b: Python; Maths; NumPy; First network @python mathai data ai-basics
+i: PyTorch; Training loops; Vision @pytorch opencv ml-sklearn
+a: Transformers; Fine-tuning; Tracking @transformers tensorflow mlops nlp
+p: Large training runs; Inference speed; Research to product @docker local-llms cloud-ai
+cert: optional: nvidia-g aws-mla
+pb: Digit recogniser; Cat or dog classifier
+pi: Plant disease detector for phones; Music genre classifier
+pa: Transformer written from the paper
+px: Medical image model with honest testing, small enough for a hospital computer
+hire: T Explain every line of a training loop; P Know which experiment to run next; D Read loss curves; C Summarise a paper in plain words; A Choose a fitting architecture; F Use memory and cards well; O Turn a research model into a service
+
+== nlp-engineer | NLP Engineer | AI and machine learning
+sum: Teaches computers to work with human language.
+does: An NLP engineer builds systems that read, sort, search, translate or answer text, from simple rules to large language models.
+day: Clean text; Label examples; Train or prompt models; Measure errors; Build APIs
+builds: Search; Chat bots; Document readers; Translation; Text sorting
+where: Banks, law, health care, news, support and government.
+lang: python! All common language tools use it | sql+ For documents and labels | regex! Still the best tool for many text jobs | bash~ For jobs
+fw: transformers! spacy! nltk+ sklearn! pytorch+ sentencetf! rag+ llmapi! evals+ fastapi+
+db: elasticsearch+ postgresql! pgvector+ qdrant~
+tool: git! vscode! jupyter! pytest+ mlflow~
+cloud: docker+ aws+ hfspaces+ ghactions~
+con: Tokenising; TF-IDF; Embeddings; Named entities; Transformers; Fine-tuning; Precision and recall; Many languages; Bias; Privacy
+b: Python; Text cleaning; Regular expressions @python regex nlp
+i: Classic text models; Embeddings; Metrics @ml-sklearn rag ai-basics
+a: Transformers; LLMs; Fine-tuning @transformers llm-apis pytorch
+p: Production search; Evaluation; Languages with little data @mlops vector-db ai-safety
+cert: optional: nvidia-g aws-aip
+pb: Spam detector; Word cloud of a book
+pi: Review sorter; CV reader that finds skills
+pa: Contract search with highlighted answers
+px: Support ticket system in several languages with quality checks
+hire: T Classic methods and modern models; P Look at the errors, one by one; D Find out whether data or model is wrong; C Work with people who know the language; A Choose the smallest model that works; F Handle large document sets; O Protect personal data
+
+== computer-vision-engineer | Computer Vision Engineer | AI and machine learning
+sum: Gives machines the ability to see.
+does: A computer vision engineer builds systems that find, count, read or follow things in pictures and video.
+day: Collect and label images; Train models; Test in bad light and odd angles; Make models faster; Work with cameras
+builds: Quality checks in factories; Number plate readers; Medical imaging; Driver assistance
+where: Manufacturing, cars, farming, health care, shops and security.
+lang: python! For training and tests | cpp! Cameras and devices need speed | cuda~ For graphics cards | bash~ For devices with Linux
+fw: opencv! pytorch! yolo! tensorflow~ onnx+ numpy! edgeai~
+db: postgresql~ sqlite~
+tool: git! vscode! jupyter+ dvc+ wandb~ cmake~
+cloud: docker+ aws~ linux! raspberrypi~
+con: Pixels and colour spaces; Filters and edges; Convolutions; Detection and segmentation; Tracking; Camera calibration; Data augmentation; Precision and recall; Running on devices; Privacy
+b: Python; NumPy; Image basics @python opencv mathai
+i: Classic vision; Convolutional networks @pytorch ai-basics ml-sklearn
+a: Detection; Segmentation; Video @cpp transformers mlops
+p: Real-time systems; Devices; Field testing @docker iot system-design
+cert: optional: nvidia-g
+pb: Document scanner; Colour detector
+pi: Face blur tool for privacy; Parking space counter
+pa: Helmet detector on live video
+px: Factory inspection system with lighting plan, retraining and reports
+hire: T Classic OpenCV and modern networks; P Fix the light and the camera first; D Study failure pictures; C Work with people on the factory floor; A Split work between device and server; F Reach the needed frames per second; O Test in real places, not only on datasets
+
+== llm-engineer | LLM Engineer | AI and machine learning
+sum: Specialises in making large language models accurate, fast and affordable.
+does: An LLM engineer chooses, tunes, serves and evaluates language models and builds the systems around them.
+day: Compare models; Build evaluation sets; Tune prompts or weights; Work on serving speed; Study failures
+builds: Model servers; Fine-tuned assistants; Retrieval systems; Evaluation tools
+where: AI companies, large software firms and companies that need private models.
+lang: python! For everything around models | bash! You live on GPU servers | sql+ For logs and evaluation data | rust? Many fast tokenizers and servers use it | cpp? For inference engines
+fw: transformers! pytorch! peft! vllm! rag! langgraph~ evals! guardrails+ mcp~ llmapi!
+db: pgvector+ qdrant~ milvus~ redis+
+tool: git! vscode! langfuse! wandb+ jupyter+ pytest+
+cloud: docker! kubernetes+ aws+ hfspaces+ prometheus+ linux!
+con: Tokenisation; Attention; Context windows; Sampling; LoRA; Quantisation; Batching and KV cache; Evaluation; Prompt injection; Distillation; Serving cost
+b: Python; How LLMs work; APIs @python ai-basics llm-apis genai
+i: RAG; Evaluation; Hugging Face @rag transformers ai-safety
+a: Fine-tuning; Serving; Quantisation @pytorch local-llms vector-db
+p: Large-scale serving; Safety; Model choice @kubernetes mlops system-design
+cert: useful: nvidia-g databricks-ga | optional: gc-pmle
+pb: Compare three models on your own questions; Token cost calculator
+pi: Local chat bot with Ollama; Evaluation set with automatic scoring
+pa: Fine-tuned model for one narrow task, compared with prompting
+px: Model platform with routing, caching, tests, tracing and budgets
+hire: T Know how a transformer produces a token; P Prove that a change helped; D Separate data, prompt, retrieval and model errors; C Say clearly what a model cannot do; A Plan for changing models often; F Improve tokens per second and cost; O Run a model for many users
+
+== ai-agent-developer | AI Agent Developer | AI and machine learning
+sum: Builds assistants that plan steps, use tools and get work done.
+does: An AI agent developer lets models use tools and data in a loop, and builds the limits, checks and approvals that make this safe.
+day: Design tools; Build agent flows; Test many scenarios; Read traces; Add guards
+builds: Research assistants; Support agents; Coding agents; Office workflow agents
+where: Software companies, support centres, operations and consulting.
+lang: python! Most agent tools start here | typescript+ For agents inside web products | sql+ Agents often work with data | bash~ For running and testing
+fw: llmapi! langgraph! mcp! pydantic! crewai~ msagent~ rag+ fastapi+ guardrails! evals!
+db: postgresql! redis! pgvector+
+tool: git! vscode! langfuse! pytest! postman~ n8n~ aitools+
+cloud: docker! aws+ foundry~ bedrock~ vertex~ ghactions+
+con: Tool calling; State and memory; Planning; Multi-agent patterns; Human approval; Prompt injection; Timeouts and retries; Evaluation of steps; Cost limits; Permissions
+b: Python; LLM APIs; First tool @python llm-apis genai
+i: Agent loop; State; Structured output @ai-agents pydantic fastapi
+a: MCP; Multi-agent systems; Evaluation @mcp rag ai-safety
+p: Safe production agents; Monitoring; Approvals @mlops cybersec system-design
+cert: optional: ai-103 gc-paa databricks-ga
+pb: Agent with a calculator and a clock; To-do assistant
+pi: Research agent that cites sources; Calendar assistant with approval
+pa: Support agent that reads orders and drafts refunds for a person to approve
+px: Agent platform with permissions, tests, tracing, budgets and an off switch
+hire: T Tools, state and evaluation; P Give the agent less freedom, not more; D Read a trace step by step; C Explain risks to the business; A Prefer simple flows over many agents; F Cut useless steps and tokens; O Know what happens at step 50, not only step 5
+
+== mlops-engineer | MLOps Engineer | AI and machine learning
+sum: Keeps machine learning running like any other serious software.
+does: An MLOps engineer builds the pipelines, platforms and alarms that let data scientists train, release and watch models safely.
+day: Build pipelines; Manage environments; Automate releases; Watch models; Help data teams
+builds: Training platforms; Model registries; Feature stores; Monitoring for models
+where: Banks, shops, streaming, insurance and any company with several models.
+lang: python! For pipelines and tools | bash! Everything runs on Linux | sql+ Data checks and features | yaml! Pipelines and clusters are described in it | go? For platform tools
+fw: mlflow! dvc+ kubeflow~ feast~ evidently+ fastapi+ airflow+ sklearn+ pytorch~ vllm~
+db: postgresql+ redis+ bigquery~ snowflake~
+tool: git! vscode! pytest! aitools~
+cloud: docker! kubernetes! terraform+ aws+ sagemaker~ gcp~ ghactions! prometheus! linux!
+con: Reproducible training; Data and model versions; CI/CD for models; Drift; Feature stores; Model approval; GPU scheduling; Cost; Security; Rollbacks
+b: Python; Linux; Git; Docker @python bash git docker
+i: Machine learning basics; Tracking; APIs @ml-sklearn mlops fastapi
+a: Kubernetes; Pipelines; Monitoring @kubernetes cicd data-engineering sre
+p: Platforms for many teams; Cost; Rules and audits @terraform system-design cloud-ai
+cert: useful: ai-300 cka aws-mla | optional: terraform-a databricks-ml
+pb: Script that trains and saves a model with its version; Model in a container
+pi: Pipeline that tests and releases a model; Dashboard of predictions
+pa: Automatic retraining when data changes
+px: Self-service ML platform with approvals, cost reports and rollbacks
+hire: T Containers, pipelines and enough machine learning; P Remove manual steps; D Tell a data problem from a code problem; C Serve data scientists as customers; A Build the smallest platform that helps; F Use expensive GPUs well; O Own alarms and recoveries
+
+== data-analyst | Data Analyst | Data
+sum: Turns raw numbers into answers that help people decide.
+does: A data analyst asks good questions, finds the right data, checks it and explains what it means.
+day: Write SQL; Clean data; Build reports; Answer questions from teams; Present findings
+builds: Dashboards; Weekly reports; Customer studies; A/B test results
+where: Every industry, from shops to hospitals.
+lang: sql! Your most important skill | python+ For work beyond spreadsheets | r~ Common in research | dax~ For Power BI reports
+fw: pandas+ matplotlib+ excel! powerbi! tableau+ looker~ scipy~
+db: postgresql+ mysql+ sqlserver+ bigquery+ snowflake~
+tool: git~ jupyter+ vscode~ confluence+
+cloud: bigquery+ dbt~
+con: Descriptive statistics; Joins and grouping; Data cleaning; Chart choice; Correlation and cause; Sampling; A/B tests; Storytelling; Privacy
+b: Excel; SQL basics; Simple charts @excel sql stats
+i: Joins; Dashboards; Python and Pandas @powerbi python data dataviz
+a: Statistics; A/B tests; Data models @postgres mathai data-engineering
+p: Own a business area; Metrics; Advice to leaders @agile git
+cert: useful: pl-300 | optional: tableau-c gc-adp
+pb: Study of your own spending; Dashboard of a public dataset
+pi: Shop sales report with SQL; Customer groups by behaviour
+pa: A/B test analysis with a clear advice
+px: Company metrics dashboard with agreed definitions and automatic updates
+hire: T SQL you can write without help; P Ask what decision the number is for; D Notice when a number cannot be right; C Tell the story in one slide; A Model data so that reports agree; F Keep dashboards fast; O Automate the weekly report
+
+== data-scientist | Data Scientist | Data
+sum: Uses statistics and models to answer hard questions.
+does: A data scientist studies data, tests ideas and builds models that support or automate decisions.
+day: Explore data; Design experiments; Build models; Check results; Present to decision makers
+builds: Forecasts; Experiments; Pricing models; Customer predictions
+where: Shops, finance, health care, transport, games and science.
+lang: python! For analysis and models | sql! To get your own data | r+ Strong for statistics | bash~ For servers
+fw: pandas! numpy! sklearn! scipy! xgboost+ matplotlib! pytorch~ plotly~ streamlit+ llmapi~
+db: postgresql! bigquery+ snowflake+ duckdb~
+tool: git! jupyter! vscode+ mlflow+
+cloud: aws~ databricks+ docker~ airflow~
+con: Probability; Hypothesis tests; Experiment design; Regression; Classification; Feature work; Causality; Bias; Communication; Time series
+b: Python; Statistics; Pandas; Charts @python stats data dataviz
+i: SQL; Machine learning; Experiments @sql ml-sklearn mathai
+a: Boosting; Time series; Text; Deep learning @ai-basics nlp pytorch
+p: Business impact; Causal questions; Models in use @mlops ai-apps system-design
+cert: optional: databricks-ml aws-mla gc-pmle
+pb: Study of a public dataset; Weather trends of your city
+pi: Customer churn model; Price sensitivity study
+pa: Sales forecast with honest error bars
+px: Experiment platform or pricing model with measured business effect
+hire: T Statistics first, tools second; P Turn a vague question into a test; D Doubt a result that looks too good; C Convince people without jargon; A Plan how a model will be used; F Work with samples before the full data; O Hand over code others can run
+
+== data-engineer | Data Engineer | Data
+sum: Builds the roads that data travels on.
+does: A data engineer collects data from many systems, cleans it and delivers it on time so that analysts and models can trust it.
+day: Build pipelines; Fix failed jobs; Improve queries; Check data quality; Talk with data users
+builds: Data warehouses; Streaming pipelines; Data quality checks; Feature tables
+where: Banks, shops, streaming, telecoms and AI companies.
+lang: sql! At an expert level | python! For pipelines and tools | bash+ For jobs on servers | scala~ For some Spark teams | java~ For Kafka and Flink
+fw: spark! airflow! dbt! kafka+ flink~ pandas+ polars~ delta+ fivetran~
+db: postgresql! snowflake+ bigquery+ databricks+ redshift~ mongodb~ redis~
+tool: git! vscode! pytest+
+cloud: aws! docker! terraform+ gcp~ azure~ fabric~ ghactions+ linux!
+con: ETL and ELT; Data modelling; Star schema; Partitions; Streaming and batch; Idempotent jobs; Data quality; Lineage; Privacy; Cost
+b: SQL; Python; Linux; Git @sql python bash git
+i: Warehouses; Modelling; Scheduling @data-engineering postgres docker
+a: Spark; Kafka; Cloud @aws cicd terraform
+p: Platforms; Governance; Streaming; Cost @system-design sre kubernetes
+cert: useful: aws-dea dp-700 databricks-de | optional: gc-pde snowpro dbt-cert confluent
+pb: Script that loads CSV files into a database; Daily weather collector
+pi: Warehouse for a shop with dbt; Airflow job with alerts
+pa: Live event pipeline with Kafka
+px: Data platform with quality checks, lineage, access rules and cost reports
+hire: T SQL, Python and one cloud; P Plan for late, missing and double data; D Repair a broken job without losing data; C Agree on definitions with the business; A Choose batch or streaming for good reasons; F Make a query ten times cheaper; O Be trusted at 6 in the morning
+
+== big-data-engineer | Big Data Engineer | Data
+sum: Works where data is too large for one computer.
+does: A big data engineer builds systems that store and process very large or very fast data on many machines.
+day: Tune Spark jobs; Manage clusters; Build streams; Lower costs; Support data teams
+builds: Data lakes; Real-time analytics; Log platforms; Recommendation data
+where: Telecoms, streaming, advertising, banks and social networks.
+lang: python! For Spark and tools | scala+ The native language of Spark | java+ For Kafka, Flink and Hadoop | sql! Still the way most people ask | bash+ Clusters run on Linux
+fw: spark! kafka! flink+ airflow+ delta! hadoop~ dbt~
+db: databricks! cassandra+ bigquery+ snowflake~ redshift~ elasticsearch~
+tool: git! intellij~ vscode! maven~
+cloud: aws! kubernetes+ terraform+ docker! gcp~ azure~ prometheus+
+con: Distributed storage; Partitioning; Shuffles; File formats such as Parquet; Exactly-once processing; Windowing; Skewed data; Cluster cost; Governance
+b: Python; SQL; Linux @python sql bash
+i: Spark; Files and tables; Scheduling @data-engineering docker
+a: Streaming; Tuning; Cloud clusters @java kubernetes aws
+p: Platform design; Cost; Reliability @system-design sre terraform
+cert: useful: databricks-de aws-dea | optional: confluent gc-pde
+pb: Word count over many files; Log analysis on your laptop
+pi: Spark job on a public dataset; Kafka topic with a dashboard
+pa: Click stream processing in near real time
+px: Lakehouse with streaming, quality checks and clear cost per team
+hire: T Spark and streaming in depth; P Find the one step that moves too much data; D Read the Spark screen; C Explain cost to managers; A Choose storage and formats well; F Cut shuffles and skew; O Keep clusters alive and affordable
+
+== bi-developer | Business Intelligence Developer | Data
+sum: Builds the reports a company runs on.
+does: A BI developer builds data models, loads and dashboards that show the whole company the same truth.
+day: Build data models; Write SQL; Create dashboards; Fix report errors; Train users
+builds: Finance dashboards; Sales reports; Data marts; Self-service reports
+where: Medium and large companies in every industry.
+lang: sql! The base of every report | dax+ For Power BI measures | python~ For special data work | plsql+ For stored procedures
+fw: powerbi! tableau+ looker~ dbt+ ssis+ excel! fabric+
+db: sqlserver! snowflake+ bigquery~ oracle+ postgresql+
+tool: git+ vscode~ confluence+ jira~
+cloud: azure+ airflow~
+con: Star schema; Facts and dimensions; ETL; Measures; Row-level security; Slowly changing data; Report design; Data quality
+b: Excel; SQL; First dashboard @excel sql powerbi
+i: Star schema; DAX; Loads @data-engineering stats
+a: Warehouses; Security; Speed @postgres azure
+p: Governance; Self-service; Roll-out @agile system-design
+cert: useful: pl-300 dp-700 | optional: tableau-c snowpro
+pb: Personal budget dashboard; Sales report from a CSV
+pi: Data mart for a shop; HR dashboard with security
+pa: Finance report with drill-down and history
+px: Company-wide BI platform with agreed definitions and access rules
+hire: T SQL, modelling and one BI tool; P Ask which decision a report supports; D Explain why two reports differ; C Teach users kindly; A Model once, reuse everywhere; F Make slow reports fast; O Manage access and changes
+
+== power-bi-developer | Power BI Developer | Data
+sum: Builds clear, fast Power BI reports on solid data models.
+does: A Power BI developer connects data, builds the model, writes DAX and publishes reports that people understand at a glance.
+day: Build reports; Write DAX; Improve models; Set up refresh; Help users
+builds: Executive dashboards; Sales and stock reports; Mobile reports
+where: Any company that uses Microsoft tools.
+lang: dax! The language of measures | sql! Most data comes from databases | python? For special charts or cleaning
+fw: powerbi! excel! fabric! ssis~
+db: sqlserver! postgresql~ snowflake~
+tool: git~ confluence~ jira~
+cloud: azure+
+con: Power Query; Star schema; Filter context; Time calculations; Row-level security; Incremental refresh; Report design; Accessibility
+b: Excel; Power Query; First report @excel powerbi
+i: DAX; Star schema; SQL @sql stats
+a: Row-level security; Speed; Fabric @data-engineering azure
+p: Governance; Deployment pipelines; Training others @ux agile
+cert: useful: pl-300 | optional: dp-700 az-900
+pb: Household spending report; Football season dashboard
+pi: Sales report with targets; Stock report with alerts
+pa: Finance model with time comparison and security
+px: Certified dataset used by many reports, with tests and release stages
+hire: T DAX and data models, not only charts; P Reduce a page to what matters; D Explain why a measure shows a strange number; C Interview users well; A One clean model for many reports; F Use the performance analyser; O Plan refresh, access and changes

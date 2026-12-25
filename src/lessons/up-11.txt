@@ -1,0 +1,1643 @@
+@@@ sql | - | mid=group-by | adv=subqueries
+=== and-or-not | AND, OR and NOT | Join conditions and use brackets to say what you mean. | b | after=where-and-order
+One condition is often not enough:
+
+~~~
+WHERE city = 'Chennai' AND marks >= 80      -- both must be true
+WHERE city = 'Chennai' OR city = 'Madurai'  -- one is enough
+WHERE NOT city = 'Chennai'                  -- the opposite, also written <>
+~~~
+
+**The trap**: [[AND]] is stronger than [[OR]], like times is stronger than plus. This question is wrong:
+
+~~~
+WHERE city = 'Chennai' OR city = 'Madurai' AND marks >= 60
+~~~
+
+The database reads it as: everyone from Chennai, **or** those from Madurai with 60 and more. If you want 60 and more for both, use brackets:
+
+~~~
+WHERE (city = 'Chennai' OR city = 'Madurai') AND marks >= 60
+~~~
+
+Always write brackets when AND and OR meet, even if they are not needed. The next reader will thank you.
+
+Text stands in **single** quotes. Double quotes are for names of columns and tables.
+--- quiz
+What is stronger, AND or OR? ¦ AND ¦ OR ¦ Both are equal ¦ That is why you need brackets around the OR part.
+--- start
+SELECT name, city, marks
+FROM students
+WHERE city = 'Chennai' OR city = 'Madurai' AND marks >= 85;
+--- task
+We want students from Chennai or Madurai, and all of them with <strong>85</strong> marks or more. Add the brackets, so only Meena is left.
+--- swap
+WHERE city = 'Chennai' OR city = 'Madurai' AND marks >= 85;
+==>
+WHERE (city = 'Chennai' OR city = 'Madurai') AND marks >= 85;
+--- expect code
+/WHERE\s*\(\s*city\s*=\s*'Chennai'\s+OR\s+city\s*=\s*'Madurai'\s*\)\s*AND\s+marks\s*>=\s*85/i
+=== calculate-and-name | Calculate and rename | Make new columns with AS, maths and text functions. | b | after=and-or-not
+A column in the result does not have to exist in the table. You can calculate it:
+
+~~~
+SELECT name,
+       marks,
+       marks * 100.0 / 120 AS percent,
+       100 - marks         AS missing
+FROM students;
+~~~
+
+[[AS]] gives it a name (an **alias**). Without it you get an ugly name such as [[marks * 100.0 / 120]].
+
+**Whole numbers are cut**: in many databases [[7 / 2]] is 3. Write [[7 / 2.0]] or [[7 * 1.0 / 2]].
+
+Useful functions:
+
+- [[ROUND(x, 1)]]: round to one digit
+- [[UPPER(name)]], [[LOWER(name)]], [[LENGTH(name)]]
+- [[SUBSTR(name, 1, 3)]]: the first three letters
+- [[name || ' from ' || city]]: join texts (in MySQL: [[CONCAT(...)]])
+
+An alias also makes table names short: [[FROM students AS s]] and then [[s.name]].
+
+You cannot use the alias in [[WHERE]], because WHERE runs **before** SELECT. In [[ORDER BY]] it works.
+--- quiz
+What does 7 / 2 give in SQLite and PostgreSQL? ¦ 3 ¦ 3.5 ¦ 4 ¦ Two whole numbers give a whole number. Write 7 / 2.0.
+--- start
+SELECT name, marks
+FROM students;
+--- task
+Add a column <code>out_of_50</code> with <code>marks / 2.0</code>, and a column <code>label</code> with <code>name || ' (' || city || ')'</code>.
+--- swap
+SELECT name, marks
+==>
+SELECT name, marks, marks / 2.0 AS out_of_50, name || ' (' || city || ')' AS label
+--- expect out
+/out_of_50\s*\|\s*label[\s\S]*41(?:\.0)?\s*\|\s*Asha \(Chennai\)/
+=== having | HAVING: filter groups | Keep only the groups that you want. | m | after=group-by
+[[WHERE]] looks at single rows. [[HAVING]] looks at finished groups.
+
+~~~
+SELECT city, COUNT(*) AS students
+FROM students
+WHERE marks >= 50          -- 1. throw out rows
+GROUP BY city              -- 2. make groups
+HAVING COUNT(*) >= 2       -- 3. throw out groups
+ORDER BY students DESC;    -- 4. sort
+~~~
+
+The order in which the database works is not the order in which you write:
+
+@@steps
+FROM | Take the table (and join others).
+WHERE | Throw out rows that do not fit.
+GROUP BY | Put the rest into groups.
+HAVING | Throw out groups that do not fit.
+SELECT | Calculate the columns and give them names.
+ORDER BY | Sort the result. Here the new names are known.
+LIMIT | Keep only the first rows.
+@@end
+
+If you remember this row of boxes, most error messages explain themselves. "Column does not exist" in WHERE? The name is made two boxes later.
+
+Take WHERE whenever it is possible. It makes the groups smaller before the work begins, and that is faster.
+--- quiz
+You want cities with more than 10 students. WHERE or HAVING? ¦ HAVING ¦ WHERE ¦ ORDER BY ¦ The number is only known after the groups are made.
+--- start
+SELECT city, COUNT(*) AS students, MAX(marks) AS best
+FROM students
+GROUP BY city;
+--- task
+Show only cities with <strong>at least 2</strong> students.
+--- swap
+GROUP BY city;
+==>
+GROUP BY city
+HAVING COUNT(*) >= 2;
+--- expect code
+/GROUP BY\s+city\s+HAVING\s+(?:COUNT\(\s*\*\s*\)|students)\s*(?:>=\s*2|>\s*1)/i
+=== left-join | LEFT JOIN: keep everybody | Find people without an order and avoid lost rows. | m | after=joins
+A normal [[JOIN]] shows only pairs that fit. A student without a payment simply disappears. Often you want to see exactly those.
+
+@@steps
+JOIN | Only students who have a payment. The others are gone.
+LEFT JOIN | All students from the left table. Without a payment the right side is NULL.
+LEFT JOIN + IS NULL | Only students without a payment. Very useful!
+FULL JOIN | Everything from both sides, with NULL where a partner is missing.
+@@end
+
+~~~
+SELECT s.name, p.amount
+FROM students s
+LEFT JOIN payments p ON p.student_id = s.id
+WHERE p.id IS NULL;
+~~~
+
+**The classic mistake**: a condition for the right table in WHERE.
+
+~~~
+LEFT JOIN payments p ON p.student_id = s.id
+WHERE p.amount > 100        -- throws out everybody without a payment!
+~~~
+
+NULL > 100 is not true, so these rows go away, and your LEFT JOIN has become a normal JOIN. Put the condition into [[ON]]:
+
+~~~
+LEFT JOIN payments p ON p.student_id = s.id AND p.amount > 100
+~~~
+
+A table can also be joined with itself (**self join**), for example employees with their bosses: [[FROM staff e LEFT JOIN staff b ON b.id = e.boss_id]].
+--- quiz
+How do you find students without any payment? ¦ LEFT JOIN and WHERE p.id IS NULL ¦ JOIN and WHERE p.id = 0 ¦ ORDER BY payments ¦ The left table stays complete, and NULL shows that no partner was found.
+--- start
+CREATE TABLE payments (id INTEGER, student_id INTEGER, amount INTEGER);
+INSERT INTO payments VALUES (1, 1, 500), (2, 3, 750), (3, 5, 500);
+
+SELECT s.name, p.amount
+FROM students s
+JOIN payments p ON p.student_id = s.id;
+--- task
+Show only the students who have <strong>not</strong> paid: use <code>LEFT JOIN</code> and <code>WHERE p.id IS NULL</code>. The result is Ravi, Karthik and Suresh.
+--- swap
+JOIN payments p ON p.student_id = s.id;
+==>
+LEFT JOIN payments p ON p.student_id = s.id
+WHERE p.id IS NULL;
+--- expect out
+/Ravi[^\n]*\n\s*Karthik[^\n]*\n\s*Suresh/
+=== union-and-exists | UNION and EXISTS | Put results below each other and ask "is there one?" | m | after=left-join
+**UNION** puts two results below each other. Both must have the same number of columns:
+
+~~~
+SELECT name, 'student' AS role FROM students
+UNION ALL
+SELECT name, 'teacher' FROM teachers;
+~~~
+
+[[UNION]] removes doubles, and for this it must sort. [[UNION ALL]] keeps everything and is faster. If you know that there are no doubles, take ALL.
+
+There is also [[INTERSECT]] (in both) and [[EXCEPT]] (in the first, but not in the second).
+
+**EXISTS** asks: is there at least one row?
+
+~~~
+SELECT name FROM students s
+WHERE EXISTS (SELECT 1 FROM payments p WHERE p.student_id = s.id);
+~~~
+
+The database stops at the first hit. With a JOIN a student with three payments would appear three times. With EXISTS only once.
+
+The opposite is [[NOT EXISTS]]. Be careful with [[NOT IN]]: if the list contains a single NULL, the result is **empty**, without an error. [[NOT EXISTS]] does not have this trap.
+--- quiz
+What is the difference between UNION and UNION ALL? ¦ UNION removes doubles, ALL keeps them ¦ ALL sorts the result ¦ There is none ¦ Removing doubles costs time, so use ALL if you do not need it.
+--- start
+CREATE TABLE payments (id INTEGER, student_id INTEGER, amount INTEGER);
+INSERT INTO payments VALUES (1, 1, 500), (2, 1, 200), (3, 3, 750);
+
+SELECT s.name
+FROM students s
+JOIN payments p ON p.student_id = s.id;
+--- task
+Asha appears twice. Ask with <code>WHERE EXISTS (SELECT 1 FROM payments p WHERE p.student_id = s.id)</code>, so each name comes once.
+--- swap
+JOIN payments p ON p.student_id = s.id;
+==>
+WHERE EXISTS (SELECT 1 FROM payments p WHERE p.student_id = s.id);
+--- expect code
+/^(?![\s\S]*\bJOIN\b)(?=[\s\S]*WHERE\s+EXISTS\s*\(\s*SELECT\s+[\s\S]*?FROM\s+payments\s+(?:AS\s+)?p\s+WHERE\s+(?:p\.student_id\s*=\s*s\.id|s\.id\s*=\s*p\.student_id)\s*\))/i
+=== create-and-rules | Create tables with rules | Let the database refuse bad data. | m | after=union-and-exists
+A good table protects itself. You say which values are allowed, and the database refuses everything else, no matter which program sends it:
+
+~~~
+CREATE TABLE orders (
+  id         INTEGER PRIMARY KEY,
+  student_id INTEGER NOT NULL REFERENCES students(id),
+  email      TEXT    NOT NULL UNIQUE,
+  amount     INTEGER NOT NULL CHECK (amount > 0),
+  state      TEXT    NOT NULL DEFAULT 'open',
+  created    TEXT    DEFAULT CURRENT_TIMESTAMP
+);
+~~~
+
+- [[PRIMARY KEY]]: names each row, exactly once and never empty.
+- [[NOT NULL]]: must have a value.
+- [[UNIQUE]]: no two rows with the same value.
+- [[CHECK]]: your own rule.
+- [[DEFAULT]]: the value if you say nothing.
+- [[REFERENCES]] (**foreign key**): the student must exist. You cannot delete a student who still has orders.
+
+Change it later with [[ALTER TABLE orders ADD COLUMN note TEXT;]]. [[DROP TABLE]] deletes the table with everything in it, and nobody asks you again.
+
+"Our program checks this" is not enough. In five years three programs will write into this table.
+--- quiz
+Which rule stops two users with the same email? ¦ UNIQUE ¦ NOT NULL ¦ DEFAULT ¦ The database refuses the second row with an error.
+--- start
+CREATE TABLE products (
+  id    INTEGER PRIMARY KEY,
+  name  TEXT,
+  price INTEGER
+);
+
+INSERT INTO products (name, price) VALUES ('Pen', 10);
+SELECT * FROM products;
+--- task
+Add rules: <code>name</code> must be <code>NOT NULL UNIQUE</code>, <code>price</code> must be <code>NOT NULL CHECK (price > 0)</code>, and add a column <code>stock INTEGER DEFAULT 0</code>.
+--- swap
+  name  TEXT,
+  price INTEGER
+==>
+  name  TEXT NOT NULL UNIQUE,
+  price INTEGER NOT NULL CHECK (price > 0),
+  stock INTEGER DEFAULT 0
+--- expect code
+/name\s+TEXT\s+NOT NULL\s+UNIQUE,\s*price\s+INTEGER\s+NOT NULL\s+CHECK\s*\(\s*price\s*>\s*0\s*\),\s*stock\s+INTEGER\s+DEFAULT\s+0/i
+=== normal-forms | Design good tables | Split data so every fact stands in one place only. | a
+Look at this table. What happens when Asha moves?
+
+~~~
+order  customer  city      items
+1      Asha      Madurai   pen, book
+2      Asha      Madurai   lamp
+3      Ravi      Trichy    pen
+~~~
+
+You must change two rows. Forget one, and the database says two different things. And how do you find all orders with a pen?
+
+The cure is called **normalisation**. In simple words: **every fact stands once, in the place where it belongs.**
+
+@@steps
+One value per field | "pen, book" is two values. Each item gets its own row.
+Own tables for own things | The city belongs to the customer, not to the order. Make a table customers.
+Connect with keys | The order keeps only the number of the customer.
+Table in between | An order has many products, and a product is in many orders. So: order_items.
+@@end
+
+~~~
+customers   (id, name, city)
+orders      (id, customer_id, day)
+products    (id, name, price)
+order_items (order_id, product_id, count, price)
+~~~
+
+Why does [[order_items]] have its own price? Because the price of a product changes, but an old bill must not. This is not a double fact. It is another fact: "the price on that day".
+
+Reports are sometimes stored twice on purpose, to be fast. First do it clean, then break the rule with a reason.
+--- quiz
+An order can have many products, and a product can be in many orders. What do you need? ¦ A table in between with both ids ¦ A list in one field ¦ Two databases ¦ Each row connects one order with one product.
+--- start
+CREATE TABLE orders (id INTEGER, customer TEXT, city TEXT, item TEXT);
+INSERT INTO orders VALUES (1, 'Asha', 'Madurai', 'Pen'), (2, 'Asha', 'Madurai', 'Lamp'), (3, 'Ravi', 'Trichy', 'Pen');
+
+SELECT * FROM orders;
+--- task
+Make a table <code>customers (name TEXT, city TEXT)</code> and fill it with one row for each customer: <code>INSERT INTO customers SELECT DISTINCT customer, city FROM orders;</code>. Then show all customers.
+--- add
+
+CREATE TABLE customers (name TEXT, city TEXT);
+INSERT INTO customers SELECT DISTINCT customer, city FROM orders;
+
+SELECT * FROM customers;
+--- expect code
+/CREATE TABLE customers\s*\([\s\S]*INSERT INTO customers\s*(?:\([^)]*\)\s*)?SELECT DISTINCT\s+customer,\s*city\s+FROM\s+orders[\s\S]*SELECT[\s\S]*FROM\s+customers/i
+=== window-functions | Window functions | Rank, compare with the row before and keep all rows. | a
+[[GROUP BY]] presses many rows into one. Sometimes you want the group value **beside** each row. That is what a window function does:
+
+~~~
+SELECT name, city, marks,
+       AVG(marks) OVER (PARTITION BY city)                AS city_average,
+       RANK()     OVER (ORDER BY marks DESC)              AS place,
+       marks - LAG(marks) OVER (ORDER BY marks DESC)      AS to_the_one_before
+FROM students;
+~~~
+
+[[OVER (...)]] opens a window onto other rows:
+
+- [[PARTITION BY city]]: look only at rows from the same city.
+- [[ORDER BY marks DESC]]: in this order.
+
+The most useful ones:
+
+- [[ROW_NUMBER()]]: 1, 2, 3, 4. Always different.
+- [[RANK()]]: 1, 2, 2, 4. Equal values share a place.
+- [[DENSE_RANK()]]: 1, 2, 2, 3.
+- [[LAG(x)]], [[LEAD(x)]]: the value of the row before or after.
+- [[SUM(x) OVER (ORDER BY day)]]: running total.
+
+**The best one of each group** is a classic question in job interviews. Give numbers inside each group, then take number 1. You need an outer query, because WHERE does not see window functions.
+--- quiz
+Marks 90, 80, 80, 70. Which places does RANK() give? ¦ 1, 2, 2, 4 ¦ 1, 2, 3, 4 ¦ 1, 2, 2, 3 ¦ After a shared place RANK leaves a gap. DENSE_RANK does not.
+--- start
+SELECT name, city, marks,
+       ROW_NUMBER() OVER (ORDER BY marks DESC) AS n
+FROM students;
+--- task
+Show only the best student of each city. Number inside the city (<code>PARTITION BY city ORDER BY marks DESC</code>), put the query in brackets, <code>SELECT name, city, marks FROM ( ... ) WHERE n = 1</code>.
+--- solve
+SELECT name, city, marks
+FROM (
+  SELECT name, city, marks,
+         ROW_NUMBER() OVER (PARTITION BY city ORDER BY marks DESC) AS n
+  FROM students
+) AS t
+WHERE n = 1;
+--- expect code
+/FROM\s*\(\s*SELECT[\s\S]*ROW_NUMBER\(\)\s*OVER\s*\(\s*PARTITION BY\s+city\s+ORDER BY\s+marks\s+DESC\s*\)[\s\S]*\)[\s\S]*WHERE\s+(?:\w+\.)?n\s*=\s*1/i
+=== with-queries | WITH: build a question in steps | Name parts of a query and walk through a tree. | a
+Queries inside queries inside queries are hard to read. With [[WITH]] you give each step a name, and read it from top to bottom:
+
+~~~
+WITH city_stats AS (
+  SELECT city, AVG(marks) AS average FROM students GROUP BY city
+),
+good AS (
+  SELECT city FROM city_stats WHERE average >= 70
+)
+SELECT s.name, s.city
+FROM students s JOIN good g ON g.city = s.city;
+~~~
+
+Such a named step is called a **CTE** (common table expression). It exists only during this query.
+
+**Recursive**: a CTE can use itself. With this you walk through trees: a boss, her people, their people, and so on. First comes the start, then after [[UNION ALL]] the step that repeats until no new rows come:
+
+~~~
+WITH RECURSIVE team AS (
+  SELECT id, name, 1 AS level FROM staff WHERE boss_id IS NULL
+  UNION ALL
+  SELECT s.id, s.name, t.level + 1
+  FROM staff s JOIN team t ON s.boss_id = t.id
+)
+SELECT * FROM team;
+~~~
+
+Categories with sub-categories, answers to answers, parts inside parts: they all work this way.
+
+If you need the same step in many queries, make it a **view**: [[CREATE VIEW city_stats AS SELECT ...]]. A view is a saved question, not saved data.
+--- quiz
+When does a recursive CTE stop? ¦ When a round finds no new rows ¦ After 10 rounds ¦ Never ¦ If the data has a circle, it does not stop. So a limit for the level is a good idea.
+--- start
+CREATE TABLE staff (id INTEGER, name TEXT, boss_id INTEGER);
+INSERT INTO staff VALUES (1, 'Asha', NULL), (2, 'Ravi', 1), (3, 'Meena', 1), (4, 'Divya', 2), (5, 'Suresh', 4);
+
+SELECT * FROM staff;
+--- task
+Show each person with the level: write <code>WITH RECURSIVE team AS (...)</code> like in the lesson and select <code>name, level</code>. Suresh must have level 4.
+--- swap
+SELECT * FROM staff;
+==>
+WITH RECURSIVE team AS (
+  SELECT id, name, 1 AS level FROM staff WHERE boss_id IS NULL
+  UNION ALL
+  SELECT s.id, s.name, t.level + 1
+  FROM staff s JOIN team t ON s.boss_id = t.id
+)
+SELECT name, level FROM team;
+--- expect out
+/Asha\s*\|\s*1[\s\S]*Suresh\s*\|\s*4/
+=== transactions | Transactions: all or nothing | Move money safely with BEGIN, COMMIT and ROLLBACK. | a
+You move 100 rupees from Asha to Ravi. That is two changes. What if the power goes off between them?
+
+@@trace
+BEGIN;
+UPDATE accounts SET balance = balance - 100 WHERE name = 'Asha';
+-- the power goes off here
+UPDATE accounts SET balance = balance + 100 WHERE name = 'Ravi';
+COMMIT;
+---
+1 | Asha=500, Ravi=200 | A transaction begins. From now on everything belongs together.
+2 | Asha=400, Ravi=200 | The first change. Other people do not see it yet.
+3 | Asha=500, Ravi=200 | A crash! Without COMMIT the database undoes the first change. No money is lost.
+2 | Asha=400, Ravi=200 | Second try.
+4 | Asha=400, Ravi=300 | Both changes are done.
+5 | Asha=400, Ravi=300 | COMMIT: now it is final, and everybody sees both changes at the same moment.
+@@end
+
+[[ROLLBACK]] takes everything back by yourself, for example when the balance would go below zero.
+
+The four promises are called **ACID**: all or nothing (atomic), the rules are kept (consistent), others do not disturb (isolated), and what is saved stays saved (durable).
+
+**When two people change the same row**, one must wait. If A waits for B and B waits for A, it is a **deadlock**. The database then stops one of them, and your program tries again. Keep transactions short, never wait for a person inside one, and always touch the tables in the same order.
+--- quiz
+The program crashes after the first UPDATE and before COMMIT. What is in the table? ¦ The old values, as if nothing had happened ¦ Only the first change ¦ Both changes ¦ Without COMMIT everything is undone.
+--- start
+CREATE TABLE accounts (name TEXT, balance INTEGER);
+INSERT INTO accounts VALUES ('Asha', 500), ('Ravi', 200);
+
+BEGIN;
+UPDATE accounts SET balance = balance - 100 WHERE name = 'Asha';
+UPDATE accounts SET balance = balance + 100 WHERE name = 'Rvai';
+
+SELECT * FROM accounts;
+--- task
+There is a typing mistake in the name, and 100 rupees are lost. After the two updates write <code>ROLLBACK;</code>, then do it again correctly with <code>BEGIN;</code>, both updates and <code>COMMIT;</code>. At the end Asha has 400 and Ravi 300.
+--- swap
+WHERE name = 'Rvai';
+==>
+WHERE name = 'Rvai';
+ROLLBACK;
+
+BEGIN;
+UPDATE accounts SET balance = balance - 100 WHERE name = 'Asha';
+UPDATE accounts SET balance = balance + 100 WHERE name = 'Ravi';
+COMMIT;
+--- expect out
+/Asha\s*\|\s*400\s+Ravi\s*\|\s*300/
+=== read-the-plan | Read the query plan | Find out why a query is slow and which index helps. | a
+You do not have to guess why a query is slow. Ask the database. In front of the query you write [[EXPLAIN]] (SQLite: [[EXPLAIN QUERY PLAN]], PostgreSQL: [[EXPLAIN ANALYZE]]):
+
+~~~
+SCAN students                                     -- reads every row
+SEARCH students USING INDEX idx_city (city=?)     -- goes straight there
+~~~
+
+SCAN is fine for 100 rows and bad for 10 million.
+
+**Why is my index not used?**
+
+- A function around the column: [[WHERE lower(name) = 'asha']]. The index is sorted by name, not by lower(name). Make an index on the expression.
+- A star at the front: [[LIKE '%an']]. Nobody finds a word in a dictionary by its last letters.
+- Too many hits: if half of the table fits, reading everything is faster.
+- The order in an index with several columns: [[(city, marks)]] helps for city, and for city with marks, but not for marks alone. Like a phone book: sorted by family name, then by first name.
+
+Each index makes writing slower. Do not put one on every column. Look for the questions that are asked most.
+
+**The N+1 problem** is no index problem: your program asks once for 100 orders, and then 100 times for one customer. One JOIN does it in one question.
+--- quiz
+An index on (city, marks). Which question does it help? ¦ WHERE city = 'Madurai' AND marks > 60 ¦ WHERE marks > 60 ¦ WHERE name = 'Asha' ¦ The index is sorted by city first. Without the city it is of little use.
+--- start
+EXPLAIN QUERY PLAN
+SELECT name FROM students WHERE city = 'Madurai' AND marks > 60;
+--- task
+The plan says SCAN. Above it make an index <code>idx_city_marks</code> on <code>students(city, marks)</code>, and look how the plan changes to SEARCH.
+--- solve
+CREATE INDEX idx_city_marks ON students(city, marks);
+
+EXPLAIN QUERY PLAN
+SELECT name FROM students WHERE city = 'Madurai' AND marks > 60;
+--- expect out
+/SEARCH students USING INDEX idx_city_marks/
+=== project-report | Project: a report for the boss | Answer a real question with joins, groups and windows. | a
+"Show me the sales per month, and how much better or worse each month was than the one before." This is an everyday question. Break it into steps:
+
+@@steps
+Know the tables | Which table has the money, which has the day?
+One row per month | Cut the month out of the date and sum it up.
+Look back | LAG gives the value of the month before.
+Calculate | Difference and percent.
+Check | Is the total of all months the same as the total of the table?
+@@end
+
+~~~
+WITH months AS (
+  SELECT substr(day, 1, 7) AS month, SUM(amount) AS total
+  FROM sales
+  GROUP BY month
+)
+SELECT month, total,
+       total - LAG(total) OVER (ORDER BY month) AS change
+FROM months
+ORDER BY month;
+~~~
+
+The last step is the one that separates beginners from professionals. A JOIN that finds two partners doubles the money, and the report still looks beautiful. So always compare with a simple [[SELECT SUM(amount) FROM sales]].
+
+Months without any sale do not appear at all. If they should show 0, you need a list of all months and a LEFT JOIN.
+--- quiz
+How do you check a report with joins? ¦ Compare its total with a simple SUM over the table ¦ Look if it is colourful ¦ Run it twice ¦ If a join doubles rows, the total is too high.
+--- start
+CREATE TABLE sales (day TEXT, amount INTEGER);
+INSERT INTO sales VALUES ('2026-01-05', 300), ('2026-01-20', 200), ('2026-02-03', 800), ('2026-03-11', 250), ('2026-03-28', 350);
+
+SELECT substr(day, 1, 7) AS month, SUM(amount) AS total
+FROM sales
+GROUP BY month;
+--- task
+Add the change to the month before. Put this query into <code>WITH months AS (...)</code>, and select <code>month</code>, <code>total</code> and <code>total - LAG(total) OVER (ORDER BY month) AS change</code>.
+--- swap
+SELECT substr(day, 1, 7) AS month, SUM(amount) AS total
+FROM sales
+GROUP BY month;
+==>
+WITH months AS (
+  SELECT substr(day, 1, 7) AS month, SUM(amount) AS total
+  FROM sales
+  GROUP BY month
+)
+SELECT month, total, total - LAG(total) OVER (ORDER BY month) AS change
+FROM months
+ORDER BY month;
+--- expect out
+/2026-02\s*\|\s*800\s*\|\s*300\s+2026-03\s*\|\s*600\s*\|\s*-200/
+@@@ mysql | - | mid=join-tables
+=== change-tables | Change and clean up tables | Update rows safely and add a column later. | b
+~~~
+UPDATE students SET marks = 95 WHERE id = 3;
+DELETE FROM students WHERE id = 6;
+ALTER TABLE students ADD COLUMN email VARCHAR(100);
+~~~
+
+**The most expensive mistake in MySQL** is a missing [[WHERE]]:
+
+~~~
+UPDATE students SET marks = 95;     -- now everybody has 95
+~~~
+
+There is no undo button. Three habits protect you:
+
+1. Write the [[WHERE]] first. Or write it as a [[SELECT]], look at the rows, and then change it to UPDATE.
+2. Work inside a transaction: [[START TRANSACTION;]], change, look, then [[COMMIT;]] or [[ROLLBACK;]].
+3. In MySQL Workbench leave "safe updates" on.
+
+Do you want to insert a row, or change it if it is already there? MySQL can do both in one:
+
+~~~
+INSERT INTO stock (item, count) VALUES ('pen', 5)
+ON DUPLICATE KEY UPDATE count = count + 5;
+~~~
+
+It needs a primary key or a [[UNIQUE]] column to know what "already there" means.
+
+[[TRUNCATE TABLE x]] empties a whole table at once and starts the numbers again at 1.
+--- quiz
+What does UPDATE students SET marks = 95; do? ¦ It changes every row ¦ It changes one row ¦ It gives an error ¦ Without WHERE all rows are meant.
+--- start
+CREATE TABLE stock (item VARCHAR(50), count INT);
+INSERT INTO stock VALUES ('pen', 5), ('book', 8), ('lamp', 0);
+
+UPDATE stock SET count = 20;
+
+SELECT * FROM stock;
+--- task
+Only the <strong>pen</strong> should get 20. Add the <code>WHERE</code>. Then delete all items with <code>count = 0</code>.
+--- swap
+UPDATE stock SET count = 20;
+==>
+UPDATE stock SET count = 20 WHERE item = 'pen';
+DELETE FROM stock WHERE count = 0;
+--- expect out
+/pen\s*\|\s*20\s+book\s*\|\s*8\s*(?![\s\S]*lamp)/
+=== group-reports | Reports with GROUP BY | Sum, count and filter groups in MySQL. | m
+~~~
+SELECT city,
+       COUNT(*)              AS students,
+       ROUND(AVG(marks), 1)  AS average,
+       MAX(marks)            AS best
+FROM students
+GROUP BY city
+HAVING COUNT(*) >= 2
+ORDER BY average DESC;
+~~~
+
+Older MySQL versions allowed a sloppy query: [[SELECT city, name, COUNT(*) ... GROUP BY city]]. Which name should it show, if a city has three? It took any of them. Today MySQL refuses this with the error **only_full_group_by**. It is right. Say what you want: [[MIN(name)]], or all names:
+
+~~~
+SELECT city, GROUP_CONCAT(name) AS names
+FROM students
+GROUP BY city;
+~~~
+
+[[GROUP_CONCAT]] joins the names with commas. By default it stops after 1,024 characters, and without an error. Remember this if a list looks cut.
+
+**Count with a condition**: [[SUM(marks >= 50)]] works in MySQL, because true counts as 1. In all databases this works: [[SUM(CASE WHEN marks >= 50 THEN 1 ELSE 0 END)]].
+
+[[WITH ROLLUP]] behind GROUP BY adds a line with the total.
+--- quiz
+What does the error only_full_group_by tell you? ¦ A column is neither grouped nor summed up ¦ The table is full ¦ GROUP BY is missing a comma ¦ MySQL cannot know which of the many values you want.
+--- start
+SELECT city, COUNT(*) AS students
+FROM students
+GROUP BY city;
+--- task
+Add the names with <code>GROUP_CONCAT(name) AS names</code>, and the number of students who passed: <code>SUM(CASE WHEN marks &gt;= 50 THEN 1 ELSE 0 END) AS passed</code>.
+--- swap
+SELECT city, COUNT(*) AS students
+==>
+SELECT city, COUNT(*) AS students, GROUP_CONCAT(name) AS names, SUM(CASE WHEN marks >= 50 THEN 1 ELSE 0 END) AS passed
+--- expect out
+/Madurai\s*\|\s*2\s*\|\s*Ravi,Suresh\s*\|\s*1/
+=== foreign-keys-and-types | Types and foreign keys | Choose the right column types and protect connections. | a
+**Types**: a good choice saves space and mistakes.
+
+- Money: [[DECIMAL(10,2)]]. Never [[FLOAT]]. A float cannot hold 0.10 exactly, and one day the sum is off by one paisa.
+- Ids: [[BIGINT UNSIGNED AUTO_INCREMENT]]. A normal [[INT]] ends at about 2.1 billion. That has stopped real companies.
+- Text: [[VARCHAR(255)]] for short, [[TEXT]] for long.
+- Time: [[DATETIME]], and save it in UTC.
+- Character set: [[utf8mb4]]. The old [[utf8]] in MySQL cannot store emoji.
+
+**Foreign keys** connect tables and guard the connection:
+
+~~~
+CREATE TABLE orders (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  student_id INT NOT NULL,
+  amount DECIMAL(10,2) NOT NULL CHECK (amount > 0),
+  FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE RESTRICT
+) ENGINE = InnoDB;
+~~~
+
+What happens when a student is deleted?
+
+- [[RESTRICT]]: it is not allowed while orders exist. The safest choice.
+- [[CASCADE]]: the orders are deleted too. Think twice.
+- [[SET NULL]]: the orders stay, without an owner.
+--- quiz
+Which type is right for money? ¦ DECIMAL(10,2) ¦ FLOAT ¦ TEXT ¦ DECIMAL is exact. FLOAT is only nearly right.
+--- start
+CREATE TABLE orders (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  student_id INT,
+  amount FLOAT
+);
+
+INSERT INTO orders (student_id, amount) VALUES (1, 99.90);
+SELECT * FROM orders;
+--- task
+Repair the table: <code>amount DECIMAL(10,2) NOT NULL</code>, <code>student_id INT NOT NULL</code>, and at the end <code>FOREIGN KEY (student_id) REFERENCES students(id)</code>.
+--- swap
+  student_id INT,
+  amount FLOAT
+==>
+  student_id INT NOT NULL,
+  amount DECIMAL(10,2) NOT NULL,
+  FOREIGN KEY (student_id) REFERENCES students(id)
+--- expect code
+/student_id\s+INT\s+NOT NULL,\s*amount\s+DECIMAL\(\s*10\s*,\s*2\s*\)\s+NOT NULL,\s*FOREIGN KEY\s*\(\s*student_id\s*\)\s*REFERENCES\s+students\s*\(\s*id\s*\)/i
+=== run-mysql | Run MySQL for real | Users, backups and slow queries. | a
+A database on your laptop and one that a shop depends on are two different worlds.
+
+**Users with small rights**. The website needs no right to delete tables:
+
+~~~
+CREATE USER 'shop'@'10.0.0.%' IDENTIFIED BY 'a long password';
+GRANT SELECT, INSERT, UPDATE, DELETE ON shop.* TO 'shop'@'10.0.0.%';
+~~~
+
+Never let the website sign in as [[root]], and never open port 3306 to the internet.
+
+**Backups**:
+
+~~~
+mysqldump --single-transaction --routines shop > shop-2026-03-01.sql
+mysql shop_test < shop-2026-03-01.sql
+~~~
+
+[[--single-transaction]] takes a picture of one moment without stopping the shop. The second line is the more important one: **restore it** as a test. For big databases use Percona XtraBackup.
+
+**Find slow queries**: turn on [[slow_query_log]] with [[long_query_time = 1]], and look at the worst ones with [[EXPLAIN]]. [[type: ALL]] means that the whole table is read.
+
+**Grow**: first better queries and indexes, then more memory ([[innodb_buffer_pool_size]]), then **replicas**: copies that answer reading questions. They are a little behind, so read your own fresh changes from the main server.
+
+Change a big table without a break with [[ALGORITHM=INPLACE, LOCK=NONE]], or with gh-ost.
+--- quiz
+What does "restore the backup as a test" prove? ¦ That the backup really works ¦ That the disk is fast ¦ Nothing ¦ Many teams notice only in an emergency that their backup files are empty.
+--- start
+CREATE TABLE logins (id INT, student_id INT, day VARCHAR(10));
+INSERT INTO logins VALUES (1, 1, '2026-03-01'), (2, 2, '2026-03-01'), (3, 1, '2026-03-02');
+
+SELECT s.name, COUNT(*) AS logins
+FROM logins l
+JOIN students s ON s.id = l.student_id
+GROUP BY s.name;
+--- task
+This report gets slow with a million rows. Below the inserts add an index: <code>CREATE INDEX idx_logins_student ON logins (student_id);</code>. Then sort the report by <code>logins DESC</code>.
+--- swap
+(3, 1, '2026-03-02');
+==>
+(3, 1, '2026-03-02');
+CREATE INDEX idx_logins_student ON logins (student_id);
+====
+GROUP BY s.name;
+==>
+GROUP BY s.name
+ORDER BY logins DESC;
+--- expect code
+/CREATE INDEX\s+idx_logins_student\s+ON\s+logins\s*\(\s*student_id\s*\)[\s\S]*ORDER BY\s+logins\s+DESC/i
+@@@ postgres | - | mid=having-and-cte
+=== upsert-and-returning | RETURNING and ON CONFLICT | Get the new id at once and insert or update in one step. | b
+Two small things in PostgreSQL that you will love.
+
+**RETURNING** gives back the rows that were just changed. You need no second query for the new id:
+
+~~~
+INSERT INTO products (name, price) VALUES ('Pen', 10)
+RETURNING id, name;
+
+DELETE FROM products WHERE price > 1000
+RETURNING *;
+~~~
+
+**ON CONFLICT**: insert, and if it is already there, change it. This is called an **upsert**:
+
+~~~
+INSERT INTO stock (item, count) VALUES ('pen', 5)
+ON CONFLICT (item) DO UPDATE
+  SET count = stock.count + EXCLUDED.count;
+~~~
+
+[[EXCLUDED]] is the row that you wanted to insert. The column in brackets needs a [[PRIMARY KEY]] or [[UNIQUE]].
+
+[[ON CONFLICT DO NOTHING]] simply skips doubles. It is ideal when a job may run twice.
+
+Why not first look, and then insert? Two people could look at the same moment, both see nothing, and both insert. The database can do it in one step, without a gap.
+--- quiz
+What is EXCLUDED in ON CONFLICT? ¦ The row you tried to insert ¦ The deleted row ¦ A list of errors ¦ stock.count is the old value, EXCLUDED.count is the new one.
+--- start
+CREATE TABLE stock (item TEXT PRIMARY KEY, count INT);
+INSERT INTO stock VALUES ('pen', 5);
+
+INSERT INTO stock VALUES ('pen', 3)
+ON CONFLICT DO NOTHING;
+
+SELECT * FROM stock;
+--- task
+Three more pens arrived, but the number stays 5. Use <code>ON CONFLICT (item) DO UPDATE SET count = stock.count + EXCLUDED.count</code>, so there are 8.
+--- swap
+ON CONFLICT DO NOTHING;
+==>
+ON CONFLICT (item) DO UPDATE SET count = stock.count + EXCLUDED.count;
+--- expect out
+/pen\s*\|\s*8\b/
+=== json-columns | JSON in PostgreSQL | Store flexible data and still search it quickly. | m
+Some data is different for each row: a phone has a screen size, a shirt has a colour. Instead of 200 columns take one of the type [[jsonb]]:
+
+~~~
+CREATE TABLE products (name TEXT, details JSONB);
+INSERT INTO products VALUES
+  ('Shirt', '{"color": "blue", "sizes": ["m", "l"]}'),
+  ('Phone', '{"screen": 6.1, "color": "black"}');
+~~~
+
+Reading:
+
+~~~
+details -> 'sizes'                      -- JSON:  ["m", "l"]
+details ->> 'color'                     -- text:  blue
+(details ->> 'screen')::numeric > 6     -- as a number
+details @> '{"color": "blue"}'          -- contains this
+details ? 'screen'                      -- has this key
+~~~
+
+One arrow gives JSON, two arrows give text. If a comparison finds nothing, look here first.
+
+With an index it is fast: [[CREATE INDEX ON products USING GIN (details);]] helps for [[@>]] and [[?]].
+
+Do not put everything into JSON. What you filter, join or sum up all the time belongs in a real column with a real type. JSON is for the rest.
+
+PostgreSQL also has **lists**: [[tags TEXT[]]] and [['blue' = ANY(tags)]].
+--- quiz
+What is the difference between -> and ->> ? ¦ -> gives JSON, ->> gives text ¦ ->> is faster ¦ There is none ¦ To compare with 'blue' you need text, so ->>.
+--- start
+CREATE TABLE products (name TEXT, details JSONB);
+INSERT INTO products VALUES
+  ('Shirt', '{"color": "blue", "price": 499}'),
+  ('Phone', '{"color": "black", "price": 9999}'),
+  ('Bag', '{"color": "blue", "price": 899}');
+
+SELECT name FROM products;
+--- task
+Show <code>name</code> and <code>details ->> 'price' AS price</code>, but only for products that contain <code>{"color": "blue"}</code> (use <code>@&gt;</code>).
+--- swap
+SELECT name FROM products;
+==>
+SELECT name, details ->> 'price' AS price
+FROM products
+WHERE details @> '{"color": "blue"}';
+--- expect out
+/Shirt\s*\|\s*499\s+Bag\s*\|\s*899\s*(?![\s\S]*Phone)/
+=== functions-and-triggers | Functions and triggers | Let the database react to changes by itself. | a
+A **trigger** runs by itself when something changes. The classic use: every row should know when it was changed.
+
+~~~
+CREATE FUNCTION touch() RETURNS trigger AS $$
+BEGIN
+  NEW.changed_at := now();
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER products_touch
+BEFORE UPDATE ON products
+FOR EACH ROW EXECUTE FUNCTION touch();
+~~~
+
+- [[NEW]] is the new row, [[OLD]] is the old one.
+- [[BEFORE]]: you may still change the row or refuse it ([[RAISE EXCEPTION 'not allowed']]).
+- [[AFTER]]: for notes in another table, for example a history of who changed what.
+- [[$$]] marks the start and the end of the text, so you can use normal quotes inside.
+
+A simple function without a trigger:
+
+~~~
+CREATE FUNCTION with_tax(p numeric) RETURNS numeric
+AS $$ SELECT round(p * 1.18, 2) $$ LANGUAGE sql IMMUTABLE;
+~~~
+
+Triggers are invisible helpers. That is their strength and their danger: somebody changes a row and wonders why three others change too. Use them for few and simple things, and write them down.
+
+Often a **generated column** is enough: [[total numeric GENERATED ALWAYS AS (price * count) STORED]].
+--- quiz
+What is NEW inside a trigger? ¦ The row with its new values ¦ A new table ¦ The newest user ¦ In a BEFORE trigger you can still change it.
+--- start
+CREATE TABLE products (name TEXT, price NUMERIC, changes INT DEFAULT 0);
+INSERT INTO products VALUES ('Pen', 10);
+
+CREATE FUNCTION count_change() RETURNS trigger AS $$
+BEGIN
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER products_count BEFORE UPDATE ON products
+FOR EACH ROW EXECUTE FUNCTION count_change();
+
+UPDATE products SET price = 12;
+UPDATE products SET price = 15;
+SELECT * FROM products;
+--- task
+Count each change: in the function add <code>NEW.changes := OLD.changes + 1;</code> before <code>RETURN NEW;</code>. At the end the pen has 2 changes.
+--- swap
+BEGIN
+  RETURN NEW;
+==>
+BEGIN
+  NEW.changes := OLD.changes + 1;
+  RETURN NEW;
+--- expect out
+/Pen\s*\|\s*15\s*\|\s*2\b/
+=== text-search | Full text search | Search in long texts with word forms and a ranking. | a
+[[ILIKE '%run%']] finds "run" also inside "prune", does not find "ran", and must read every row. PostgreSQL has a real search built in:
+
+~~~
+SELECT title
+FROM lessons
+WHERE to_tsvector('english', title || ' ' || body)
+      @@ websearch_to_tsquery('english', 'running fast');
+~~~
+
+- [[to_tsvector]] cuts the text into words and brings them to their basic form: running, runs and run become "run". Small words such as "the" are left out.
+- [[websearch_to_tsquery]] reads what people type, like in Google: [["exact words"]], [[or]], and a minus for "not".
+- [[@@]] asks: does it fit?
+
+**The best hits first**: [[ORDER BY ts_rank(vector, query) DESC]].
+
+For speed save the vector in its own column and put an index on it:
+
+~~~
+ALTER TABLE lessons ADD COLUMN search tsvector
+  GENERATED ALWAYS AS (to_tsvector('english', title || ' ' || body)) STORED;
+CREATE INDEX ON lessons USING GIN (search);
+~~~
+
+For typing mistakes there is the extension [[pg_trgm]]: [[WHERE name % 'Ravvi']] finds similar names.
+
+For search by **meaning** ("cheap" also finds "low price") you need vectors, for example with pgvector. For many sites the built-in search is enough, and you save a whole extra server.
+--- quiz
+Why does the search for "running" also find "runs"? ¦ Both words are reduced to the same basic form ¦ It guesses ¦ It ignores the last letters ¦ In the vector both are stored as "run".
+--- start
+CREATE TABLE lessons (title TEXT);
+INSERT INTO lessons VALUES ('Running your first program'), ('Why the dog runs'), ('Prune the tree'), ('Lists in Python');
+
+SELECT title FROM lessons WHERE title ILIKE '%run%';
+--- task
+The tree is a wrong hit. Search with <code>WHERE to_tsvector('english', title) @@ websearch_to_tsquery('english', 'run')</code>.
+--- swap
+WHERE title ILIKE '%run%';
+==>
+WHERE to_tsvector('english', title) @@ websearch_to_tsquery('english', 'run');
+--- expect out
+/Running your first program\s+Why the dog runs\s*(?![\s\S]*Prune)/
+=== explain-and-care | Fast and healthy | Read EXPLAIN ANALYZE, choose indexes and understand VACUUM. | a
+~~~
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT * FROM orders WHERE customer_id = 7;
+
+Seq Scan on orders  (cost=0.00..18334.00 rows=12 width=40)
+                    (actual time=0.03..92.1 rows=11 loops=1)
+  Rows Removed by Filter: 999989
+~~~
+
+Read it from the inside to the outside. Look for three things:
+
+- [[Seq Scan]] with many removed rows: an index is missing.
+- **Guess and truth** are far apart ([[rows=12]] and really 50,000): the statistics are old. Run [[ANALYZE orders;]]
+- A step with a large [[loops]] number: it is done again and again.
+
+**Kinds of index**: the normal B-tree for =, <, > and sorting. GIN for JSON, lists and text search. A **partial** index covers only the rows you need: [[CREATE INDEX ON orders (day) WHERE state = 'open';]]. In a running system write [[CREATE INDEX CONCURRENTLY]], so that nobody has to wait.
+
+**VACUUM**: an UPDATE in PostgreSQL writes a new row and leaves the old one lying there. The autovacuum cleans up. If it cannot keep up, the table swells. Never switch it off.
+
+**Connections** are expensive. With many app servers put a pooler such as PgBouncer in between.
+--- quiz
+The plan expects 12 rows, but there are 50,000. What do you do? ¦ Renew the statistics with ANALYZE ¦ Delete the index ¦ Restart the server ¦ With wrong guesses the database chooses a wrong way.
+--- start
+CREATE TABLE orders (id INT, customer_id INT, state TEXT);
+INSERT INTO orders SELECT g, g % 500, CASE WHEN g % 50 = 0 THEN 'open' ELSE 'done' END FROM generate_series(1, 20000) g;
+ANALYZE orders;
+
+EXPLAIN SELECT * FROM orders WHERE customer_id = 7;
+--- task
+The plan shows a <code>Seq Scan</code>. Before the EXPLAIN create an index: <code>CREATE INDEX idx_orders_customer ON orders (customer_id);</code>. The plan then uses it.
+--- swap
+ANALYZE orders;
+==>
+CREATE INDEX idx_orders_customer ON orders (customer_id);
+ANALYZE orders;
+--- expect out
+/idx_orders_customer/
+@@@ mongodb | - | mid=changes
+=== lists-inside | Lists and nested data | Search inside lists and objects. | b
+A document can contain lists and other documents. That is the big difference to a table:
+
+~~~
+{
+  name: "Asha",
+  address: { city: "Chennai", pin: "600001" },
+  skills: ["html", "css"],
+  exams: [ { subject: "js", marks: 82 }, { subject: "css", marks: 60 } ]
+}
+~~~
+
+Go inside with a **dot**, and put the name in quotes:
+
+~~~
+db.people.find({ "address.city": "Chennai" })
+db.people.find({ skills: "css" })                 // the list contains css
+db.people.find({ skills: { $all: ["html", "css"] } })
+db.people.find({ skills: { $size: 2 } })
+~~~
+
+**Watch out with lists of objects.** This finds people with any exam in js **and** any exam above 70, even if they are two different ones:
+
+~~~
+{ "exams.subject": "css", "exams.marks": { $gt: 70 } }
+~~~
+
+If both must be true for the **same** exam, use [[$elemMatch]]:
+
+~~~
+{ exams: { $elemMatch: { subject: "css", marks: { $gt: 70 } } } }
+~~~
+--- quiz
+When do you need $elemMatch? ¦ When several conditions must fit the same entry of a list ¦ For every search ¦ Only for numbers ¦ Without it, one entry can fulfil the first and another one the second condition.
+--- start
+db.people.insertMany([
+  { name: "Asha", exams: [{ subject: "js", marks: 82 }, { subject: "css", marks: 60 }] },
+  { name: "Ravi", exams: [{ subject: "js", marks: 55 }, { subject: "css", marks: 91 }] }
+])
+
+db.people.find({ "exams.subject": "css", "exams.marks": { $gt: 70 } }, { _id: 0, name: 1 })
+--- task
+Who has more than 70 <strong>in css</strong>? Asha is a wrong hit. Use <code>exams: { $elemMatch: { subject: "css", marks: { $gt: 70 } } }</code>.
+--- swap
+{ "exams.subject": "css", "exams.marks": { $gt: 70 } }
+==>
+{ exams: { $elemMatch: { subject: "css", marks: { $gt: 70 } } } }
+--- expect code
+/find\(\s*\{\s*exams:\s*\{\s*\$elemMatch:\s*\{\s*subject:\s*["']css["'],\s*marks:\s*\{\s*\$gt:\s*70\s*\}\s*\}\s*\}\s*\}/
+=== list-updates | Change lists and count up | Use $push, $pull, $addToSet and $inc. | m
+You do not have to read a document, change it and write it back. Tell MongoDB what to change. This is safe even if two people do it at the same moment:
+
+~~~
+{ $inc:      { points: 5 } }                 // plus 5
+{ $push:     { skills: "js" } }              // add to the list
+{ $addToSet: { skills: "js" } }              // add only if it is not there yet
+{ $pull:     { skills: "css" } }             // take out
+{ $unset:    { phone: "" } }                 // remove a field
+{ $set:      { "address.city": "Madurai" } } // one inner field
+~~~
+
+@@talk Asha's phone, Database, Ravi's phone
+Asha's phone > Database | $inc: { likes: 1 } | Two people press Like at the same moment.
+Ravi's phone > Database | $inc: { likes: 1 } | Both send "plus one", not a finished number.
+Database | likes: 10 > 11 > 12 | The database does them one after the other. No like is lost.
+@@end
+
+If each phone read 10 and wrote back 11, one like would be gone. This kind of mistake is called a **lost update**.
+
+**Insert or change**: with [[{ upsert: true }]] a missing document is created.
+
+Keep lists small. A document may have at most 16 MB. All comments of a famous post do not belong into the post. Give them their own collection.
+--- quiz
+Which one adds a value only if it is not in the list yet? ¦ $addToSet ¦ $push ¦ $inc ¦ $push would add it a second time.
+--- start
+db.people.insertOne({ _id: 1, name: "Asha", points: 10, skills: ["html"] })
+
+db.people.updateOne({ _id: 1 }, { $push: { skills: "html" } })
+
+db.people.find()
+--- task
+Now html is there twice. Use <code>$addToSet</code> and add <strong>"css"</strong> instead, and in the same update raise the points by <strong>5</strong> with <code>$inc</code>.
+--- swap
+{ $push: { skills: "html" } }
+==>
+{ $addToSet: { skills: "css" }, $inc: { points: 5 } }
+--- expect out
+/points: 15, skills: \[ 'html', 'css' \]/
+=== embed-or-link | Embed or link? | Design collections around the questions you ask. | a
+In SQL you split everything. In MongoDB you ask first: **what do I read together?** What is read together is stored together.
+
+**Embed** (put it inside), when:
+
+- it belongs only to this document: the address of a person, the items of an order
+- there are few of them
+- you nearly always need them together
+
+**Link** (save only the id), when:
+
+- it is used in many places: a product, an author
+- the list grows without an end
+- it changes often by itself
+
+~~~
+{ _id: 1, customer: "Asha", items: [ { product_id: 7, name: "Pen", price: 10, count: 2 } ] }
+~~~
+
+This is a good mix: the order links to the product **and** keeps the name and price of that day. An old bill must not change when the pen becomes more expensive.
+
+If you need a join, there is [[$lookup]]:
+
+~~~
+db.orders.aggregate([
+  { $lookup: { from: "products", localField: "product_id",
+               foreignField: "_id", as: "product" } },
+  { $unwind: "$product" }
+])
+~~~
+
+If you use [[$lookup]] in every second query, your data is probably relational, and PostgreSQL would be the better choice.
+--- quiz
+A blog post has up to 50,000 comments. Embed or link? ¦ Link: comments in their own collection ¦ Embed them in the post ¦ Do not save them ¦ The document would grow without an end and hit the 16 MB limit.
+--- start
+db.products.insertMany([{ _id: 1, name: "Pen" }, { _id: 2, name: "Lamp" }])
+db.orders.insertMany([{ _id: 10, product_id: 2, count: 1 }, { _id: 11, product_id: 1, count: 5 }])
+
+db.orders.find()
+--- task
+Show each order with its product. Replace the last line by <code>db.orders.aggregate([...])</code> with a <code>$lookup</code> from <code>"products"</code> (<code>localField: "product_id"</code>, <code>foreignField: "_id"</code>, <code>as: "product"</code>).
+--- swap
+db.orders.find()
+==>
+db.orders.aggregate([
+  { $lookup: { from: "products", localField: "product_id", foreignField: "_id", as: "product" } }
+])
+--- expect out
+/product_id: 2,\s+count: 1,\s+product: \[[\s\S]*?name: 'Lamp'[\s\S]*name: 'Pen'/
+=== indexes | Indexes in MongoDB | Make searches fast and forbid doubles. | a
+Without an index MongoDB must open every document ([[COLLSCAN]]). With an index it goes straight there ([[IXSCAN]]).
+
+~~~
+db.users.createIndex({ email: 1 }, { unique: true })
+db.orders.createIndex({ customer: 1, day: -1 })
+db.users.find({ email: "asha@example.com" }).explain("executionStats")
+~~~
+
+In the answer compare two numbers: [[totalDocsExamined]] (opened) and [[nReturned]] (found). 1,000,000 opened and 3 found is bad.
+
+**The order in an index with several fields** follows a simple rule: **E S R**.
+
+@@steps
+Equal | First the fields you compare with =, such as customer.
+Sort | Then the field you sort by, such as day.
+Range | At the end fields with > or <, such as amount.
+@@end
+
+[[unique: true]] is not only for speed. It is a promise: no second user with the same email, even if two requests come at the same moment.
+
+[[expireAfterSeconds]] deletes old documents by itself. That is good for sessions and codes.
+
+Each index needs memory and makes writing slower. Look with [[$indexStats]] which ones are never used, and remove them.
+--- quiz
+totalDocsExamined is 1,000,000 and nReturned is 3. What does this say? ¦ An index is missing ¦ Everything is fine ¦ The database is empty ¦ A million documents were opened to find three.
+--- start
+db.users.insertMany([
+  { name: "Asha", email: "asha@example.com" },
+  { name: "Ravi", email: "ravi@example.com" },
+  { name: "Meena", email: "meena@example.com" }
+])
+
+db.users.find({ email: "meena@example.com" }).explain("executionStats")
+--- task
+All 3 documents are examined. Create a unique index on <code>email</code> before the search: <code>db.users.createIndex({ email: 1 }, { unique: true })</code>. Then only 1 is examined.
+--- swap
+db.users.find(
+==>
+db.users.createIndex({ email: 1 }, { unique: true })
+
+db.users.find(
+--- expect out
+/email_1[\s\S]*IXSCAN[\s\S]*totalDocsExamined: 1\b/
+=== transactions-and-copies | Copies, transactions and rules | Understand replica sets, safe writing and schemas. | a
+**Replica set**: at least three servers hold the same data.
+
+@@talk Your app, Primary, Secondary 1, Secondary 2
+Your app > Primary | insertOne(...) | All writing goes to one server, the primary.
+Primary > Secondary 1 | copy | It passes each change on.
+Primary > Secondary 2 | copy | And to the second copy.
+Secondary 1 > Primary | done | With w: "majority" the app gets its OK only when most servers have it.
+Secondary 1 | new primary | If the primary fails, the others choose a new one within seconds.
+@@end
+
+- **Write concern** [[w: "majority"]]: the change survives the loss of one server. It is the default today.
+- Reading from a secondary can give slightly older data.
+
+**Transactions** over several documents exist, but they are slower. Changing **one** document is always all or nothing. A good design with embedded data needs few transactions.
+
+**No schema does not mean no rules.** After two years a field is sometimes a number and sometimes a text. Tell the collection what it must look like:
+
+~~~
+db.createCollection("orders", { validator: { $jsonSchema: {
+  required: ["customer", "total"],
+  properties: { total: { bsonType: "number", minimum: 0 } }
+} } })
+~~~
+
+**Sharding** cuts the data over many servers. It comes last, and the choice of the key decides about success.
+--- quiz
+What does w: "majority" guarantee? ¦ Most servers have the change before you get the OK ¦ The write is faster ¦ Only the primary has it ¦ So it is not lost when one server dies.
+--- start
+db.orders.insertMany([
+  { customer: "Asha", total: 200 },
+  { customer: "Ravi", total: "300" },
+  { customer: "Meena" }
+])
+
+db.orders.countDocuments({})
+--- task
+Find the documents that break the rules. Search with <code>$or</code>: <code>total</code> does not exist (<code>{ total: { $exists: false } }</code>) or is a text (<code>{ total: { $type: "string" } }</code>). Show them with <code>{ _id: 0 }</code> as the second value.
+--- add
+
+db.orders.find({ $or: [{ total: { $exists: false } }, { total: { $type: "string" } }] }, { _id: 0 })
+--- expect out
+/customer: 'Ravi', total: '300'[\s\S]*customer: 'Meena'/
+@@@ redis | - | mid=lists-and-hashes
+=== sets | Sets: who is in? | Collect without doubles and compare groups. | b
+A **set** is a bag without doubles. Redis can ask it in no time, even with millions of entries:
+
+~~~
+SADD online asha ravi
+SADD online asha          -> 0, she is already in
+SISMEMBER online ravi     -> 1, yes
+SCARD online              -> 2, how many
+SREM online ravi
+~~~
+
+The best part is comparing sets:
+
+~~~
+SINTER likes:asha likes:ravi     what both like
+SUNION likes:asha likes:ravi     everything
+SDIFF  likes:asha likes:ravi     only Asha likes it
+~~~
+
+With this you build "friends you both know" in one line.
+
+**Names**: everybody uses a colon between the parts: [[user:7:friends]]. Redis does not care, but people and tools do.
+
+Use sets for tags, visitors of a day, and "has this person already voted?". [[SADD]] answers 1 or 0, so you see at once whether it was new. Asking first and then adding is not needed.
+
+If you only want to **count** millions of different visitors, use [[PFADD]] and [[PFCOUNT]]. It needs 12 KB and is right to about 1 percent.
+--- quiz
+SADD voted asha answers 0. What does that mean? ¦ She was already in the set ¦ An error ¦ The set is empty ¦ 1 means new, 0 means nothing changed.
+--- start
+SADD likes:asha html css python
+SADD likes:ravi css python java
+--- task
+Show what both like with <code>SINTER likes:asha likes:ravi</code>. Then ask how many things Asha likes with <code>SCARD</code>.
+--- add
+SINTER likes:asha likes:ravi
+SCARD likes:asha
+--- expect out
+/SINTER likes:asha likes:ravi\s+1\) "css"\s+2\) "python"[\s\S]*SCARD likes:asha\s+\(integer\) 3/
+=== caching-patterns | Use Redis as a cache | Save slow answers and renew them at the right time. | m
+A question to the database takes 200 ms, and 1,000 people ask the same one. Ask once and remember the answer:
+
+@@talk App, Redis, Database
+App > Redis | GET course:7 | First look into the cache.
+Redis > App | (nil) | Nothing there. This is called a miss.
+App > Database | SELECT ... | Now the slow question.
+Database > App | the row | 200 ms later.
+App > Redis | SET course:7 "..." EX 300 | Save it for five minutes.
+Redis > App | hit in under 1 ms | The next 999 people get it from here.
+@@end
+
+This is called **cache aside**. The hard part is not saving, but forgetting:
+
+- **Time**: [[EX 300]]. For five minutes the answer may be old. Often this is fine.
+- **Delete when it changes**: after saving the course, [[DEL course:7]]. Do not write the new value into the cache. Two writers could overtake each other.
+
+Three known problems:
+
+1. **All keys end at the same moment**, and everybody runs to the database. Add some chance to the time: 300 plus 0 to 60 seconds.
+2. **One very popular key ends.** Let only one ask, with a lock: [[SET lock:course:7 1 NX EX 10]].
+3. **Someone asks for things that do not exist.** Save "nothing" too, for a short time.
+--- quiz
+The course was changed. What do you do with the cache? ¦ Delete the key ¦ Nothing ¦ Restart Redis ¦ The next reader gets the fresh version from the database and saves it.
+--- start
+SET course:7 "HTML, 24 lessons"
+GET course:7
+--- task
+This value would stay for ever. Save it with <code>EX 300</code>, show the time that is left with <code>TTL course:7</code>, and at the end remove it with <code>DEL course:7</code>, as you would after a change.
+--- solve
+SET course:7 "HTML, 24 lessons" EX 300
+GET course:7
+TTL course:7
+DEL course:7
+--- expect out
+/EX 300\s+OK[\s\S]*TTL course:7\s+\(integer\) 300[\s\S]*DEL course:7\s+\(integer\) 1/
+=== transactions | Several steps at once | Use MULTI and EXEC, locks and scripts. | a
+Redis does one command after the other. A single command is never interrupted. But between two of **your** commands somebody else can come in.
+
+~~~
+MULTI
+DECRBY balance:asha 100
+INCRBY balance:ravi 100
+EXEC
+~~~
+
+After [[MULTI]] the commands are only collected ([[QUEUED]]). [[EXEC]] runs them together, and nobody comes in between. [[DISCARD]] throws them away.
+
+Different from SQL: there is **no rollback**. If the second command fails because of a wrong type, the first one stays done.
+
+**Look first, then act**: with [[WATCH stock:pen]] before MULTI. If someone changes the key in the meantime, EXEC does nothing and gives nil. Then try again.
+
+For more logic there are **Lua scripts** ([[EVAL]]). The whole script runs without a break.
+
+**A lock** so that a job runs only once:
+
+~~~
+SET lock:report "worker-17" NX EX 60
+~~~
+
+[[NX]] means: only if it does not exist. [[EX 60]] means: if the worker dies, the lock ends by itself. When you open it, check first that it is still **your** lock. Otherwise you open the one of another worker.
+--- quiz
+What does SET lock x NX EX 60 do? ¦ It sets the lock only if there is none, for 60 seconds ¦ It always sets it ¦ It deletes the lock ¦ The answer is OK or nil, so you know if you may start.
+--- start
+SET balance:asha 500
+SET balance:ravi 200
+
+DECRBY balance:asha 100
+INCRBY balance:ravi 100
+--- task
+Make both changes happen together: put <code>MULTI</code> before the <code>DECRBY</code> line and <code>EXEC</code> after the <code>INCRBY</code> line.
+--- solve
+SET balance:asha 500
+SET balance:ravi 200
+
+MULTI
+DECRBY balance:asha 100
+INCRBY balance:ravi 100
+EXEC
+--- expect out
+/QUEUED[\s\S]*QUEUED[\s\S]*EXEC\s+1\) \(integer\) 400\s+2\) \(integer\) 300/
+=== streams | Streams: messages that stay | Send events to several workers and lose none. | a
+With [[PUBLISH]] a message goes to everyone who is listening **right now**. If nobody is there, it is gone. A **stream** is a diary: messages stay, in order, each with an id.
+
+~~~
+XADD orders * item pen count 2       -> "1767225600000-0"
+XLEN orders
+XRANGE orders - + COUNT 10
+~~~
+
+The [[*]] lets Redis make the id: the time in milliseconds and a number.
+
+**Several workers** share the work as a **group**:
+
+~~~
+XGROUP CREATE orders billing 0
+XREADGROUP GROUP billing worker1 COUNT 10 STREAMS orders >
+XACK orders billing 1767225600000-0
+~~~
+
+@@steps
+XREADGROUP | Worker 1 gets a message that no other worker of the group has.
+Work | It writes the bill.
+XACK | It says: done. Only then the message is off the list.
+XAUTOCLAIM | If worker 1 dies before that, another one takes over after some time.
+@@end
+
+So a message can be handled twice. Write your work in a way that this does no harm.
+
+Keep the stream small with [[XADD orders MAXLEN ~ 100000 * ...]].
+
+Redis or Kafka? Redis is easy and fast, and good for thousands of messages per second. Kafka keeps weeks of data on disk and serves many teams.
+--- quiz
+A worker dies before XACK. What happens to the message? ¦ Another worker can take it over ¦ It is lost ¦ It is deleted ¦ It stays on the list of open messages until somebody confirms it.
+--- start
+XADD orders * item pen count 2
+--- task
+Add a second message with <code>item lamp count 1</code>. Then show how many there are (<code>XLEN orders</code>) and list all of them (<code>XRANGE orders - +</code>).
+--- add
+XADD orders * item lamp count 1
+XLEN orders
+XRANGE orders - +
+--- expect out
+/XLEN orders\s+\(integer\) 2[\s\S]*XRANGE orders - \+[\s\S]*"pen"[\s\S]*"lamp"/
+=== run-redis | Memory, saving and safety | Know what Redis loses in a crash and how to protect it. | a
+Redis lives in **memory**. Three questions decide whether you sleep well.
+
+**What happens when the memory is full?** Set a limit and say what may go:
+
+~~~
+maxmemory 2gb
+maxmemory-policy allkeys-lru
+~~~
+
+[[allkeys-lru]] throws out what was not used for a long time. This is right for a cache. For data that must stay use [[noeviction]]: then Redis refuses new data and does not forget old ones.
+
+**What survives a crash?**
+
+- **RDB**: a picture every few minutes. Small and quick to load, but the last minutes are lost.
+- **AOF**: a diary of all changes, written every second. At most one second is lost.
+- Both together is the usual choice, if the data matters.
+
+**Who may enter?** Redis is made for a trusted network. Never open port 6379 to the internet. Set a password and use ACL users with small rights and TLS.
+
+**Commands that stop everything**: [[KEYS *]] looks at all keys, and everyone else waits. In production use [[SCAN]]. It works in small steps. Also dangerous are [[FLUSHALL]] and big [[DEL]] (better [[UNLINK]]).
+
+By the way: after a change of its licence there is a free sister called **Valkey**, with the same commands. Some cloud providers use it.
+--- quiz
+Why is KEYS * dangerous in production? ¦ It blocks all other requests while it looks at every key ¦ It deletes the keys ¦ It shows passwords ¦ Redis does one thing at a time. SCAN works in small steps.
+--- start
+SET user:1 Asha
+SET user:2 Ravi
+SET course:1 HTML
+
+KEYS user:*
+--- task
+Use the gentle way: replace the last line by <code>SCAN 0 MATCH user:* COUNT 100</code>. (The first answer is the number for the next step, 0 means finished.)
+--- swap
+KEYS user:*
+==>
+SCAN 0 MATCH user:* COUNT 100
+--- expect out
+/SCAN 0 MATCH user:\* COUNT 100\s+1\) "0"\s+2\) 1\) "user:1"\s+2\) "user:2"/
+@@@ firebase | - | mid=live-updates
+=== sign-in | Let people sign in | Add email and Google sign-in with a few lines. | b
+**Firebase Authentication** saves you the most dangerous part of an app: storing passwords.
+
+~~~
+import { getAuth, signInWithPopup, GoogleAuthProvider,
+         onAuthStateChanged, signOut } from "firebase/auth";
+
+const auth = getAuth(app);
+
+button.onclick = () => signInWithPopup(auth, new GoogleAuthProvider());
+
+onAuthStateChanged(auth, (user) => {
+  if (user) showApp(user.displayName);
+  else showStartPage();
+});
+~~~
+
+@@talk You, App, Firebase
+You > App | Sign in with Google | A click opens the Google window.
+App > Firebase | signInWithPopup | Firebase talks to Google and checks who you are.
+Firebase > App | user (uid, name, email) | The app gets a user with a fixed id, the uid.
+Firebase | keeps you signed in | At the next visit onAuthStateChanged reports the user at once.
+@@end
+
+Always build on [[onAuthStateChanged]] and not on [[auth.currentUser]]. At the start of the page Firebase does not know yet who you are, and currentUser is [[null]] for a moment.
+
+The [[uid]] never changes, but the email can. So save your data under the uid.
+
+In the console you must switch on each way to sign in, and list your own domain under "Authorized domains".
+--- quiz
+Which value do you use as the key for a user's data? ¦ uid ¦ email ¦ displayName ¦ People change their email and their name. The uid stays.
+--- start
+import { getAuth, onAuthStateChanged } from "firebase/auth";
+
+const auth = getAuth(app);
+
+if (auth.currentUser) {
+  showApp(auth.currentUser.displayName);
+} else {
+  showStartPage();
+}
+--- task
+After a reload this shows the start page, although the user is signed in. Use <code>onAuthStateChanged(auth, (user) =&gt; { ... })</code> with the same two cases for <code>user</code>.
+--- swap
+if (auth.currentUser) {
+  showApp(auth.currentUser.displayName);
+} else {
+  showStartPage();
+}
+==>
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    showApp(user.displayName);
+  } else {
+    showStartPage();
+  }
+});
+--- expect code
+/onAuthStateChanged\(\s*auth\s*,\s*\(?\s*(\w+)\s*\)?\s*=>\s*\{[\s\S]*if\s*\(\s*\1\s*\)[\s\S]*showApp\(\s*\1\.displayName\s*\)[\s\S]*showStartPage\(\)/
+--- shows
+(reload) Welcome back, Asha
+=== queries | Search, sort and pages | Ask Firestore the right way and load page by page. | m
+~~~
+import { collection, query, where, orderBy, limit, startAfter, getDocs } from "firebase/firestore";
+
+const q = query(
+  collection(db, "courses"),
+  where("level", "==", "basic"),
+  orderBy("likes", "desc"),
+  limit(20)
+);
+const snap = await getDocs(q);
+snap.forEach((d) => console.log(d.id, d.data().name));
+~~~
+
+Firestore has a promise: a query is as fast with a billion documents as with a hundred. For that it always needs an index. For single fields it makes them by itself. If you combine fields, you get an error **with a link**. Click it, and the index is created.
+
+**The bill counts documents that you read.** A list with 10,000 documents and no [[limit]] costs 10,000 reads, for every visitor.
+
+**Next page**: do not skip, but go on after the last one:
+
+~~~
+const last = snap.docs.at(-1);
+query(..., startAfter(last), limit(20))
+~~~
+
+**Counting** without reading everything: [[getCountFromServer(q)]].
+
+What Firestore cannot do well: search for a word in a text. For that you need an extra service such as Algolia or Typesense. And there are no joins, so save the author's name in the article too.
+--- quiz
+A list without limit has 10,000 documents. What does one visit cost? ¦ 10,000 reads ¦ 1 read ¦ Nothing ¦ You pay for each document that is delivered. So always set a limit.
+--- start
+import { collection, query, where, getDocs } from "firebase/firestore";
+
+const q = query(
+  collection(db, "courses"),
+  where("level", "==", "basic")
+);
+const snap = await getDocs(q);
+--- task
+Load only the 20 most liked ones: import and add <code>orderBy("likes", "desc")</code> and <code>limit(20)</code>.
+--- solve
+import { collection, query, where, orderBy, limit, getDocs } from "firebase/firestore";
+
+const q = query(
+  collection(db, "courses"),
+  where("level", "==", "basic"),
+  orderBy("likes", "desc"),
+  limit(20)
+);
+const snap = await getDocs(q);
+--- expect code
+/import \{(?=[^}]*\borderBy\b)(?=[^}]*\blimit\b)[^}]*\}[\s\S]*where\([^)]*\)\s*,\s*orderBy\(\s*["']likes["'],\s*["']desc["']\s*\)\s*,\s*limit\(\s*20\s*\)/
+--- shows
+20 documents, 20 reads
+=== safe-changes | Counters and transactions | Change data safely when many people click at once. | a
+Two people like a course at the same moment. Both read 10, both write 11. One like is lost. Three ways to do it right:
+
+**1. Count up without reading**
+
+~~~
+await updateDoc(doc(db, "courses", id), { likes: increment(1) });
+~~~
+
+**2. A transaction**, when the new value depends on the old one:
+
+~~~
+await runTransaction(db, async (t) => {
+  const ref = doc(db, "seats", "A7");
+  const seat = await t.get(ref);
+  if (seat.data().taken) throw new Error("Already taken");
+  t.update(ref, { taken: true, by: user.uid });
+});
+~~~
+
+If somebody changes the document in between, Firestore runs your function **again**. So do nothing in it that must happen only once, such as sending an email.
+
+**3. A batch**, when several changes belong together and you need to read nothing: [[writeBatch(db)]], then [[batch.set(...)]], [[batch.update(...)]] and [[await batch.commit()]]. All or nothing.
+
+Use [[serverTimestamp()]] for times. The clock on a phone can be wrong.
+
+One document takes about one change per second in the long run. A counter for a hit with thousands of likes per second must be split over several documents.
+--- quiz
+Why no email inside a transaction? ¦ The function can run several times ¦ Emails are too long ¦ It is not allowed to use text ¦ If another person changes the data, Firestore starts it again.
+--- start
+import { doc, getDoc, updateDoc } from "firebase/firestore";
+
+async function like(id) {
+  const ref = doc(db, "courses", id);
+  const course = await getDoc(ref);
+  await updateDoc(ref, { likes: course.data().likes + 1 });
+}
+--- task
+Likes get lost when two people click together. Use <code>increment(1)</code> (import it) and remove the reading.
+--- solve
+import { doc, updateDoc, increment } from "firebase/firestore";
+
+async function like(id) {
+  const ref = doc(db, "courses", id);
+  await updateDoc(ref, { likes: increment(1) });
+}
+--- expect code
+/^(?![\s\S]*getDoc)(?=[\s\S]*import \{[^}]*\bincrement\b[^}]*\})(?=[\s\S]*updateDoc\(\s*ref,\s*\{\s*likes:\s*increment\(\s*1\s*\)\s*\}\s*\))/
+--- shows
+2 likes at the same moment: 10 -> 12
+=== cloud-functions | Cloud Functions | Run code on the server when data changes. | a
+Everything in the browser can be changed by the visitor. A price, a "you have won", a secret key: this needs a **server**. Cloud Functions are small pieces of code that run there.
+
+~~~
+import { onDocumentCreated } from "firebase-functions/v2/firestore";
+import { onCall, HttpsError } from "firebase-functions/v2/https";
+
+export const welcome = onDocumentCreated("users/{uid}", async (event) => {
+  const user = event.data.data();
+  await sendMail(user.email, "Welcome!");
+});
+
+export const buy = onCall(async (request) => {
+  if (!request.auth) throw new HttpsError("unauthenticated", "Please sign in");
+  const price = await priceOf(request.data.course);     // never trust a price from the browser
+  return startPayment(request.auth.uid, price);
+});
+~~~
+
+- **Event functions** react to data, files or new users. They can run twice for the same event, so check first whether the work is already done.
+- **Callable functions** are called from your app and know the signed-in user.
+
+Secrets: [[defineSecret("PAY_KEY")]], never in the code.
+
+A trap that costs real money: a function that changes the same document that started it. It starts itself again and again. Check whether something has really changed, and set a budget alarm.
+--- quiz
+Why is the price read on the server? ¦ The visitor could change a price that comes from the browser ¦ The browser cannot count ¦ It is faster ¦ Everything the browser sends is only a wish.
+--- start
+import { onCall, HttpsError } from "firebase-functions/v2/https";
+
+export const buy = onCall(async (request) => {
+  return startPayment(request.data.uid, request.data.price);
+});
+--- task
+Two holes: anybody can pay as somebody else, and choose the price. Throw <code>new HttpsError("unauthenticated", "Please sign in")</code> if there is no <code>request.auth</code>, use <code>request.auth.uid</code>, and load the price with <code>await priceOf(request.data.course)</code>.
+--- solve
+import { onCall, HttpsError } from "firebase-functions/v2/https";
+
+export const buy = onCall(async (request) => {
+  if (!request.auth) throw new HttpsError("unauthenticated", "Please sign in");
+  const price = await priceOf(request.data.course);
+  return startPayment(request.auth.uid, price);
+});
+--- expect code
+/^(?![\s\S]*request\.data\.price)(?=[\s\S]*if\s*\(\s*!\s*request\.auth\s*\)\s*\{?\s*throw new HttpsError\(\s*["']unauthenticated["'])(?=[\s\S]*await priceOf\(\s*request\.data\.course\s*\))(?=[\s\S]*startPayment\(\s*request\.auth\.uid)/
+--- shows
+Guest:  unauthenticated: Please sign in
+Asha:   payment of 499 started
+=== test-and-ship | Test with the emulator and go live | Try rules on your computer and publish the site. | a
+Do not test on your real data. The **emulator** runs all of Firebase on your computer:
+
+~~~
+firebase init
+firebase emulators:start
+~~~
+
+~~~
+if (location.hostname === "localhost") {
+  connectFirestoreEmulator(db, "127.0.0.1", 8080);
+  connectAuthEmulator(auth, "http://127.0.0.1:9099");
+}
+~~~
+
+**Test your rules**, because they are the only wall around your data:
+
+~~~
+test("Ravi cannot read Asha's notes", async () => {
+  const ravi = env.authenticatedContext("ravi").firestore();
+  await assertFails(getDoc(doc(ravi, "notes/asha")));
+});
+~~~
+
+Test above all what must **not** work.
+
+@@steps
+Rules | No line with "allow read, write: if true". Tests are green.
+App Check | Only your app may talk to the database, not a script.
+Budget | An alarm for the costs is set.
+firebase deploy | Rules, functions and the site go online together.
+Look | Check usage and errors in the first days.
+@@end
+
+The web config with the [[apiKey]] may be public. It only says which project it is. The protection comes from the rules. A **service account key**, on the other hand, opens everything and must never be in your code.
+--- quiz
+Is it a problem that the apiKey of the web config is visible? ¦ No, the security rules protect the data ¦ Yes, change it every day ¦ Only on Sundays ¦ But without good rules everybody can read everything.
+--- start
+import { getFirestore } from "firebase/firestore";
+
+const db = getFirestore(app);
+--- task
+Use the emulator on your own computer: import <code>connectFirestoreEmulator</code>, and call <code>connectFirestoreEmulator(db, "127.0.0.1", 8080)</code> if <code>location.hostname === "localhost"</code>.
+--- solve
+import { getFirestore, connectFirestoreEmulator } from "firebase/firestore";
+
+const db = getFirestore(app);
+
+if (location.hostname === "localhost") {
+  connectFirestoreEmulator(db, "127.0.0.1", 8080);
+}
+--- expect code
+/import \{[^}]*connectFirestoreEmulator[^}]*\}[\s\S]*if\s*\(\s*location\.hostname\s*===?\s*["']localhost["']\s*\)\s*\{?\s*connectFirestoreEmulator\(\s*db,\s*["']127\.0\.0\.1["'],\s*8080\s*\)/
+--- shows
+Firestore emulator is running on 127.0.0.1:8080

@@ -1,0 +1,1282 @@
+@@@ data | - | mid=pandas-groupby | adv=polars
+=== numpy-shapes | Shapes, slicing and broadcasting | Calculate with whole tables without loops. | b | after=numpy-stats
+A NumPy array can have rows and columns. [[a.shape]] tells you how many: [[(3, 4)]] means 3 rows and 4 columns.
+
+~~~
+a[0]        # first row
+a[:, 1]     # second column of all rows
+a[a > 50]   # only the values above 50
+a.reshape(4, 3)
+~~~
+
+**Axis**: [[axis=0]] goes down (one result for each column), [[axis=1]] goes across (one result for each row).
+
+@@trace
+sales = np.array([[10, 20], [30, 40]])
+down = sales.sum(axis=0)
+across = sales.sum(axis=1)
+percent = sales / sales.sum() * 100
+---
+1 | sales=[[10,20],[30,40]] | 2 rows, 2 columns.
+2 | sales=[[10,20],[30,40]], down=[40,60] | 10+30 and 20+40.
+3 | sales=[[10,20],[30,40]], down=[40,60], across=[30,70] | 10+20 and 30+40.
+4 | percent=[[10,20],[30,40]] | Every number at once, without a loop.
+@@end
+
+**Broadcasting**: if the shapes do not match, NumPy stretches the smaller one. [[table * 1.18]] works on every cell. [[table - table.mean(axis=0)]] takes the average of each column away from this column.
+
+It compares the shapes from the **right**: [[(3, 4)]] fits [[(4,)]], and [[(3, 4)]] does not fit [[(3,)]]. In that case make it [[(3, 1)]] with [[v[:, None]]].
+--- quiz
+a has the shape (5, 3). What shape has a.sum(axis=0)? ¦ (3,) ¦ (5,) ¦ (5, 3) ¦ The rows are added together. One result for each of the 3 columns is left.
+--- start
+import numpy as np
+
+marks = np.array([[80, 60, 70],      # one row for each student
+                  [90, 75, 60],
+                  [50, 90, 95]])
+print("all:", marks.mean())
+--- task
+Print the average of each <strong>student</strong> with <code>axis=1</code> (rounded with <code>.round(1)</code>), and the best mark of each <strong>subject</strong> with <code>.max(axis=0)</code>.
+--- add
+print("students:", marks.mean(axis=1).round(1))
+print("best:", marks.max(axis=0))
+--- expect out
+/students: \[70\.\s+75\.\s+78\.3\]\s+best: \[90 90 95\]/
+=== pandas-merge | Join tables | Combine two tables with merge and find what is missing. | m | after=pandas-missing-data
+Data is rarely in one table. Orders are here, customers are there. [[merge]] is the JOIN of pandas:
+
+~~~
+orders.merge(customers, on="customer_id", how="left")
+~~~
+
+@@steps
+how="inner" | Only rows that exist in both tables. This is the default, and rows can disappear silently.
+how="left" | All orders stay. Without a customer the name is empty (NaN).
+how="outer" | Everything from both sides.
+indicator=True | Adds a column _merge: both, left_only, right_only. Very good for finding gaps.
+@@end
+
+**The most common trap**: if a customer is in the customer table twice, each order appears twice, and your turnover grows by magic. So say what you expect:
+
+~~~
+orders.merge(customers, on="customer_id", how="left", validate="many_to_one")
+~~~
+
+pandas then stops with an error if it is not true.
+
+Tables of the same form, for example twelve months, you put under each other with [[pd.concat([jan, feb], ignore_index=True)]].
+
+After every merge check [[len(result)]]. With a left join against unique customers the number of rows must not change.
+--- quiz
+After a left merge you have more rows than before. Why? ¦ A key appears more than once on the right side ¦ pandas has a bug ¦ Some rows were empty ¦ Every match makes its own row. validate= finds this at once.
+--- start
+import pandas as pd
+
+orders = pd.DataFrame({"order": [1, 2, 3], "customer": ["C1", "C2", "C9"], "total": [500, 300, 200]})
+customers = pd.DataFrame({"customer": ["C1", "C2"], "name": ["Asha", "Ravi"]})
+
+both = orders.merge(customers, on="customer")
+print(both)
+print("total:", both["total"].sum())
+--- task
+200 rupees are missing, because customer C9 is not in the list. Keep all orders with <code>how="left"</code>, and print the orders without a name with <code>both[both["name"].isna()]["order"].tolist()</code>.
+--- swap
+on="customer")
+==>
+on="customer", how="left")
+====
+print("total:", both["total"].sum())
+==>
+print("total:", both["total"].sum())
+print("no customer:", both[both["name"].isna()]["order"].tolist())
+--- expect out
+/total: 1000\s+no customer: \[3\]/
+=== pandas-dates | Dates and time series | Group by month, compare weeks and smooth a line. | m | after=pandas-merge
+Dates often come as text. Turn them into real dates first:
+
+~~~
+df["day"] = pd.to_datetime(df["day"], format="%d.%m.%Y")
+df["day"].dt.month        # also .dt.year  .dt.day_name()
+~~~
+
+Say the format. "03.04.2026" is the 3rd of April here and the 4th of March in America.
+
+**By month or week**:
+
+~~~
+df.set_index("day")["sales"].resample("ME").sum()     # ME = month end, W = week, D = day
+~~~
+
+**Compare and smooth**:
+
+- [[s.shift(1)]] moves everything down by one: the value of the day before.
+- [[s.pct_change()]] shows the change as a share.
+- [[s.rolling(7).mean()]] is the average of the last 7 days. It takes away the up and down of the weekend.
+- [[s.cumsum()]] adds up since the beginning.
+
+@@trace
+s = pd.Series([10, 12, 8, 14])
+before = s.shift(1)
+change = s - before
+smooth = s.rolling(2).mean()
+---
+1 | s=[10,12,8,14] | Four days.
+2 | s=[10,12,8,14], before=[NaN,10,12,8] | The first day has no day before.
+3 | change=[NaN,2,-4,6] | Difference to the day before.
+4 | smooth=[NaN,11,10,11] | Average of two days: much calmer.
+@@end
+
+Missing days are a silent trap. If there is no row for Sunday, [[shift(1)]] on Monday compares with Saturday. [[resample("D").sum()]] or [[asfreq("D")]] fills the gaps.
+--- quiz
+What does rolling(7).mean() do? ¦ Average of the last 7 values ¦ Average of a month ¦ Every 7th value ¦ It makes weekly patterns disappear.
+--- start
+import pandas as pd
+
+df = pd.DataFrame({
+    "day": ["2026-01-05", "2026-01-20", "2026-02-03", "2026-02-25", "2026-03-10"],
+    "sales": [100, 200, 150, 250, 500],
+})
+print(df["sales"].sum())
+--- task
+Turn <code>day</code> into real dates and add up by month with <code>resample("ME")</code>. Print the list of sums (<code>.tolist()</code>): <strong>[300, 400, 500]</strong>.
+--- add
+df["day"] = pd.to_datetime(df["day"])
+months = df.set_index("day")["sales"].resample("ME").sum()
+print(months.tolist())
+--- expect out
+/\[300, 400, 500\]/
+=== pandas-reshape | Pivot tables and tidy data | Turn long tables into wide ones and back. | a | after=pandas-dates
+The same data can lie in two ways:
+
+- **Long**: one row for each observation (city, month, sales). Good for calculating, grouping and drawing.
+- **Wide**: one column for each month. Good for reading.
+
+~~~
+wide = df.pivot_table(index="city", columns="month", values="sales", aggfunc="sum", fill_value=0)
+long = wide.reset_index().melt(id_vars="city", var_name="month", value_name="sales")
+~~~
+
+@@steps
+long: 6 rows | Chennai/Jan/10, Chennai/Feb/20, Mumbai/Jan/30 ...
+pivot_table | Cities become rows, months become columns.
+margins=True | Adds the sums at the edges.
+melt | Goes back from wide to long.
+@@end
+
+**Tidy data** has three rules: each variable is a column, each observation is a row, each kind of thing has its own table. Files from Excel often break all three (months as columns, two tables in one sheet, sums in between). First [[melt]], then calculate. Almost everything gets easier.
+
+[[groupby().transform("sum")]] keeps all rows and writes the sum of the group beside each. So you calculate shares in one line:
+
+~~~
+df["share"] = df["sales"] / df.groupby("city")["sales"].transform("sum")
+~~~
+--- quiz
+A table has the columns city, Jan, Feb, Mar. How do you make it long? ¦ melt ¦ pivot_table ¦ merge ¦ The names of the months become values in one column.
+--- start
+import pandas as pd
+
+df = pd.DataFrame({
+    "city": ["Chennai", "Chennai", "Mumbai", "Mumbai"],
+    "month": ["Jan", "Feb", "Jan", "Feb"],
+    "sales": [10, 30, 45, 15],
+})
+print(df)
+--- task
+Make a wide table with <code>pivot_table</code> (cities as rows, months as columns). Then add a column <code>share</code> to <code>df</code>: the share of the month in the sum of its city, with <code>transform("sum")</code>. Print <code>df["share"].tolist()</code>.
+--- add
+print(df.pivot_table(index="city", columns="month", values="sales", aggfunc="sum"))
+df["share"] = df["sales"] / df.groupby("city")["sales"].transform("sum")
+print(df["share"].tolist())
+--- expect out
+/Chennai\s+30(?:\.0)?\s+10(?:\.0)?\s+Mumbai\s+15(?:\.0)?\s+45(?:\.0)?[\s\S]*\[0\.25, 0\.75, 0\.75, 0\.25\]/
+=== pandas-speed | Fast and clean pandas | Avoid loops, chain steps and handle big files. | a | after=pandas-reshape
+Never go through a table row by row with a loop. It is a hundred times slower:
+
+~~~
+for i, row in df.iterrows(): ...           # slow
+df["total"] = df["price"] * df["count"]    # fast
+df["size"] = np.where(df["total"] > 1000, "big", "small")
+~~~
+
+**A chain** reads like a recipe and leaves no half-finished tables behind:
+
+~~~
+report = (
+    pd.read_csv("sales.csv", usecols=["city", "price", "count"])
+      .query("price > 0")
+      .assign(total=lambda d: d["price"] * d["count"])
+      .groupby("city", as_index=False)["total"].sum()
+      .sort_values("total", ascending=False)
+)
+~~~
+
+@@steps
+Read less | usecols= loads only the columns you need.
+Better types | dtype="category" for columns with few different words saves up to 90 percent of the memory.
+In pieces | read_csv(..., chunksize=100_000) gives you the file bit by bit.
+Better file format | Parquet instead of CSV: smaller, ten times faster, and it remembers the types.
+Another tool | Several gigabytes? Use Polars or DuckDB.
+@@end
+
+**The most famous warning**: [[SettingWithCopyWarning]]. [[df[df.a > 1]["b"] = 0]] changes only a copy, and since pandas 3 it never changes the original. Always write it in one step: [[df.loc[df["a"] > 1, "b"] = 0]].
+--- quiz
+How do you change values in some rows? ¦ df.loc[condition, "column"] = value ¦ df[condition]["column"] = value ¦ With iterrows ¦ With loc it happens in one step on the original.
+--- start
+import pandas as pd
+
+df = pd.DataFrame({"item": ["pen", "lamp", "desk"], "price": [10, 450, 7200], "count": [100, 2, 1]})
+
+total = []
+for i, row in df.iterrows():
+    total.append(row["price"] * row["count"])
+df["total"] = total
+print(df["total"].tolist())
+--- task
+Throw the loop away and calculate the column in one line. Then use <code>df.loc[...]</code> to reduce the price by 10% (<code>* 0.9</code>, as whole number: put <code>6480</code>) for the item with a price above 5000. Print the prices.
+--- solve
+import pandas as pd
+
+df = pd.DataFrame({"item": ["pen", "lamp", "desk"], "price": [10, 450, 7200], "count": [100, 2, 1]})
+
+df["total"] = df["price"] * df["count"]
+print(df["total"].tolist())
+df.loc[df["price"] > 5000, "price"] = 6480
+print(df["price"].tolist())
+--- expect code
+/df\[\s*["']total["']\s*\]\s*=\s*df\[\s*["']price["']\s*\]\s*\*\s*df\[\s*["']count["']\s*\][\s\S]*df\.loc\[\s*df\[\s*["']price["']\s*\]\s*>\s*5000\s*,\s*["']price["']\s*\]/
+=== project-report | Project: from a messy file to a report | Load, clean, join, calculate and answer a real question. | a
+A boss asks: "Which city is worth more advertising?" You get two files that nobody has looked after.
+
+@@steps
+Look | df.head(), df.info(), df.describe(). Which types? How many gaps? Strange values?
+Clean | " chennai " and "Chennai" are the same city. Remove duplicates. Turn text into numbers.
+Join | Add the city to each order, check the number of rows.
+Calculate | Turnover, number of orders, average for each city.
+Check | Does the sum fit the sum of the original? If not, something was lost.
+Answer | One sentence and one picture, not a table of 40 columns.
+@@end
+
+The most useful cleaning tools:
+
+~~~
+s.str.strip().str.title()                      # " chennai " -> "Chennai"
+pd.to_numeric(s, errors="coerce")              # "abc" -> NaN instead of an error
+df.drop_duplicates(subset="order")             # each order once
+df["city"].replace({"Bombay": "Mumbai"})
+~~~
+
+Write down every decision: "3 orders without a price left out". Without this sentence nobody can check your result, not even you in three months.
+
+If the result surprises you, look for a mistake first. In most cases it is not a sensation but a duplicate.
+--- quiz
+The sum in your report is higher than in the original file. First thought? ¦ Duplicates after a merge ¦ Business is good ¦ Rounding ¦ Check the number of rows before and after the merge.
+--- start
+import pandas as pd
+
+raw = pd.DataFrame({
+    "order": [1, 2, 2, 3, 4],
+    "city": [" chennai", "Mumbai", "Mumbai", "CHENNAI ", "mumbai"],
+    "price": ["500", "300", "300", "700", "free"],
+})
+print(raw.groupby("city")["order"].count())
+--- task
+Clean it: one row for each order, cities in one spelling (<code>.str.strip().str.title()</code>), prices as numbers (<code>errors="coerce"</code>). Then add up the prices for each city. Chennai has <strong>1200</strong> and Mumbai <strong>300</strong>.
+--- solve
+import pandas as pd
+
+raw = pd.DataFrame({
+    "order": [1, 2, 2, 3, 4],
+    "city": [" chennai", "Mumbai", "Mumbai", "CHENNAI ", "mumbai"],
+    "price": ["500", "300", "300", "700", "free"],
+})
+clean = (
+    raw.drop_duplicates(subset="order")
+       .assign(city=lambda d: d["city"].str.strip().str.title(),
+               price=lambda d: pd.to_numeric(d["price"], errors="coerce"))
+)
+print("without a price:", clean["price"].isna().sum())
+print(clean.groupby("city")["price"].sum())
+--- expect out
+/Chennai\s+1200(?:\.0)?\s+Mumbai\s+300(?:\.0)?/
+@@@ ai-basics | - | mid=linear-regression | adv=neural-network-layers
+=== learning-types | Three ways to learn | Tell supervised, unsupervised and reinforcement learning apart. | b | after=what-is-machine-learning
+@@steps
+Supervised | Examples with the answer. 10,000 emails, each marked spam or not spam. The machine learns the rule.
+Unsupervised | Examples without an answer. Find groups of similar customers by yourself.
+Reinforcement | Try, get a reward, get better. This is how machines learned chess and robots learn to walk.
+Self-supervised | The text itself is the exercise: hide the next word and guess it. This is how language models learn.
+@@end
+
+**Two kinds of questions** in supervised learning:
+
+- **Classification**: which box? Spam or not, cat or dog, which of ten digits.
+- **Regression**: which number? The price of a flat, the temperature tomorrow.
+
+How do you find out if a problem fits? Three questions:
+
+1. Is there a **pattern** at all? Lottery numbers have none.
+2. Do you have **enough examples** that look like real life?
+3. Is a mistake now and then **bearable**?
+
+If a simple rule does the job ("send a reminder after 14 days"), write the rule. It costs nothing, never surprises you, and everybody understands it.
+--- quiz
+You want to predict the price of a flat. What is this? ¦ Regression ¦ Classification ¦ Reinforcement learning ¦ The answer is a number.
+--- start
+tasks = {
+    "Is this email spam?": "?",
+    "How warm will it be tomorrow?": "?",
+    "Find groups of similar customers": "?",
+}
+for task, kind in tasks.items():
+    print(kind, "|", task)
+--- task
+Replace each <code>"?"</code> with the right word: <code>classification</code>, <code>regression</code> or <code>unsupervised</code>.
+--- solve
+tasks = {
+    "Is this email spam?": "classification",
+    "How warm will it be tomorrow?": "regression",
+    "Find groups of similar customers": "unsupervised",
+}
+for task, kind in tasks.items():
+    print(kind, "|", task)
+--- expect out
+/classification \| Is this email spam\?\s+regression \| How warm[^\n]*\s+unsupervised \| Find groups/
+=== backpropagation | How a network learns | Follow a mistake back through the network. | a | after=neural-network-layers
+A network has thousands of knobs (weights). Which one must be turned, and in which direction? **Backpropagation** answers this for all of them in one go.
+
+@@steps
+Forward | Numbers go in at the front, and a guess comes out at the end.
+Loss | How wrong is the guess? One number.
+Backward | From the end to the front: how much did each knob add to the mistake? This is the gradient.
+Step | Turn each knob a tiny bit against its gradient.
+Again | Thousands of times. The loss gets smaller.
+@@end
+
+A tiny example with one knob: the guess is [[w * x]], and the loss is [[(w * x - y)²]].
+
+@@trace
+w = 1.0
+guess = w * 2
+loss = (guess - 10) ** 2
+grad = 2 * (guess - 10) * 2
+w = w - 0.05 * grad
+---
+1 | w=1.0 | The knob starts somewhere. x is 2, the right answer is 10.
+2 | w=1.0, guess=2.0 | Far too small.
+3 | w=1.0, guess=2.0, loss=64.0 | A big mistake.
+4 | w=1.0, loss=64.0, grad=-32.0 | Minus: the knob must go up.
+5 | w=2.6, grad=-32.0 | A step in the right direction. The answer is 5.
+@@end
+
+The gradient comes from the **chain rule**: how does the loss change with the guess, times how does the guess change with the knob.
+
+If the network is deep, many small numbers are multiplied and the gradient disappears (**vanishing gradient**). That is why ReLU, normalisation and shortcuts (residual connections) were invented.
+--- quiz
+The gradient of a weight is positive. What happens to the weight? ¦ It gets smaller ¦ It gets bigger ¦ Nothing ¦ We always go against the gradient, downhill.
+--- start
+x, y = 2.0, 10.0
+w = 1.0
+
+for step in range(3):
+    guess = w * x
+    loss = (guess - y) ** 2
+    print(step, round(w, 3), round(loss, 3))
+--- task
+The knob is never turned. Calculate <code>grad = 2 * (guess - y) * x</code> and then <code>w = w - 0.05 * grad</code> in the loop, and go <strong>20</strong> steps. <code>w</code> comes very close to 5.
+--- swap
+range(3)
+==>
+range(20)
+====
+    print(step, round(w, 3), round(loss, 3))
+==>
+    print(step, round(w, 3), round(loss, 3))
+    grad = 2 * (guess - y) * x
+    w = w - 0.05 * grad
+--- expect out
+/\n19 (?:4\.99\d|5\.0) 0\.0\s*$/
+=== convolutions | How machines see | Slide a small filter over a picture. | a | after=backpropagation
+For a computer a picture is a table of numbers. A normal network would need millions of weights and would have to learn a cat in the left corner and a cat in the right corner separately.
+
+A **convolution** uses one small window (for example 3 × 3) and slides it over the whole picture:
+
+@@steps
+Window on the corner | Multiply 9 pixels with 9 weights and add them up. One number.
+One step to the right | The same 9 weights, the next place.
+The whole picture | A new picture, which is bright where the pattern was found.
+Many filters | 64 filters find 64 patterns: edges, corners, colours.
+Layer on layer | Edges become shapes, shapes become eyes, eyes become a cat.
+@@end
+
+- **Fewer weights**: 9 instead of millions, because they are shared.
+- **The place does not matter**: a cat is found everywhere.
+- **Pooling** makes the picture smaller and keeps the strongest signal.
+
+Nobody writes these filters by hand. The network learns them from examples. When people looked inside, they found edge detectors in the first layer, very similar to those in our own eyes.
+
+Today **vision transformers** are strong too. They cut the picture into squares and treat them like words.
+--- quiz
+Why is one filter used for the whole picture? ¦ A pattern can be anywhere, and it needs few weights ¦ Because pictures are square ¦ To save the file ¦ This is called weight sharing.
+--- start
+import numpy as np
+
+picture = np.array([[0, 0, 0, 9, 9, 9]] * 4)       # dark on the left, bright on the right
+kernel = np.array([[-1, 1]])                       # finds a change from dark to bright
+
+out = np.zeros((4, 5))
+for r in range(4):
+    for c in range(5):
+        out[r, c] = 0
+print(out[0])
+--- task
+Slide the filter: the part of the picture is <code>picture[r:r+1, c:c+2]</code>. Multiply it with <code>kernel</code> and add up (<code>.sum()</code>). Only the edge in the middle lights up.
+--- swap
+        out[r, c] = 0
+==>
+        out[r, c] = (picture[r:r+1, c:c+2] * kernel).sum()
+--- expect out
+/\[0\. 0\. 9\. 0\. 0\.\]/
+=== fairness | Bias and responsibility | Check who a model works for and who it fails. | a | after=llm-api-request
+A model learns from the past, with all its injustice. If a company hired mostly men for years, the model learns: men fit better. Nobody programmed that, and it still harms people.
+
+Where does bias come from?
+
+- **Missing groups**: face recognition that was trained mostly on light skin fails more often on dark skin.
+- **Old decisions as truth**: "was hired" is not the same as "was good".
+- **Hidden hints**: you leave out the gender, but the hobby or the postcode still gives it away.
+- **Feedback**: police are sent where the model says, so they find more there, and the model feels confirmed.
+
+@@steps
+Overall 92 percent right | Sounds good.
+Group A: 96 percent | Look closer!
+Group B: 71 percent | 29 mistakes in 100 instead of 4. That is seven times as many.
+Decide | Better data for group B, another threshold, or do not use it for this purpose.
+@@end
+
+**What to do**: measure for each group separately. Keep a person in decisions about jobs, credit, health and law. Give people a reason and a way to object. Write down what the model was made for and what not.
+
+Laws such as the **EU AI Act** demand this for risky uses. But the best reason is simpler: it is about people.
+--- quiz
+You remove the column "gender". Is the model fair now? ¦ Not necessarily, other columns can give it away ¦ Yes, for sure ¦ Only for women ¦ This is why you measure the results for each group.
+--- start
+rows = [("A", 1, 1), ("A", 0, 0), ("A", 1, 1), ("A", 0, 0),       # group, truth, prediction
+        ("B", 1, 0), ("B", 0, 0), ("B", 1, 1), ("B", 1, 0)]
+
+right = sum(t == p for g, t, p in rows)
+print("all:", right / len(rows))
+--- task
+75 percent hides something. Print the result for each group: <code>A 1.0</code> and <code>B 0.5</code>.
+--- add
+for group in ["A", "B"]:
+    mine = [(t, p) for g, t, p in rows if g == group]
+    print(group, sum(t == p for t, p in mine) / len(mine))
+--- expect out
+/all: 0\.75\s+A 1\.0\s+B 0\.5/
+@@@ vector-db | - | mid=chroma | adv=qdrant
+=== similarity | Measure how close two vectors are | Understand cosine, dot product and distance. | b | after=-
+An embedding turns a text into a list of numbers, for example 768 of them. Texts with a similar meaning get similar numbers. To search, we must measure "similar":
+
+@@steps
+Cosine | Compares the direction. 1 = same meaning, 0 = nothing in common. The length does not matter.
+Dot product | Direction and length together. If all vectors have length 1, it gives the same as cosine, but faster.
+Distance (L2) | How far apart are the points? Small = similar.
+@@end
+
+~~~
+cosine(a, b) = a · b / (|a| * |b|)
+~~~
+
+**Which one?** The one the embedding model was made for. It is written in its description. For most text models it is cosine.
+
+Three rules save you hours of searching for mistakes:
+
+1. Documents and questions must go through the **same model**. Vectors from different models cannot be compared.
+2. If you change the model, calculate **all** documents again.
+3. Save the name of the model together with the index.
+--- quiz
+You used model A for the documents and model B for the question. What happens? ¦ The results are nonsense ¦ It is only a bit slower ¦ Nothing ¦ Every model has its own space of numbers.
+--- start
+import numpy as np
+
+cat = np.array([0.9, 0.1])
+kitten = np.array([1.8, 0.3])        # same direction, but longer
+car = np.array([0.1, 0.9])
+
+def cosine(a, b):
+    return a @ b
+
+print(round(cosine(cat, kitten), 2), round(cosine(cat, car), 2))
+--- task
+This is only the dot product, and it gives 1.65. Divide by both lengths: <code>np.linalg.norm(a) * np.linalg.norm(b)</code>. Cat and kitten get <strong>1.0</strong>.
+--- swap
+return a @ b
+==>
+return a @ b / (np.linalg.norm(a) * np.linalg.norm(b))
+--- expect out
+/^1\.0 0\.22\s*$/
+=== hnsw | How the search gets so fast | Jump through a graph instead of comparing everything. | a | after=pinecone-weaviate
+With 10 million vectors, comparing all of them takes seconds. **HNSW** needs milliseconds. The idea: every point knows its neighbours, and there are several floors.
+
+@@steps
+Top floor | Few points, far apart. Go to the one that is nearest to your question.
+One floor down | More points. From there again to the best neighbour.
+Ground floor | All points. Look around in the neighbourhood.
+Result | After a few hundred comparisons instead of 10 million.
+@@end
+
+It is like travelling: aeroplane, train, bus, on foot.
+
+The price: it is **approximate**. Now and then the really nearest one is missing. The share that is found is called **recall**. Three knobs:
+
+- **M**: how many neighbours each point has. More = more exact and more memory.
+- **ef_construction**: how carefully the index is built.
+- **ef_search**: how widely you look during the search. This is the knob you can turn at any time.
+
+Another way is **IVF**: the points are sorted into groups, and only the nearest groups are searched. **Quantisation** stores each number in 1 byte instead of 4 and saves a lot of memory.
+
+Under about 50,000 vectors you need none of this. Comparing them all is exact, and fast enough.
+--- quiz
+What does it mean that HNSW is approximate? ¦ Sometimes a near neighbour is missed ¦ The numbers are rounded ¦ It only works sometimes ¦ In exchange it is a thousand times faster.
+--- start
+exact = [{"a", "b", "c"}, {"d", "e", "f"}]         # the real 3 nearest for two questions
+fast = [{"a", "b", "x"}, {"d", "e", "f"}]          # what the fast index found
+
+def recall(exact, fast):
+    return 1.0
+
+print("recall:", round(recall(exact, fast), 2))
+--- task
+Calculate it: how many of the real neighbours were found (<code>len(e &amp; f)</code>, added up), divided by all real neighbours. The answer is <strong>0.83</strong>.
+--- swap
+    return 1.0
+==>
+    found = sum(len(e & f) for e, f in zip(exact, fast))
+    return found / sum(len(e) for e in exact)
+--- expect out
+/recall: 0\.83/
+=== filters-and-tenants | Filters, rights and many customers | Search only where a person may look. | a | after=hnsw
+In real life nobody searches "in everything". They search in **their** documents, from **this** year, in **this** language. So each vector carries **metadata**:
+
+~~~
+{"id": 17, "vector": [...], "text": "...", "customer": "k42", "year": 2026, "lang": "en"}
+~~~
+
+@@steps
+Filter after the search | Get the best 10, then throw away what does not fit. Often nothing is left!
+Filter before the search | First only the rows that fit, then the nearest. Correct, and slow if the filter is not indexed.
+Filter during the search | Good databases check the filter while they walk through the graph. This is what you want.
+@@end
+
+**Many customers** in one system: three ways.
+
+1. One collection with a field [[customer]]. Simple and cheap. One forgotten filter shows foreign data!
+2. A partition or a **namespace** for each customer. A good middle way.
+3. Their own database. Safe, expensive, for a few big customers.
+
+With 1, put the filter in **one** place in your code, so that nobody can forget it. Take the customer from the signed-in session and never from the request.
+
+**Deleting**: if a customer leaves, their vectors must go too. An embedding is personal data if the text was.
+--- quiz
+You take the best 10 and then filter by customer. What can happen? ¦ Nothing is left ¦ It is faster ¦ The order changes ¦ All ten can belong to other customers. Filter in the search.
+--- start
+import numpy as np
+
+rows = [("k1", "invoice from May", [1.0, 0.0]), ("k2", "secret invoice", [0.99, 0.05]), ("k1", "holiday photo", [0.0, 1.0])]
+
+def search(question, customer, k=1):
+    ranked = sorted(rows, key=lambda r: -np.dot(r[2], question))
+    return [r[1] for r in ranked[:k + 1]]
+
+print(search([1.0, 0.0], "k1"))
+--- task
+Customer k1 sees the secret of k2. Filter <strong>before</strong> sorting (<code>r[0] == customer</code>), and return exactly <code>k</code> results.
+--- swap
+sorted(rows, key=
+==>
+sorted([r for r in rows if r[0] == customer], key=
+====
+ranked[:k + 1]
+==>
+ranked[:k]
+--- expect out
+/^\['invoice from May'\]\s*$/
+=== choose-database | Choose and run a vector database | Compare the options and keep the index fresh. | a | after=filters-and-tenants
+| Situation | Good choice |
+|---|---|
+| Trying something, up to 50,000 texts | NumPy or FAISS in memory |
+| You already have PostgreSQL | pgvector |
+| A small app with Python | Chroma |
+| Many millions, strong filters | Qdrant, Weaviate, Milvus |
+| Nobody wants to look after a server | Pinecone or another cloud service |
+
+**Start with what you have.** With pgvector your texts, rights and vectors are in one database with one backup. This is enough for a very long time.
+
+Memory: [[number × dimensions × 4 bytes]]. One million vectors with 768 numbers need about 3 GB, plus the graph.
+
+**Keeping it fresh** is harder than building it:
+
+@@steps
+A document changes | Its old pieces must go. New pieces with new vectors come in.
+A document is deleted | Delete all pieces with this document id.
+A new embedding model | Build a second index beside it, test it, then switch over. Never mix.
+Every night | Compare: which documents have no vectors, which vectors have no document?
+@@end
+
+Save a **hash** of each text. If it has not changed, do not calculate the vector again. This saves most of the cost.
+--- quiz
+1 million vectors with 1,536 numbers of 4 bytes. How much memory? ¦ About 6 GB ¦ About 6 MB ¦ About 600 GB ¦ 1,000,000 × 1,536 × 4 = 6.1 billion bytes.
+--- start
+import hashlib
+
+index = {"doc1": hashlib.sha256(b"opening hours 9 to 6").hexdigest(), "doc2": hashlib.sha256(b"old text").hexdigest(), "doc3": "x"}
+files = {"doc1": "opening hours 9 to 6", "doc2": "new text", "doc4": "brand new"}
+
+for name, text in files.items():
+    print("embed", name)
+for name in []:
+    print("delete", name)
+--- task
+Only embed what is new or changed: compare <code>hashlib.sha256(text.encode()).hexdigest()</code> with <code>index.get(name)</code>. Delete what is in <code>index</code> and no longer in <code>files</code>.
+--- swap
+    print("embed", name)
+==>
+    if index.get(name) != hashlib.sha256(text.encode()).hexdigest():
+        print("embed", name)
+====
+for name in []:
+==>
+for name in index.keys() - files.keys():
+--- expect out
+/^embed doc2\s+embed doc4\s+delete doc3\s*$/
+@@@ pydantic | - | mid=json-from-llm | adv=instructor
+=== nested-and-optional | Models inside models | Build bigger forms from smaller ones. | b | after=rules
+Real data has parts inside parts. A model can be the type of a field:
+
+~~~
+class Address(BaseModel):
+    city: str
+    pin: str
+
+class Customer(BaseModel):
+    name: str
+    phone: str | None = None             # may be missing
+    address: Address                      # another model
+    tags: list[str] = []
+~~~
+
+@@steps
+{"name": "Asha", ...} | A plain dictionary, for example from JSON.
+Customer(**data) | Pydantic goes through all levels.
+"address": {...} | It becomes a real Address object.
+customer.address.city | You can use it with dots and with help from the editor.
+@@end
+
+- [[X | None]] alone does **not** mean "may be left out". Only the default value [[= None]] does that.
+- A list as a default value is safe in Pydantic. Every object gets its own copy.
+- [[model_dump()]] gives a dictionary, [[model_dump_json()]] gives text, and [[exclude_none=True]] leaves out the empty ones.
+- [[Customer.model_validate_json(text)]] reads JSON directly, and this is faster than [[json.loads]] first.
+
+The error message tells the whole way to the mistake: [[address.pin]] or [[items.3.price]].
+--- quiz
+phone: str | None without a default. May the field be missing? ¦ No, it must be given, even if it is None ¦ Yes ¦ Only on Sundays ¦ Write = None if it may be left out.
+--- start
+from pydantic import BaseModel
+
+class Item(BaseModel):
+    name: str
+    price: float
+
+class Order(BaseModel):
+    customer: str
+    items: list
+
+order = Order(customer="Asha", items=[{"name": "pen", "price": "10"}, {"name": "lamp", "price": 450}])
+print(sum(i["price"] for i in order.items))
+--- task
+It crashes: "10" is still text. Give <code>items</code> the type <code>list[Item]</code> and use <code>i.price</code>. Also add <code>note: str | None = None</code> and print it.
+--- swap
+    items: list
+==>
+    items: list[Item]
+    note: str | None = None
+====
+print(sum(i["price"] for i in order.items))
+==>
+print(sum(i.price for i in order.items))
+print(order.note)
+--- expect out
+/^460\.0\s+None\s*$/
+=== own-validators | Your own checks | Clean values and compare fields with each other. | m | after=nested-and-optional
+[[Field(gt=0)]] is enough for simple rules. For everything else write a function:
+
+~~~
+class Booking(BaseModel):
+    email: str
+    start: date
+    end: date
+
+    @field_validator("email")
+    @classmethod
+    def clean(cls, value: str) -> str:
+        value = value.strip().lower()
+        if "@" not in value:
+            raise ValueError("this is not an email address")
+        return value                                  # always give it back!
+
+    @model_validator(mode="after")
+    def order_of_days(self):
+        if self.end < self.start:
+            raise ValueError("the end is before the start")
+        return self
+~~~
+
+@@steps
+Raw value | "  ASHA@Example.com "
+Type check | Is it text? Yes.
+field_validator | It gets clean: asha@example.com
+model_validator | At the end, all fields together: does the end fit the start?
+Object | From now on you can trust it.
+@@end
+
+- **field_validator**: one field. Forgetting [[return value]] is the classic mistake, because then the field is None.
+- **model_validator(mode="after")**: several fields together.
+- [[mode="before"]] sees the raw data, for example to turn "1,200" into a number.
+- [[@computed_field]] adds a calculated value that is also in the JSON.
+
+A rule that you need often becomes its own type: [[Price = Annotated[float, Field(gt=0, le=1_000_000)]]].
+--- quiz
+A field is suddenly None after your field_validator. Why? ¦ return value is missing ¦ The type is wrong ¦ Pydantic is broken ¦ A function without return gives None.
+--- start
+from pydantic import BaseModel, ValidationError, field_validator, model_validator
+
+class Sale(BaseModel):
+    code: str
+    old_price: float
+    new_price: float
+
+for data in [{"code": " summer ", "old_price": 100, "new_price": 80}, {"code": "X", "old_price": 100, "new_price": 120}]:
+    try:
+        print(Sale(**data).code)
+    except ValidationError as e:
+        print(e.errors()[0]["msg"])
+--- task
+Add a <code>field_validator("code")</code> that returns <code>value.strip().upper()</code>, and a <code>model_validator(mode="after")</code> that raises <code>ValueError("the new price must be lower")</code> if it is not.
+--- swap
+    new_price: float
+==>
+    new_price: float
+
+    @field_validator("code")
+    @classmethod
+    def clean(cls, value):
+        return value.strip().upper()
+
+    @model_validator(mode="after")
+    def cheaper(self):
+        if self.new_price >= self.old_price:
+            raise ValueError("the new price must be lower")
+        return self
+--- expect out
+/^SUMMER\s+Value error, the new price must be lower\s*$/
+=== settings | Settings and strict models | Read settings safely and forbid unknown fields. | a | after=instructor
+[[model_config]] changes how a whole model behaves:
+
+~~~
+class Payment(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True, str_strip_whitespace=True)
+    amount: int
+~~~
+
+- [[extra="forbid"]]: unknown fields are an error. This finds typing mistakes: [[ammount]].
+- [[frozen=True]]: cannot be changed afterwards.
+- [[strict=True]]: no silent converting. "5" is not a number then.
+- [[from_attributes=True]]: can be made from database objects.
+
+**Different names outside and inside**: JSON says [[createdAt]], and Python says [[created_at]]: [[Field(alias="createdAt")]], or for all fields [[alias_generator=to_camel]].
+
+**Settings from the environment** with the package [[pydantic-settings]]:
+
+~~~
+class Settings(BaseSettings):
+    database_url: str
+    api_key: SecretStr                # is shown as **********
+    debug: bool = False
+
+settings = Settings()                 # reads DATABASE_URL, API_KEY, DEBUG
+~~~
+
+@@steps
+Start | The program creates Settings().
+DATABASE_URL is missing | It stops at once and says which one is missing. Not in the night when the first customer comes.
+DEBUG=false | The text becomes a real False.
+print(settings) | The key stays hidden thanks to SecretStr.
+@@end
+--- quiz
+Why use SecretStr for a key? ¦ It does not appear in logs and print ¦ It encrypts the key on the disk ¦ It makes it shorter ¦ You get the real value only with .get_secret_value().
+--- start
+from pydantic import BaseModel, ConfigDict, SecretStr, ValidationError
+
+class Config(BaseModel):
+    api_key: str
+    timeout: int = 10
+
+print(Config(api_key="sk-12345", timeuot=60))
+--- task
+Two problems: the key is visible, and the typing mistake <code>timeuot</code> is silently ignored. Use <code>SecretStr</code> and <code>model_config = ConfigDict(extra="forbid")</code>. Catch the <code>ValidationError</code>, print <code>e.errors()[0]["msg"]</code>, then make a correct one and print it.
+--- solve
+from pydantic import BaseModel, ConfigDict, SecretStr, ValidationError
+
+class Config(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    api_key: SecretStr
+    timeout: int = 10
+
+try:
+    Config(api_key="sk-12345", timeuot=60)
+except ValidationError as e:
+    print(e.errors()[0]["msg"])
+print(Config(api_key="sk-12345", timeout=60))
+--- expect out
+/Extra inputs are not permitted\s+api_key=SecretStr\('\*+'\) timeout=60/
+=== unions-and-schema | Several shapes and JSON Schema | Accept different kinds of messages and describe them to others. | a | after=settings
+A webhook can bring different messages. With a **discriminated union** one field decides:
+
+~~~
+class Paid(BaseModel):
+    type: Literal["paid"]
+    amount: int
+
+class Refunded(BaseModel):
+    type: Literal["refunded"]
+    reason: str
+
+Event = Annotated[Paid | Refunded, Field(discriminator="type")]
+TypeAdapter(Event).validate_python(data)
+~~~
+
+@@steps
+{"type": "refunded", ...} | A message comes in.
+Look at type | Only one model fits: Refunded.
+Check only this one | So the error message is short and clear: reason is missing.
+match event | case Paid(amount=a): ... case Refunded(reason=r): ...
+@@end
+
+[[TypeAdapter]] checks things that are not a model: [[TypeAdapter(list[int]).validate_python(["1", 2])]].
+
+**JSON Schema**: [[Model.model_json_schema()]] describes your model in a language that everybody understands. FastAPI makes the documentation from it, language models fill in a form with it, and other languages can create types from it.
+
+Write [[Field(description="...", examples=[...])]]. This text goes into the schema, and a language model reads it like an instruction.
+--- quiz
+What does the discriminator do? ¦ It says which field decides on the model ¦ It sorts the fields ¦ It forbids unions ¦ Pydantic then checks only the model that fits.
+--- start
+from typing import Annotated, Literal
+from pydantic import BaseModel, Field, TypeAdapter
+
+class Paid(BaseModel):
+    type: Literal["paid"]
+    amount: int
+
+messages = [{"type": "paid", "amount": 500}, {"type": "refunded", "reason": "broken"}]
+for m in messages[:1]:
+    print(TypeAdapter(Paid).validate_python(m))
+--- task
+Add the model <code>Refunded</code> (with <code>type: Literal["refunded"]</code> and <code>reason: str</code>). Make <code>Event = Annotated[Paid | Refunded, Field(discriminator="type")]</code> and check <strong>both</strong> messages with <code>TypeAdapter(Event)</code>. Print the name of each class (<code>type(e).__name__</code>).
+--- swap
+messages = [
+==>
+class Refunded(BaseModel):
+    type: Literal["refunded"]
+    reason: str
+
+Event = Annotated[Paid | Refunded, Field(discriminator="type")]
+
+messages = [
+====
+for m in messages[:1]:
+    print(TypeAdapter(Paid).validate_python(m))
+==>
+for m in messages:
+    e = TypeAdapter(Event).validate_python(m)
+    print(type(e).__name__)
+--- expect out
+/^Paid\s+Refunded\s*$/
+@@@ excel | - | mid=lookup | adv=clean-data
+=== references | Fixed and moving cells | Copy a formula without breaking it. | b | after=sum-average
+If you drag a formula down, the cells move along: [[=B2*C2]] becomes [[=B3*C3]]. Mostly this is what you want. But if the tax is in one single cell, it must **not** move.
+
+@@steps
+=B2*F1 in row 2 | Right: price times tax.
+Dragged to row 3 | =B3*F2. F2 is empty, the result is 0. Wrong!
+=B2*$F$1 | The dollar signs hold the cell.
+Dragged to row 3 | =B3*$F$1. Right in every row.
+@@end
+
+- [[$F$1]]: column and row are fixed.
+- [[$F1]]: only the column is fixed. [[F$1]]: only the row is fixed. Good for a multiplication table.
+- The key **F4** switches between them while you write.
+
+Better still: give the cell a **name**. Click on it, write [[Tax]] into the name box on the left, and then use [[=B2*Tax]]. Everybody understands that.
+
+And best for lists: **Format as table** (Ctrl+T). The formulas then say [[=[@Price]*[@Count]]], and new rows get the formula by themselves.
+--- quiz
+You drag =A1*$B$1 one row down. What is there now? ¦ =A2*$B$1 ¦ =A2*$B$2 ¦ =A1*$B$1 ¦ The dollar signs hold B1.
+--- start
+=B2*F1
+--- task
+The tax is in <code>F1</code> and must stay there when the formula is dragged down. Fix it with dollar signs.
+--- solve
+=B2*$F$1
+--- expect code
+/^\s*=\s*(?:B2\s*\*\s*\$F\$1|\$F\$1\s*\*\s*B2|B2\s*\*\s*F\$1)\s*$/i
+=== text-and-dates | Work with text and dates | Take text apart and calculate with days. | m | after=sumifs
+**Text**:
+
+| Formula | Result |
+|---|---|
+| [[=LEFT(A2, 3)]] | the first 3 characters |
+| [[=TEXTBEFORE(A2, "@")]] | everything before the @ |
+| [[=TEXTAFTER(A2, " ")]] | everything after the first space |
+| [[=A2 & " " & B2]] | join |
+| [[=TEXTSPLIT(A2, ",")]] | split into several cells |
+| [[=TEXTJOIN(", ", TRUE, A2:A9)]] | many cells into one text |
+
+**Dates** are numbers in Excel: 1 is the 1st of January 1900. That is why you can calculate with them: [[=B2-A2]] gives the number of days.
+
+@@steps
+=TODAY() | Today, new every day.
+=EDATE(A2, 3) | Three months later.
+=EOMONTH(A2, 0) | The last day of this month.
+=NETWORKDAYS(A2, B2) | Working days between two dates.
+=TEXT(A2, "mmmm yyyy") | As text: March 2026.
+@@end
+
+**When a date is on the left side of the cell**, it is text and not a date. Then nothing works. [[=DATEVALUE(A2)]] or **Data > Text to Columns** turns it into a real date.
+
+In some countries formulas use [[;]] instead of [[,]].
+--- quiz
+A2 is the 1st of March and B2 the 15th of March. What gives =B2-A2? ¦ 14 ¦ 15 ¦ An error ¦ Dates are numbers, so you get the difference in days.
+--- start
+=LEFT(A2, 5)
+--- task
+<code>A2</code> has an email address like <code>asha@example.com</code>. Take the part before the <code>@</code> with <code>TEXTBEFORE</code>.
+--- solve
+=TEXTBEFORE(A2, "@")
+--- expect code
+/^\s*=\s*TEXTBEFORE\(\s*A2\s*[,;]\s*"@"\s*\)\s*$/i
+=== pivot | Pivot tables and charts | Turn 5,000 rows into an answer in one minute. | m | after=text-and-dates
+A pivot table answers "how much for each ...?" without a single formula.
+
+@@steps
+Click into the data | One heading row, no empty rows, no sums in between.
+Insert > PivotTable | An empty field list appears.
+City into Rows | Every city once.
+Month into Columns | A table of cities and months.
+Sales into Values | Excel adds up. Right click: average, count, share of the total.
+@@end
+
+- **Slicers** are buttons for filtering, good for a boss who wants to click.
+- Dates are grouped into months and years by themselves.
+- After the data has changed: right click, **Refresh**. It does not happen by itself.
+- "Count" instead of "Sum" means there is text between the numbers.
+
+**The right chart**:
+
+- Compare: **bars**, sorted by size.
+- Over time: a **line**.
+- Shares: bars too. A pie only for 2 or 3 parts.
+- Never 3D. It distorts the sizes.
+
+Write the message as the title: "Chennai grew by 40 percent" says more than "Sales by city".
+
+In new versions there is also a formula: [[=GROUPBY(A2:A500, D2:D500, SUM)]]. It refreshes by itself.
+--- quiz
+The pivot table shows old numbers. What do you do? ¦ Right click and Refresh ¦ Make it new ¦ Restart Excel ¦ It works with a copy of the data.
+--- start
+=SUM(D2:D500)
+--- task
+Write a small pivot as a formula: group the cities in <code>A2:A500</code> and add up the sales in <code>D2:D500</code> with <code>GROUPBY(..., ..., SUM)</code>.
+--- solve
+=GROUPBY(A2:A500, D2:D500, SUM)
+--- expect code
+/^\s*=\s*GROUPBY\(\s*A2:A500\s*[,;]\s*D2:D500\s*[,;]\s*SUM\s*\)\s*$/i
+=== dynamic-arrays | Formulas that fill many cells | Use FILTER, SORT, UNIQUE and LET. | a
+New Excel formulas give back a **whole list**. It spills into the cells below:
+
+~~~
+=UNIQUE(A2:A500)                                   every city once
+=SORT(UNIQUE(A2:A500))                             and sorted
+=FILTER(A2:D500, C2:C500="open", "none")           only the open ones
+=SORTBY(A2:D500, D2:D500, -1)                      by sales, biggest first
+=TAKE(SORTBY(A2:D500, D2:D500, -1), 5)             top 5
+~~~
+
+@@steps
+A2:D500 | The whole table.
+FILTER(..., C="open") | Only the open orders.
+SORTBY(..., D, -1) | The biggest first.
+TAKE(..., 5) | Five rows. And if a number changes, everything changes along.
+@@end
+
+Two conditions: [[(C2:C500="open")*(B2:B500="Chennai")]] is AND, and [[+]] is OR.
+
+**LET** gives names to parts of a long formula. It is easier to read, and Excel calculates each part only once:
+
+~~~
+=LET(sales, SUM(D2:D500), cost, SUM(E2:E500), (sales - cost) / sales)
+~~~
+
+[[#SPILL!]] means: there is something in the way below. Empty the cells. And [[A2#]] means "the whole list that starts in A2".
+--- quiz
+What does #SPILL! mean? ¦ Cells below are not empty ¦ A wrong number ¦ The file is too big ¦ The result needs space to spread.
+--- start
+=FILTER(A2:D500, C2:C500="open")
+--- task
+Take only the open orders from <strong>Chennai</strong> (city in <code>B2:B500</code>), and show <code>"none"</code> if there are none.
+--- solve
+=FILTER(A2:D500, (C2:C500="open")*(B2:B500="Chennai"), "none")
+--- expect code
+/^\s*=\s*FILTER\(\s*A2:D500\s*[,;]\s*(?:\(\s*C2:C500\s*=\s*"open"\s*\)\s*\*\s*\(\s*B2:B500\s*=\s*"Chennai"\s*\)|\(\s*B2:B500\s*=\s*"Chennai"\s*\)\s*\*\s*\(\s*C2:C500\s*=\s*"open"\s*\))\s*[,;]\s*"none"\s*\)\s*$/i
+=== power-query | Power Query: clean once, use always | Let Excel repeat your cleaning every month. | a
+Every month you get a file, and every month you delete the same three rows and rename the same columns. **Power Query** records these steps and repeats them with one click.
+
+@@steps
+Data > Get data | From a file, a whole folder, a website or a database.
+Clean by clicking | Remove rows, split columns, set types, unpivot months.
+Applied steps | On the right you see each step. You can change or delete one at any time.
+Close and load | The clean table is in your workbook.
+Next month | Put the new file into the folder and click Refresh. Finished.
+@@end
+
+Behind it is a small language called **M**:
+
+~~~
+let
+    Source = Excel.CurrentWorkbook(){[Name="Orders"]}[Content],
+    Typed = Table.TransformColumnTypes(Source, {{"Amount", type number}}),
+    Open = Table.SelectRows(Typed, each [Status] = "open")
+in
+    Open
+~~~
+
+Each step uses the one before. You rarely write this yourself, but you can read and repair it.
+
+- **Unpivot columns** turns Jan, Feb, Mar into rows. It is the most useful button of all.
+- **Merge queries** joins two tables, **Append** puts them under each other.
+- The original is never changed.
+
+The same Power Query is in Power BI, so you learn it twice at once.
+--- quiz
+What happens to the original file? ¦ It stays unchanged ¦ It gets cleaned ¦ It is deleted ¦ Power Query only reads it.
+--- start
+let
+    Source = Excel.CurrentWorkbook(){[Name="Orders"]}[Content],
+    Typed = Table.TransformColumnTypes(Source, {{"Amount", type number}})
+in
+    Typed
+--- task
+Add a step <code>Big = Table.SelectRows(Typed, each [Amount] > 1000)</code>, and give back <code>Big</code>. (Remember the comma after the step before.)
+--- solve
+let
+    Source = Excel.CurrentWorkbook(){[Name="Orders"]}[Content],
+    Typed = Table.TransformColumnTypes(Source, {{"Amount", type number}}),
+    Big = Table.SelectRows(Typed, each [Amount] > 1000)
+in
+    Big
+--- expect code
+/\}\}\s*\)\s*,\s*Big\s*=\s*Table\.SelectRows\(\s*Typed\s*,\s*each\s*\[Amount\]\s*>\s*1000\s*\)\s*in\s+Big\s*$/
+=== project-dashboard | Project: a one-page dashboard | Build a page that answers questions at a glance. | a
+A good dashboard answers one question in five seconds: "Are we doing well this month?"
+
+@@steps
+Sheet Data | The raw list as a table. Nobody types anything beside it.
+Sheet Calculations | Your formulas. Turnover, orders, average, comparison with last month.
+Sheet Dashboard | Three big numbers on top, one line chart, one bar chart, two slicers.
+Check | Does the total fit the data? Try each slicer.
+Protect | Lock the cells and leave only the filters open.
+@@end
+
+The three numbers with a comparison:
+
+~~~
+=SUMIFS(Sales[Amount], Sales[Month], H1)
+=SUMIFS(Sales[Amount], Sales[Month], EDATE(H1, -1))
+=IFERROR(H2 / H3 - 1, "no comparison")
+~~~
+
+**What makes it look good**:
+
+- At most 5 things on one page.
+- One strong colour for the important one, grey for all others.
+- Numbers right, text left, same number of decimals.
+- Conditional formatting only where someone must act.
+
+**What makes it trustworthy**: a small line at the bottom with "Data from 01.03.2026, source: shop export". Avoid numbers written into formulas ([[*1.18]]). Put them into a cell with a name.
+
+When does Excel end? With more than several 100,000 rows, or when ten people must change it at the same time. Then go on to Power BI or a database.
+--- quiz
+Where do your calculations belong? ¦ On their own sheet ¦ Into the raw data ¦ Hidden behind the charts ¦ Data, calculation and view are separate, so you find mistakes quickly.
+--- start
+=H2/H3-1
+--- task
+In the first month there is nothing to compare, and <code>#DIV/0!</code> appears. Wrap it in <code>IFERROR</code> and show <code>"new"</code> instead.
+--- solve
+=IFERROR(H2/H3-1, "new")
+--- expect code
+/^\s*=\s*IFERROR\(\s*\(?\s*H2\s*\/\s*H3\s*\)?\s*-\s*1\s*[,;]\s*"new"\s*\)\s*$/i
+@@@ powerbi | - | mid=star-schema | adv=time
+=== get-and-clean | Get data and clean it | Bring data in with Power Query before you draw. | b | after=-
+Power BI has three rooms, and the work goes from one to the next:
+
+@@steps
+Power Query | Bring data in and clean it. Types, names, unnecessary columns.
+Model | Connect the tables. Which column belongs to which?
+Report | Drag the visuals onto the page.
+Service | Publish. Others look at it in the browser, and it refreshes at night.
+@@end
+
+**Clean early.** What you remove in Power Query does not have to be loaded, and the report gets faster:
+
+- Throw away columns nobody needs. A long comment column can be half of the file.
+- Set the type of every column. "Any" is not a type.
+- Split date and time. A column with seconds has millions of different values.
+- Give clear names: [[Order date]] and not [[ORD_DT_1]].
+
+**Import or DirectQuery?** Import loads a copy into the memory and is very fast. DirectQuery asks the database on every click. Start with Import. Take DirectQuery only if the data is huge or must be fresh to the second.
+--- quiz
+Which mode do you start with? ¦ Import ¦ DirectQuery ¦ Neither ¦ It is faster and gives you all DAX functions.
+--- start
+let
+    Source = Csv.Document(File.Contents("sales.csv")),
+    Headers = Table.PromoteHeaders(Source)
+in
+    Headers
+--- task
+Add a step <code>Small = Table.RemoveColumns(Headers, {"Comment"})</code> and give back <code>Small</code>.
+--- solve
+let
+    Source = Csv.Document(File.Contents("sales.csv")),
+    Headers = Table.PromoteHeaders(Source),
+    Small = Table.RemoveColumns(Headers, {"Comment"})
+in
+    Small
+--- expect code
+/Table\.PromoteHeaders\(Source\)\s*,\s*Small\s*=\s*Table\.RemoveColumns\(\s*Headers\s*,\s*\{\s*"Comment"\s*\}\s*\)\s*in\s+Small\s*$/
+=== filter-context | Filter context: how DAX thinks | Understand why one measure shows many numbers. | m | after=calculate
+One measure, [[Sales = SUM(Sales[Amount])]], and in the table it shows a different number in every row. Why? Because each cell brings its own **filters** along.
+
+@@steps
+Row "Chennai" | The cell filters City = Chennai.
+Column "2026" | And also Year = 2026.
+Slicer "Online" | And also Channel = Online.
+SUM | Only now it adds up, only the rows that are left.
+Total | Has fewer filters. It is calculated again, and not added from the cells above.
+@@end
+
+The last point explains many surprises: the total of an average is not the sum of the averages.
+
+[[CALCULATE]] changes the filters:
+
+~~~
+All cities = CALCULATE([Sales], ALL(Cities))
+Share      = DIVIDE([Sales], [All cities])
+Share of what is chosen = DIVIDE([Sales], CALCULATE([Sales], ALLSELECTED(Cities)))
+~~~
+
+- [[ALL]] removes the filters. [[ALLSELECTED]] keeps what the person has chosen in the slicer.
+- [[DIVIDE]] instead of [[/]]: no error when dividing by zero.
+
+**Row context** is something else: in a calculated column, or in [[SUMX]], DAX goes through the table row by row: [[SUMX(Sales, Sales[Count] * Sales[Price])]].
+--- quiz
+What does ALL(Cities) do inside CALCULATE? ¦ It removes the filter on the cities ¦ It selects all products ¦ It counts cities ¦ So you get the total to compare with.
+--- start
+Share =
+[Sales] / [Sales]
+--- task
+This is always 100%. Divide with <code>DIVIDE</code> by the sales of all cities: <code>CALCULATE([Sales], ALL(Cities))</code>.
+--- solve
+Share =
+DIVIDE(
+    [Sales],
+    CALCULATE([Sales], ALL(Cities))
+)
+--- expect code
+/DIVIDE\(\s*\[Sales\]\s*,\s*CALCULATE\(\s*\[Sales\]\s*,\s*ALL\(\s*Cities\s*\)\s*\)\s*(?:,\s*0\s*)?\)/i
+=== variables-and-iterators | Variables and clean measures | Write DAX that others can read. | a
+Long measures get unreadable quickly. **VAR** gives names to the steps:
+
+~~~
+Growth % =
+VAR ThisYear = [Sales]
+VAR LastYear = CALCULATE([Sales], SAMEPERIODLASTYEAR('Date'[Date]))
+RETURN
+    IF(NOT ISBLANK(LastYear), DIVIDE(ThisYear - LastYear, LastYear))
+~~~
+
+- Each variable is calculated **once** and then stays the same. This is faster.
+- To find a mistake, write [[RETURN LastYear]] for a moment.
+
+**Iterators** end in X: [[SUMX, AVERAGEX, MAXX, RANKX]]. They go through a table row by row:
+
+~~~
+Average per customer = AVERAGEX(VALUES(Customer[ID]), [Sales])
+Top customers = RANKX(ALL(Customer), [Sales],, DESC)
+~~~
+
+@@steps
+VALUES(Customer[ID]) | A list of customers that are visible right now.
+[Sales] for customer 1 | 500
+[Sales] for customer 2 | 900
+AVERAGEX | (500 + 900) / 2 = 700
+@@end
+
+**Column or measure?** A calculated column costs memory for every row and is only new after a refresh. A measure is calculated when somebody looks. Rule: whenever possible, a measure. A column only if you want to filter or sort by it.
+--- quiz
+When do you need a calculated column? ¦ If you want to filter or group by it ¦ For every sum ¦ Never ¦ For numbers that depend on the filters you need a measure.
+--- start
+Growth % =
+DIVIDE(
+    [Sales] - CALCULATE([Sales], SAMEPERIODLASTYEAR('Date'[Date])),
+    CALCULATE([Sales], SAMEPERIODLASTYEAR('Date'[Date]))
+)
+--- task
+The same calculation is there twice. Put it into a variable <code>VAR LastYear = ...</code>, then <code>RETURN DIVIDE([Sales] - LastYear, LastYear)</code>.
+--- solve
+Growth % =
+VAR LastYear = CALCULATE([Sales], SAMEPERIODLASTYEAR('Date'[Date]))
+RETURN
+    DIVIDE([Sales] - LastYear, LastYear)
+--- expect code
+/VAR\s+LastYear\s*=\s*CALCULATE\(\s*\[Sales\]\s*,\s*SAMEPERIODLASTYEAR\(\s*'Date'\[Date\]\s*\)\s*\)\s*RETURN\s+DIVIDE\(\s*\[Sales\]\s*-\s*LastYear\s*,\s*LastYear\s*\)/i
+=== project-report | Project: a report people use | Design, test, publish and look after a report. | a
+Most reports are opened three times and then forgotten. The good ones answer a question that somebody has every Monday.
+
+@@steps
+Ask | Who looks at it? What do they decide with it? Write down 3 questions.
+Page 1 | Overview: 3 or 4 big numbers with a comparison, one line, one ranking.
+Page 2 | Details by city or product. Reached with a right click (drillthrough).
+Test | Compare the numbers with the old Excel list. Before others do it.
+Publish | Put it into a workspace, share it as an app, refresh at 6 o'clock.
+@@end
+
+**Design**: the most important thing is top left. One strong colour. No more than 6 visuals on a page, because each one is a question to the model and costs time. Text as big as in a letter. Colour is never the only sign.
+
+**Speed**: **View > Performance analyzer** shows which visual is slow. Mostly it is a big table, too many different values in a column, or a relationship in both directions.
+
+**Look after it**:
+
+- Write down each measure: what does it count, what not? "Customer" means what exactly?
+- One model for many reports, not one copy for each person.
+- Row-level security and a test with **View as**.
+- After three months look at the usage numbers. What nobody opens, switch off.
+--- quiz
+What do you check before you publish? ¦ If the numbers match a source people trust ¦ If there are enough colours ¦ If every page is full ¦ One wrong number, and nobody believes the report any more.
+--- start
+Orders text =
+[Orders] & " orders"
+--- task
+Write a text that helps: if <code>[Growth %]</code> is 0 or more, show <code>"up on last year"</code>, otherwise <code>"below last year"</code>. Use <code>IF</code> and call the measure <code>Headline</code>.
+--- solve
+Headline =
+IF([Growth %] >= 0, "up on last year", "below last year")
+--- expect code
+/Headline\s*=\s*IF\(\s*\[Growth %\]\s*>=\s*0\s*,\s*"up on last year"\s*,\s*"below last year"\s*\)/i

@@ -1,0 +1,459 @@
+== game-developer | Game Developer | Games
+sum: Turns ideas into worlds people can play.
+does: A game developer writes the rules, movement, menus and tools of a game and works closely with artists and designers.
+day: Build game features; Play and tune; Fix bugs; Improve frame rate; Work with artists
+builds: Mobile games; PC and console games; Learning games; Simulations
+where: Game studios, indie teams, education, training and advertising.
+lang: csharp! For Unity | cpp! For Unreal and custom engines | lua~ For scripts inside games | python~ For tools | glsl~ For special looks
+fw: unity! unreal+ godot~
+db: sqlite~ firestore~
+tool: git! visualstudio! blender+ perforce~ vscode~
+cloud: aws~ playstore~ appstore~
+con: Game loop; Vectors and maths; Physics and collisions; State machines; Animation; Artificial opponents; Memory and frame time; Saving; Multiplayer basics; Playtesting
+b: One language; Game loop; 2D game @csharp unity mathai
+i: Physics; Animation; Sound; Menus @oop git design-patterns
+a: 3D; Opponents; Optimising @cpp unreal dsa
+p: Multiplayer; Consoles; Live updates; Teams @networking performance-testing agile
+cert: optional: unity-c
+pb: Pong; Catch the falling fruit
+pi: Platform game with levels; Card game with rules
+pa: 3D adventure with enemies and saving
+px: Released game with menus, settings, sound, tests and player feedback
+hire: T One engine and good maths; P Make a feature feel right; D Reproduce a rare bug; C Work with artists daily; A Keep systems separate; F Hold a stable frame rate; O Finish and publish something small
+
+== unity-developer | Unity Developer | Games
+sum: Builds games and interactive apps with Unity and C#.
+does: A Unity developer builds gameplay, interfaces and tools in Unity for phones, computers, consoles and headsets.
+day: Write C# scripts; Set up scenes; Tune physics; Profile; Build for devices
+builds: Mobile games; AR and VR apps; Training simulators; Product viewers
+where: Studios, education, building and car companies, museums.
+lang: csharp! All scripts are in C# | glsl~ For shaders | python? For tools
+fw: unity!
+db: sqlite~ firestore~
+tool: git! visualstudio! rider~ blender+ perforce~
+cloud: playstore+ appstore+ ghactions~
+con: GameObjects and components; Scenes and prefabs; The update loop; Physics; Coroutines; Scriptable objects; UI; Object pooling; Asset loading; Profiling
+b: C#; Scenes; Movement @csharp unity git
+i: Prefabs; Physics; UI; Sound @oop mathai
+a: Pooling; Shaders; Saving @design-patterns dsa
+p: Large projects; AR and VR; Store releases @performance-testing cicd agile
+cert: useful: unity-c
+pb: Roll-a-ball; Endless runner
+pi: Tower defence; Quiz game with sound
+pa: Multiplayer mini game
+px: Published mobile game with saving, analytics and steady frame rate
+hire: T C# and Unity's life cycle; P Prototype quickly; D Use the profiler and console; C Make tools artists like; A Prefer small components; F Avoid garbage in the update loop; O Build for real devices early
+
+== unreal-developer | Unreal Engine Developer | Games
+sum: Builds high-end games and film-quality scenes.
+does: An Unreal developer combines Blueprints and C++ to build large 3D worlds, simulations and visual productions.
+day: Write C++ and Blueprints; Tune gameplay; Profile; Work with artists; Review
+builds: PC and console games; Film sets; Car and building viewers; Simulators
+where: Large studios, film, cars, architecture and defence training.
+lang: cpp! For systems and speed | glsl~ For special materials | python~ For editor tools
+fw: unreal!
+db: sqlite~
+tool: visualstudio! rider~ perforce! git+ blender+
+cloud: jenkins~ aws~
+con: Actors and components; Blueprints and C++; Gameplay framework; Replication; Materials; Nanite and Lumen; Behaviour trees; Memory; Profiling
+b: C++ basics; Blueprints; First level @cpp unreal git
+i: Actors; Input; Physics; UI @oop mathai
+a: Replication; Opponents; Materials @design-patterns networking
+p: Large worlds; Consoles; Engine changes @performance-testing system-design
+cert: optional: cpp-inst
+pb: Simple shooting range; Room with interactive lights
+pi: Third-person level with goals; Car on a track
+pa: Two-player game with replication
+px: Polished level with menus, saving, optimised graphics and a playable build
+hire: T C++ and the Unreal way of doing things; P Choose Blueprint or C++ well; D Read crash logs; C Work with level designers; A Use the gameplay framework; F Reach the frame budget; O Keep builds working for the team
+
+== blockchain-developer | Blockchain Developer | Blockchain
+sum: Builds apps and services on shared, tamper-resistant ledgers.
+does: A blockchain developer builds applications that read and write to a blockchain, and the back-end services around them.
+day: Build app features; Write and test contracts; Run nodes; Review security; Follow protocol changes
+builds: Wallets; Payment tools; Token systems; Supply chain records
+where: Crypto companies, some banks, games and logistics projects.
+lang: solidity! For Ethereum-style chains | typescript! For apps and tests | rust+ For Solana and other chains | go~ For nodes and tools | python~ For scripts
+fw: hardhat! ethersjs! openzeppelin! react+ nextjs~ nodejs+
+db: postgresql+ redis~ ipfs+
+tool: git! vscode! slither+ aitools~
+cloud: docker+ aws~ ghactions+
+con: Hashes and signatures; Blocks and consensus; Accounts and gas; Smart contracts; Tokens; Wallets; Oracles; Layer 2; Common attacks; Law and risk
+b: JavaScript; How blockchains work @javascript solidity git
+i: Contracts; Tests; Wallets @typescript testing react
+a: Security; Gas; Indexing @cybersec nodejs postgres
+p: Audits; Layer 2; Running nodes @rust docker system-design
+cert: optional: github-c
+pb: Simple chain in Python that shows how blocks link; Guest book contract
+pi: Token on a test network; Voting app
+pa: Crowdfunding app with refunds
+px: Audited app with monitoring, upgrade plan and clear user warnings
+hire: T Contracts, wallets and normal web development; P Ask whether a blockchain is needed at all; D Trace a failed transaction; C Explain risk honestly; A Keep as little as possible on the chain; F Lower gas; O Deployed code is hard to change, so test deeply
+
+== smart-contract-developer | Smart Contract Developer | Blockchain
+sum: Writes small programs that hold real value and cannot easily be changed.
+does: A smart contract developer designs, tests and secures contracts. One mistake can lose money for good, so testing takes most of the time.
+day: Write contracts; Write many tests; Review others' code; Study past attacks; Lower gas
+builds: Tokens; Lending and trading contracts; Voting; Vaults
+where: Finance on blockchains, games, and security audit firms.
+lang: solidity! The main language | vyper~ A simpler alternative | typescript! For tests and scripts | rust+ For other chains | python~ For analysis tools
+fw: hardhat! openzeppelin! ethersjs!
+db: ipfs~
+tool: git! vscode! slither!
+cloud: ghactions! docker~
+con: Storage and memory; Gas; Access control; Reentrancy; Checks, effects, interactions; Upgrade patterns; Oracles; Fuzz tests; Audits
+b: Programming basics; Solidity @javascript solidity git
+i: Tokens; Tests; Events @typescript testing
+a: Security; Gas; Upgrades @cybersec design-patterns
+p: Audits; Formal methods; Protocol design @rust system-design
+cert: optional: github-c
+pb: Piggy bank contract; Simple vote
+pi: Token with limits; Escrow with a deadline
+pa: Vault with full tests and fuzzing
+px: Contract system with outside audit, bug bounty and emergency stop
+hire: T Solidity and the virtual machine; P Assume every caller is hostile; D Reproduce an attack in a test; C Write clear documentation; A Keep contracts small; F Save gas without losing clarity; O Plan the deploy, the keys and the emergency stop
+
+== embedded-systems-engineer | Embedded Systems Engineer | Devices
+sum: Builds the small computers inside other things.
+does: An embedded systems engineer combines electronics and software in products such as medical devices, cars and washing machines.
+day: Write C code; Read data sheets; Test on boards; Measure signals; Work with hardware people
+builds: Controllers; Sensors; Medical devices; Car parts; Robots
+where: Cars, health care, industry, space and home devices.
+lang: c! The main language of small devices | cpp! Common in larger devices | assembly~ To understand start-up and timing | python+ For tests and tools | rust? Growing slowly
+fw: freertos! stm32! buses! arduino~
+db: sqlite?
+tool: git! vscode+ jtag! gdb+ cmake+ misra+ wireshark~
+cloud: linux+ docker~ jenkins~ raspberrypi~
+con: Microcontrollers; Registers and pins; Interrupts; Timers; Serial buses; Real-time scheduling; Low power; Memory limits; Safety rules; Reading schematics
+b: C; Electronics basics; Blink a light @c embedded bash
+i: Interrupts; Timers; Sensors @dsa iot git
+a: Real-time systems; Drivers; Debug tools @cpp testing networking
+p: Safety; Updates in the field; Production tests @cicd system-design cybersec
+cert: optional: cpp-inst
+pb: Traffic light; Temperature display
+pi: Weather station with a sensor bus; Motor speed control
+pa: Data logger with a real-time system and low power
+px: Product prototype with safe updates, tests and documentation
+hire: T C, registers and data sheets; P Work with little memory and power; D Use a scope and a debugger; C Speak with hardware engineers; A Separate hardware code from logic; F Meet every time limit; O Plan for devices you cannot reach
+
+== iot-developer | IoT Developer | Devices
+sum: Connects devices to the internet and turns their data into something useful.
+does: An IoT developer works on the device, the connection, the cloud and the app: the whole way from sensor to screen.
+day: Program devices; Set up messages; Build cloud rules; Make dashboards; Secure devices
+builds: Smart homes; Farm sensors; Fleet tracking; Energy monitoring
+where: Industry, farming, cities, energy, health and home products.
+lang: c! For small devices | python! For gateways and cloud | javascript+ For dashboards | cpp+ For Arduino-style code | sql+ For stored readings
+fw: mqtt! arduino+ esp32! rest+ fastapi~
+db: influxdb+ postgresql+ dynamodb~
+tool: git! vscode! wireshark~ jtag~ postman~
+cloud: awsiot+ aws+ docker+ linux! raspberrypi! azure~
+con: Sensors; Wi-Fi, Bluetooth and LoRa; MQTT; Device identity; Edge computing; Time-series data; Low power; Updates over the air; Security
+b: Python or C; Sensors; MQTT @c iot python
+i: Devices; Cloud; Dashboards @embedded networking sql
+a: Security; Edge; Updates @cybersec docker aws
+p: Many devices; Cost; Reliability @system-design sre data-engineering
+cert: optional: aws-saa
+pb: Room temperature on a web page; Door alarm
+pi: Plant watering system; Energy meter dashboard
+pa: Gateway that keeps data when offline
+px: Fleet of devices with identity, updates, alerts and dashboards
+hire: T A bit of everything, one area deep; P Expect bad networks; D Find which part of the chain broke; C Explain value to customers; A Decide what runs on the device; F Long battery life; O Update devices safely from afar
+
+== firmware-developer | Firmware Developer | Devices
+sum: Writes the first code that runs when a device is switched on.
+does: A firmware developer writes boot loaders, drivers and control code that sit directly on the chip and stay in a product for years.
+day: Write drivers; Bring up new boards; Debug with probes; Review code; Prepare releases
+builds: Boot loaders; Drivers; Battery control; Wireless modules
+where: Chip makers, consumer devices, cars, medical and industry.
+lang: c! Nearly all firmware is C | assembly+ For start-up code | cpp~ In larger projects | rust~ Growing for safety | python+ For flashing and tests
+fw: freertos+ stm32! buses! esp32~
+db: sqlite?
+tool: git! jtag! gdb! cmake+ misra! vscode+
+cloud: jenkins~ ghactions~ linux+
+con: Boot process; Memory maps; Linker scripts; Drivers; Interrupt priorities; Direct memory access; Watchdogs; Secure boot; Safe updates; Power modes
+b: C; Bits and registers @c embedded git
+i: Drivers; Timers; Serial buses @dsa bash
+a: Boot loaders; DMA; Low power @rust testing
+p: Secure boot; Certification; Production @cybersec cicd
+cert: optional: cpp-inst
+pb: Driver for a button without false presses; Serial command line
+pi: Sensor driver with error handling; Watchdog that restarts safely
+pa: Boot loader that can update over a cable
+px: Firmware with secure, reversible updates and automatic hardware tests
+hire: T Read a reference manual with ease; P Work without an operating system; D Find timing faults; C Document registers and choices; A Split drivers from logic; F Use every byte and microamp well; O Never ship an update that cannot be undone
+
+== software-architect | Software Architect | Architecture
+sum: Decides how the big parts of a system fit together.
+does: A software architect makes the few decisions that are expensive to change, explains them and helps teams follow them. It is a role you grow into after years of building.
+day: Discuss designs; Write decisions down; Review critical code; Build small trials; Talk with leaders
+builds: System designs; Decision records; Prototypes; Standards
+where: Medium and large companies, product firms and consultancies.
+lang: java+ Or another main language you know deeply | python+ Useful in most companies | typescript+ To understand the front end | sql! Data shapes every system | go~ For platform parts
+fw: springboot~ grpc+ graphql+ kafka! openapi! 
+db: postgresql! redis+ mongodb+ elasticsearch~ cassandra~
+tool: git! diagrams! confluence! jira+ sonarqube~
+cloud: aws+ docker! kubernetes+ terraform~ otel+
+con: Quality attributes; Trade-offs; Monolith and microservices; Events; Domain-driven design; Consistency; Resilience; Security by design; Decision records; Team structure
+b: Strong coding in one language; Databases; APIs @oop sql rest-api git
+i: Design patterns; Testing; Cloud @design-patterns testing docker aws
+a: System design; Messaging; Security @system-design data-engineering cybersec redis
+p: Decisions; Influence; Cost; Moving old systems @kubernetes sre agile
+cert: useful: aws-sap | optional: togaf gc-pca az-305
+pb: Diagram of an app you know; Three written decisions with reasons
+pi: Design of a ticket shop for 10,000 users; Split of a small app into clear modules
+pa: Event-based order system with failure plans
+px: Plan and first steps to move an old system without stopping the business
+hire: T Deep in one area, wide in many; P Find the real constraint; D Lead the hunt for faults between systems; C Explain one design to coders and to directors; A Name the price of every choice; F Estimate load before building; O Stay close to the code and to production
+
+== solutions-architect | Solutions Architect | Architecture
+sum: Designs the right technical answer to a customer's business problem.
+does: A solutions architect listens to customers, chooses products and services, draws the solution, estimates cost and guides the teams that build it.
+day: Meet customers; Draw solutions; Estimate cost; Build demos; Support delivery
+builds: Solution designs; Proof of concepts; Cost plans; Migration plans
+where: Cloud providers, consultancies, software sellers and large companies.
+lang: python! For demos and scripts | sql! For data questions | bash~ For cloud work | javascript~ For small demos
+fw: rest! openapi+ grpc~ kafka+ llmapi+
+db: postgresql! dynamodb~ redis~ snowflake~
+tool: diagrams! confluence+ git+ postman+
+cloud: aws! azure+ gcp~ terraform+ docker+ kubernetes+ iam!
+con: Finding requirements; Cloud services; Networking; Security; Integration; Cost; Migration; High availability; Presenting; Contracts and service levels
+b: Networking; One cloud; APIs @networking aws rest-api sql
+i: Security; Databases; Infrastructure code @auth postgres terraform python
+a: System design; Migration; Data; AI services @system-design cloud-ai data-engineering
+p: Leading customers; Cost cases; Large programmes @azure gcp agile
+cert: useful: aws-saa aws-sap az-305 gc-pca | optional: togaf terraform-a
+pb: Diagram and cost of a small web shop; Comparison of two cloud services
+pi: Working demo of a serverless form; Security review of a design
+pa: Migration plan for an old application
+px: Full solution with diagrams, risks, cost, demo and handover
+hire: T Wide cloud knowledge with hands-on proof; P Turn wishes into requirements; D Ask good questions when a demo fails; C Present clearly to any audience; A Offer two options and one advice; F Balance speed and price; O Design something the customer can run
+
+== api-developer | API Developer | APIs and integration
+sum: Builds the doors through which programs talk to each other.
+does: An API developer designs, builds, documents and protects interfaces that other developers rely on.
+day: Design contracts; Build endpoints; Write docs; Watch usage; Help API users
+builds: Public APIs; Partner APIs; Webhooks; Developer portals
+where: Payment, travel, messaging, maps, banks and software companies.
+lang: javascript+ With Node.js | python+ With FastAPI | java+ With Spring Boot | go~ For heavy traffic | sql! Behind nearly every API
+fw: openapi! rest! graphql+ grpc+ express+ fastapi+ oauth! jwt! kong+ websocket~
+db: postgresql! redis! mongodb~
+tool: git! postman! vscode! jest~ pytest~
+cloud: docker! aws+ ghactions+ prometheus+ cloudflare+
+con: Resource design; Status codes; Versioning; Pagination; Rate limits; Idempotency keys; Authentication; Error format; Webhooks; Documentation; Contract tests
+b: HTTP; One language; JSON @rest-api javascript git networking
+i: Framework; SQL; Login; Docs @express fastapi sql auth
+a: GraphQL; Caching; Limits; Tests @graphql redis testing
+p: Gateways; Versions; Partners; Monitoring @system-design sre cybersec
+cert: optional: aws-dva
+pb: Public quotes API; Documentation for an existing API
+pi: Booking API with keys and limits; Webhook sender with retries
+pa: GraphQL layer over two REST services
+px: Public API product with portal, versions, usage numbers and support
+hire: T HTTP in detail; P Design from the user's side; D Replay a request to find a fault; C Write docs that answer the next question; A Change without breaking others; F Cache and page large lists; O Announce, version and retire carefully
+
+== integration-engineer | Integration Engineer | APIs and integration
+sum: Makes separate systems work as one.
+does: An integration engineer connects business systems such as shop, finance and HR so that data arrives once, complete and on time.
+day: Map fields; Build flows; Handle errors; Talk with partners; Watch messages
+builds: Data flows; Partner links; File transfers; Event streams
+where: Large companies, health care, logistics, banks and consultancies.
+lang: java+ For Camel and MuleSoft | python+ For scripts and small services | javascript+ For automation tools | sql! Data must be checked | xmllang+ Many older systems send XML
+fw: camel+ mulesoft+ rest! kafka+ openapi+ oauth+
+db: postgresql+ oracle~ sqlserver~ redis~
+tool: git! postman! jira+ n8n~ confluence+
+cloud: rabbitmq+ docker+ azure~ aws+ elk+
+con: Synchronous and asynchronous; Message queues; Mapping data; Idempotency; Retries and dead letters; File formats; Security between systems; Monitoring; Master data
+b: APIs; JSON and XML; SQL @rest-api xml sql
+i: Scripts; Login between systems; Webhooks @python auth git
+a: Queues; Events; Error handling @data-engineering redis docker
+p: Large landscapes; Partners; Monitoring @system-design sre agile
+cert: optional: mulesoft-c az-900
+pb: Script that copies orders from a CSV to an API; Field map between two systems
+pi: Shop to accounting link with retries; Webhook receiver
+pa: Event-based stock updates between three systems
+px: Integration platform with monitoring, replays and partner tests
+hire: T APIs, files, queues and mapping; P Expect missing and double messages; D Follow one record through all systems; C Agree with many teams; A Avoid direct links between everything; F Batch when real time is not needed; O Replay safely after a failure
+
+== salesforce-developer | Salesforce Developer | Business platforms
+sum: Extends the most used customer management platform.
+does: A Salesforce developer adapts Salesforce with settings, Flow, Apex code and Lightning components.
+day: Talk with users; Build flows; Write Apex and tests; Release changes; Fix problems
+builds: Sales tools; Service desks; Partner portals; Links to other systems
+where: Sales-driven companies, consultancies, non-profits and banks.
+lang: apex! The language of the platform | javascript! For Lightning Web Components | sql+ SOQL looks similar | html+ For components | css~ For components
+fw: lwc! salesforce! agentforce+ rest+ mulesoft~
+db: salesforce! postgresql?
+tool: git! vscode! jira+ postman+
+cloud: ghactions~ iam~
+con: Objects and relations; SOQL; Governor limits; Triggers; Flow; Sharing rules; Test coverage; Integration; Release tools; AI agents on the platform
+b: Platform basics; Objects; Reports @salesforce agile
+i: Flow; SOQL; Apex @oop sql git
+a: Lightning components; APIs; Tests @javascript rest-api testing
+p: Large orgs; Security; Release process; Agents @cicd auth system-design
+cert: useful: sf-pd1 sf-admin | optional: sf-agent
+pb: Simple job tracking app; Flow that sends a reminder
+pi: Trigger with full tests; Component that shows a customer's orders
+pa: Link to an accounting system
+px: Service desk with automation, an AI agent, security and staged releases
+hire: T Settings first, code when needed; P Work within platform limits; D Read debug logs; C Understand sales and service people; A One trigger per object, logic in classes; F Handle many records at once; O Release through sandboxes
+
+== servicenow-developer | ServiceNow Developer | Business platforms
+sum: Automates how large companies handle requests, incidents and approvals.
+does: A ServiceNow developer builds apps, flows and portals on the ServiceNow platform.
+day: Build forms and flows; Write scripts; Connect systems; Update sets; Support users
+builds: IT help desks; HR requests; Asset lists; Approval flows
+where: Large companies, public services and consultancies.
+lang: javascript! All scripting uses it | html+ For portals | css~ For portals | sql~ Helps you think about tables
+fw: servicenow! nowassist+ rest! 
+db: servicenow!
+tool: git~ postman+ jira+ confluence+
+cloud: iam+ 
+con: Tables and records; Business rules; Client scripts; Flow Designer; Access rules; Service catalogue; Update sets; Integration; IT service management
+b: Platform basics; ITIL ideas; Tables @servicenow agile
+i: JavaScript; Forms; Flows @javascript rest-api
+a: Integrations; Portals; Access rules @auth testing html
+p: Large platforms; Upgrades; AI features @system-design cicd
+cert: useful: sn-csa sn-cad | optional: itil
+pb: Request form for a new laptop; Approval flow
+pi: Small app for meeting rooms; Report for a team leader
+pa: Link with a monitoring tool that opens incidents
+px: Employee portal with catalogue, approvals, reports and an AI helper
+hire: T Platform features before scripts; P Make a process simpler, not only digital; D Use logs and the script debugger; C Interview process owners; A Keep close to the standard for easy upgrades; F Avoid heavy queries on forms; O Plan every upgrade
+
+== rpa-developer | RPA Developer | Business platforms
+sum: Builds software robots that do repeated office work.
+does: An RPA developer watches how a task is done and builds a robot that opens programs, copies data and finishes the job without mistakes.
+day: Study a process; Build a robot; Test with real cases; Handle exceptions; Support users
+builds: Invoice entry; Report downloads; Data transfer between old systems
+where: Banks, insurers, shared service centres and public offices.
+lang: python+ For special steps | sql+ For data checks | csharp~ For UiPath activities | vba~ For Excel tasks | javascript~ For web pages
+fw: uipath! powerautomate+ automationanywhere~ n8n~ rest+
+db: sqlserver~ postgresql~
+tool: excel! git~ jira+
+cloud: azure~
+con: Process analysis; Selectors; Exceptions; Queues; Reading documents; Logging; Safe passwords; Attended and unattended robots
+b: Process thinking; First robot; Excel @rpa excel
+i: Selectors; Loops; Data tables; Exceptions @python sql
+a: Documents; APIs; Queues @rest-api xml testing
+p: Reusable parts; Handover; Business value @agile auth
+cert: useful: uipath-a | optional: aa-cert
+pb: Robot that renames and sorts files; Robot that fills a practice form
+pi: Invoice robot with checks; Daily report by email
+pa: Robot with a queue and clear exception list
+px: Robot in real use with logs, savings measured and support plan
+hire: T One tool well, plus some code; P Simplify the process before automating; D Find the screen change that broke a robot; C Gain the trust of office staff; A Prefer an API to clicking where one exists; F Run several items at once; O Expect screens to change
+
+== rpa-engineer | Robotic Process Automation Engineer | Business platforms
+sum: Designs and runs the platform on which all the robots work.
+does: Where an RPA developer builds single robots, an RPA engineer owns the platform: standards, security, scheduling, monitoring and the mix of robots, APIs and AI agents.
+day: Run the orchestrator; Review robots; Set standards; Watch failures; Plan new automation
+builds: Automation platforms; Shared libraries; Monitoring; Release process for robots
+where: Large companies with many automated processes.
+lang: python! For tools and AI steps | csharp+ For custom activities | sql! For logs and reports | powershell+ For robot machines | javascript~ For web automation
+fw: uipath! powerautomate+ automationanywhere~ n8n+ rest! llmapi+ rag~
+db: sqlserver+ postgresql+
+tool: git! jira+ confluence+ postman+
+cloud: azure+ docker+ iam+ vault+ prometheus~ ghactions+
+con: Orchestration; Robot licences; Credentials; Version control; Testing; High availability; Agent-based automation; Human in the loop; Governance; Return on investment
+b: Robots; SQL; Scripts @rpa sql python
+i: APIs; Version control; Security @rest-api git auth
+a: Monitoring; Pipelines; AI steps @cicd llm-apis ai-agents
+p: Platform design; Governance; Value reports @system-design sre ai-safety
+cert: useful: uipath-a | optional: az-900
+pb: Shared logging part for robots; Health report of all robots
+pi: Release process with test and live stages; Password vault link
+pa: Document flow with AI reading and human checks
+px: Automation centre with standards, monitoring, costs and an idea pipeline
+hire: T Platform, security and scripting; P Choose robot, API or agent for each case; D Find patterns in failures; C Advise leaders honestly; A Build shared parts; F Use robot time well; O Keep many robots alive through system changes
+
+== ui-developer | UI Developer | Design and experience
+sum: Turns designs into pixel-perfect, usable screens.
+does: A UI developer specialises in HTML, CSS and light JavaScript and cares about details: spacing, states, motion and responsive behaviour.
+day: Build components; Check spacing and states; Test browsers; Improve styles; Work with designers
+builds: Component libraries; Landing pages; Email templates; Themes
+where: Agencies, product companies, shops and media.
+lang: html! With clean structure | css! In real depth | javascript! For behaviour | typescript~ In component libraries
+fw: tailwind! sass! bootstrap+ react+ storybook+ framer+ jquery~ webcomponents~
+db: firestore?
+tool: git! vscode! figma! devtools! npm+ axe+ lighthouse+
+cloud: vercel~ ghactions~
+con: Grid and flexbox; Design tokens; Responsive images; Animation; Accessibility; Naming; Browser support; Cascade layers; Dark mode
+b: HTML; CSS; Layout @html css git
+i: Responsive design; Sass; Tailwind; JavaScript @sass tailwind bootstrap javascript
+a: Components; Animation; Accessibility @react accessibility ux
+p: Design systems; Theming; Speed @typescript playwright
+cert: optional: was
+pb: Pricing card in five states; Landing page from a design
+pi: Component set with dark mode; Animated menu that works with the keyboard
+pa: Email template that works in many programs
+px: Design system in Storybook used by two teams
+hire: T Deep CSS knowledge; P Build one component that covers many cases; D Fix a layout bug by understanding it; C Speak the language of designers; A Use tokens, not fixed values; F Keep CSS small; O Test on real phones
+
+== ux-engineer | UX Engineer | Design and experience
+sum: Stands between design and code, and speaks both languages.
+does: A UX engineer builds working prototypes, tests them with people and turns the best ideas into production components.
+day: Prototype; Watch users; Improve components; Write guidelines; Work with both teams
+builds: Prototypes; Design systems; Usability tests; Component code
+where: Product companies, design-led teams and large platforms.
+lang: javascript! For real prototypes | typescript+ For components | html! With meaning | css! For exact results | python? For small studies
+fw: react! tailwind+ framer! storybook! radix+ shadcn+
+db: firestore~
+tool: figma! git! vscode! devtools+ axe! 
+cloud: vercel+
+con: User research; Information structure; Interaction design; Prototypes; Accessibility; Design tokens; Usability tests; Motion with purpose; Measuring success
+b: HTML and CSS; Design basics @html css ux
+i: JavaScript; Prototypes; Components @javascript react tailwind
+a: Research; Accessibility; Design systems @accessibility typescript testing
+p: Strategy; Experiments; Guidelines @stats agile
+cert: optional: cpacc
+pb: Redesign of one confusing screen; Clickable prototype
+pi: Usability test with five people; Component with all its states
+pa: Prototype with real data and an A/B test
+px: Design system with tokens, code, guidance and measured use
+hire: T Real front-end skills and real design skills; P Test an idea in a day; D See where users get stuck; C Bring design and engineering together; A Build systems, not single screens; F Interfaces that react at once; O Bring a prototype to a finished product
+
+== accessibility-specialist | Web Accessibility Specialist | Design and experience
+sum: Makes sure everybody can use the web, including people with disabilities.
+does: An accessibility specialist checks products with tools, a keyboard and screen readers, explains the problems and helps teams fix them.
+day: Test pages; Write reports; Advise designers and developers; Train teams; Follow laws
+builds: Audits; Accessible patterns; Training; Test routines
+where: Public services, banks, shops, education and large software companies.
+lang: html! Good HTML solves most problems | css! Contrast, focus and zoom | javascript! For keyboard behaviour | typescript? In component libraries
+fw: aria! wcag! react~ playwright+
+db: sqlite?
+tool: axe! nvda! lighthouse+ devtools! figma+ git+ jira+
+cloud: ghactions~
+con: WCAG levels; Semantic HTML; ARIA rules; Keyboard use; Screen readers; Contrast; Forms and errors; Captions; Laws such as the European Accessibility Act; Testing with disabled people
+b: HTML; CSS; WCAG basics @html css accessibility
+i: Keyboard and screen reader tests; ARIA @javascript ux testing
+a: Audits; Automatic checks; Components @playwright react cicd
+p: Programmes; Law; Training @agile
+cert: useful: cpacc was
+pb: Check of your favourite site with only a keyboard; Accessible form
+pi: Full audit of a small site; Accessible menu and dialog
+pa: Automatic checks in a pipeline
+px: Accessibility programme with training, tests, a public statement and progress numbers
+hire: T WCAG, HTML and screen readers; P Fix the cause in the component, not on each page; D Tell a real barrier from a tool warning; C Teach with patience; A Build it into the design system; F Test early, when it is cheap; O Keep checking after each release
+
+== technical-support-engineer | Technical Support Engineer | Support
+sum: Solves technical problems for customers and brings what is learned back to the team.
+does: A technical support engineer listens, reproduces the problem, finds the cause or a way around it and works with developers on lasting fixes.
+day: Answer tickets; Reproduce faults; Read logs; Write help articles; Report bugs
+builds: Help articles; Test cases for bugs; Small scripts; Better processes
+where: Software companies, cloud providers, telecoms and hardware makers.
+lang: sql! To check customer data | bash! To read logs on servers | python+ To automate checks | javascript~ To understand web faults | powershell+ For Windows systems
+fw: rest!
+db: postgresql+ mysql+
+tool: zendesk! remote! statuspage+ postman! devtools! jira! confluence! wireshark~ git~
+cloud: linux! aws~ azure~ docker~ iam+
+con: Clear questions; Reproducing faults; HTTP and DNS; Logs; Priorities and service levels; Escalation; Calm communication; Documentation; Privacy
+b: Computers and networks; Clear writing @support networking html
+i: SQL; APIs; Linux @sql rest-api bash
+a: Scripts; Logs; Cloud basics @python docker sre
+p: Major incidents; Coaching; Moving to other roles @auth agile cybersec
+cert: useful: aplus netplus | optional: itil az-900 aws-ccp
+pb: Five help articles; Question list for first contact
+pi: Script that collects logs; Bug report that a developer can use at once
+pa: Dashboard of the most common problems
+px: Support process with goals, templates and fewer repeated tickets
+hire: T Networks, web, SQL and Linux basics; P Narrow a problem with few questions; D Reproduce first, then explain; C Stay kind with angry people; A Know how the product's parts connect; F Solve the frequent problems for good; O Handle a major incident with clear updates

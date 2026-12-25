@@ -1,0 +1,105 @@
+/* Levels: every course is cut into Level 1, 2, 3 ... A lesson opens when the one before it is finished.
+   Course page: which levels are open. Lesson page: open, locked, or read only for a visitor who came from a search engine. */
+(function () {
+  var P = window.CNProgress, box = document.getElementById('order'), O = null;
+  try { O = box && JSON.parse(box.textContent); } catch (e) { /* not a course */ }
+  var slot = document.getElementById('acct-slot'), root = (slot && slot.getAttribute('data-root')) || '';
+  if (!O || !P) { window.CNLevels = null; return; }
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function toast(t) { document.dispatchEvent(new CustomEvent('cn:toast', { detail: t })); }
+  var TICK = '<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
+  var LOCK = '<svg class="lk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="sh" d="M8 11V8a4 4 0 0 1 8 0v3"/><rect x="5.500" y="11" width="13" height="9" rx="2.500" fill="currentColor" stroke="none"/></svg>';
+
+  var ALL = O.lessons.map(function (x, i) { return { id: O.id + '/' + x[0], href: x[0] + '.html', title: x[1], lv: x[2], i: i }; });
+  function find(id) { return ALL.filter(function (l) { return l.id === id; })[0]; }
+  function next() { var d = P.get(); return ALL.filter(function (l) { return !d[l.id]; })[0] || null; }
+  function isOpen(id) { var n = next(); return !!P.get()[id] || !!(n && n.id === id); }
+  function level(n) { var d = P.get(), some = ALL.filter(function (l) { return l.lv === n; }), k = some.filter(function (l) { return d[l.id]; }).length, nx = next(); return { n: n, total: some.length, done: k, first: some[0], state: k === some.length ? 'done' : (!nx || nx.lv >= n ? 'now' : 'locked') }; }
+  function stones() { var h = ''; for (var i = 1; i <= O.levels; i++) { var v = level(i); h += '<li class="' + v.state + '"><span><b>' + i + '</b>' + TICK + LOCK + '</span><i>Level ' + i + ({ done: ', finished', now: ', open', locked: ', locked' })[v.state] + '</i></li>'; } return '<ol class="stones" aria-label="Levels of this course">' + h + '</ol>'; }
+
+  /* ---- which kind of visitor is this? ---- */
+  var cfgEl = document.getElementById('wb-data'), me = null;
+  try { me = cfgEl && find(JSON.parse(cfgEl.textContent).id); } catch (e) { /* ignore */ }
+  function started() { var d = P.get(); return ALL.some(function (l) { return d[l.id]; }); }
+  function fromInside() { try { return !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) { return false; } }
+  // guest: may read this one page. With accounts: everyone who is not signed in. Without accounts: someone who landed here from outside.
+  function guest() { return P.enabled ? !P.session() : !!me && !started() && !isOpen(me.id) && !fromInside(); }
+  function mode() { return !me ? 'course' : guest() ? 'guest' : isOpen(me.id) ? 'open' : 'locked'; }
+
+  /* ---- links to lessons ---- */
+  function links() {
+    $$('a[data-lesson-id]').forEach(function (a) {
+      var l = find(a.getAttribute('data-lesson-id')); if (!l) return; var shut = !isOpen(l.id) && a.getAttribute('aria-current') !== 'page', li = a.parentNode;
+      a.classList.toggle('locked', shut); if (li.tagName === 'LI') li.classList.toggle('locked', shut);
+      if (shut) a.setAttribute('aria-disabled', 'true'); else a.removeAttribute('aria-disabled');
+    });
+    var n = next();
+    $$('.lvl').forEach(function (s) {
+      var v = level(+s.getAttribute('data-lv')); s.classList.remove('done', 'now', 'locked'); s.classList.add(v.state);
+      var t = $('.lvl-t', s); t.hidden = v.state !== 'done' || O.levels < 4; if (!t.hidden && !t.hasAttribute('aria-expanded')) t.setAttribute('aria-expanded', 'false'); if (t.hidden) t.removeAttribute('aria-expanded');   // finished levels are folded
+      $('.lvl-s', s).textContent = v.state === 'done' ? 'Finished' : v.state === 'locked' ? 'Finish level ' + (v.n - 1) + ' first' : v.done ? v.done + ' of ' + v.total + ' done' : 'Open';
+    });
+    $$('.path li').forEach(function (li) { var a = $('a', li); li.classList.toggle('next', !!n && a.getAttribute('data-lesson-id') === n.id); });
+    var bt = $('[data-badge-text]'); if (bt && !n) bt.textContent = 'You earned this badge. Open it and share it.';
+    var sb = $('.side-badge'); if (sb) sb.classList.toggle('won', !n);
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-lesson-id].locked'); if (!a) return;
+    e.preventDefault(); e.stopPropagation(); var n = next(), li = a.parentNode; li.classList.remove('nope'); void li.offsetWidth; li.classList.add('nope');
+    if (n) toast('Locked. First finish \u201c' + n.title + '\u201d in level ' + n.lv + '.');
+  }, true);
+
+  $$('.lvl-t').forEach(function (t) { t.addEventListener('click', function () { t.setAttribute('aria-expanded', t.getAttribute('aria-expanded') === 'true' ? 'false' : 'true'); }); });
+
+  /* ---- the lesson page ---- */
+  var shell = $('.lesson-shell'), top = $('.lesson-top'), panel = null, waited = !P.session();
+  function lockPage(loading) {
+    var n = next() || ALL[0];
+    if (!panel) { panel = document.createElement('section'); panel.className = 'lock-page'; shell.parentNode.insertBefore(panel, shell); }
+    panel.innerHTML = loading ? '<p class="lock-wait" role="status">Loading your progress\u2026</p>' : '<span class="lock-big">' + LOCK + '</span><h1>This lesson is locked</h1><p>\u201c' + esc(me.title) + '\u201d is in level ' + me.lv + '. The levels open one after another, so you always know enough for the next step.</p>' + stones() +
+      '<p class="row"><a class="btn primary" href="' + n.href + '">Go to my lesson: ' + esc(n.title) + '</a><a class="btn" href="index.html">See all levels</a></p>';
+    shell.hidden = true; if (top) top.hidden = true;
+  }
+  var go = $('.pager [data-go]'), run = document.getElementById('run');
+  function page() {
+    links(); if (!me) return;
+    var m = mode(); document.documentElement.setAttribute('data-lesson', m);
+    if (m === 'locked') lockPage(!waited); else if (panel) { panel.remove(); panel = null; shell.hidden = false; if (top) top.hidden = false; window.dispatchEvent(new Event('resize')); }
+    var d = !!P.get()[me.id]; if (go) { go.classList.toggle('locked', !d); go.setAttribute('aria-disabled', d ? 'false' : 'true'); }
+    var g = $('.guest-note');
+    if (m === 'guest' && !g) {
+      g = document.createElement('div'); g.className = 'guest-note';
+      g.innerHTML = '<span>' + LOCK + '</span><p>' + (P.enabled ? '<b>You can read this lesson.</b> Sign in to run the code, finish the challenge and earn the badge.' : '<b>You can read this lesson.</b> The course starts with level 1. Begin there to run the code and earn the badge.') + '</p>' + (P.enabled ? '<button class="btn small primary" type="button">Sign in</button>' : '<a class="btn small primary" href="' + ALL[0].href + '">Start level 1</a>');
+      var wb = $('.workbench'); wb.parentNode.insertBefore(g, wb);
+      var b = $('button', g); if (b) b.addEventListener('click', ask);
+    } else if (g && m !== 'guest') g.hidden = true; else if (g) g.hidden = false;
+  }
+  function ask() { if (window.CNSign) window.CNSign.open({ course: O.name, title: 'Sign in to start ' + O.name, text: 'It is free and takes a few seconds. You begin with level 1, and your progress is saved.', next: new URL(isOpen(me.id) ? me.href : (next() || ALL[0]).href, location.href).href }); }
+  if (go) go.addEventListener('click', function (e) {
+    if (go.getAttribute('aria-disabled') !== 'true') return; e.preventDefault(); e.stopPropagation();
+    if (mode() === 'guest') { if (P.enabled) ask(); else location.href = ALL[0].href; return; }
+    var t = $('.task'); toast('First finish the challenge. Then the next lesson opens.');
+    if (t) { t.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); t.classList.remove('nope'); void t.offsetWidth; t.classList.add('nope'); }
+  });
+
+  /* ---- a level is finished ---- */
+  document.addEventListener('cn:lesson', function (e) {
+    var l = find(e.detail && e.detail.id); if (!l) return; var v = level(l.lv); if (v.state !== 'done' || !next()) return;   // the end of the course has its own message
+    var n = level(l.lv + 1), w = document.createElement('div'), prev = document.activeElement;
+    w.className = 'congrats level'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'lu-h');
+    w.innerHTML = '<div class="cg-card"><h2 id="lu-h">Level ' + v.n + ' finished!</h2>' + stones() + '<p>Level ' + n.n + ' is open now. It begins with <strong>' + esc(n.first.title) + '</strong>.</p><p class="row"><a class="btn primary" href="' + n.first.href + '">Start level ' + n.n + '</a><button class="btn" type="button">Stay on this page</button></p></div>';
+    var li = $$('.stones li', w); li[v.n - 1].classList.add('just'); li[n.n - 1].classList.add('opening');
+    document.body.appendChild(w); var ls = $('.stones', w), at = li[n.n - 1]; ls.scrollLeft = at.offsetLeft - ls.clientWidth / 2;
+    function close() { w.remove(); document.removeEventListener('keydown', key); if (prev && prev.focus) prev.focus(); }
+    function key(ev) { if (ev.key === 'Escape') close(); }
+    $('button', w).addEventListener('click', close); document.addEventListener('keydown', key); $('a.primary', w).focus();
+  });
+
+  window.CNLevels = { order: O, all: ALL, next: next, isOpen: isOpen, level: level, mode: mode, stones: stones,
+    // called by the editor before it runs the learner's code
+    allow: function () { var m = mode(); if (m === 'guest') { if (P.enabled) ask(); else toast('This course starts with level 1. Begin there to run the code.'); return false; } return m === 'open'; } };
+  page(); document.addEventListener('cn:progress', page);
+  if (!waited) { var end = function () { if (!waited) { waited = true; page(); } }; P.ready.then(end, end); setTimeout(end, 6000); }
+})();

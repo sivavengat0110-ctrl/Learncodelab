@@ -1,0 +1,1261 @@
+@@@ aws | - | mid=lambda | adv=choose-a-service
+=== dynamodb | DynamoDB: a table without SQL | Choose good keys so every read stays fast. | m
+**DynamoDB** is a database without servers to look after. Reads take a few milliseconds, with a hundred rows or a billion. The price for that: you must know your questions **before** you design the table.
+
+Each item has a key with up to two parts:
+
+- **Partition key**: decides on which machine the item lies. You must always give it.
+- **Sort key**: sorts the items that share a partition key.
+
+~~~
+{
+  "pk": {"S": "CUSTOMER#7"},
+  "sk": {"S": "ORDER#2026-03-01"},
+  "total": {"N": "499"}
+}
+~~~
+
+"S" is text, "N" is a number (written as text). Now "all orders of customer 7 in March" is one quick **Query**: [[pk = CUSTOMER#7]] and [[begins_with(sk, "ORDER#2026-03")]].
+
+A **Scan** reads the whole table and you pay for all of it. If you need scans all the time, the key is wrong or a normal SQL database fits better.
+
+Another question, for example "orders by status", needs a second index (**GSI**).
+--- quiz
+What makes a Scan expensive? ¦ It reads every item in the table ¦ It locks the table ¦ It needs a password ¦ A Query goes straight to the items with one partition key.
+--- start
+{
+  "pk": {"S": "CUSTOMER#7"},
+  "sk": {"S": "PROFILE"},
+  "name": {"S": "Asha"}
+}
+--- task
+Write an order item for the same customer: keep <code>pk</code>, set <code>sk</code> to <strong>ORDER#2026-03-01</strong>, and replace <code>name</code> by <code>total</code> with the number <strong>499</strong> (type <code>"N"</code>).
+--- solve
+{
+  "pk": {"S": "CUSTOMER#7"},
+  "sk": {"S": "ORDER#2026-03-01"},
+  "total": {"N": "499"}
+}
+--- expect code
+/"pk":\s*\{\s*"S":\s*"CUSTOMER#7"\s*\},\s*"sk":\s*\{\s*"S":\s*"ORDER#2026-03-01"\s*\},\s*"total":\s*\{\s*"N":\s*"499"\s*\}/
+--- shows
+Query pk = CUSTOMER#7 and sk begins with ORDER#2026-03
+1 item, 3 ms
+=== queues-and-events | Queues and events | Join services with SQS, SNS and EventBridge so one can fail alone. | a
+The order service calls the invoice service directly. The invoice service is down. Now nobody can order. Put something between them:
+
+- **SQS** is a queue. A message waits until a worker has done it.
+- **SNS** sends one message to many receivers at once.
+- **EventBridge** looks at the content of an event and sends it to the right place by rules.
+
+Two facts about SQS you must know:
+
+1. A message can come **twice**. So the work must be safe to repeat: check whether this order already has an invoice.
+2. A message that a worker takes becomes invisible for a time (**visibility timeout**). If the worker dies, it appears again. Set the time longer than the work takes.
+
+What about a message that always fails? After some tries it should go to a **dead-letter queue**, where a person can look at it:
+
+~~~
+{
+  "deadLetterTargetArn": "arn:aws:sqs:ap-south-1:123456789012:orders-dead",
+  "maxReceiveCount": 5
+}
+~~~
+
+Put an alarm on that queue. A dead-letter queue that nobody reads is a bin.
+--- quiz
+A worker needs 60 seconds, the visibility timeout is 30. What happens? ¦ A second worker gets the same message ¦ The message is deleted ¦ The queue stops ¦ After 30 seconds the message appears again while the first worker is still busy.
+--- start
+{
+  "QueueName": "orders",
+  "Attributes": {
+    "VisibilityTimeout": "30"
+  }
+}
+--- task
+The work takes up to 60 seconds. Set <code>VisibilityTimeout</code> to <strong>"180"</strong>, and add <code>"MessageRetentionPeriod": "1209600"</code> (14 days).
+--- solve
+{
+  "QueueName": "orders",
+  "Attributes": {
+    "VisibilityTimeout": "180",
+    "MessageRetentionPeriod": "1209600"
+  }
+}
+--- expect code
+/^(?=[\s\S]*"VisibilityTimeout":\s*"180")(?=[\s\S]*"MessageRetentionPeriod":\s*"1209600")/
+--- shows
+Queue created: https://sqs.ap-south-1.amazonaws.com/123456789012/orders
+=== watch-and-protect | Watch, back up and save money | Set up the things that people forget until something goes wrong. | a
+On day one of every AWS account:
+
+1. Turn on **MFA** for the root user, then do not use root any more.
+2. Set a **budget** with an email at 50, 80 and 100 percent. The bill comes at the end of the month, the mistake happens today.
+3. Turn on **CloudTrail**. It writes down who did what.
+
+Then for each system:
+
+- **CloudWatch alarm** on what users feel: errors, slow answers, a queue that gets longer.
+- **Backups** that are tested, with a copy in another account. An attacker who gets into your account deletes the backups first.
+- **Two zones** for everything that must not stop.
+
+Where money is lost:
+
+- Machines that run at night and at weekends for nobody.
+- Old disks and snapshots without an owner.
+- A **NAT gateway**: you pay for each hour and each gigabyte.
+- Data that leaves AWS.
+
+Put **tags** on everything ([[owner]], [[env]]). Without tags nobody can say what a cost is for. For steady work, a **Savings Plan** is much cheaper than the normal price.
+--- quiz
+Why keep a copy of the backup in another account? ¦ An attacker in the first account cannot delete it ¦ It is prettier ¦ AWS demands it ¦ The second account has its own rights, so one stolen key is not enough.
+--- start
+{
+  "BudgetName": "monthly",
+  "BudgetLimit": {"Amount": "500", "Unit": "USD"},
+  "TimeUnit": "YEARLY",
+  "BudgetType": "COST"
+}
+--- task
+Make it a budget of <strong>50</strong> dollars for each month: change the <code>Amount</code> and set <code>TimeUnit</code> to <strong>MONTHLY</strong>.
+--- solve
+{
+  "BudgetName": "monthly",
+  "BudgetLimit": {"Amount": "50", "Unit": "USD"},
+  "TimeUnit": "MONTHLY",
+  "BudgetType": "COST"
+}
+--- expect code
+/"Amount":\s*"50"[\s\S]*"TimeUnit":\s*"MONTHLY"/
+--- shows
+Budget "monthly": 12.40 of 50.00 USD used
+@@@ azure | - | mid=identity-and-cost
+=== blob-storage | Blob Storage | Save files in containers and give time-limited access. | b
+Photos, videos and backups go into **Blob Storage**. The parts are: a **storage account** (its name must be unique in the world), inside it **containers**, inside them the files (**blobs**).
+
+~~~
+az storage account create --name ashashop2026 --resource-group shop \
+  --sku Standard_LRS --allow-blob-public-access false
+az storage container create --name photos --account-name ashashop2026 --auth-mode login
+az storage blob upload --container-name photos --file cat.jpg \
+  --account-name ashashop2026 --auth-mode login
+~~~
+
+[[--auth-mode login]] uses your own sign-in. It is better than the account key, which opens everything.
+
+How many copies are kept? [[LRS]] three copies in one building, [[ZRS]] three zones, [[GRS]] also a second region.
+
+**Access tiers** decide the price: Hot for daily use, Cool and Cold for seldom, Archive for "maybe never". From Archive you wait hours to read a file.
+
+To give one person one file for one hour, make a link with a **SAS token**. It ends by itself.
+--- quiz
+A customer needs one file for one hour. What do you send? ¦ A link with a SAS token that ends after an hour ¦ The account key ¦ Your password ¦ The account key would open every file in the account.
+--- start
+az storage account create --name ashashop2026 --resource-group shop --sku Standard_LRS
+--- task
+Two changes: keep the copies in three zones (<code>Standard_ZRS</code>), and forbid public files with <code>--allow-blob-public-access false</code>.
+--- solve
+az storage account create --name ashashop2026 --resource-group shop --sku Standard_ZRS --allow-blob-public-access false
+--- expect code
+/^(?=[\s\S]*--sku Standard_ZRS)(?=[\s\S]*--allow-blob-public-access false)/
+--- shows
+"allowBlobPublicAccess": false,
+"provisioningState": "Succeeded",
+"sku": { "name": "Standard_ZRS" }
+=== functions | Azure Functions | Run a small piece of code when something happens. | m
+An **Azure Function** is code that sleeps until something wakes it up. That something is the **trigger**: a web request, a timer, a new file, a message in a queue. Each function has exactly one.
+
+~~~
+func init shop --worker-runtime python
+func new --name invoice --template "Queue trigger"
+func start
+func azure functionapp publish shop-functions
+~~~
+
+You test on your own computer with [[func start]] and publish with the last line.
+
+**Bindings** save you code: say "give me the file with this name" or "write the result into this queue", and Azure connects it.
+
+Good to know:
+
+- On the plans that pay by use, a sleeping function needs a moment to wake up (**cold start**).
+- A function should finish fast. For long work with many steps there are **Durable Functions**.
+- Settings and secrets go into the app settings, never into the code.
+--- quiz
+A PDF must be made for each message in a queue. Which trigger do you take? ¦ Queue trigger ¦ Timer trigger ¦ HTTP trigger ¦ The message itself wakes the function. Nobody has to ask all the time.
+--- start
+func init shop --worker-runtime python
+--- task
+Add two commands: create a function called <strong>cleanup</strong> with the template <strong>"Timer trigger"</strong>, then start everything on your computer with <code>func start</code>.
+--- add
+func new --name cleanup --template "Timer trigger"
+func start
+--- expect code
+/func new (?:--name cleanup --template "Timer trigger"|--template "Timer trigger" --name cleanup)\s+func start/
+--- shows
+Functions:
+        cleanup: timerTrigger
+Host started
+=== databases | Which database on Azure? | Compare Azure SQL, PostgreSQL and Cosmos DB, and connect without a password. | m
+Three questions lead to the answer:
+
+1. Do you have tables with relations, and do you need transactions? Then **Azure SQL Database** or **Azure Database for PostgreSQL**.
+2. Do you need answers in a few milliseconds in many countries, and are your questions always the same? Then **Cosmos DB**.
+3. Not sure? Take PostgreSQL. It can do nearly everything, and you can move away.
+
+~~~
+az postgres flexible-server create --name shop-db --resource-group shop \
+  --tier Burstable --sku-name Standard_B1ms --storage-size 32
+~~~
+
+In all of them Azure does the backups and updates. **Restoring** is still your job: try it once before you need it.
+
+**No password at all**: turn on a **managed identity** for the app and give it rights in the database. Then there is no secret that can be stolen or run out.
+
+And close the public door: with a **private endpoint** the database has an address only inside your network.
+--- quiz
+How can an app reach the database without a stored password? ¦ With a managed identity ¦ With a password in the code ¦ With a longer password ¦ Azure proves who the app is and gives it short tokens by itself.
+--- start
+az postgres flexible-server create --name shop-db --resource-group shop --tier Burstable --sku-name Standard_B1ms --public-access 0.0.0.0-255.255.255.255
+--- task
+This database is open to the whole internet. Set <code>--public-access</code> to <strong>None</strong>.
+--- swap
+--public-access 0.0.0.0-255.255.255.255
+==>
+--public-access None
+--- expect code
+/--public-access [Nn]one\b/
+--- shows
+"network": { "publicNetworkAccess": "Disabled" }
+=== bicep | Infrastructure as code with Bicep | Describe your resources in a file and check the changes first. | a
+Clicking in the portal is fine for a first look. But nobody can repeat your clicks. **Bicep** is the language of Azure for describing resources in a file:
+
+~~~
+param location string = resourceGroup().location
+param env string
+
+resource store 'Microsoft.Storage/storageAccounts@2023-05-01' = {
+  name: 'ashashop${env}'
+  location: location
+  sku: { name: 'Standard_ZRS' }
+  kind: 'StorageV2'
+  properties: { allowBlobPublicAccess: false }
+}
+~~~
+
+Look first, then change:
+
+~~~
+az deployment group what-if --resource-group shop-test --template-file main.bicep --parameters env=test
+az deployment group create  --resource-group shop-test --template-file main.bicep --parameters env=test
+~~~
+
+[[what-if]] shows in green, orange and red what would be created, changed or deleted.
+
+Bicep or Terraform? Bicep knows new Azure features at once and needs no state file. Terraform works with many clouds. Both are far better than clicking.
+--- quiz
+What does what-if do? ¦ Shows the changes without making them ¦ Makes the changes twice ¦ Deletes the group ¦ Always read it before you create, most of all for production.
+--- start
+az deployment group create --resource-group shop-prod --template-file main.bicep --parameters env=prod
+--- task
+This changes production without a look. Put a line <strong>before</strong> it that does the same with <code>what-if</code> instead of <code>create</code>.
+--- solve
+az deployment group what-if --resource-group shop-prod --template-file main.bicep --parameters env=prod
+az deployment group create --resource-group shop-prod --template-file main.bicep --parameters env=prod
+--- expect code
+/az deployment group what-if [^\n]*shop-prod[^\n]*\n[\s\S]*az deployment group create /
+--- shows
+Resource changes: 1 to create, 1 to modify, 4 no change.
+=== monitor-and-scale | Monitor, scale and update safely | Find errors with a query and swap versions without a break. | a
+**Application Insights** collects requests, errors and slow database calls. You ask questions in **KQL**. Read it like a pipe, line by line:
+
+~~~
+requests
+| where timestamp > ago(1h)
+| summarize total = count(), failed = countif(success == false) by name
+| order by failed desc
+~~~
+
+**Scale**: up means a bigger machine, out means more machines. Out is better for safety, but only works if the app keeps no sessions in its own memory. Set rules, for example: above 70 percent CPU add one, and never more than five, so that the bill stays under control.
+
+**Update without a break** with **deployment slots**. A slot is a second copy of the app with its own address:
+
+1. Publish the new version to the slot [[staging]].
+2. Test it there. It is already warm.
+3. **Swap** staging and production. It takes seconds.
+4. Something is wrong? Swap back.
+--- quiz
+After a swap the new version shows errors. What do you do? ¦ Swap back ¦ Repair it live ¦ Delete the app ¦ The old version is still running in the other slot.
+--- start
+az webapp deploy --resource-group shop --name shop-web --slot staging --src-path app.zip
+--- task
+The new version waits in the slot <strong>staging</strong>. Add the command that swaps it into production: <code>az webapp deployment slot swap</code> with the resource group, the name, <code>--slot staging</code> and <code>--target-slot production</code>.
+--- add
+az webapp deployment slot swap --resource-group shop --name shop-web --slot staging --target-slot production
+--- expect code
+/az webapp deployment slot swap (?=[^\n]*--resource-group shop)(?=[^\n]*--name shop-web)(?=[^\n]*--slot staging)(?=[^\n]*--target-slot production)/
+--- shows
+Swapped slot staging into production.
+@@@ gcp | - | mid=cloud-run
+=== storage | Cloud Storage | Save files in buckets and move old ones to a cheaper class. | b
+Files live in **buckets**. The name is unique in the whole world, and the address starts with [[gs://]].
+
+~~~
+gcloud storage buckets create gs://asha-shop-photos --location=asia-south1
+gcloud storage cp cat.jpg gs://asha-shop-photos/pets/cat.jpg
+gcloud storage ls gs://asha-shop-photos/pets/
+~~~
+
+There are no real folders. [[pets/cat.jpg]] is one long name, and the tools only show it like a folder.
+
+**Classes** set the price: Standard for daily use, Nearline (about once a month), Coldline (once in three months), Archive (once a year). Colder classes store cheaply, but reading costs money. All of them answer in milliseconds.
+
+A **lifecycle rule** moves or deletes files by age, so nobody has to remember.
+
+Two settings to turn on for each bucket: **uniform access** (rights only through IAM, no exceptions for single files) and **public access prevention**.
+--- quiz
+A backup is read about once a year. Which class is cheapest to store? ¦ Archive ¦ Standard ¦ Nearline ¦ Storing is very cheap there. Reading costs more, but you do it only once a year.
+--- start
+gcloud storage buckets create gs://asha-shop-photos --location=asia-south1
+--- task
+Make the bucket safe: add <code>--uniform-bucket-level-access</code> and <code>--public-access-prevention</code> to the command.
+--- solve
+gcloud storage buckets create gs://asha-shop-photos --location=asia-south1 --uniform-bucket-level-access --public-access-prevention
+--- expect code
+/buckets create (?=[^\n]*--uniform-bucket-level-access)(?=[^\n]*--public-access-prevention)/
+--- shows
+Creating gs://asha-shop-photos/...
+=== iam | Who may do what | Give roles to service accounts and avoid key files. | m
+In Google Cloud each right is a sentence with three parts: **who** gets **which role** on **what**.
+
+~~~
+gcloud projects add-iam-policy-binding shop-prod \
+  --member="serviceAccount:api@shop-prod.iam.gserviceaccount.com" \
+  --role="roles/datastore.user"
+~~~
+
+- **Who**: a person, a group, or a **service account** (the identity of a program).
+- **Role**: a bundle of rights. Avoid the three old big ones: Owner, Editor and Viewer. Editor may change nearly everything.
+- **What**: a project, a bucket, one single service. Give the right as low as possible.
+
+Rights flow **down**: what you give on a folder is true for every project in it, and cannot be taken away below.
+
+**Do not download key files.** A JSON key never ends, and it lands in chats and repositories. Instead, run your service **as** the service account ([[--service-account]]). From outside, for example from GitHub, use **Workload Identity Federation**, which hands out short tokens.
+--- quiz
+Why avoid downloaded JSON keys? ¦ They stay valid until someone deletes them, and are easy to lose ¦ They are too big ¦ They only work on Mondays ¦ A short token from the platform cannot be stolen for long.
+--- start
+gcloud projects add-iam-policy-binding shop-prod \
+  --member="serviceAccount:report@shop-prod.iam.gserviceaccount.com" \
+  --role="roles/editor"
+--- task
+This report job only reads data in BigQuery. Give it <code>roles/bigquery.dataViewer</code> instead of the big Editor role.
+--- swap
+roles/editor
+==>
+roles/bigquery.dataViewer
+--- expect code
+/^(?![\s\S]*roles\/editor)(?=[\s\S]*--role="?roles\/bigquery\.dataViewer"?)/
+--- shows
+- members:
+  - serviceAccount:report@shop-prod.iam.gserviceaccount.com
+  role: roles/bigquery.dataViewer
+=== pubsub | Pub/Sub: messages between services | Send events once and let many services use them. | m
+**Pub/Sub** carries messages. A sender writes to a **topic**. Each interested service has its own **subscription** and gets every message:
+
+~~~
+gcloud pubsub topics create orders
+gcloud pubsub subscriptions create invoices --topic=orders
+gcloud pubsub subscriptions create stats    --topic=orders
+gcloud pubsub topics publish orders --message='{"order": 4711}'
+~~~
+
+Now the invoice service and the statistics both hear about order 4711. The sender knows neither of them. You can add a third one next year without touching the shop.
+
+- **Pull**: the service fetches messages. Good for steady work.
+- **Push**: Pub/Sub calls your web address. Good with Cloud Run, which wakes up for it.
+
+The receiver must **confirm** (ack) each message. Without that it comes again. So a message can arrive twice, and your code must be safe for that.
+
+After some failed tries, send a message to a **dead-letter topic**, or one broken message comes back forever.
+--- quiz
+Two subscriptions are on one topic. One message is sent. Who gets it? ¦ Both subscriptions ¦ Only the first ¦ One of them by chance ¦ Each subscription has its own copy. Inside one subscription the workers share the messages.
+--- start
+gcloud pubsub topics create orders
+gcloud pubsub subscriptions create invoices --topic=orders
+--- task
+A new team wants the orders too. Create a second subscription called <strong>delivery</strong> on the same topic.
+--- add
+gcloud pubsub subscriptions create delivery --topic=orders
+--- expect code
+/subscriptions create delivery --topic[= ]orders/
+--- shows
+Created subscription [projects/shop-prod/subscriptions/delivery].
+=== safe-rollout | New versions step by step | Send five percent of the visitors to a new Cloud Run version. | a
+Every deploy on Cloud Run makes a **revision**. Old revisions stay, and you decide who gets which one.
+
+~~~
+gcloud run deploy api --image=IMAGE --no-traffic --tag=next
+gcloud run services update-traffic api --to-tags=next=5
+gcloud run services update-traffic api --to-latest
+~~~
+
+1. The new version is live but gets no visitors. It has its own test address with [[next]] in it.
+2. Five percent of the visitors get it. Look at errors and speed.
+3. All good: everyone gets it. Not good: give 100 percent back to the old revision.
+
+Settings that matter in real life:
+
+- **Concurrency**: how many requests one copy handles at once (80 at first). Heavy work needs a small number.
+- **min-instances**: 1 keeps one copy warm, so nobody waits for a cold start. It costs money all the time.
+- **max-instances**: protects your bill, and your database, which cannot take a thousand connections.
+- **Secrets** come from Secret Manager with [[--set-secrets]].
+--- quiz
+Why set max-instances? ¦ To protect the database and the bill from a sudden rush ¦ To make the app faster ¦ To hide the service ¦ Cloud Run could start hundreds of copies, and each opens connections to your database.
+--- start
+gcloud run deploy api --image=asia-south1-docker.pkg.dev/shop/app/api:1.9 --region=asia-south1
+--- task
+Deploy without sending visitors to it (<code>--no-traffic</code>), give it the tag <strong>next</strong>, and allow at most <strong>10</strong> copies with <code>--max-instances=10</code>.
+--- solve
+gcloud run deploy api --image=asia-south1-docker.pkg.dev/shop/app/api:1.9 --region=asia-south1 --no-traffic --tag=next --max-instances=10
+--- expect code
+/run deploy api (?=[^\n]*--no-traffic)(?=[^\n]*--tag[= ]next)(?=[^\n]*--max-instances[= ]10\b)/
+--- shows
+Service [api] revision [api-00019] has been deployed and is serving 0 percent of traffic.
+The revision can be reached directly at https://next---api-example.run.app
+=== bigquery-cost | BigQuery fast and cheap | Read less data with partitions and clusters. | a
+With the normal price model BigQuery charges for the bytes it **reads**, not for the rows it shows. So [[LIMIT 10]] does not make a query on a normal table cheaper.
+
+It stores data by **column**. If you ask for two columns, it reads only those two. [[SELECT *]] reads all of them.
+
+For big tables help it to skip data:
+
+~~~
+CREATE TABLE shop.events
+PARTITION BY DATE(created_at)
+CLUSTER BY customer_id
+OPTIONS (require_partition_filter = TRUE)
+AS SELECT * FROM shop.events_raw;
+~~~
+
+- **Partition**: one piece for each day. A question about yesterday reads one piece.
+- **Cluster**: inside a piece, rows with the same customer lie together.
+- **require_partition_filter**: a query without a date is refused. This stops expensive accidents.
+
+Look before you run: [[bq query --dry_run]] tells you the bytes and costs nothing. And set [[maximum_bytes_billed]], so a query that is too big stops with an error and not with a bill.
+--- quiz
+Does LIMIT 10 make a query on a big normal table cheap? ¦ No, all the data of the chosen columns is still read ¦ Yes, only ten rows are read ¦ Only on weekends ¦ LIMIT cuts the result, not the reading. Choose fewer columns and use partitions.
+--- start
+bq query --use_legacy_sql=false 'SELECT * FROM shop.events'
+--- task
+Make it cheap and safe: first look with <code>--dry_run</code>, choose only <code>customer_id</code> and <code>amount</code>, and add <code>WHERE DATE(created_at) = "2026-03-01"</code>.
+--- solve
+bq query --use_legacy_sql=false --dry_run 'SELECT customer_id, amount FROM shop.events WHERE DATE(created_at) = "2026-03-01"'
+--- expect code
+/bq query (?=[^\n]*--dry_run)[^\n]*SELECT customer_id, amount FROM shop\.events WHERE DATE\(created_at\) = "2026-03-01"/
+--- shows
+Query successfully validated. Running this query will process 18374656 bytes of data.
+@@@ mlops | - | mid=quality-gate | adv=drift
+=== data-versions | Know which data you used | Give each data set a fingerprint so a result can be repeated. | b
+"Last week the model was better." Better with which data? If you cannot answer that, you cannot go back.
+
+Code has Git. Data needs something similar, because files with millions of rows do not fit into Git. The idea is a **fingerprint** (hash): a short text made from the content. Change one value, and the fingerprint is different.
+
+~~~
+model 1.4  =  code 9f2c1  +  data 7be04  +  settings {depth: 6}
+~~~
+
+With these three things anyone can rebuild model 1.4.
+
+Tools that do this for you: **DVC** keeps a small file with the fingerprint in Git and the real data in cloud storage. **lakeFS** and **Delta Lake** give versions to whole tables.
+
+Three habits help even without a tool:
+
+1. Never change a raw file. Write a new one.
+2. Save the date range and the number of rows with every model.
+3. Fix the random seed.
+--- quiz
+What do you need to rebuild a model? ¦ The code, the data and the settings ¦ Only the code ¦ Only the accuracy ¦ If one of the three is missing, you get another model.
+--- start
+import hashlib, json
+
+rows = [{"area": 50, "price": 20}, {"area": 80, "price": 34}]
+print("rows:", len(rows))
+--- task
+Write <code>fingerprint(rows)</code>: turn the rows into text with <code>json.dumps(rows, sort_keys=True)</code>, hash it with <code>hashlib.sha256(text.encode()).hexdigest()</code> and return the first 8 characters. Print <code>before:</code>, change the first price to 21, then print <code>after:</code>.
+--- add
+
+def fingerprint(rows):
+    text = json.dumps(rows, sort_keys=True)
+    return hashlib.sha256(text.encode()).hexdigest()[:8]
+
+print("before:", fingerprint(rows))
+rows[0]["price"] = 21
+print("after:", fingerprint(rows))
+--- expect out
+/before: ([0-9a-f]{8})\s+after: (?!\1)[0-9a-f]{8}/
+=== feature-store | The same features everywhere | Avoid the gap between training and real life. | m
+In training, a colleague calculates "orders in the last 30 days" in pandas. In the live app, another one writes it again in Java, and counts today as well. The model gets other numbers than it learned from and becomes worse. No error appears anywhere. This is **training-serving skew**, one of the most common faults in real projects.
+
+The cure: **one function**, used in both places.
+
+A **feature store** (Feast, or the one of your cloud) does this for whole teams. It has two sides: a slow one with all the history for training, and a fast one with the newest values for the live app. Both are filled by the same code.
+
+It also protects you from **looking into the future**. When you train with an order from 1 March, you may only use what was known on 1 March. If the total for the whole of March slips in, the model looks brilliant in the test and fails in real life. This mistake is called **data leakage**.
+--- quiz
+A model is 99% right in the test and bad in real life. What do you suspect first? ¦ Data from the future was in the training ¦ The screen is too small ¦ The model is too fast ¦ Leakage makes test results look much too good.
+--- start
+from datetime import date
+
+orders = [date(2026, 1, 20), date(2026, 2, 10), date(2026, 2, 25), date(2026, 3, 15)]
+
+def orders_30_days(orders, today):
+    return sum((today - d).days <= 30 for d in orders)
+
+print("features on 1 March:", orders_30_days(orders, date(2026, 3, 1)))
+--- task
+The function also counts the order from <strong>15 March</strong>, which is in the future. Count only days from <code>0</code> to <code>30</code>. The answer must be 2.
+--- swap
+sum((today - d).days <= 30 for d in orders)
+==>
+sum(0 <= (today - d).days <= 30 for d in orders)
+--- expect out
+/features on 1 March: 2\b/
+=== serve-the-model | Bring a model to the users | Choose between batch and live, and answer safely when something fails. | m
+There are two ways to use a model:
+
+- **Batch**: every night, calculate for all customers and save the results in a table. Simple, cheap, easy to check. Good for "which customers might leave?"
+- **Live**: answer within milliseconds in an API. Needed when the input is only known now, for example a card payment.
+
+Start with batch if you can. Many live systems did not need to be live.
+
+A live service needs more than [[model.predict]]:
+
+1. **Check the input.** A missing or impossible value must not go into the model.
+2. **Say the version** in the answer and in the log. Later you will ask which model decided this.
+3. **Have a plan B.** If the model fails or is too slow, use a simple rule.
+4. **Save input and answer**, so you can compare them with the truth later (without private data).
+
+Load the model once at the start, not for every request. That is the most common reason for a slow service.
+--- quiz
+A recommendation is needed once a day in an email. Batch or live? ¦ Batch ¦ Live ¦ Neither ¦ Nobody waits for the answer, so a nightly run is cheaper and safer.
+--- start
+VERSION = "1.4"
+
+def model(area):
+    return round(area * 0.42, 1)
+
+def predict(data):
+    return {"price": model(data["area"]), "version": VERSION}
+
+print(predict({"area": 50}))
+print(predict({"area": -5}))
+--- task
+Check the input. If <code>area</code> is missing or not between 10 and 1000, return <code>{"error": "area must be 10 to 1000", "version": VERSION}</code>. Also print the result for <code>{}</code>.
+--- solve
+VERSION = "1.4"
+
+def model(area):
+    return round(area * 0.42, 1)
+
+def predict(data):
+    area = data.get("area")
+    if area is None or not 10 <= area <= 1000:
+        return {"error": "area must be 10 to 1000", "version": VERSION}
+    return {"price": model(area), "version": VERSION}
+
+print(predict({"area": 50}))
+print(predict({"area": -5}))
+print(predict({}))
+--- expect out
+/'price': 21\.0[^\n]*\n[^\n]*'error': 'area must be 10 to 1000'[^\n]*\n[^\n]*'error': 'area must be 10 to 1000'/
+=== compare-in-production | Test a new model on real users | Use shadow mode, a canary and an A/B test in the right order. | a
+A better number in the notebook does not prove that users are better off. Go in three steps:
+
+1. **Shadow**: the new model gets the same requests, but only writes its answers down. Users see the old one. You learn about speed, errors and big differences, with no risk.
+2. **Canary**: 5 percent of the users get the new model. If errors rise, go back.
+3. **A/B test**: half and half, long enough to measure what counts: sales, clicks, complaints.
+
+Split by **user**, not by request. Otherwise the same person sees two different prices within a minute. A hash of the user id does this without a table:
+
+~~~
+group = int(sha256(user_id).hexdigest(), 16) % 100
+~~~
+
+Decide **before** the test what you measure and how long it runs. If you look every day and stop as soon as it looks good, chance will fool you.
+
+Keep the old model ready. Going back must be one switch, not a day of work.
+--- quiz
+Why split by a hash of the user id? ¦ The same user always gets the same model ¦ It makes the model better ¦ It hides the test ¦ And you do not need to save who is in which group.
+--- start
+import hashlib
+
+def bucket(user):
+    return int(hashlib.sha256(user.encode()).hexdigest(), 16) % 100
+
+users = [f"user{i}" for i in range(1000)]
+print("same user, same bucket:", bucket("user7") == bucket("user7"))
+--- task
+Write <code>choose(user)</code>: return <code>"new"</code> if the bucket is below 5, otherwise <code>"old"</code>. Print <code>new model:</code> and how many of the 1000 users get it.
+--- add
+
+def choose(user):
+    return "new" if bucket(user) < 5 else "old"
+
+print("new model:", sum(choose(u) == "new" for u in users))
+--- expect out
+/new model: (?:3\d|4\d|5\d|6\d)\b/
+@@@ data-engineering | - | mid=safe-repeats | adv=the-big-tools
+=== file-formats | CSV, JSON or Parquet? | See why the file format decides about speed and size. | b
+The same table can be saved in different ways:
+
+- **CSV**: text, one line per row. Everybody can open it. But it has no types: is [[007]] a number or a code?
+- **JSON**: text with names and nesting. Good between programs, big on the disk.
+- **Parquet**: made for analysis. It stores **column by column**, knows the types and packs the data tightly.
+
+Why by column? A table has 50 columns, and you want the average of one. With CSV you must read all 50. With Parquet you read one. Values of the same kind also pack much better: the word "Chennai" a million times in a row needs almost no space.
+
+Parquet also keeps the smallest and biggest value of each block. If you ask for March, whole blocks are skipped.
+
+A simple rule: take CSV or JSON to receive data from others, and turn it into Parquet as the first step in your own system.
+
+Avoid thousands of tiny files. Opening each of them takes longer than reading it. 100 MB to 1 GB per file is a good size.
+--- quiz
+You need the sum of one column out of 50. Which format reads the least? ¦ Parquet ¦ CSV ¦ JSON ¦ It stores each column on its own, so the other 49 are not touched.
+--- start
+rows = [
+    {"id": 1, "city": "Chennai", "amount": 120},
+    {"id": 2, "city": "Chennai", "amount": 80},
+    {"id": 3, "city": "Madurai", "amount": 200},
+]
+print("row style:", rows[0])
+--- task
+Turn it into column style: a dictionary <code>columns</code> with one list for each name. Print <code>column style:</code> with it, and <code>sum:</code> with the sum of the amount column.
+--- add
+columns = {name: [r[name] for r in rows] for name in rows[0]}
+print("column style:", columns)
+print("sum:", sum(columns["amount"]))
+--- expect out
+/column style: \{'id': \[1, 2, 3\], 'city': \['Chennai', 'Chennai', 'Madurai'\], 'amount': \[120, 80, 200\]\}\s+sum: 400/
+=== data-quality | Test your data | Find bad rows before the boss finds them in a chart. | m
+Your code is right, and the report is still wrong, because the data is wrong. A price in paise and not in rupees. A day that is missing. An order that is there twice.
+
+So test the data like you test code. Five checks find most of the trouble:
+
+1. **Fresh**: is the newest row from today?
+2. **Complete**: are there as many rows as usual? Half of yesterday is suspicious.
+3. **Unique**: does each id appear once?
+4. **Not empty**: do important fields have a value?
+5. **Possible**: is the amount above 0? Does every customer id exist?
+
+What happens when a check fails? Decide it before:
+
+- **Stop**: a wrong number is worse than an old one. Good for money.
+- **Set aside**: put bad rows into a separate table and go on with the rest.
+- **Warn**: go on and tell someone.
+
+dbt tests, Great Expectations and Soda do this with a few lines of settings.
+--- quiz
+Yesterday came 10,000 rows, today 4,000. No error. What do you do? ¦ Treat it as a possible fault and look at the source ¦ Nothing, there was no error ¦ Double the rows ¦ Missing data rarely shows an error. The number of rows tells you.
+--- start
+orders = [
+    {"id": 1, "amount": 120},
+    {"id": 2, "amount": None},
+    {"id": 2, "amount": 80},
+    {"id": 3, "amount": -5},
+]
+
+def check(rows):
+    problems = []
+    ids = [r["id"] for r in rows]
+    if len(ids) != len(set(ids)):
+        problems.append("id is not unique")
+    return problems
+
+print(check(orders))
+--- task
+Add two checks to the function: <code>"amount is empty"</code> if any amount is None, and <code>"amount is not positive"</code> if any amount (that is not None) is 0 or less.
+--- swap
+    return problems
+==>
+    if any(r["amount"] is None for r in rows):
+        problems.append("amount is empty")
+    if any(r["amount"] is not None and r["amount"] <= 0 for r in rows):
+        problems.append("amount is not positive")
+    return problems
+--- expect out
+/\['id is not unique', 'amount is empty', 'amount is not positive'\]/
+=== streaming | Streams: data that never ends | Count in time windows and deal with events that come late. | a
+A nightly job is too slow for some questions: is this card stolen? Which taxi is near? Then you work on a **stream**: events arrive all the time, and you handle each one at once. **Kafka** carries the events. **Flink** or **Spark Structured Streaming** calculate with them.
+
+You cannot sum up something that never ends. So you cut time into **windows**: orders per minute.
+
+Now it becomes interesting. Each event has two times:
+
+- **Event time**: when it happened.
+- **Processing time**: when it reached you.
+
+A phone in a tunnel sends its events ten minutes later. Count by event time, or your numbers depend on the mobile network.
+
+But how long do you wait for late ones? A **watermark** says: "I believe everything up to 12:05 is here." After that the window closes. Wait longer, and the result is more complete but later.
+
+First ask: does anyone act within a minute? If not, a job every 15 minutes is simpler and cheaper.
+--- quiz
+A phone sends an event 10 minutes late. Into which window does it belong? ¦ The minute when it happened ¦ The minute when it arrived ¦ It is always thrown away ¦ Count by event time. The watermark decides how long you wait for it.
+--- start
+# (time it happened, amount) in the order of arrival. The last one is late.
+events = [("12:01", 100), ("12:01", 50), ("12:02", 70), ("12:03", 20), ("12:01", 30)]
+
+for minute, amount in events:
+    print(minute, amount)
+--- task
+Count by the time it happened. Collect the sums in a dictionary <code>windows</code> and print it. The minute 12:01 must have 180.
+--- add
+
+windows = {}
+for minute, amount in events:
+    windows[minute] = windows.get(minute, 0) + amount
+print(windows)
+--- expect out
+/\{'12:01': 180, '12:02': 70, '12:03': 20\}/
+=== history-tables | Tables that remember | Keep old values with valid-from and valid-to dates. | a
+A customer moves from Madurai to Chennai. You change the city in the customer table. Now all her old orders suddenly belong to Chennai, and last year's report shows other numbers than last year.
+
+To answer "what was true then?", keep the history. This is a **slowly changing dimension**, type 2:
+
+~~~
+customer  city      valid_from   valid_to     current
+7         Madurai   2024-01-10   2026-03-01   no
+7         Chennai   2026-03-01   9999-12-31   yes
+~~~
+
+A change means two steps: close the old row, add a new one. The join asks for the row that was valid on the day of the order:
+
+~~~
+ON o.customer = c.customer
+AND o.day >= c.valid_from AND o.day < c.valid_to
+~~~
+
+Mind the borders: [[>=]] on the left and [[<]] on the right. With [[<=]] on both sides, an order on 1 March finds two rows and is counted twice.
+
+Not every column needs this. A corrected spelling mistake can simply be overwritten (type 1).
+--- quiz
+Why >= valid_from and < valid_to? ¦ So that every day belongs to exactly one row ¦ It is faster ¦ Dates cannot be equal ¦ If both borders are included, the day of the change counts twice.
+--- start
+history = [
+    {"customer": 7, "city": "Madurai", "valid_from": "2024-01-10", "valid_to": "9999-12-31"},
+]
+
+def city_on(customer, day):
+    for r in history:
+        if r["customer"] == customer and r["valid_from"] <= day < r["valid_to"]:
+            return r["city"]
+
+print("2025:", city_on(7, "2025-06-01"))
+--- task
+Write <code>move(customer, city, day)</code>: set <code>valid_to</code> of the open row (the one that ends 9999-12-31) to the day, and add a new open row. Move customer 7 to Chennai on 2026-03-01. Then print <code>2025:</code> again and <code>now:</code> for 2026-03-01.
+--- add
+
+def move(customer, city, day):
+    for r in history:
+        if r["customer"] == customer and r["valid_to"] == "9999-12-31":
+            r["valid_to"] = day
+    history.append({"customer": customer, "city": city, "valid_from": day, "valid_to": "9999-12-31"})
+
+move(7, "Chennai", "2026-03-01")
+print("2025:", city_on(7, "2025-06-01"))
+print("now:", city_on(7, "2026-03-01"))
+--- expect out
+/2025: Madurai\s+2025: Madurai\s+now: Chennai/
+@@@ testing | - | mid=clean-code
+=== test-first | Write the test first | Work in three small steps: red, green, tidy up. | m
+In **test-driven development** you turn the order around:
+
+1. **Red**: write a small test for something that does not exist yet. It fails.
+2. **Green**: write the simplest code that makes it pass.
+3. **Tidy up**: make the code clean. The test tells you if you break something.
+
+Then take the next small step.
+
+What is good about it? You think about the use before you think about the inside. You know that the test **can** fail. And you stop when the tests are green, so you do not build things nobody asked for.
+
+It fits best for clear rules: prices, dates, checking input. It fits badly when you do not know yet what you want to build. Then try things out first, throw it away, and start again with tests.
+
+Do not test how the code works inside. Test what comes out. Otherwise every clean-up breaks your tests, although nothing is broken.
+--- quiz
+Why must the test fail first? ¦ It proves that the test can find the mistake ¦ It is a tradition ¦ To make you feel bad ¦ A test that passes without the code tests nothing.
+--- start
+def test_delivery():
+    assert delivery(100) == 40      # small orders pay 40
+    assert delivery(500) == 0       # from 500 on it is free
+
+print("no code yet, so test_delivery() would fail")
+--- task
+The test is written. Now write <code>delivery(total)</code> so that it passes: 40 below 500, otherwise 0. Then call <code>test_delivery()</code> and print <code>green</code>.
+--- add
+
+def delivery(total):
+    return 0 if total >= 500 else 40
+
+test_delivery()
+print("green")
+--- expect out
+/\bgreen\b/
+=== property-tests | Let the computer find the case | Check a rule with hundreds of random inputs. | a
+You choose five examples for your test. The mistake is in the sixth. With a **property test** you do not write examples. You write a **rule** that must always be true, and the computer tries hundreds of inputs.
+
+Good rules to look for:
+
+- **There and back**: [[decode(encode(x)) == x]]
+- **Does not change again**: sorting a sorted list gives the same list.
+- **Stays the same**: after sorting, the list has the same elements.
+- **Compare with a simple version**: your fast function gives the same as the slow, obvious one.
+
+In Python the library **Hypothesis** does this very well. It finds nasty inputs by itself (empty text, huge numbers, emoji), and when a test fails, it makes the input as small as possible: not a list of 40 numbers, but [[[0, 0]]].
+
+Always print the input that failed, and fix the random seed. Without that nobody can repeat the failure.
+--- quiz
+Which rule fits a function that compresses text? ¦ unpack(pack(text)) == text ¦ pack(text) == "abc" ¦ pack never fails on Mondays ¦ Whatever the text is, you must get it back unchanged.
+--- start
+import random
+
+def middle(values):
+    row = sorted(values)
+    return row[len(row) // 2]          # wrong for an even number of values
+
+def slow_check(values):
+    row = sorted(values)
+    n = len(row)
+    return row[n // 2] if n % 2 else (row[n // 2 - 1] + row[n // 2]) / 2
+
+print(middle([3, 1, 2]) == slow_check([3, 1, 2]))
+--- task
+With <code>random.seed(1)</code>, try 200 random lists: <code>[random.randint(0, 9) for _ in range(random.randint(1, 6))]</code>. At the first list where the two functions differ, print <code>failed for:</code> and the list, and stop.
+--- add
+
+random.seed(1)
+for _ in range(200):
+    values = [random.randint(0, 9) for _ in range(random.randint(1, 6))]
+    if middle(values) != slow_check(values):
+        print("failed for:", values)
+        break
+--- expect out
+/failed for: \[/
+=== how-good-are-tests | How good are your tests? | Understand coverage and find weak tests with mutations. | a
+**Coverage** says which lines ran during the tests. A low number is a clear sign: this part is never tested. A high number proves little. This test covers 100 percent and checks nothing:
+
+~~~
+def test_price():
+    price(100, 2)        # no assert
+~~~
+
+**Mutation testing** asks a better question. A tool changes your code a little: [[+]] becomes [[-]], [[<]] becomes [[<=]]. Then it runs the tests. If a test fails, the mutant is **killed**: good. If all tests stay green, nobody would have noticed this mistake.
+
+Mutants that survive are nearly always at the **borders**. You tested 100 and 1000, but not exactly 500.
+
+Which tests are worth the most? A common picture is the **pyramid**: many small fast ones, some that join a few parts, few through the whole app. If your bugs come from the places where parts meet, then test more there.
+
+A test that sometimes fails without a reason is worse than none, because people stop listening. Repair it or remove it.
+--- quiz
+100% coverage. Are there no bugs? ¦ There can be, coverage only shows which lines ran ¦ Right, no bugs ¦ Only in the comments ¦ A line can run without anybody checking its result.
+--- start
+def delivery(total):
+    return 0 if total >= 500 else 40
+
+def mutant(total):
+    return 0 if total > 500 else 40        # one small change
+
+cases = [100, 1000]
+
+def survives(cases):
+    return all(delivery(c) == mutant(c) for c in cases)
+
+print("mutant survives:", survives(cases))
+--- task
+These cases do not notice the mutant. Add the one border value to <code>cases</code> that kills it, so that the program prints <code>mutant survives: False</code>.
+--- swap
+cases = [100, 1000]
+==>
+cases = [100, 500, 1000]
+--- expect out
+/mutant survives: False/
+@@@ playwright | - | mid=page-objects
+=== fake-the-network | Test without the real server | Answer requests yourself with page.route. | m
+How do you test the page "Something went wrong"? You cannot switch off the real server for each test. With [[page.route]] you catch a request and answer it yourself:
+
+~~~
+await page.route('**/api/orders', route =>
+  route.fulfill({ status: 500, body: 'broken' })
+);
+await page.goto('/orders');
+await expect(page.getByText('Something went wrong')).toBeVisible();
+~~~
+
+Now you can show every state: an empty list, a very long name, a slow answer, an error. And the test is fast and always the same.
+
+Set up the route **before** you open the page. Otherwise the request is already gone.
+
+- [[route.fulfill]]: answer with your own data ([[json: [...]]] makes it easy).
+- [[route.abort]]: as if there was no network.
+- [[route.continue]]: let it pass.
+
+But if you fake everything, you only test your own ideas about the server. Keep a few tests that run against the real one.
+--- quiz
+When must page.route be called? ¦ Before the page sends the request ¦ After the test ¦ It does not matter ¦ A request that is already on its way cannot be caught.
+--- start
+import { test, expect } from '@playwright/test';
+
+test('shows a message when there are no orders', async ({ page }) => {
+  await page.goto('/orders');
+  await expect(page.getByText('No orders yet')).toBeVisible();
+});
+--- task
+Before <code>goto</code>, answer <code>'**/api/orders'</code> with an empty list: <code>await page.route('**/api/orders', route => route.fulfill({ json: [] }));</code>
+--- swap
+  await page.goto('/orders');
+==>
+  await page.route('**/api/orders', route => route.fulfill({ json: [] }));
+  await page.goto('/orders');
+--- expect code
+/await page\.route\(\s*['"]\*\*\/api\/orders['"],\s*(?:async\s*)?\(?route\)?\s*=>\s*\{?\s*(?:await\s+)?route\.fulfill\(\s*\{\s*json:\s*\[\s*\]\s*\}\s*\)\s*;?\s*\}?\s*\);?\s*await page\.goto\(['"]\/orders['"]\)/
+--- shows
+Running 1 test using 1 worker
+  1 passed (1.1s)
+=== sign-in-once | Sign in once for all tests | Save the signed-in state and reuse it. | a
+50 tests that all fill in the sign-in form lose minutes, and they all fail when the form changes. Sign in once, save the cookies and storage in a file, and start every test already signed in.
+
+~~~
+// auth.setup.js
+setup('sign in', async ({ page }) => {
+  await page.goto('/login');
+  await page.getByLabel('Email').fill(process.env.TEST_USER);
+  await page.getByLabel('Password').fill(process.env.TEST_PASSWORD);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByText('My progress')).toBeVisible();
+  await page.context().storageState({ path: 'auth.json' });
+});
+~~~
+
+In the config, the other tests depend on it:
+
+~~~
+projects: [
+  { name: 'setup', testMatch: /.*\.setup\.js/ },
+  { name: 'chrome', dependencies: ['setup'], use: { storageState: 'auth.json' } },
+]
+~~~
+
+Wait for something that proves you are in **before** you save. Otherwise the file is empty.
+
+[[auth.json]] is like a password: put it into [[.gitignore]].
+
+Keep one test that really uses the form, with an empty state: [[test.use({ storageState: { cookies: [], origins: [] } })]].
+--- quiz
+What is in storageState? ¦ Cookies and the browser storage ¦ A video ¦ The source code ¦ That is what makes the browser signed in.
+--- start
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  projects: [
+    { name: 'setup', testMatch: /.*\.setup\.js/ },
+    { name: 'chrome' },
+  ],
+});
+--- task
+Let the project <strong>chrome</strong> wait for the setup and start signed in: add <code>dependencies: ['setup']</code> and <code>use: { storageState: 'auth.json' }</code>.
+--- swap
+    { name: 'chrome' },
+==>
+    { name: 'chrome', dependencies: ['setup'], use: { storageState: 'auth.json' } },
+--- expect code
+/name:\s*['"]chrome['"],\s*(?=[^\n]*dependencies:\s*\[\s*['"]setup['"]\s*\])(?=[^\n]*use:\s*\{\s*storageState:\s*['"]auth\.json['"]\s*\})/
+--- shows
+[setup]  sign in            passed
+[chrome] shows my progress  passed
+=== many-browsers | Phones, pictures and traces | Run on many devices, compare screenshots and read a trace. | a
+One test, many browsers. In the config you list **projects**:
+
+~~~
+import { defineConfig, devices } from '@playwright/test';
+
+export default defineConfig({
+  retries: process.env.CI ? 2 : 0,
+  use: { baseURL: 'http://localhost:3000', trace: 'on-first-retry' },
+  projects: [
+    { name: 'chrome', use: devices['Desktop Chrome'] },
+    { name: 'phone',  use: devices['Pixel 7'] },
+  ],
+});
+~~~
+
+**Screenshots**: [[await expect(page).toHaveScreenshot()]] saves a picture the first time and compares later. Text looks a little different on each system, so make and compare the pictures on the same machine type, best in the pipeline. Hide what always changes, such as a clock, with [[mask]].
+
+**Trace**: when a test fails in the pipeline, you were not there. A trace recorded everything: a picture of each step, the network, the console. Open it with [[npx playwright show-trace trace.zip]] and move through the test like through a film.
+
+Is the pipeline too slow? Split the tests: [[npx playwright test --shard=1/4]].
+--- quiz
+A test fails only in the pipeline. What shows you the reason fastest? ¦ The trace ¦ A guess ¦ A longer waiting time ¦ You see the page, the requests and the console at every step.
+--- start
+import { defineConfig, devices } from '@playwright/test';
+
+export default defineConfig({
+  use: { baseURL: 'http://localhost:3000' },
+  projects: [
+    { name: 'chrome', use: devices['Desktop Chrome'] },
+  ],
+});
+--- task
+Add <code>trace: 'on-first-retry'</code> to <code>use</code>, and a second project called <strong>phone</strong> with <code>devices['Pixel 7']</code>.
+--- swap
+  use: { baseURL: 'http://localhost:3000' },
+==>
+  use: { baseURL: 'http://localhost:3000', trace: 'on-first-retry' },
+====
+    { name: 'chrome', use: devices['Desktop Chrome'] },
+==>
+    { name: 'chrome', use: devices['Desktop Chrome'] },
+    { name: 'phone', use: devices['Pixel 7'] },
+--- expect code
+/trace:\s*['"]on-first-retry['"][\s\S]*name:\s*['"]phone['"],\s*use:\s*(?:\{\s*\.\.\.)?devices\[['"]Pixel 7['"]\]/
+--- shows
+Running 2 tests using 2 workers
+  [chrome] home page opens  passed
+  [phone]  home page opens  passed
+@@@ performance-testing | - | mid=goals-and-shapes | adv=find-the-bottleneck
+=== read-the-report | Read a load test report | Know what each number means before you trust it. | b
+A k6 run ends with a list of numbers. These matter most:
+
+~~~
+http_req_duration..: avg=212ms  med=95ms  p(90)=410ms  p(95)=1.2s  max=9.8s
+http_req_failed....: 0.80%  40 out of 5000
+http_reqs..........: 5000   83/s
+vus................: 50
+~~~
+
+- **med** is the normal user. **p(95)** is the unlucky one. If they lie far apart, as here, something is slow only sometimes. Look for a cache that is sometimes empty, or for waiting on a lock.
+- **avg** hides this. Do not report it alone.
+- **http_req_failed**: check this first. Errors are often very fast, so a broken server can look like a quick one.
+- **http_reqs per second** is the load you really made. Did you want 200 and got 83? Then the server, or your own computer, could not do more.
+
+Compare a run only with a run that had the same load, the same data and the same machine.
+--- quiz
+The response times are great, but 60% of the requests failed. Is the server fast? ¦ No, errors are quick to send and make the times look good ¦ Yes ¦ Only on phones ¦ First look at the errors, then at the times.
+--- start
+import http from 'k6/http';
+
+export const options = { vus: 50, duration: '1m' };
+
+export default function () {
+  http.get('https://test.example.com/');
+}
+--- task
+A fast wrong answer must not count as good. Import <code>check</code> from <code>'k6'</code>, save the answer in <code>res</code>, and check it: <code>check(res, { 'status is 200': (r) => r.status === 200 });</code>
+--- solve
+import http from 'k6/http';
+import { check } from 'k6';
+
+export const options = { vus: 50, duration: '1m' };
+
+export default function () {
+  const res = http.get('https://test.example.com/');
+  check(res, { 'status is 200': (r) => r.status === 200 });
+}
+--- expect code
+/import \{\s*check\s*\} from ['"]k6['"][\s\S]*const res\s*=\s*http\.get\([\s\S]*check\(\s*res,\s*\{\s*['"]status is 200['"]:\s*\(?r\)?\s*=>\s*r\.status\s*===?\s*200\s*\}\s*\)/
+--- shows
+checks..............: 99.20%  4960 out of 5000
+http_req_failed.....: 0.80%
+=== real-users | Behave like a real user | Use pauses, different data and a whole journey. | m
+A test that loads the same product 10,000 times proves only that your cache works. Real people do other things:
+
+- They **read**. Put a pause between the steps: [[sleep(Math.random() * 3 + 1)]].
+- They look at **different** products and use different accounts. Take the data from a file.
+- They make a **journey**: search, open, put into the basket. Few of them pay.
+
+~~~
+import { SharedArray } from 'k6/data';
+
+const words = new SharedArray('words', () => JSON.parse(open('./words.json')));
+
+export default function () {
+  const word = words[Math.floor(Math.random() * words.length)];
+  http.get(`https://test.example.com/search?q=${word}`);
+}
+~~~
+
+[[SharedArray]] keeps one copy of the data for all virtual users. Without it each of 1,000 users has its own copy, and your test computer runs out of memory.
+
+Something from one answer is often needed in the next request, for example a token: [[res.json('token')]].
+
+Never test on production without permission, and never against a site that is not yours.
+--- quiz
+Why use many different search words? ¦ The same word every time only tests the cache ¦ It looks better ¦ k6 needs ten words ¦ Real users ask for many things, and most of them are not in the cache.
+--- start
+import http from 'k6/http';
+
+export default function () {
+  http.get('https://test.example.com/search?q=shoes');
+  http.get('https://test.example.com/product/1');
+}
+--- task
+Add a pause like a real reader between the two requests: import <code>sleep</code> from <code>'k6'</code> and call <code>sleep(Math.random() * 3 + 1)</code>.
+--- solve
+import http from 'k6/http';
+import { sleep } from 'k6';
+
+export default function () {
+  http.get('https://test.example.com/search?q=shoes');
+  sleep(Math.random() * 3 + 1);
+  http.get('https://test.example.com/product/1');
+}
+--- expect code
+/import \{\s*sleep\s*\} from ['"]k6['"][\s\S]*search\?q=shoes['"]\);\s*sleep\(\s*Math\.random\(\)\s*\*\s*3\s*\+\s*1\s*\);?\s*http\.get\(/
+--- shows
+iteration_duration...: avg=2.7s
+http_reqs............: 1104  18/s
+=== arrival-rate | Steady arrivals | Keep the load constant even when the server gets slow. | a
+With 50 virtual users each one waits for its answer before it sends the next request. If the server gets slow, the users send **less**. The test is kind to the server exactly when it is in trouble. Real visitors do not do that: they keep coming.
+
+This mistake has a name: **coordinated omission**. The cure is to fix the number of **arrivals** and not the number of users:
+
+~~~
+export const options = {
+  scenarios: {
+    steady: {
+      executor: 'constant-arrival-rate',
+      rate: 100,
+      timeUnit: '1s',
+      duration: '5m',
+      preAllocatedVUs: 100,
+      maxVUs: 500,
+    },
+  },
+};
+~~~
+
+100 new requests start every second, no matter how slow the answers are. If the server gets slow, k6 takes more virtual users, up to [[maxVUs]]. If even that is not enough, you see [[dropped_iterations]] in the report. This is an important sign: the wanted load was **not** reached.
+
+Use [[ramping-arrival-rate]] to raise it step by step until the server breaks. Then you know the limit.
+--- quiz
+What does dropped_iterations tell you? ¦ k6 could not start all the requests you asked for ¦ The server deleted data ¦ The test was a success ¦ The load was lower than planned, so the results look too good.
+--- start
+import http from 'k6/http';
+
+export const options = { vus: 50, duration: '5m' };
+
+export default function () {
+  http.get('https://test.example.com/');
+}
+--- task
+Change to a steady arrival: a scenario <code>steady</code> with <code>executor: 'constant-arrival-rate'</code>, <code>rate: 100</code>, <code>timeUnit: '1s'</code>, <code>duration: '5m'</code>, <code>preAllocatedVUs: 100</code>.
+--- solve
+import http from 'k6/http';
+
+export const options = {
+  scenarios: {
+    steady: {
+      executor: 'constant-arrival-rate',
+      rate: 100,
+      timeUnit: '1s',
+      duration: '5m',
+      preAllocatedVUs: 100,
+    },
+  },
+};
+
+export default function () {
+  http.get('https://test.example.com/');
+}
+--- expect code
+/scenarios:\s*\{\s*steady:\s*\{(?=[^}]*executor:\s*['"]constant-arrival-rate['"])(?=[^}]*rate:\s*100\b)(?=[^}]*timeUnit:\s*['"]1s['"])(?=[^}]*duration:\s*['"]5m['"])(?=[^}]*preAllocatedVUs:\s*100\b)/
+--- shows
+steady: 100.00 iterations/s for 5m0s
+http_reqs.........: 30000  100/s
+=== in-the-pipeline | Performance in the pipeline | Stop a slow version before it reaches the users. | a
+Nobody makes an app slow in one day. Each release adds 20 ms, and after a year everybody complains. So check it with every change.
+
+**Thresholds** turn a report into yes or no. If one is broken, k6 ends with an error, and the pipeline stops:
+
+~~~
+export const options = {
+  thresholds: {
+    http_req_failed: ['rate<0.01'],
+    http_req_duration: ['p(95)<500'],
+    'http_req_duration{name:search}': ['p(95)<300'],
+  },
+};
+~~~
+
+The last line is only for requests with the tag [[search]].
+
+A big load test for every push is too slow and too shaky. Do it like this:
+
+- **Every push**: one minute with few users. It finds broken pages and big mistakes.
+- **Every night**: the real load on a system that looks like production.
+- **Before a big sale**: a stress test and a long test over hours. The long one finds memory that is never given back.
+
+Shared build machines are not equally fast. Do not fail for 5 percent. Compare with the average of the last runs.
+--- quiz
+What happens in the pipeline when a threshold is broken? ¦ k6 ends with an error and the pipeline stops ¦ An email is written by hand ¦ Nothing ¦ The exit code is not zero, and that marks the step as failed.
+--- start
+import http from 'k6/http';
+
+export const options = { vus: 5, duration: '1m' };
+
+export default function () {
+  http.get('https://test.example.com/');
+}
+--- task
+Add <code>thresholds</code>: fewer than 1% failed (<code>http_req_failed: ['rate&lt;0.01']</code>) and p95 below 500 ms (<code>http_req_duration: ['p(95)&lt;500']</code>).
+--- swap
+export const options = { vus: 5, duration: '1m' };
+==>
+export const options = {
+  vus: 5,
+  duration: '1m',
+  thresholds: {
+    http_req_failed: ['rate<0.01'],
+    http_req_duration: ['p(95)<500'],
+  },
+};
+--- expect code
+/thresholds:\s*\{(?=[^}]*http_req_failed:\s*\[\s*['"]rate\s*<\s*0?\.01['"]\s*\])(?=[^}]*http_req_duration:\s*\[\s*['"]p\(95\)\s*<\s*500['"]\s*\])/
+--- shows
+http_req_duration..: p(95)=612ms
+ERRO thresholds on metrics 'http_req_duration' have been crossed
+=== web-vitals | What the user sees | Measure loading, reacting and jumping in the browser. | a
+Your API answers in 80 ms, and users still say the page is slow. A load test measures the server. The user waits for the **browser**. Google measures this with three numbers, the **Core Web Vitals**:
+
+- **LCP** (Largest Contentful Paint): when is the biggest thing visible? Good: up to 2.5 s.
+- **INP** (Interaction to Next Paint): how fast does the page react to a tap? Good: up to 200 ms.
+- **CLS** (Cumulative Layout Shift): how much does the page jump around? Good: up to 0.1.
+
+They count at the **75th percentile** of real visits. They also have some weight in Google search.
+
+What helps most:
+
+- LCP: smaller pictures in a modern format, and do **not** load the main picture lazily.
+- INP: less JavaScript, and split long work into pieces.
+- CLS: give every picture and advert its [[width]] and [[height]].
+
+Lighthouse measures one visit in a lab. Real numbers come from real users: the Chrome report (CrUX) or your own measuring.
+--- quiz
+The page jumps when an advert loads, and people tap the wrong button. Which number is bad? ¦ CLS ¦ LCP ¦ INP ¦ Keep the space free for the advert, then nothing moves.
+--- start
+const visit = { lcp: 3100, inp: 180, cls: 0.02 };
+
+function rate(name, value, good, poor) {
+  return name + ': ' + (value <= good ? 'good' : value <= poor ? 'needs work' : 'poor');
+}
+
+console.log(rate('LCP', visit.lcp, 2500, 4000));
+--- task
+Rate the other two. Use the limits <strong>200</strong> and <strong>500</strong> for <code>INP</code>, and <strong>0.1</strong> and <strong>0.25</strong> for <code>CLS</code>.
+--- add
+console.log(rate('INP', visit.inp, 200, 500));
+console.log(rate('CLS', visit.cls, 0.1, 0.25));
+--- expect code
+/rate\(\s*['"]INP['"],\s*visit\.inp,\s*200,\s*500\s*\)[\s\S]*rate\(\s*['"]CLS['"],\s*visit\.cls,\s*0?\.1,\s*0?\.25\s*\)/
+--- shows
+LCP: needs work
+INP: good
+CLS: good

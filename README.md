@@ -1,0 +1,95 @@
+# LearnCodeLab
+
+A coding school that runs in the browser: 103 courses from basics to advanced, 1,065 lessons in small levels, badges to share, 93 career pages, study plans, comparisons, guides and 13 online compilers.
+It is a static website. The finished website is in the `site/` folder.
+
+## 1. See it on your computer
+1. Unzip into a **new** folder and open that folder in VS Code.
+2. Press **Go Live** at the bottom right of VS Code (the "Live Server" extension). The website opens. You can also right-click `site/index.html` and choose "Open with Live Server".
+3. Keep the internet on. The code editor and the languages load from a public CDN.
+4. Still seeing an old version? Press Ctrl + Shift + R.
+
+## 2. Change things
+| I want to... | Edit |
+|---|---|
+| Add or change lessons | `src/more/` (one file per topic) and `src/data.js` |
+| Add a course the easy way | a text file in `src/lessons/` (the format is explained at the top of `src/more/zzz-lessons.js`), then add its id to `COURSE_ORDER` and `CATEGORIES` in `src/data.js` |
+| Career pages | `src/career/roles-*.txt` (jobs), `tech.txt` (technologies), `certs.txt` (certificates). `node src/career/index.js` finds mistakes |
+| Comparisons, maps, checklists, resources | `src/career/compare.txt` and `guides.txt` |
+| 30, 90 and 180 day plans | `src/career/plans.txt` |
+| Levels of a course | made by themselves: 2 to 4 lessons each. The marks `mid=` and `adv=` in the lesson files say where Intermediate and Advanced begin |
+| Demos on the home page | `DEMOS` in `assets/home.js` (18 small projects, three new ones on every visit) |
+| Questions on the home page | `src/home-questions.js` |
+| Software engineer path | the rules at the top of `assets/path.js` |
+| Words the search understands | `ALIAS` and `MORE` in `assets/search.js` |
+| Quick questions | `src/quizzes.js`, `src/quizzes-more.txt`, or `quiz` inside a lesson |
+| Animations | every lesson has one. Change them in `src/anims/` (one text file per topic), or write `@@steps`, `@@trace`, `@@talk` or `@@look` in a lesson (see `src/md.js`). The drawing is in `assets/anim.js` |
+| AI Engineer roadmap, menu groups | `src/data.js` |
+| Picture that LinkedIn and WhatsApp show for the site | `assets/og.jpg` (1200 x 630) |
+| Site name, domain, contact email | top of `src/build.js` (`SITE`) |
+| Colours and fonts | top of `assets/style.css` (career pages: `assets/career.css`) |
+
+After an edit run `node src/build.js` (Node 18 or newer). It rebuilds the whole `site/` folder.
+
+Check your lessons with `node src/verify.js`. It runs every solution and makes sure the starter code does not already pass.
+
+## 3. What runs where
+- **In the visitor's browser:** HTML, CSS, JavaScript, TypeScript, React, Vue, jQuery, Bootstrap, Sass, Python (with NumPy, Pandas, scikit-learn, Matplotlib, Seaborn, OpenCV, Pydantic), SQL, MySQL practice, PostgreSQL with pgvector, C, PHP, Ruby, Lua, R, Flask, GraphQL, Tailwind, and MongoDB and Redis practice.
+- **With a small stand-in** (`assets/practice.py`): OpenAI, Anthropic, Google GenAI, Ollama, Sentence Transformers, FAISS, Chroma, LangGraph, FastAPI and MCP. Express runs on a stand-in in `assets/lab.js`. Learners need no key and pay nothing.
+- **Checked, with the real output shown:** Java, C++, C#, Go, Rust, Swift, Node.js, Bash, PyTorch, TensorFlow, Docker, Kubernetes, Terraform, Next.js, .NET, Android, Flutter, Unity, Unreal, Solidity, Salesforce, ServiceNow and other tools that cannot run in a web page. If you set up a code-runner server (Piston compatible), put its address in `RUNNER_URL` in `assets/config.js` and rebuild. The compiler pages for Java, C++, C#, Go and Rust then appear too.
+
+## 4. Accounts and saved progress (Supabase)
+Without this step progress is saved in each visitor's own browser. With it, finished lessons, ticked skills, projects, plans and the chosen goal follow the person to every device.
+1. Create a free project at supabase.com.
+2. Open the SQL editor, choose **New query**, paste all of `supabase/schema.sql` and press **Run**. When it works you see "Everything is ready" and 103 courses. **You had an older version? Run the new file again.** It adds badges and "Delete my account", and nothing gets lost. Run it again too whenever you add lessons, because the database needs the number of lessons to check a badge.
+3. Press **Connect** at the top of the project (or Settings > API Keys). Copy the **Project URL** and the **publishable key** (starts with `sb_publishable_`) into `site/assets/config.js`, press Ctrl + S and refresh the page. **Sign in** appears at the top right. The next build keeps these two values and also writes them to `assets/config.js`.
+4. In Authentication > URL Configuration set the Site URL to your real domain, and add these Redirect URLs: `http://localhost:5500/**` and `https://yourdomain/**`.
+5. Emails: Supabase's own email service sends only to members of your Supabase team, 2 an hour. Before you open the site to everyone, either connect an email service in Authentication > Emails > SMTP Settings, or switch off "Confirm email" in Authentication > Sign In / Providers > Email.
+6. Upload the `site` folder again.
+
+### Continue with Google
+1. In the Google Cloud console open Google Auth Platform and create a client of the type **Web application**.
+2. Authorized JavaScript origins: `http://localhost`, `http://localhost:5500` and `https://yourdomain`.
+3. Paste the **Client ID** into `site/assets/google-id.js`. Paste the same Client ID in Supabase: Authentication > Sign In / Providers > Google > Client IDs, and switch Google on. The client secret is not needed.
+4. Open the site on `http://localhost:5500`, not on `127.0.0.1`. Google does not show its button on addresses that are not in the list.
+
+### What people see
+- Everyone can look around, read the careers and guides, and use the compilers.
+- Opening a course asks for a free account and then opens that course. A small card in the middle of the page also offers to sign in, once a day.
+- Courses are strict: Level 1, 2, 3 and so on. A lesson opens only when the one before it is finished, and it is finished only when its challenge works.
+- A lesson that someone reaches from Google search can be read, so that search engines can show your lessons. Running the code, finishing and going on needs an account, and then the learner begins with level 1.
+- After the last level the learner gets a **badge** with name, date and what was covered. It has its own web address that others can check, and buttons for LinkedIn, WhatsApp, X and Facebook.
+
+## 5. Security: what is protected and how
+- **Your keys stay out of GitHub.** `.gitignore` leaves out `assets/config.js`, `assets/google-id.js` and the finished `site/` folder. GitHub gets the values from the repository's secrets (section 7).
+- The **Project URL, the publishable key and the Google Client ID can be seen by every visitor** of any website that uses Supabase or Google. They are made for that. The protection is in the database: a visitor without an account can read nothing, and a learner can read only their own rows. These rules were tested on a real PostgreSQL.
+- **Never** put a secret key (`sb_secret_...` or `service_role`), the Google client secret or the database password in these files, and never send them to anyone. If a secret key is pasted by mistake, the build stops, and the website switches accounts off and says why.
+- Names and email addresses are stored only by Supabase. No page can list them. A badge shows only the name on it, the course and the date, and only to people who have its link.
+- Learners can **delete their account** on My progress, sign out on all devices, and signing out removes their data from the browser.
+- New passwords need 8 characters, and easy ones are refused. In Supabase also set Authentication > Sign In / Providers > Email > Minimum password length to 8. Turn on two-factor sign-in for your own Supabase, GitHub, Google and domain accounts: whoever has those has everything.
+- The pages tell the browser to run only our own scripts and Google's button. Pages with an editor are more open, because learners may load a library. Learners' code runs in a closed frame or worker, not in the page.
+- The locks of the levels work in the browser. They guide learners, but a programmer could get around them. The database gives a badge only when every lesson of the course is saved as finished.
+
+## 6. Test it (Playwright)
+First time, in the terminal of VS Code: `npm install`, then `npx playwright install chromium`.
+- All tests: `npm test`. A report opens with `npx playwright show-report`.
+- In VS Code: open the Testing panel (the flask icon) and press the play button beside a test.
+The tests use a pretend Supabase and a pretend Google, so they never touch your real accounts.
+
+## 7. Put it online with GitHub Pages
+1. Buy your domain. Another one than learncodelab.in? Change `SITE.url` at the top of `src/build.js`.
+2. On github.com create a new repository, and push this whole folder to the branch `main`. Your key files are left out by themselves.
+3. Repository > Settings > Secrets and variables > Actions > New repository secret. Add three: `SUPABASE_URL`, `SUPABASE_KEY` (the publishable key) and `GOOGLE_CLIENT_ID`.
+4. Repository > Settings > Pages > Source: **GitHub Actions**. Then open the tab Actions, choose "Publish website" and press "Run workflow". From now on every push publishes the site.
+5. Settings > Pages > Custom domain: type your domain. At the shop where you bought it, add the DNS records that GitHub shows. Wait until "Enforce HTTPS" can be ticked, and tick it.
+6. In Supabase and in Google add the new address `https://yourdomain` (section 4).
+7. In Google Search Console add the domain and submit `https://yourdomain/sitemap.xml`.
+
+GitHub Pages is for public repositories on a free account. Cloudflare Pages, Netlify and Vercel work too: build command `node src/build.js`, output folder `site`, and the same three values as environment variables.
+
+## 8. Google AdSense
+- Use your own domain. Put a real email in `SITE.email`. Have the privacy page checked for your country.
+- After approval paste your `ca-pub-...` id at the top of `assets/app.js`, put the line AdSense gives you in a file called `ads.txt` next to this README, and rebuild.
+- Read your lessons and improve them in your own words. Google looks for useful, original pages.
+
+Nobody can promise the first place on Google. Good lessons, links from other sites and a few months of patience help most.

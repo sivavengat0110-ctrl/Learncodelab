@@ -1,0 +1,849 @@
+== html/first-page
+@@look
+Hello | Without tags everything is just plain text.
+<h1>Hello</h1> | An opening tag and a closing tag make an element: a big heading.
+<h1>Hello</h1>\n<p>This is my page.</p> | p is a paragraph. It begins on a new line.
+<h1>Hello</h1>\n<p>This is <b>my</b> page.</p> | Elements can sit inside other elements.
+@@end
+== html/page-structure
+<!doctype html> | Tells the browser: this is modern HTML.
+<html lang="en"> | The box around everything, with the language of the page.
+<head> | Information about the page. Visitors do not see it.
+<title> | The name on the browser tab and in Google.
+<body> | Everything that people see.
+== html/attributes
+@@look
+<button>Save</button> | A tag without extras.
+<button title="Saves your work">Save</button> | An attribute stands in the opening tag: name="value".
+<button title="Saves your work" disabled>Save</button> | Some attributes need no value. disabled switches the button off.
+<button title="Saves your work" style="background:#2f5bd8;color:#fff">Save</button> | Every attribute changes one thing about the element.
+@@end
+== html/headings-paragraphs
+@@look
+<h1>Cooking rice</h1> | One h1 for the whole page.
+<h1>Cooking rice</h1>\n<h2>What you need</h2> | h2 begins a part of it.
+<h1>Cooking rice</h1>\n<h2>What you need</h2>\n<p>Rice, water, salt.</p> | The text of the part.
+<h1>Cooking rice</h1>\n<h2>What you need</h2>\n<p>Rice, water, salt.</p>\n<h3>Tip</h3> | h3 belongs to the h2 above. Do not jump from h1 to h3.
+@@end
+== html/text-formatting
+@@look
+<p>Do not open the door.</p> | Every word is equally important.
+<p>Do <strong>not</strong> open the door.</p> | strong: this is important. Screen readers know it too.
+<p>Do <strong>not</strong> open <em>this</em> door.</p> | em: say this word differently.
+<p>Do <strong>not</strong> open <em>this</em> <mark>door</mark>.</p> | mark: like a highlighter pen.
+@@end
+== html/entities-and-comments
+@@look
+<p>a < b</p> | A single < can confuse the browser. It thinks a tag begins.
+<p>a &lt; b</p> | &lt; is the safe way to write the sign.
+<p>&copy; 2026 &nbsp; 5 &gt; 3</p> | Other signs work the same way.
+<!-- change this in May -->\n<p>&copy; 2026</p> | A comment is only for you. Visitors do not see it on the page.
+@@end
+== html/links-and-images
+@@look
+<a>Read more</a> | Without href it is not a link.
+<a href="#more">Read more</a> | href says where the link goes.
+<a href="#more" target="_blank" rel="noopener">Read more</a> | Opens in a new tab.
+<img alt="A red kite in the sky" width="180" height="60"> | If a picture cannot be loaded, people read the alt text.
+@@end
+== html/lists
+@@look
+<ul>\n<li>Milk</li>\n<li>Bread</li>\n</ul> | ul: the order does not matter. You get points.
+<ol>\n<li>Boil water</li>\n<li>Add the tea</li>\n</ol> | ol: the order matters. You get numbers.
+<ol start="3">\n<li>Wait</li>\n<li>Drink</li>\n</ol> | The list can also begin with another number.
+<ul>\n<li>Drinks\n<ul><li>Tea</li><li>Milk</li></ul></li>\n</ul> | A list inside a list item makes a second level.
+@@end
+== html/tables
+@@look
+<table>\n<tr><td>Name</td><td>Marks</td></tr>\n</table> | tr is a row, td is one cell.
+<table>\n<tr><th>Name</th><th>Marks</th></tr>\n</table> | th is a heading cell.
+<table>\n<tr><th>Name</th><th>Marks</th></tr>\n<tr><td>Asha</td><td>82</td></tr>\n</table> | Each further row has the same number of cells.
+<table>\n<tr><th>Name</th><th>Marks</th></tr>\n<tr><td>Asha</td><td>82</td></tr>\n<tr><td>Total</td><td>82</td></tr>\n</table> | Row by row the table grows.
+@@end
+== html/forms
+@@look
+<input> | A field. But what should be typed here?
+<label>Name <input></label> | A label says it. A click on the word also goes into the field.
+<label>Email <input type="email" name="email"></label> | type gives phones the right keyboard. name is the name of the value when it is sent.
+<form>\n<label>Email <input type="email" name="email"></label>\n<button type="button">Send</button>\n</form> | The form collects everything and sends it.
+@@end
+== html/div-span-classes
+@@look
+<p>Price: 450 rupees</p> | We want to change only the number.
+<p>Price: <span>450</span> rupees</p> | span marks a piece inside of a line. Nothing changes yet.
+<p>Price: <span style="color:#2f5bd8;font-weight:700">450</span> rupees</p> | Now it has a handle for CSS.
+<div style="border:1px solid #c3cbdc;padding:10px;border-radius:9px"><p>Price: <b>450</b></p><button>Buy</button></div> | div puts whole parts into one box.
+@@end
+== html/semantic-layout
+<header> | Top of the page: logo and name.
+<nav> | The menu. Screen readers can jump to it.
+<main> | The real content. Only once on each page.
+<article> | A piece that also makes sense alone, such as a news story.
+<footer> | Contact, legal, copyright.
+== html/head-and-meta
+<title> | The blue line in Google and the text on the tab.
+meta description | The two gray lines below it in Google.
+meta viewport | Tells phones: use your real width. Without it, everything is tiny.
+link rel="icon" | The small picture on the tab.
+== html/media
+<video controls> | controls shows the buttons for play and volume.
+<source src="film.mp4"> | The file. You can offer several formats.
+poster | A picture until the video begins.
+<track kind="captions"> | Text for people who cannot hear it, or are on a train.
+<iframe> | A window with another website inside, for example a map.
+== html/form-controls
+@@look
+<input type="text" value="hello"> | Normal text.
+<input type="number" min="1" max="10" value="3"> | Only numbers, with small arrows and limits.
+<input type="date"> | A calendar, without any JavaScript.
+<input type="range" min="0" max="100" value="70"> | A slider.
+<input type="color" value="#2f5bd8"> | A colour picker. The browser brings all of them along.
+@@end
+== html/select-and-fieldset
+@@look
+<select>\n<option>Chennai</option>\n<option>Delhi</option>\n</select> | One choice from a list.
+<textarea rows="3">A long text</textarea> | Several lines of text.
+<fieldset>\n<legend>Size</legend>\n<label><input type="radio" name="s" checked> S</label>\n<label><input type="radio" name="s"> M</label>\n</fieldset> | fieldset groups fields that belong together. legend is the question.
+<input list="c" placeholder="City">\n<datalist id="c"><option>Chennai</option></datalist> | A free field with suggestions.
+@@end
+== html/details-and-dialog
+@@look
+<details>\n<summary>What does it cost?</summary>\nNothing.\n</details> | Closed. A click on the question opens it.
+<details open>\n<summary>What does it cost?</summary>\nNothing.\n</details> | Open. The browser does this without JavaScript.
+<dialog open style="position:static">\nDelete this file?\n<button>Yes</button> <button>No</button>\n</dialog> | dialog is a real window. It keeps the keyboard inside.
+@@end
+== html/responsive-images
+Phone, 400 px wide | The browser knows how wide its own screen is.
+srcset | photo-400.webp 400w, photo-800.webp 800w, photo-1600.webp 1600w: a list of files with their widths.
+sizes | How wide will the picture be on this page?
+The browser decides | It takes photo-800.webp, because phone screens have twice as many points.
+loading="lazy" | Pictures further down are only loaded when you get close.
+== html/svg-and-canvas
+@@look
+<svg width="120" height="120"></svg> | An empty drawing area.
+<svg width="120" height="120">\n<circle cx="60" cy="60" r="50" fill="#2f5bd8"/>\n</svg> | A circle: middle point and radius.
+<svg width="120" height="120">\n<circle cx="60" cy="60" r="50" fill="#2f5bd8"/>\n<path d="M38 62l14 14 30-32" fill="none" stroke="#fff" stroke-width="8"/>\n</svg> | A path is a line from point to point.
+<svg width="180" height="180" viewBox="0 0 120 120">\n<circle cx="60" cy="60" r="50" fill="#14794f"/>\n<path d="M38 62l14 14 30-32" fill="none" stroke="#fff" stroke-width="8"/>\n</svg> | viewBox lets it grow. It always stays sharp.
+@@end
+== html/seo-and-data
+Google visits | A program reads your HTML, not your colours.
+One h1 and a clear title | It understands what the page is about.
+Structured data | A small JSON block says: this is a recipe, 30 minutes, 4 stars.
+canonical | "This is the real address." So copies do not compete.
+Result | Your page can appear with extra details.
+== html/web-components
+class UserCard extends HTMLElement | You describe a new element.
+connectedCallback() | This runs when the element comes onto the page.
+attachShadow | Its own closed room. Styles from outside do not get in.
+customElements.define("user-card", ...) | From now on the browser knows the tag.
+<user-card name="Asha"> | You can use it as often as you like, in every framework.
+== css/add-css
+@@look
+<p>Good morning</p>
+---
+/* no CSS yet */ | The browser uses its own simple style.
+p { color: #2f5bd8 } | A rule: which element, and what should change.
+p { color: #2f5bd8; font-size: 30px } | More lines, more changes.
+p { color: #14794f; font-size: 30px; font-weight: 800 } | The HTML has not changed at all.
+@@end
+== css/colors-and-text
+@@look
+<h2>Fresh mangoes</h2><p>From the garden.</p>
+---
+h2 { color: #2f5bd8 } | color changes the text.
+h2 { color: #fff; background: #2f5bd8 } | background fills the box behind it.
+h2 { color: #fff; background: #2f5bd8; padding: 12px } | A little space, and it can breathe.
+h2 { color: #fff; background: #2f5bd8; padding: 12px; text-align: center } | text-align moves the text inside the box.
+@@end
+== css/fonts-and-text
+@@look
+<p>Reading long lines is hard, because your eyes lose the way back to the start of the next line.</p>
+---
+p { line-height: 1 } | The lines stick together.
+p { line-height: 1.6 } | Much better. 1.5 to 1.7 is good for reading.
+p { line-height: 1.6; max-width: 32ch } | Shorter lines: the eye finds the next one easily.
+p { line-height: 1.6; max-width: 32ch; font-family: Georgia, serif; font-size: 18px } | Another font changes the whole feeling.
+@@end
+== css/selectors-and-classes
+@@look
+<p>One</p><p class="hot">Two</p><p class="hot" id="last">Three</p>
+---
+p { color: #2f5bd8 } | An element name: all paragraphs.
+.hot { color: #2f5bd8 } | A point: everything with this class.
+#last { color: #2f5bd8 } | A hash: the one element with this id.
+p:first-child { color: #2f5bd8 } | And by position, without any class.
+@@end
+== css/box-model
+@@look
+<span class="b" style="display:inline-block">Box</span> next text
+---
+.b { padding: 0; border: 0 } | Only the content.
+.b { padding: 24px; border: 0 } | padding: space inside. The colour grows with it.
+.b { padding: 24px; border: 6px solid #0f172e } | border: the frame around it.
+.b { padding: 24px; border: 6px solid #0f172e; margin: 24px } | margin: space outside. It pushes the others away.
+@@end
+== css/units
+@@look
+<p class="a">Text</p><div class="b">Box</div>
+---
+.a { font-size: 16px } .b { width: 200px } | px: always the same size.
+.a { font-size: 1.5rem } .b { width: 200px } | rem: 1.5 times the normal text. It grows if somebody sets bigger letters.
+.a { font-size: 1.5rem } .b { width: 50% } | %: half of the box around it.
+.a { font-size: clamp(16px, 3vw, 26px) } .b { width: 90% } | clamp: grows with the screen, but never too small or too big.
+@@end
+== css/display
+@@look
+<span class="b">One</span><span class="b">Two</span><span class="b">Three</span>
+---
+.b { display: inline } | inline: in the line, like a word. Width does not work here.
+.b { display: inline-block; width: 90px } | inline-block: beside each other, and width works.
+.b { display: block } | block: each one takes a whole line.
+.b { display: block } .b:nth-child(2) { display: none } | none: the box is gone, and its place too.
+@@end
+== css/lists-and-tables
+@@look
+<table><tr><th>Item</th><th>Price</th></tr><tr><td>Pen</td><td>10</td></tr><tr><td>Lamp</td><td>450</td></tr><tr><td>Desk</td><td>7200</td></tr></table>
+---
+table { border-collapse: separate } | Every cell has its own frame. Double lines everywhere.
+table { border-collapse: collapse } | collapse: the lines become one.
+table { border-collapse: collapse; width: 100% } td, th { border-width: 0 0 1px } | Only lines between the rows. Much calmer.
+table { border-collapse: collapse; width: 100% } td, th { border-width: 0 0 1px } tr:nth-child(even) { background: #eef3fe } | Every second row is coloured. So your eye stays in the line.
+@@end
+== css/flexbox
+@@look
+<div class="row"><div class="b">1</div><div class="b">2</div><div class="b">3</div></div>
+---
+.row { display: block } | Normal boxes lie below each other.
+.row { display: flex } | flex: they stand in a row.
+.row { display: flex; justify-content: center } | justify-content moves them along the row.
+.row { display: flex; justify-content: space-between } | space-between: the space goes between them.
+.row { display: flex; justify-content: center; align-items: center; height: 140px } | align-items works across the row. Both together: exactly in the middle.
+@@end
+== css/grid
+@@look
+<div class="g"><div class="b">1</div><div class="b">2</div><div class="b">3</div><div class="b">4</div><div class="b">5</div><div class="b">6</div></div>
+---
+.g { display: grid } | A grid with one column.
+.g { display: grid; grid-template-columns: 1fr 1fr } | Two columns. fr is a share of the free space.
+.g { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px } | Three columns with a gap.
+.g { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 6px } | The first column gets twice as much.
+@@end
+== css/hover-and-transitions
+@@look
+<button class="b">Buy now</button>
+---
+.b { background: #2f5bd8 } | The normal state.
+.b { background: #0f172e } | :hover, the mouse is over it. Without a transition it jumps.
+.b { background: #2f5bd8; transition: background 1.2s } | transition: the change takes a moment.
+.b { background: #0f172e; transform: translateY(-4px); transition: all 1.2s } | Colour and position glide together. In real life take 0.2 seconds.
+@@end
+== css/animations
+@@look
+<div class="b" style="width:56px;height:56px;border-radius:50%"></div>
+---
+.b { transform: none } | A ball that lies still.
+@keyframes go { to { transform: translateX(160px) } }\n.b { animation: go 1.2s forwards } | @keyframes says where to. animation starts it.
+@keyframes go { to { transform: translateX(160px) } }\n.b { animation: go 1.2s infinite alternate } | infinite alternate: there and back, for ever.
+@keyframes go { 50% { transform: translateX(80px) translateY(-60px) } to { transform: translateX(160px) } }\n.b { animation: go 1.2s infinite alternate ease-in-out } | A stop in the middle, and it jumps.
+@@end
+== css/media-queries
+@@look
+<div class="g" style="border:2px solid #0f172e;border-radius:12px;padding:6px"><div class="b">1</div><div class="b">2</div><div class="b">3</div></div>
+---
+.g { width: 140px; display: grid } | On a phone: one below the other.
+.g { width: 260px; display: grid; grid-template-columns: 1fr 1fr } | @media (min-width: 600px): there is room for two columns.
+.g { width: 100%; display: grid; grid-template-columns: 1fr 1fr 1fr } | @media (min-width: 900px): three columns. The HTML is always the same.
+@@end
+== css/pseudo-classes
+@@look
+<ul><li>Milk</li><li>Bread</li><li>Tea</li></ul>
+---
+li:first-child { font-weight: 800; color: #2f5bd8 } | The first one.
+li:nth-child(2) { font-weight: 800; color: #2f5bd8 } | The second one.
+li:last-child { font-weight: 800; color: #2f5bd8 } | The last one, however long the list gets.
+li::before { content: "✓ "; color: #14794f; font-weight: 800 } | ::before adds something that is not in the HTML.
+@@end
+== css/nav-bar
+@@look
+<ul class="n"><li><a href="#a">Home</a></li><li><a href="#b">Shop</a></li><li><a href="#c">Contact</a></li></ul>
+---
+.n { } | A menu is a list of links.
+.n { list-style: none; padding: 0 } | Take away the points and the space.
+.n { list-style: none; padding: 0; display: flex; gap: 8px } | flex puts them in a row.
+.n { list-style: none; padding: 0; display: flex; gap: 8px } .n a { display: block; padding: 10px 16px; border-radius: 9px; background: #0f172e; color: #fff; text-decoration: none } | Big areas to click on. Finished.
+@@end
+== css/style-forms
+@@look
+<label>Email<br><input value="asha@"></label> <button>Send</button>
+---
+input { } | The browser's own look.
+input { padding: 12px 14px; border-radius: 10px } | Bigger, easier to hit with a finger.
+input { padding: 12px 14px; border-radius: 10px; border-color: #2f5bd8; outline: 3px solid #c9d7fa } | :focus shows where you are typing. Never remove it.
+input { padding: 12px 14px; border-radius: 10px; border-color: #b42318; outline: 3px solid #f3c4bd } | :user-invalid shows a mistake after typing, and not before.
+@@end
+== css/images-and-overflow
+@@look
+<div class="t" style="width:220px;border:1px solid #c3cbdc;border-radius:9px;padding:10px">A very long title that does not fit into this small card</div>
+---
+.t { white-space: normal } | The text takes three lines. Cards get different heights.
+.t { white-space: nowrap } | One line, but it runs out of the box.
+.t { white-space: nowrap; overflow: hidden } | Cut off, in the middle of a word.
+.t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis } | Three dots say: there is more.
+@@end
+== css/css-variables
+@@look
+<h3>Shop</h3><button class="b">Buy</button><p><a href="#x">More</a></p>
+---
+:host { --main: #2f5bd8 }\nh3, a { color: var(--main) } .b { background: var(--main) } | One variable, used in three places.
+:host { --main: #14794f }\nh3, a { color: var(--main) } .b { background: var(--main) } | Change one line, and everything follows.
+:host { --main: #0f172e }\nh3, a { color: var(--main) } .b { background: var(--main) } | This is how a site changes its look in one second.
+@@end
+== css/backgrounds-and-gradients
+@@look
+<div class="b" style="height:110px;display:grid;place-items:center">Card</div>
+---
+.b { background: #2f5bd8 } | One colour.
+.b { background: linear-gradient(135deg, #7ea4ff, #2344a8) } | A gradient goes from one colour to another.
+.b { background: linear-gradient(135deg, #7ea4ff, #2344a8); border-radius: 26px } | Round corners.
+.b { background: linear-gradient(135deg, #7ea4ff, #2344a8); border-radius: 26px; box-shadow: 0 16px 30px -12px #2344a8 } | A soft shadow lifts it off the page.
+@@end
+== css/modern-css
+clamp(1rem, 2.5vw, 2rem) | The text grows with the screen, between two limits. No media query needed.
+@container (min-width: 400px) | The card asks its own box and not the screen. So it fits in every place.
+Nesting | .card { &:hover { ... } } keeps together what belongs together.
+:has(img) | The parent changes because of its child. For years this was not possible.
+== css/transforms
+@@look
+<div class="b" style="width:84px;height:84px;display:grid;place-items:center">CSS</div>
+---
+.b { transform: none } | The start.
+.b { transform: translateX(90px) } | translate moves it. The others keep their place.
+.b { transform: translateX(90px) rotate(25deg) } | rotate turns it.
+.b { transform: translateX(90px) rotate(25deg) scale(1.35) } | scale makes it bigger.
+.b { transform: perspective(400px) translateX(90px) rotateY(55deg) } | With perspective it turns into the depth.
+@@end
+== css/grid-areas
+@@look
+<div class="g"><div class="b" style="grid-area:h">head</div><div class="b" style="grid-area:m">menu</div><div class="b" style="grid-area:c">content</div></div>
+---
+.g { display: grid; grid-template-areas: "h" "m" "c" } | For the phone: one below the other.
+.g { display: grid; grid-template-areas: "h h" "m c"; grid-template-columns: 1fr 2fr } | You draw the page with words. The head goes over both columns.
+.g { display: grid; grid-template-areas: "h h" "c m"; grid-template-columns: 2fr 1fr } | Swap two words, and the menu is on the right.
+@@end
+== css/dark-mode
+@@look
+<div class="p" style="padding:14px;border-radius:12px"><h3>Good evening</h3><p>A calm page.</p></div>
+---
+:host { --bg: #fff; --text: #0f172e }\n.p { background: var(--bg); color: var(--text) } | Light: two variables for the colours.
+:host { --bg: #0f172e; --text: #e6ebf7 }\n.p { background: var(--bg); color: var(--text) } | Dark: only the variables change.
+:host { --bg: #18233f; --text: #e6ebf7 }\n.p { background: var(--bg); color: var(--text) } | A dark blue is kinder to the eyes than pure black.
+@@end
+== css/organise-css
+@layer reset, base, parts, helpers | You decide which group wins. No more fights with !important.
+reset | Make all browsers equal.
+base | Text, links, headings.
+parts | .card, .button, .menu, each in its own file.
+helpers | .hidden or .center. They come last, so they always win.
+== css/scroll-effects
+scroll-snap-type: x mandatory | The gallery stops exactly at a picture and never between two.
+scroll-margin-top | A jump to a heading does not end under the menu.
+animation-timeline: scroll() | The animation follows your scrolling and not the clock.
+@supports | Older browsers simply show the page without the effect.
+== javascript/dom-changing
+document.querySelector("h1") | JavaScript looks for the first h1 on the page.
+title.textContent = "Hello" | It changes the text. You see it at once.
+title.style.color = "blue" | It can change CSS too.
+title.classList.add("big") | Better: switch a class on. The look stays in the CSS.
+== javascript/input-events
+@@talk You, Browser, Your code
+You > Browser | type "A" | A key is pressed in the field.
+Browser > Your code | input event | The browser calls your function.
+Your code > Browser | read event.target.value | The function reads the text: "A".
+Your code > You | Hello A | It writes the text onto the page. This happens at every key.
+@@end
+== javascript/form-checks
+submit | Somebody presses Send.
+event.preventDefault() | Stop: do not load the page again yet.
+Read | new FormData(form) gives all the values.
+Check | Is the email empty? Show a message right beside the field.
+Fine? | Send it. The server checks everything once more.
+== javascript/dates
+new Date("2026-03-01") | A moment in time. Inside it is one big number of milliseconds.
+getMonth() | Gives 2 for March! Months begin at 0.
+end - start | The difference in milliseconds. Divide by 86,400,000 for days.
+Intl.DateTimeFormat("en-IN") | Shows it the way people in this country write it.
+== javascript/modules
+@@steps
+tools.js | export function double(n) ... This may be used by others.
+main.js | import { double } from "./tools.js";
+Browser | Loads main.js, sees the import and fetches tools.js.
+Once | Even if ten files import it, tools.js runs only once.
+Private | Without export, nobody outside can reach it.
+@@end
+== react/components-jsx
+function Hello() | A component is a function. Its name begins with a capital letter.
+return <h1>Hi</h1> | JSX looks like HTML and becomes JavaScript.
+<Hello /> | You use it like a tag.
+<Hello /><Hello /> | As often as you like. This is the whole idea of React.
+== react/props
+@@talk App, Card
+App > Card | name="Asha" | The parent gives a value, like an attribute.
+Card | {props.name} | The child reads it and shows "Asha".
+App > Card | name="Ravi" | The same component with another value.
+Card | read only | A child never changes its props. Data goes down only.
+@@end
+== react/state
+@@talk You, Button, React, Page
+You > Button | click | The number on the page is 0.
+Button > React | setCount(count + 1) | Please remember 1 from now on.
+React > React | call the component again | useState now gives back 1.
+React > Page | change only the number | React compares old and new, and changes this one spot.
+@@end
+== react/lists
+["pen", "lamp"] | The data: a normal list.
+.map(item => <li>...) | Each entry becomes an element.
+key={item.id} | A name badge for each row.
+"lamp" is deleted | With the key React knows exactly which row must go. With the index it can mix them up.
+== react/show-and-wrap
+loading ? <Wheel /> : <List /> | One or the other.
+error && <Message /> | Only if there is an error. Otherwise nothing.
+<Card> ... </Card> | What stands between the tags arrives as children.
+{children} | The card puts its frame around it, whatever it is.
+== react/effects
+@@talk Component, React, Outside
+Component > React | draws the page | First the page appears.
+React > Outside | the effect runs | Now talk to the outside: start a timer, open a connection.
+Component > React | room changes from A to B | A value in the list [room] is new.
+React > Outside | clean up A | First the return function: close the old connection.
+React > Outside | effect for B | Then the effect runs again.
+@@end
+== react/forms
+You type "A" | The field reports it.
+onChange | setName(e.target.value) puts "A" into the state.
+React draws again | value={name}: the field shows what is in the state.
+Check | Because the text is in the state, you can check it at every letter.
+== react/refs
+const box = useRef(null) | An empty drawer.
+<input ref={box}> | React puts the real element into it.
+box.current.focus() | Now you can do things that React has no words for: focus, scroll, play.
+No new drawing | If you change a ref, the page is not drawn again. This is the difference from state.
+== react/custom-hooks
+Two components | Both have the same 10 lines: window width, listener, clean up.
+useWidth() | Move these lines into a function that begins with "use".
+const width = useWidth() | Now one line in each component.
+Own state | Both share the logic but not the value. Each has its own.
+== react/reducer-and-context
+@@talk Button, Reducer, Context, Page
+Button > Reducer | { type: "add", item } | The button only says what happened.
+Reducer > Context | new state | One function decides how the state changes.
+Context > Page | value | All components inside the provider can read it, without passing it through ten levels.
+@@end
+== react/performance
+Profiler | First measure: which component is drawn how often?
+One letter in the search | 1,000 rows are drawn again. This is the problem.
+Move the state down | Keep it where it is needed. This is often enough.
+memo, useMemo | Do not draw or calculate again if nothing changed. The React Compiler can do this for you.
+Long list | Only draw the 20 rows that are visible.
+== typescript/optional-and-readonly
+name: string | Must be there.
+nick?: string | May be missing. Then it is undefined, and you must think of that.
+readonly id: number | Set it once. After that the compiler refuses changes.
+size: "S" | "M" | "L" | Only these three words. "XL" gets a red line while you type.
+== typescript/utility-types
+User | id, name, email, password
+Partial<User> | All fields may be missing. Good for changes.
+Pick<User, "id" | "name"> | Only these two.
+Omit<User, "password"> | Everything except the password. Good for answers of a server.
+Record<string, User> | A table: a text leads to a user.
+== typescript/mapped-and-conditional
+type User = { name: string; age: number } | The original.
+{ [K in keyof User]: boolean } | Go through all keys, and make each one a boolean.
+Result | { name: boolean; age: boolean }
+T extends string ? "text" : "other" | A type with an if. The compiler decides while you write.
+== typescript/strict-projects
+Old project | 400 JavaScript files.
+allowJs | TypeScript accepts the old files. Everything still runs.
+File by file | Rename one to .ts and repair the red lines.
+"strict": true | Switch on the strict checks. null can no longer surprise you.
+noUncheckedIndexedAccess | list[0] could be undefined. Now you have to check it.
+== tailwind/first-classes
+class="" | A plain box.
+p-4 | Space inside: 4 × 4 = 16 pixels.
+bg-blue-600 text-white | Colours.
+rounded-lg shadow | Corners and shadow. You never left the HTML.
+== tailwind/layout
+@@look
+<div class="row"><div class="b">1</div><div class="b">2</div><div class="b">3</div></div>
+---
+/* class="flex" */\n.row { display: flex } | flex: in a row.
+/* class="flex gap-4" */\n.row { display: flex; gap: 16px } | gap-4: 16 pixels between them.
+/* class="grid grid-cols-3" */\n.row { display: grid; grid-template-columns: repeat(3, 1fr) } | grid-cols-3: three equal columns.
+/* class="grid grid-cols-1" */\n.row { display: grid; grid-template-columns: 1fr } | Each class is one line of CSS. That is all.
+@@end
+== tailwind/responsive-and-states
+p-4 | Without a prefix: for all sizes, beginning with the phone.
+md:p-8 | From 768 pixels on: more space.
+hover:bg-blue-700 | Only while the mouse is over it.
+focus-visible:ring-2 | Only when somebody comes with the keyboard.
+== tailwind/theme
+@theme { --color-brand: #2f5bd8; } | One line in your CSS.
+bg-brand | The class exists at once.
+text-brand, border-brand | And all the others too.
+Change the line | The whole site follows.
+== tailwind/groups-and-forms
+class="group" | The parent, a card.
+group-hover:translate-x-1 | The arrow inside moves when the mouse is over the card.
+class="peer" | An input field.
+peer-invalid:block | The message after it appears when the field is wrong. No JavaScript.
+== tailwind/dark-and-motion
+bg-white dark:bg-slate-900 | Two colours: one for the day, one for the night.
+transition duration-200 | Changes take 0.2 seconds.
+hover:-translate-y-1 | The card lifts a little.
+motion-reduce:transition-none | People who get dizzy see no movement.
+== tailwind/tailwind-in-projects
+Copied 20 times | "px-4 py-2 rounded bg-blue-600 ..." is on every button.
+A component | <Button> has the classes in one place.
+"bg-" + color | This class gets lost! Tailwind reads your files and never sees the whole word.
+A list | { blue: "bg-blue-600", red: "bg-red-600" }: now it finds them.
+== nextjs/pages-and-routes
+app/page.tsx | The address /
+app/about/page.tsx | The address /about
+app/layout.tsx | The frame around all pages. It stays when you move on.
+app/shop/loading.tsx | What people see while the shop is loading.
+== nextjs/server-components
+@@talk Browser, Next.js, Database
+Browser > Next.js | /products | Somebody opens the page.
+Next.js > Database | await db.product.findMany() | The component runs on the server and asks the database directly.
+Database > Next.js | 20 rows | The password for the database never leaves the server.
+Next.js > Browser | finished HTML | The browser gets the result, and no JavaScript for this part.
+@@end
+== nextjs/client-components
+Server component | Shows text and data. No clicks possible.
+"use client" | This line stands at the top of a file.
+useState, onClick | Now they work. This part is also sent to the browser.
+Keep it small | Only the like button is a client component, and not the whole page.
+== nextjs/actions-and-seo
+@@talk Browser, Server action, Database
+Browser > Server action | form data | "use server": the function runs on the server, although it stands beside the form.
+Server action > Server action | who is it? is the text fine? | Always check. Anybody can call it.
+Server action > Database | save | One new row.
+Server action > Browser | revalidatePath | The page is built again and shows the new entry.
+@@end
+== nextjs/dynamic-pages
+app/product/[id]/page.tsx | One file.
+/product/7 | params.id is "7".
+Not found? | notFound() shows your 404 page.
+generateStaticParams | The best-known products are built beforehand and open at once.
+== nextjs/caching
+First visitor | The page is calculated: 300 ms.
+Saved | The next 1,000 visitors get the copy: 20 ms.
+A price changes | The copy is wrong now.
+revalidateTag("prices") | Throw away exactly this copy. The next visitor gets a fresh one.
+== vue/first-app
+data: { name: "Asha" } | Your data is in JavaScript.
+{{ name }} | The place in the HTML where it should appear.
+Vue connects them | The page shows Asha.
+name = "Ravi" | You change only the data. The page follows by itself.
+== vue/events
+@click="count++" | The button listens.
+You click | count goes from 0 to 1.
+Vue notices it | Because count is reactive: ref(0).
+The page | Every place that shows count is new.
+== vue/v-if-and-v-for
+v-for="t in tasks" | One <li> for each task.
+:key="t.id" | So Vue can tell the rows apart.
+v-if="tasks.length === 0" | "Nothing to do" appears only if the list is empty.
+v-else | Otherwise the list.
+== vue/v-model
+@@talk Field, Data
+Field > Data | you type "A" | name becomes "A".
+Data > Field | code sets name = "" | The field becomes empty.
+Field > Data | both ways, one word | v-model joins :value and @input.
+@@end
+== vue/composables
+useCounter() | A normal function that begins with "use".
+const count = ref(0) | It holds reactive data ...
+function add() { count.value++ } | ... and what you can do with it.
+const { count, add } = useCounter() | Every component that calls it gets its own counter.
+== vue/router-and-store
+/cart | The address changes, but the page is not loaded again.
+<RouterView /> | Here the right component appears.
+useCartStore() | Pinia: one store for the whole app.
+Shop and cart | Both read the same store. Put something in, and the number at the top changes too.
+== angular/component
+@Component({ ... }) | Tells Angular: this class belongs to a piece of the page.
+selector: "app-hello" | The name of the tag.
+template | The HTML of this piece.
+<app-hello /> | You use it in another template.
+== angular/data-binding
+{{ name() }} | Data into the text.
+[src]="photo()" | Data into a property.
+(click)="save()" | An event back into your class.
+[(ngModel)] | Both directions at once.
+== angular/lists
+products = signal([...]) | The data.
+@for (p of products(); track p.id) | One row for each product.
+track p.id | Angular recognises each row again and only moves what has changed.
+@empty | What to show if the list is empty.
+== angular/signals-and-services
+@@talk Cart service, Shop page, Header
+Shop page > Cart service | add(lamp) | The service exists once for the whole app.
+Cart service > Cart service | items.update(...) | The signal gets a new list.
+Cart service > Header | count() | A computed signal is calculated again, and the header shows 1.
+@@end
+== angular/http-and-routing
+/products/7 | The router looks for a fitting path.
+path: "products/:id" | Found. The part :id is 7.
+HttpClient | The component loads the product with the number 7.
+Meanwhile | Show "Loading ...". After that the product or an error.
+== angular/forms
+signal({ email: "" }) | The model: what the form holds.
+form(model, rules) | required and email are the rules.
+[formField] | Connects the input with the model.
+errors() | As long as something is wrong, the message shows and the button stays off.
+== angular/load-with-resource
+id = signal(1) | Which product do we want to see?
+httpResource(() => `/api/${this.id()}`) | Loads by itself and remembers which signal it used.
+id.set(2) | The signal changes ...
+A new request | ... and it loads again. isLoading() and error() are built in.
+== angular/guards-and-speed
+/admin | Somebody types the address.
+canActivate | The guard asks: is this person an admin?
+No | Go to the sign-in page.
+Yes | loadComponent fetches the admin code only now. The start page stays small.
+== bootstrap/buttons-text
+class="btn" | A button with the right size.
+btn-primary | The main colour, for the most important action.
+btn-outline-secondary | Quieter, for the second one.
+btn-lg | Bigger. No CSS written so far.
+== bootstrap/grid
+@@look
+<div class="r"><div class="b">8</div><div class="b">4</div></div>
+---
+.r { display: grid; grid-template-columns: 1fr } | Phone: col-12, each one takes all 12 parts.
+.r { display: grid; grid-template-columns: 1fr 1fr } | col-md-6 and col-md-6: half and half.
+.r { display: grid; grid-template-columns: 8fr 4fr } | col-md-8 and col-md-4: together always 12.
+@@end
+== bootstrap/spacing-and-text
+p-3 | p = padding, 3 = 16 pixels.
+mt-4 | m = margin, t = top.
+mx-auto | Left and right by itself: the box is in the middle.
+text-center fw-bold | Text in the middle and bold.
+== bootstrap/cards
+card | The frame.
+card-img-top | A picture at the top, without space.
+card-body | The part with space inside.
+card-title, card-text | Heading and text. All cards look alike.
+== bootstrap/navbar
+Large screen | All links are side by side.
+navbar-expand-lg | Under 992 pixels ...
+navbar-toggler | ... only the button with three lines is left.
+A click | data-bs-toggle="collapse" opens the menu. Bootstrap brings the JavaScript.
+== bootstrap/forms-and-checks
+form-control | A field over the full width with a soft frame.
+is-invalid | Red frame.
+invalid-feedback | The text below appears only together with it.
+is-valid | Green, when it is right.
+== bootstrap/modal-and-toast
+data-bs-toggle="modal" | The button knows which window it opens.
+The window opens | The background gets dark, and the keyboard stays inside.
+data-bs-dismiss | A click closes it.
+Toast | A small message in the corner that goes away by itself.
+== bootstrap/your-own-look
+--bs-primary | The blue that everybody knows.
+Your value | Set your own colour in one place.
+--bs-border-radius | Rounder or sharper corners.
+Result | Your page no longer looks like a thousand others.
+== sass/variables
+$main: #2f5bd8; | You write it once.
+.button { background: $main; } | And use it in many places.
+Sass translates | The browser gets normal CSS: background: #2f5bd8;
+Change $main | Translate again, and everything has the new colour.
+== sass/nesting
+.card { ... } | The parent.
+.title { ... } inside | Becomes .card .title { ... }
+&:hover | & is the parent itself: .card:hover
+Not deeper than 3 | Otherwise the CSS gets long and hard to change.
+== sass/mixins
+@mixin center { ... } | A recipe with three lines.
+@include center; | Put the three lines in here.
+@mixin button($color) | With a value it becomes flexible.
+Result | Each place gets a copy of the lines in the CSS.
+== sass/parts-and-use
+_colors.scss | The underscore says: this is only a part.
+@use "colors"; | Take it into this file.
+colors.$main | The name in front shows where it comes from.
+main.css | At the end there is one file for the browser.
+== sass/loops-and-maps
+$sizes: (s: 8px, m: 16px, l: 24px) | A map: names and values.
+@each $name, $size in $sizes | Go through all pairs.
+.p-#{$name} { padding: $size; } | Build a class from each.
+Result | .p-s, .p-m and .p-l, from three lines.
+== sass/functions
+@function rem($px) | Your own function.
+@return math.div($px, 16px) * 1rem; | It calculates while translating.
+font-size: rem(20px); | You think in pixels ...
+font-size: 1.25rem; | ... and the browser gets rem.
+== sass/responsive-mixin
+@mixin from($size) | The mixin holds a media query.
+@content | Here goes whatever you put into the braces.
+@include from(tablet) { ... } | Easy to read, close to the element.
+@media (min-width: 768px) | This is what comes out. The number is only in one place.
+== jquery/select-and-text
+$("p") | Finds all paragraphs, not only the first.
+.text("Hello") | Changes the text of all of them at once.
+.html("<b>Hi</b>") | Understands HTML. Never use it with text from users!
+$(".note") | Classes and ids work as in CSS.
+== jquery/click-events
+$("#buy").on("click", ...) | Listen to one button.
+$(this) | Inside the function: the one that was clicked.
+A new button is added | It does not listen. It was not there before.
+$("#list").on("click", "button", ...) | Listen on the parent. Now new ones work too.
+== jquery/chain-and-classes
+$("#box") | Find it.
+.addClass("on") | Change it, and get it back ...
+.text("Saved") | ... so you can go on in the same line.
+.val() | Read the value of a field. This ends the chain.
+== jquery/hide-show
+.hide() | Gone at once.
+.fadeIn(400) | Appears softly within 400 ms.
+.slideToggle() | Open, close, open.
+.stop() | Before a new animation. Otherwise they queue up after many clicks.
+== jquery/ajax
+@@talk Page, Server
+Page > Server | $.getJSON("/products") | The page asks and stays usable.
+Server > Page | JSON | done: build the list.
+Server > Page | 500 | fail: show a message with "Try again".
+Page > Page | always | In both cases: hide the turning wheel.
+@@end
+== jquery/plugins
+$.fn.mark = function () | Your method now belongs to every jQuery object.
+this | All elements that were found.
+return this | So the chain can go on.
+$(".note").mark().show() | You use it like all the others.
+== jquery/without-jquery
+$(".note") | document.querySelectorAll(".note")
+.addClass("on") | classList.add("on")
+$.getJSON(url) | await (await fetch(url)).json()
+Step by step | When the last line is translated, take jQuery out. The page loads faster.
+== xml/elements
+<order> | One root. Everything else is inside.
+<item>Lamp</item> | An element with text.
+</order> | Every tag must be closed. XML never forgives.
+You invent the names | Unlike HTML, there are no given tags.
+== xml/attributes
+<item>Lamp</item> | The content.
+<item id="7">Lamp</item> | An extra piece of information about it.
+id=7 | Wrong! The quotation marks are a must.
+id="7" id="8" | Also wrong: each name only once.
+== xml/rules-of-xml
+<a><b></a></b> | Crossed over. The whole file is refused.
+<a><b></b></a> | What opens last must close first.
+Tom & Jerry | A single & is an error.
+Tom &amp; Jerry | Right. The same goes for &lt;
+== xml/parse-xml
+"<order>...</order>" | First it is only a long text.
+DOMParser | Makes a tree out of it.
+querySelector("item") | You search in it as in a web page.
+parsererror | Is it in the result? Then the XML was broken.
+== xml/element-or-attribute
+<book title="..." chapters="..."/> | Chapters in an attribute? There can be many.
+<chapter> elements | An element can repeat and hold others.
+id, currency, lang | Good attributes: short information about the element.
+Rule | Content becomes an element, a note about it becomes an attribute.
+== xml/namespaces
+<table> of a furniture shop | It means a piece of furniture.
+<table> of HTML | It means rows and columns.
+xmlns:f="https://example.com/furniture" | A prefix with an address that belongs only to you.
+<f:table> and <h:table> | Now nobody mixes them up.
+== xml/xpath
+/shop/item | The way from the root, like folders.
+//item | All of them, no matter how deep.
+//item[@id="7"] | Only the one with this id.
+//item[price > 100]/name | A condition, and then on to the name.
+== xml/schema
+The plan | An order has one customer and at least one item. The price is a number.
+<price>cheap</price> | The machine compares it with the plan ...
+Refused | ... and says the line and the reason, before anything goes wrong.
+A contract | Two companies agree on the plan. Then their programs understand each other.
+== xml/xml-today
+RSS | News and podcasts tell what is new.
+sitemap.xml | Shows Google all your pages.
+SVG, Word and Excel files | Are XML inside.
+Banks and authorities | Still exchange XML every day. New web interfaces mostly use JSON.
+== accessibility/meaningful-html
+<div onclick> | Looks like a button. But the keyboard cannot reach it.
+<button> | Tab reaches it, Enter presses it, a screen reader says "button".
+<h1> to <h3> | People jump from heading to heading, like you skim a page.
+<main>, <nav> | Landmarks: straight to the content with one key.
+== accessibility/labels-and-alt
+An input without a label | The screen reader says: "Edit text". For what?
+<label for="mail"> | Now it says: "Email, edit text."
+alt="IMG_2045" | Useless.
+alt="Asha gets her diploma" | Tells what you would tell on the phone.
+alt="" | Only decoration: it is skipped.
+== accessibility/keyboard-and-focus
+Tab | Goes to the next link or button.
+The ring | Shows where you are. Never outline: none without something else.
+Enter or space | Presses it.
+A window opens | The focus goes into it, stays inside, and goes back afterwards.
+== accessibility/contrast
+@@look
+<p class="t" style="font-size:20px;padding:12px;border-radius:9px;background:#fff">Can you read this?</p>
+---
+.t { color: #c9cfdb } | 1.6 to 1. Many people cannot read it.
+.t { color: #8a93ab } | 3.1 to 1. Enough only for very large text.
+.t { color: #5c6680 } | 5.7 to 1. Good: normal text needs 4.5 to 1.
+.t { color: #0f172e } | 17.8 to 1. Readable for almost everyone, even in the sun.
+@@end
+== accessibility/aria
+<button>✕</button> | "Button, multiplication sign". Not helpful.
+aria-label="Close" | "Close, button."
+aria-expanded="false" | "Menu, closed." After the click: "open".
+First rule | If HTML has an element for it, use that. No ARIA is better than wrong ARIA.
+== accessibility/forms-and-errors
+Red frame only | Invisible for a screen reader and for colour-blind people.
+"Please enter an email such as asha@example.com" | Text beside the field that helps.
+aria-describedby | Connects the message with the field.
+Focus on the first error | After sending, people land where they must do something.
+== accessibility/test-accessibility
+Put the mouse away | Can you do everything with Tab and Enter?
+Zoom to 200% | Does everything still fit?
+axe or Lighthouse | Finds about a third of the problems by itself.
+Screen reader, 5 minutes | NVDA or VoiceOver. Close your eyes and try to order something.
+== ux/hierarchy
+@@look
+<p class="a">Total</p><p class="b1">₹1,250</p><button class="c">Pay now</button> <button class="d">Back</button>
+---
+.a { } | Everything is equally loud. Where do you look first?
+.a { color: #5c6680; font-size: 14px } | The label gets quiet.
+.a { color: #5c6680; font-size: 14px } .b1 { font-size: 36px; font-weight: 800; line-height: 1.1 } | The number gets big.
+.a { color: #5c6680; font-size: 14px } .b1 { font-size: 36px; font-weight: 800; line-height: 1.1 } .c { background: #2f5bd8; color: #fff; border-color: #2f5bd8 } .d { border-color: transparent; color: #5c6680 } | One main button. Now the eye knows the way.
+@@end
+== ux/states
+Loading | Gray shapes show what is coming.
+Empty | "No orders yet" and a button for the first one.
+Error | What happened, and what can I do now?
+Success | A short confirmation, and the next step.
+Full | Only this one is usually drawn. But people see the other four too.
+== ux/usability-test
+A task | "Buy a blue pen." Not: "Click on Shop."
+Be quiet | Watch. It is hard, but do not help.
+Count | 4 of 5 did not find the search.
+Repair | The biggest problem first.
+Test again | Five people are enough to find most of the big problems.
+== ux/words
+"Submit" | What will happen?
+"Send my order" | Now it is clear.
+"Error 402" | Nobody understands that.
+"Your card was refused. Try another one." | Says what happened and what to do.
+== ux/flows
+Seven steps | Account, address, payment, check ... At each step some people leave.
+What can go? | The fax number. The second password field. The account before buying.
+Four steps | More people reach the end.
+Show the way | "Step 2 of 4", and a way back without losing anything.
+== ux/measure-design
+Version A | 1,000 visitors, 50 buy.
+Version B | 1,000 visitors, 58 buy.
+Is B better? | It could be chance. Calculate before you celebrate.
+Decide before you start | How many visitors, which number counts? Then stay with it.

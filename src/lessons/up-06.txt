@@ -1,0 +1,909 @@
+@@@ react | - | mid=effects
+=== show-and-wrap | Conditions and children | Show parts only sometimes and build frames around any content. | b
+**Show something only if ...** In JSX you use normal JavaScript:
+
+~~~
+{count > 0 && <p>{count} new messages</p>}
+{user ? <Profile user={user} /> : <SignIn />}
+~~~
+
+A trap: [[{count && <p>...</p>}]] shows a lonely **0** when count is 0. React draws the number zero. So ask a real question: [[count > 0]].
+
+If a component should show nothing, let it return [[null]].
+
+**Children**: a component can be a frame around something. What stands between its tags arrives as [[children]]:
+
+~~~
+function Card({ title, children }) {
+  return (
+    <section className="card">
+      <h2>{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+<Card title="Today">
+  <p>Three lessons</p>
+  <button>Start</button>
+</Card>
+~~~
+
+The card does not need to know what is inside. This is how big apps stay simple: many small parts that you put together. If you have a component with ten yes-or-no props, children are probably the better way.
+--- quiz
+count is 0. What does {count && &lt;p&gt;New&lt;/p&gt;} show? ¦ The number 0 ¦ Nothing ¦ New ¦ The left side is 0, and React draws numbers. Write count > 0.
+--- start
+%%react
+<script type="text/babel">
+function Inbox({ count }) {
+  return (
+    <div>
+      <h2>Inbox</h2>
+      {count && <p>{count} new messages</p>}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <div><Inbox count={0} /><Inbox count={3} /></div>
+);
+</script>
+--- task
+The first inbox shows an ugly 0. Use a question with two answers: with messages show them, otherwise show <code>&lt;p&gt;Nothing new&lt;/p&gt;</code>. Use <code>count > 0 ? ... : ...</code>.
+--- swap
+{count && <p>{count} new messages</p>}
+==>
+{count > 0 ? <p>{count} new messages</p> : <p>Nothing new</p>}
+--- expect code
+/count\s*(?:>\s*0|===\s*0)\s*\?\s*\(?\s*<p>[\s\S]*<\/p>\s*\)?\s*:\s*\(?\s*<p>[\s\S]*?<\/p>/
+=== lifting-state | Share state between components | Move state up so two parts always show the same. | m
+Two components must show the same number: the shop with its button, and the basket at the top. If each has its own state, they get out of step. Move the state **up** to the nearest parent of both:
+
+@@talk Shop button, App (state), Basket
+Shop button > App (state) | onAdd() | The button does not change anything itself. It calls a function that it got from above.
+App (state) | items = 3 | The parent changes its state. There is only one truth.
+App (state) > Basket | items={3} | React draws again. The new value goes down as a prop.
+App (state) > Shop button | onAdd={add} | Everybody below gets fresh props. Nothing can be out of step.
+@@end
+
+~~~
+function App() {
+  const [items, setItems] = React.useState(0);
+  return (
+    <>
+      <Basket items={items} />
+      <Shop onAdd={() => setItems((n) => n + 1)} />
+    </>
+  );
+}
+~~~
+
+Remember it like this: **data flows down, events go up**.
+
+A question that saves much trouble: do I need this state at all? A total, a filtered list, "is it empty?" can be **calculated** while drawing. What you calculate can never be wrong or old.
+--- quiz
+Two sibling components need the same value. Where does the state live? ¦ In their nearest common parent ¦ In both of them ¦ In the first one ¦ One place, and both get it as a prop.
+--- start
+%%react
+<script type="text/babel">
+function Basket({ items }) {
+  return <p>Basket: {items}</p>;
+}
+function Shop({ onAdd }) {
+  return <button>Add a book</button>;
+}
+
+function App() {
+  const [items, setItems] = React.useState(0);
+  return (
+    <div>
+      <Basket items={items} />
+      <Shop />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+--- task
+Connect them. Give <code>Shop</code> the prop <code>onAdd={() => setItems(items + 1)}</code>, and in <code>Shop</code> put <code>onClick={onAdd}</code> on the button.
+--- swap
+<button>Add a book</button>
+==>
+<button onClick={onAdd}>Add a book</button>
+====
+<Shop />
+==>
+<Shop onAdd={() => setItems(items + 1)} />
+--- expect code
+/<button onClick=\{(?:onAdd|\(\)\s*=>\s*onAdd\(\))\}>[\s\S]*<Shop onAdd=\{\(\)\s*=>\s*setItems\(\s*(?:items\s*\+\s*1|\(?(\w+)\)?\s*=>\s*\1\s*\+\s*1)\s*\)\}/
+=== refs | Refs: reach a real element | Set the focus, scroll and keep a value without drawing again. | m
+React draws the page for you. But some things you can only do with the real element: put the cursor into a field, scroll to a place, play a video. For this there is [[useRef]]:
+
+~~~
+function Search() {
+  const field = React.useRef(null);
+  return (
+    <>
+      <input ref={field} />
+      <button onClick={() => field.current.focus()}>Search</button>
+    </>
+  );
+}
+~~~
+
+[[field.current]] is the real input, as soon as it is on the page.
+
+A ref can also **remember a value** without a new drawing: the id of a timer, or the last scroll position.
+
+The difference:
+
+- **state**: when it changes, React draws again. For everything people see.
+- **ref**: changes silently. For everything behind the scenes.
+
+If the page does not change although your value did, you probably used a ref where you needed state.
+
+Use refs rarely. Do not change text or colours through a ref. React does not know about it and will overwrite it.
+--- quiz
+A value changes and people should see it. State or ref? ¦ State ¦ Ref ¦ Neither ¦ Only a state change makes React draw again.
+--- start
+%%react
+<script type="text/babel">
+function Search() {
+  return (
+    <div>
+      <input placeholder="Course" />
+      <button>Search</button>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<Search />);
+</script>
+--- task
+A click on the button should put the cursor into the field. Make <code>const field = React.useRef(null)</code>, connect it with <code>ref={field}</code>, and call <code>field.current.focus()</code> on click.
+--- swap
+function Search() {
+==>
+function Search() {
+  const field = React.useRef(null);
+====
+<input placeholder="Course" />
+==>
+<input ref={field} placeholder="Course" />
+====
+<button>Search</button>
+==>
+<button onClick={() => field.current.focus()}>Search</button>
+--- expect code
+/const (\w+)\s*=\s*(?:React\.)?useRef\(\s*null\s*\)[\s\S]*<input(?=[^>]*ref=\{\1\})[^>]*>[\s\S]*onClick=\{\(\)\s*=>\s*\1\.current\.focus\(\)\}/
+=== custom-hooks | Write your own hooks | Take logic out of a component and use it again. | a
+Two components both save something in localStorage. Instead of copying the code, write a function whose name starts with [[use]]. This is a **custom hook**:
+
+~~~
+function useSaved(key, start) {
+  const [value, setValue] = React.useState(() => {
+    const old = localStorage.getItem(key);
+    return old === null ? start : JSON.parse(old);
+  });
+  React.useEffect(() => {
+    localStorage.setItem(key, JSON.stringify(value));
+  }, [key, value]);
+  return [value, setValue];
+}
+
+const [name, setName] = useSaved("name", "");
+~~~
+
+It is used just like [[useState]], but it remembers after a reload. A hook shares the **logic**, not the state: every component that calls it has its own value.
+
+The rules for all hooks:
+
+1. Call them only at the top of a component or of another hook. Never inside [[if]], loops or after a [[return]]. React recognises them by their **order**.
+2. The name starts with [[use]]. Then the tools can check the rules for you.
+
+When is it worth it? When the same logic appears twice, or when a component gets so long that you lose the overview.
+--- quiz
+Why must a hook not stand inside an if? ¦ React recognises hooks by their order, and it would change ¦ if is forbidden in React ¦ Hooks are too slow ¦ One hook less in one round, and all later ones get the wrong value.
+--- start
+%%react
+<script type="text/babel">
+function useToggle(start) {
+  // your hook
+}
+
+function Panel() {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <div>
+      <button onClick={() => setOpen(!open)}>{open ? "Hide" : "Show"}</button>
+      {open && <p>Here is the secret text.</p>}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<Panel />);
+</script>
+--- task
+Write the hook <code>useToggle(start)</code>: it keeps the state <code>on</code> and returns <code>[on, () => setOn(!on)]</code>. Use it in <code>Panel</code>: <code>const [open, toggle] = useToggle(false)</code> and <code>onClick={toggle}</code>.
+--- swap
+  // your hook
+==>
+  const [on, setOn] = React.useState(start);
+  return [on, () => setOn(!on)];
+====
+const [open, setOpen] = React.useState(false);
+==>
+const [open, toggle] = useToggle(false);
+====
+onClick={() => setOpen(!open)}
+==>
+onClick={toggle}
+--- expect code
+/function useToggle\(\s*start\s*\)\s*\{\s*const \[\s*(\w+),\s*(\w+)\s*\]\s*=\s*(?:React\.)?useState\(\s*start\s*\);?[\s\S]*return \[\s*\1,[\s\S]*const \[\s*open,\s*toggle\s*\]\s*=\s*useToggle\(\s*false\s*\)[\s\S]*onClick=\{toggle\}/
+=== reducer-and-context | Reducer and context | Keep big state in one function and send it to all who need it. | a
+When a component has five [[useState]] that belong together, use a **reducer**. It is a normal function: old state and an action go in, new state comes out.
+
+~~~
+function cart(state, action) {
+  switch (action.type) {
+    case "add":    return [...state, action.item];
+    case "remove": return state.filter((x) => x.id !== action.id);
+    default:       throw new Error("Unknown action " + action.type);
+  }
+}
+const [items, dispatch] = React.useReducer(cart, []);
+dispatch({ type: "add", item: { id: 1, name: "Pen" } });
+~~~
+
+Never change the old state ([[state.push(...)]]). Always return a new list. React compares only whether it is **the same** list.
+
+All changes are now in one place, and you can test them without React.
+
+**Context** solves another problem: a value is needed far below, and ten components in between only pass it on.
+
+~~~
+const ThemeContext = React.createContext("light");
+
+<ThemeContext.Provider value="dark"><Page /></ThemeContext.Provider>
+
+const theme = React.useContext(ThemeContext);   // anywhere below
+~~~
+
+Good for things that nearly everyone needs and that change rarely: theme, language, the signed-in user. When the value changes, all users of the context draw again. So do not put everything into one.
+--- quiz
+Why return [...state, item] and not state.push(item)? ¦ React only notices a new list, not a changed old one ¦ push is not allowed in JavaScript ¦ It is shorter ¦ If it is the same list, React thinks nothing has changed.
+--- start
+%%react
+<script type="text/babel">
+function counter(state, action) {
+  switch (action.type) {
+    case "add": return state + 1;
+    default: throw new Error("Unknown action " + action.type);
+  }
+}
+
+function App() {
+  const [count, dispatch] = React.useReducer(counter, 0);
+  return (
+    <div>
+      <p>{count}</p>
+      <button onClick={() => dispatch({ type: "add" })}>+1</button>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+--- task
+Add the action <code>"reset"</code> that returns <strong>0</strong>, and a second button that sends <code>dispatch({ type: "reset" })</code>.
+--- swap
+    case "add": return state + 1;
+==>
+    case "add": return state + 1;
+    case "reset": return 0;
+====
+      <button onClick={() => dispatch({ type: "add" })}>+1</button>
+==>
+      <button onClick={() => dispatch({ type: "add" })}>+1</button>
+      <button onClick={() => dispatch({ type: "reset" })}>Reset</button>
+--- expect code
+/case ["']reset["']:\s*(?:\{\s*)?return 0;?[\s\S]*onClick=\{\(\)\s*=>\s*dispatch\(\s*\{\s*type:\s*["']reset["']\s*\}\s*\)\}/
+=== load-data | Load data the right way | Show loading and errors, and ignore old answers. | a
+Loading data in a component looks easy. Two mistakes hide in it.
+
+~~~
+React.useEffect(() => {
+  let ignore = false;
+  setState({ status: "loading" });
+  loadCourse(id)
+    .then((data)  => { if (!ignore) setState({ status: "ready", data }); })
+    .catch(()     => { if (!ignore) setState({ status: "error" }); });
+  return () => { ignore = true; };
+}, [id]);
+~~~
+
+**Mistake 1**: only the good case is built. Loading and error are missing, and the visitor sees an empty page.
+
+**Mistake 2**: the race. You click course 1, then quickly course 2. The answer for 1 is slow and arrives **last**. Now the title says 2 and the content is from 1.
+
+@@talk You, Component, Server
+You > Component | click on course 1 | The first request starts.
+Component > Server | GET 1 (slow) | It takes a while.
+You > Component | click on course 2 | The clean-up of the first effect runs: ignore = true for course 1.
+Component > Server | GET 2 (fast) | A second request starts.
+Server > Component | data of 2 | Course 2 is shown. Good.
+Server > Component | data of 1, too late | This answer is ignored. Without the flag it would now overwrite course 2.
+@@end
+
+One state object with a [[status]] is better than three separate ones. "Loading and error at the same time" is then impossible.
+
+In a real project let a library do this: **TanStack Query** also saves answers, tries again and refreshes. In Next.js you load on the server.
+--- quiz
+What is the ignore flag for? ¦ So a late answer to an old question is not shown ¦ To hide errors ¦ To make it faster ¦ The clean-up function runs before the next effect and marks the old one.
+--- start
+%%react
+<script type="text/babel">
+const loadCourse = (id) => new Promise((ok, bad) =>
+  setTimeout(() => (id === 3 ? bad(new Error("broken")) : ok("Course " + id)), 300));
+
+function Course({ id }) {
+  const [state, setState] = React.useState({ status: "loading" });
+
+  React.useEffect(() => {
+    loadCourse(id).then((data) => setState({ status: "ready", data }));
+  }, [id]);
+
+  if (state.status === "loading") return <p>Loading...</p>;
+  return <p>{state.data}</p>;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <div><Course id={1} /><Course id={3} /></div>
+);
+</script>
+--- task
+Course 3 fails and says "Loading..." for ever. Add <code>.catch(() => setState({ status: "error" }))</code>, and show <code>&lt;p&gt;Could not load.&lt;/p&gt;</code> when the status is <code>"error"</code>.
+--- swap
+    loadCourse(id).then((data) => setState({ status: "ready", data }));
+==>
+    loadCourse(id)
+      .then((data) => setState({ status: "ready", data }))
+      .catch(() => setState({ status: "error" }));
+====
+  return <p>{state.data}</p>;
+==>
+  if (state.status === "error") return <p>Could not load.</p>;
+  return <p>{state.data}</p>;
+--- expect code
+/\.catch\(\s*\(\w*\)\s*=>\s*\{?\s*setState\(\s*\{\s*status:\s*["']error["']\s*\}\s*\);?\s*\}?\s*\)[\s\S]*state\.status\s*===\s*["']error["'][\s\S]*<p>\s*Could not load\.?\s*<\/p>/
+=== performance | Make React fast | Find needless drawing and stop it with small changes. | a
+When a state changes, React calls the component **and all components below it** again. Mostly this is very fast and no problem. So measure first, with the Profiler in the React DevTools.
+
+If something is really slow, try these in this order:
+
+1. **Move the state down.** The text of a search field does not belong into the whole page. If only the field has it, only the field is drawn again.
+2. **Pass children through.** What comes in as [[children]] is not drawn again.
+3. **Long lists**: show only the visible rows (virtual list). 10,000 rows are slow in every framework.
+4. **memo**: [[const Row = React.memo(function Row(props) { ... })]] skips the drawing when the props are the same.
+5. **useMemo** for an expensive calculation:
+
+~~~
+const found = React.useMemo(
+  () => courses.filter((c) => c.name.includes(text)),
+  [courses, text]
+);
+~~~
+
+memo fails when you pass a new object or function each time. [[onClick={() => ...}]] is a new function in every round. There [[useCallback]] helps.
+
+The **React Compiler** does most of 4 and 5 by itself. In new projects switch it on and write simple code.
+
+And the start: load heavy parts only when needed, with [[React.lazy]] and [[<Suspense>]].
+--- quiz
+A search text makes the whole page slow. What do you try first? ¦ Keep the text state in the search component only ¦ memo on every component ¦ A faster computer ¦ State that lives lower draws less again.
+--- start
+%%react
+<script type="text/babel">
+let draws = 0;
+function BigList() {
+  draws++;
+  return <p>The big list was drawn {draws} times.</p>;
+}
+
+function App() {
+  const [text, setText] = React.useState("");
+  return (
+    <div>
+      <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Type here" />
+      <BigList />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+--- task
+Type in the field: the list is drawn again with each letter. Move the state down: make a component <code>Search</code> with the <code>useState</code> and the <code>&lt;input&gt;</code>, and let <code>App</code> only return <code>&lt;Search /&gt;</code> and <code>&lt;BigList /&gt;</code>.
+--- swap
+function App() {
+  const [text, setText] = React.useState("");
+  return (
+    <div>
+      <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Type here" />
+      <BigList />
+==>
+function Search() {
+  const [text, setText] = React.useState("");
+  return <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Type here" />;
+}
+
+function App() {
+  return (
+    <div>
+      <Search />
+      <BigList />
+--- expect code
+/function Search\(\)\s*\{[\s\S]*useState\([\s\S]*<input[\s\S]*function App\(\)\s*\{(?![\s\S]*useState)[\s\S]*<Search\s*\/>\s*<BigList\s*\/>/
+=== project-shop | Project: a small shop | Join a list, a basket and a total in one app. | a
+Plan before you type. This order works for every React app:
+
+@@steps
+Draw boxes | Look at the design and draw a box around each part: product list, product, basket.
+Build it still | Write the components with fixed data and without any state.
+Find the state | What changes and cannot be calculated? Here only the basket.
+Give it a home | Which component is above all that need it? Here App.
+Connect | Pass values down and functions for the changes too.
+@@end
+
+~~~
+// state: { 1: 2, 3: 1 }  = two pieces of product 1, one of product 3
+const add = (id) => setCart((c) => ({ ...c, [id]: (c[id] ?? 0) + 1 }));
+const total = products.reduce((sum, p) => sum + p.price * (cart[p.id] ?? 0), 0);
+~~~
+
+Look at what is **not** in the state: the total. It is calculated each time. If you saved it, you would have to keep two values in step, and one day you would forget it.
+
+[[setCart((c) => ...)]] takes the newest value as a parameter. This is safer than [[setCart({ ...cart })]] when several clicks come quickly.
+
+In a real shop the prices must be calculated **on the server** again. Anyone can change what happens in their own browser.
+--- quiz
+Which value should NOT be saved in state? ¦ The total, because it can be calculated ¦ What is in the basket ¦ The typed search text ¦ Everything you can calculate from other state should be calculated.
+--- start
+%%react
+<script type="text/babel">
+const products = [
+  { id: 1, name: "Pen", price: 10 },
+  { id: 2, name: "Notebook", price: 60 }
+];
+
+function App() {
+  const [cart, setCart] = React.useState({});
+  const add = (id) => setCart((c) => ({ ...c, [id]: (c[id] ?? 0) + 1 }));
+
+  return (
+    <div>
+      {products.map((p) => (
+        <p key={p.id}>
+          {p.name}, {p.price} <button onClick={() => add(p.id)}>Add</button> {cart[p.id] ?? 0}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+--- task
+Add the total. Above the <code>return</code> calculate <code>total</code> with <code>products.reduce(...)</code> (price times number in the cart), and show it below the list: <code>&lt;h3&gt;Total: {total}&lt;/h3&gt;</code>.
+--- swap
+  return (
+    <div>
+      {products
+==>
+  const total = products.reduce((sum, p) => sum + p.price * (cart[p.id] ?? 0), 0);
+
+  return (
+    <div>
+      {products
+====
+      ))}
+    </div>
+==>
+      ))}
+      <h3>Total: {total}</h3>
+    </div>
+--- expect code
+/const total\s*=\s*products\.reduce\([\s\S]*price\s*\*[\s\S]*cart\[[\s\S]*<h3>\s*Total:\s*\{total\}\s*<\/h3>/
+@@@ typescript | - | mid=unions
+=== optional-and-readonly | Optional, readonly and literal types | Say exactly what is allowed and catch typing mistakes. | b
+A type can be more exact than [[string]]:
+
+~~~
+type Size = "s" | "m" | "l";            // only these three words
+
+interface Order {
+  readonly id: number;                   // cannot be changed later
+  size: Size;
+  note?: string;                         // may be missing
+}
+~~~
+
+Now [[size: "xl"]] is an error while you type. And the editor offers you "s", "m" and "l". Words that are allowed are called **literal types**. They are better than a comment "please use s, m or l".
+
+With [[note?]] the type is [[string | undefined]]. TypeScript makes you think about the missing case: [[order.note?.toUpperCase() ?? "no note"]].
+
+**as const** freezes a value, and its type becomes exact:
+
+~~~
+const SIZES = ["s", "m", "l"] as const;
+type Size = (typeof SIZES)[number];      // "s" | "m" | "l"
+~~~
+
+One list, and the type comes from it. If you add "xl", the type grows by itself. Many teams use this instead of [[enum]].
+
+**satisfies** checks a value without making its type less exact:
+
+~~~
+const prices = { s: 100, m: 120, l: 140 } satisfies Record<Size, number>;
+~~~
+
+If you forget one size, you get an error.
+--- quiz
+What does note?: string mean? ¦ The note may be missing ¦ The note is a question ¦ The note cannot be changed ¦ Its type is string or undefined, so you must handle both.
+--- start
+interface Order {
+  id: number;
+  size: string;
+  note?: string;
+}
+
+function label(order: Order): string {
+  return `${order.id} ${order.size}`;
+}
+
+console.log(label({ id: 1, size: "m", note: "gift" }));
+console.log(label({ id: 2, size: "l" }));
+--- task
+Make <code>size</code> exact: <code>"s" | "m" | "l"</code>. Let <code>label</code> also show the note, or <strong>no note</strong> if it is missing: <code>1 m gift</code> and <code>2 l no note</code>.
+--- swap
+  size: string;
+==>
+  size: "s" | "m" | "l";
+====
+  return `${order.id} ${order.size}`;
+==>
+  return `${order.id} ${order.size} ${order.note ?? "no note"}`;
+--- expect out
+/1 m gift\s+2 l no note/
+=== discriminated-unions | One field that decides | Describe states so that impossible ones cannot exist. | m
+Look at this type. What does [[{ loading: true, error: "x", data: [] }]] mean? Nobody knows.
+
+~~~
+type Bad = { loading: boolean; error?: string; data?: string[] };
+~~~
+
+Better: list the states that really exist. Each one has a field with a fixed word that says which one it is:
+
+~~~
+type State =
+  | { status: "loading" }
+  | { status: "error"; message: string }
+  | { status: "ready"; data: string[] };
+~~~
+
+After a check TypeScript knows the rest:
+
+~~~
+function show(s: State) {
+  switch (s.status) {
+    case "loading": return "Please wait";
+    case "error":   return s.message;        // message exists only here
+    case "ready":   return s.data.join(", ");
+    default: {
+      const never: never = s;                // error if a case is missing
+      return never;
+    }
+  }
+}
+~~~
+
+The last part is a clever trick. [[never]] means "this cannot happen". If a colleague adds the state "empty" next month, TypeScript shows an error at every place where it is not handled yet. The compiler makes your to-do list.
+--- quiz
+What does the never trick give you? ¦ An error when a new case is not handled ¦ A faster program ¦ Fewer lines ¦ Adding a state shows you every place that needs a change.
+--- start
+type Payment =
+  | { kind: "cash" }
+  | { kind: "card"; last4: string }
+  | { kind: "upi"; id: string };
+
+function show(p: Payment): string {
+  switch (p.kind) {
+    case "cash":
+      return "Cash";
+    default:
+      return "?";
+  }
+}
+
+console.log(show({ kind: "cash" }));
+console.log(show({ kind: "card", last4: "4242" }));
+console.log(show({ kind: "upi", id: "asha@bank" }));
+--- task
+Handle the other two: <code>Card ending in 4242</code> and <code>UPI asha@bank</code>. Turn the <code>default</code> into the never trick.
+--- swap
+    default:
+      return "?";
+==>
+    case "card":
+      return "Card ending in " + p.last4;
+    case "upi":
+      return "UPI " + p.id;
+    default: {
+      const never: never = p;
+      return never;
+    }
+--- expect out
+/Cash\s+Card ending in 4242\s+UPI asha@bank/
+=== unknown-and-guards | unknown and type guards | Check data from outside before you trust it. | m
+Types exist only while you write. In the browser they are gone. So this line is a promise, not a check:
+
+~~~
+const user = (await res.json()) as User;     // nobody looks inside!
+~~~
+
+If the server sends something else, the crash comes later, at another place. For data from outside (network, files, forms) use [[unknown]]. It means "could be anything", and you may do nothing with it until you check:
+
+~~~
+function isUser(x: unknown): x is User {
+  return typeof x === "object" && x !== null
+    && "name" in x && typeof x.name === "string";
+}
+
+const data: unknown = JSON.parse(text);
+if (isUser(data)) {
+  console.log(data.name);       // here TypeScript knows: a User
+}
+~~~
+
+[[x is User]] makes the function a **type guard**.
+
+And [[any]]? It switches TypeScript off for this value, and it spreads. [[any]] says "trust me", [[unknown]] says "check me".
+
+For bigger data use a library such as **Zod** or Valibot. You describe the form once and get the check **and** the type from it: [[type User = z.infer<typeof UserSchema>]].
+--- quiz
+What is the difference between any and unknown? ¦ unknown forces you to check first ¦ There is none ¦ any is safer ¦ With any, TypeScript stops checking. With unknown, it insists on it.
+--- start
+interface User { name: string }
+
+const answers = ['{"name": "Asha"}', '{"nam": "Ravi"}', '42'];
+
+for (const text of answers) {
+  const user = JSON.parse(text) as User;
+  console.log("Hello " + user.name);
+}
+--- task
+Write the guard <code>isUser(x: unknown): x is User</code>. In the loop parse into <code>const data: unknown</code>, greet real users, and print <code>not a user</code> for the others.
+--- solve
+interface User { name: string }
+
+function isUser(x: unknown): x is User {
+  return typeof x === "object" && x !== null && "name" in x && typeof x.name === "string";
+}
+
+const answers = ['{"name": "Asha"}', '{"nam": "Ravi"}', '42'];
+
+for (const text of answers) {
+  const data: unknown = JSON.parse(text);
+  if (isUser(data)) console.log("Hello " + data.name);
+  else console.log("not a user");
+}
+--- expect out
+/Hello Asha\s+not a user\s+not a user/
+=== utility-types | Ready-made helper types | Build new types from old ones with Partial, Pick, Omit and Record. | m
+You have a type [[User]]. For a change form all fields are optional. For a new user there is no [[id]] yet. Do not write three types by hand. Build them from the first one:
+
+~~~
+interface User { id: number; name: string; email: string }
+
+type UserChange = Partial<User>;              // everything optional
+type NewUser    = Omit<User, "id">;           // without id
+type UserCard   = Pick<User, "id" | "name">;  // only these two
+type Frozen     = Readonly<User>;
+type Scores     = Record<string, number>;     // any name -> number
+~~~
+
+If you add [[phone]] to [[User]], all others know it at once.
+
+For functions there are helpers too:
+
+~~~
+type Result = ReturnType<typeof loadUser>;
+type Data   = Awaited<ReturnType<typeof loadUser>>;   // what is inside the promise
+~~~
+
+And for unions: [[Exclude<Size, "s">]] takes one word away, [[NonNullable<string | null>]] removes null.
+
+A good function for changes looks like this: [[function update(id: number, change: Partial<Omit<User, "id">>)]]. Read it from the inside out: User without id, and all of it optional.
+--- quiz
+Which type describes "a User without the id"? ¦ Omit&lt;User, "id"&gt; ¦ Pick&lt;User, "id"&gt; ¦ Partial&lt;User&gt; ¦ Omit leaves out, Pick takes only what you name.
+--- start
+interface User { id: number; name: string; city: string }
+
+function update(user: User, change: User): User {
+  return { ...user, ...change };
+}
+
+const asha: User = { id: 1, name: "Asha", city: "Madurai" };
+console.log(update(asha, { id: 1, name: "Asha", city: "Chennai" }));
+--- task
+Let people pass only what changes: the type of <code>change</code> should be <code>Partial&lt;Omit&lt;User, "id"&gt;&gt;</code>. Then call <code>update(asha, { city: "Chennai" })</code>.
+--- swap
+change: User)
+==>
+change: Partial<Omit<User, "id">>)
+====
+{ id: 1, name: "Asha", city: "Chennai" }
+==>
+{ city: "Chennai" }
+--- expect code
+/change:\s*Partial<\s*Omit<\s*User\s*,\s*["']id["']\s*>\s*>[\s\S]*update\(\s*asha,\s*\{\s*city:\s*["']Chennai["']\s*\}\s*\)/
+=== keyof-and-constraints | Generics with rules | Use extends and keyof for functions that fit many types. | a
+A generic function works with any type. Often that is too much. With [[extends]] you say what the type must have:
+
+~~~
+function longest<T extends { length: number }>(a: T, b: T): T {
+  return a.length >= b.length ? a : b;
+}
+longest("abc", "de");      // fine, strings have a length
+longest([1], [1, 2]);      // fine
+longest(10, 20);           // error, numbers have no length
+~~~
+
+[[keyof User]] is the union of all field names: [["id" | "name" | "city"]]. With it you write a function that only accepts names that exist, **and** knows the type of the result:
+
+~~~
+function pluck<T, K extends keyof T>(list: T[], key: K): T[K][] {
+  return list.map((x) => x[key]);
+}
+
+pluck(users, "name");      // string[]
+pluck(users, "id");        // number[]
+pluck(users, "nmae");      // error: a typing mistake is found at once
+~~~
+
+[[T[K]]] means: the type of the field K inside T.
+
+When do you need a generic? When there is a **connection** between input and output. If the type parameter appears only once, you do not need it.
+--- quiz
+What is keyof { id: number; name: string }? ¦ "id" | "name" ¦ number | string ¦ The values ¦ keyof gives the names of the fields.
+--- start
+const users = [
+  { id: 1, name: "Asha", city: "Chennai" },
+  { id: 2, name: "Ravi", city: "Madurai" },
+];
+
+function names(list: any[]): any[] {
+  return list.map((x) => x.name);
+}
+
+console.log(names(users));
+--- task
+Replace <code>names</code> by a general <code>pluck&lt;T, K extends keyof T&gt;(list: T[], key: K): T[K][]</code>. Print <code>pluck(users, "name")</code> and <code>pluck(users, "city")</code>.
+--- solve
+const users = [
+  { id: 1, name: "Asha", city: "Chennai" },
+  { id: 2, name: "Ravi", city: "Madurai" },
+];
+
+function pluck<T, K extends keyof T>(list: T[], key: K): T[K][] {
+  return list.map((x) => x[key]);
+}
+
+console.log(pluck(users, "name"));
+console.log(pluck(users, "city"));
+--- expect out
+/Asha[\s\S]*Ravi[\s\S]*Chennai[\s\S]*Madurai/
+=== mapped-and-conditional | Types that calculate | Read and write mapped, conditional and template types. | a
+TypeScript has a small programming language only for types. You read it more often than you write it.
+
+**Mapped type**: a loop over all fields.
+
+~~~
+type Flags<T> = { [K in keyof T]: boolean };
+type UserFlags = Flags<User>;     // { id: boolean; name: boolean; city: boolean }
+
+type Partial<T> = { [K in keyof T]?: T[K] };   // this is how Partial is built
+~~~
+
+**Conditional type**: an if for types.
+
+~~~
+type Item<T> = T extends (infer U)[] ? U : T;
+type A = Item<string[]>;    // string
+type B = Item<number>;      // number
+~~~
+
+[[infer U]] means: "if it fits, remember this part as U". 
+
+**Template type**: words from words.
+
+~~~
+type Event = "click" | "focus";
+type Handler = `on${Capitalize<Event>}`;   // "onClick" | "onFocus"
+~~~
+
+Together they build the great types of libraries such as routers and database tools.
+
+Be careful with it in your own app. A type that nobody on the team understands helps nobody. If you need five minutes to read it, a simple type written twice is better.
+--- quiz
+What does Item&lt;string[]&gt; give? ¦ string ¦ string[] ¦ never ¦ It fits "a list of U", so U is string.
+--- start
+interface Settings { sound: string; theme: string }
+
+const defaults: Settings = { sound: "on", theme: "light" };
+
+// Which settings were changed by the user?
+const changed: any = { sound: false, theme: false };
+
+changed.theme = true;
+console.log(defaults, changed);
+--- task
+Replace <code>any</code> by a mapped type: write <code>type Flags&lt;T&gt; = { [K in keyof T]: boolean };</code> and use <code>Flags&lt;Settings&gt;</code> for <code>changed</code>.
+--- swap
+// Which settings were changed by the user?
+const changed: any =
+==>
+type Flags<T> = { [K in keyof T]: boolean };
+
+// Which settings were changed by the user?
+const changed: Flags<Settings> =
+--- expect code
+/type Flags<\s*(\w+)\s*>\s*=\s*\{\s*\[\s*(\w+) in keyof \1\s*\]\s*:\s*boolean;?\s*\}[\s\S]*changed:\s*Flags<\s*Settings\s*>/
+=== strict-projects | TypeScript in a real project | Set up strict mode and move old code step by step. | a
+[[tsconfig.json]] controls the checks. The most important line:
+
+~~~
+{
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "target": "ES2022",
+    "module": "nodenext",
+    "skipLibCheck": true
+  }
+}
+~~~
+
+[[strict]] switches on a whole family of checks. Without it TypeScript allows [[null]] everywhere, and you lose half of the use. [[noUncheckedIndexedAccess]] is not part of strict: with it [[list[0]]] may be [[undefined]], and that is the truth.
+
+**Who removes the types?** Many tools (Vite, esbuild, and new versions of Node.js) only cut the types out and do not check them. So run [[tsc --noEmit]] in your pipeline, or mistakes will slip through.
+
+**An old JavaScript project**, step by step:
+
+1. [[allowJs: true]], and rename one file after the other, starting with those that import nothing.
+2. For one place that you cannot solve now, write [[// @ts-expect-error]] with a reason. It reports itself when it is not needed any more. [[@ts-ignore]] does not do that.
+3. Types for a library: [[npm install -D @types/lodash]]. Most modern ones bring their own.
+4. Turn on [[strict]] at the end, file by file.
+--- quiz
+Your build tool runs TypeScript without an error. Are the types right? ¦ Not sure, many tools only remove the types. Run tsc --noEmit ¦ Yes ¦ Only on Linux ¦ Checking and removing are two different jobs.
+--- start
+const scores: number[] = [];
+
+function first(list: number[]): number {
+  return list[0];              // may be undefined!
+}
+
+console.log("first score:", first(scores).toFixed(1));
+--- task
+The list is empty and the program crashes. Tell the truth in the type: <code>first</code> returns <code>number | undefined</code>. Then print <code>first score: none</code> in that case, with <code>first(scores)?.toFixed(1) ?? "none"</code>.
+--- swap
+(list: number[]): number {
+==>
+(list: number[]): number | undefined {
+====
+first(scores).toFixed(1)
+==>
+first(scores)?.toFixed(1) ?? "none"
+--- expect out
+/first score: none/

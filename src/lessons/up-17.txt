@@ -1,0 +1,1467 @@
+@@@ fastapi | - | mid=request-body
+=== depends | Depends: reuse checks and connections | Give each endpoint what it needs without copying code. | m
+Ten endpoints need the signed-in user. Do not write the check ten times. Write a function, and let FastAPI call it **before** your endpoint:
+
+~~~
+def current_user(authorization: Annotated[str | None, Header()] = None) -> User:
+    user = sessions.get((authorization or "").removeprefix("Bearer "))
+    if not user:
+        raise HTTPException(401, "Please sign in")
+    return user
+
+Me = Annotated[User, Depends(current_user)]
+
+@app.get("/me")
+def me(user: Me):
+    return user
+~~~
+
+@@talk Request, current_user, me()
+Request > current_user | Authorization: Bearer abc | FastAPI sees Depends and calls this function first.
+current_user | who is abc? | If nobody is found, it raises 401 and the endpoint never runs.
+current_user > me() | user = Asha | The result is passed to your endpoint as a normal value.
+me() > Request | {"name": "Asha"} | Your endpoint is one line long.
+@@end
+
+With [[yield]] it can also **clean up**: open the database before, close it after the answer:
+
+~~~
+def db():
+    session = Session()
+    try: yield session
+    finally: session.close()
+~~~
+
+Dependencies can use other dependencies: [[admin]] uses [[current_user]]. In a test you replace them: [[app.dependency_overrides[db] = fake_db]].
+--- quiz
+When does a dependency run? ¦ Before the endpoint, and its result is passed in ¦ After the answer ¦ Only once a day ¦ So a failed check stops the request early.
+--- start
+from fastapi import FastAPI, HTTPException
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+keys = {"abc": "Asha"}
+
+@app.get("/notes")
+def notes(key: str = ""):
+    return {"owner": keys.get(key), "notes": ["Buy milk"]}
+
+client = TestClient(app)
+for key in ["abc", "wrong"]:
+    r = client.get("/notes", params={"key": key})
+    print(r.status_code, r.json())
+--- task
+Anyone can read the notes. Write a helper <code>def check(key):</code> that returns the owner, or raises <code>HTTPException(status_code=401, detail="Please sign in")</code>. Use it in <code>notes</code>: <code>owner = check(key)</code>. (In your own project you would connect it with <code>Depends(check)</code>.)
+--- swap
+@app.get("/notes")
+def notes(key: str = ""):
+    return {"owner": keys.get(key), "notes": ["Buy milk"]}
+==>
+def check(key):
+    if key not in keys:
+        raise HTTPException(status_code=401, detail="Please sign in")
+    return keys[key]
+
+@app.get("/notes")
+def notes(key: str = ""):
+    owner = check(key)
+    return {"owner": owner, "notes": ["Buy milk"]}
+--- expect out
+/200 \{'owner': 'Asha'[^\n]*\n401 \{'detail': 'Please sign in'\}/
+=== response-models | Say what goes out | Hide private fields and send the right status. | m
+You load a user from the database and return it. Oops: the password hash goes out too. Describe the **answer** as carefully as the input:
+
+~~~
+class UserIn(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=10)
+
+class UserOut(BaseModel):
+    id: int
+    email: EmailStr
+
+@app.post("/users", status_code=201)
+def create(user: UserIn) -> UserOut:
+    return save(user)          # may contain more, only id and email go out
+~~~
+
+FastAPI removes everything that is not in [[UserOut]], checks the types, and writes it into the documentation at [[/docs]].
+
+Three models for one thing are normal: **In** (what people send), **Out** (what they get), and the one in the database. It looks like more work and has saved many companies from a data leak.
+
+For changes make all fields optional, and use only what was really sent:
+
+~~~
+changes = patch.model_dump(exclude_unset=True)
+~~~
+
+Without [[exclude_unset]] a missing field would overwrite the old value with None.
+--- quiz
+Why a separate model for the answer? ¦ So private fields can never slip out ¦ It is faster ¦ JSON needs two models ¦ FastAPI drops every field that is not in it.
+--- start
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from pydantic import BaseModel
+
+app = FastAPI()
+db = {1: {"id": 1, "email": "asha@example.com", "password_hash": "$2b$12$abc"}}
+
+@app.get("/users/{user_id}")
+def get_user(user_id: int):
+    return db[user_id]
+
+print(TestClient(app).get("/users/1").json())
+--- task
+The hash goes out. Write a model <code>UserOut</code> with <code>id: int</code> and <code>email: str</code>, and return <code>UserOut(**db[user_id])</code>.
+--- swap
+@app.get("/users/{user_id}")
+def get_user(user_id: int):
+    return db[user_id]
+==>
+class UserOut(BaseModel):
+    id: int
+    email: str
+
+@app.get("/users/{user_id}")
+def get_user(user_id: int) -> UserOut:
+    return UserOut(**db[user_id])
+--- expect out
+/^\{'id': 1, 'email': 'asha@example\.com'\}\s*$/
+=== async-and-background | def or async def? | Choose the right kind and move slow work to the back. | a
+FastAPI accepts both. The choice matters:
+
+- [[async def]]: when you [[await]] something inside, for example an async database or [[httpx.AsyncClient]].
+- [[def]]: for everything else. FastAPI runs it in a thread, so it does not block the others.
+
+**The worst mix** is [[async def]] with something slow and not async inside:
+
+~~~
+@app.get("/bad")
+async def bad():
+    time.sleep(5)              # for 5 seconds NOBODY gets an answer
+    requests.get(url)          # the same problem
+~~~
+
+If you are not sure, write [[def]].
+
+**Several things at the same time**:
+
+~~~
+async with httpx.AsyncClient(timeout=5) as c:
+    a, b = await asyncio.gather(c.get(url1), c.get(url2))
+~~~
+
+**Work after the answer**: the visitor should not wait for an email.
+
+~~~
+@app.post("/orders", status_code=202)
+def order(o: Order, tasks: BackgroundTasks):
+    tasks.add_task(send_mail, o.email)
+    return {"state": "accepted"}
+~~~
+
+This is good for small things. If the server restarts, the task is lost. For anything important use a real queue (Celery, RQ, ARQ).
+
+**Streaming**: for the words of an AI model send a [[StreamingResponse]] piece by piece.
+--- quiz
+You use a normal, blocking library in an endpoint. Which one do you write? ¦ def ¦ async def ¦ It does not matter ¦ Then it runs in a thread and does not stop the event loop.
+--- start
+import asyncio, time
+
+async def load(name):
+    await asyncio.sleep(0.2)
+    return name + " ready"
+
+async def page():
+    a = await load("menu")
+    b = await load("prices")
+    return [a, b]
+
+async def main():
+    start = time.perf_counter()
+    print(await page())
+    print("fast" if time.perf_counter() - start < 0.35 else "slow")
+
+asyncio.run(main())
+--- task
+Both wait one after the other. Load them together: <code>a, b = await asyncio.gather(load("menu"), load("prices"))</code>. Then it prints <strong>fast</strong>.
+--- swap
+    a = await load("menu")
+    b = await load("prices")
+==>
+    a, b = await asyncio.gather(load("menu"), load("prices"))
+--- expect code
+/asyncio\.gather\(\s*load\(["']menu["']\)\s*,\s*load\(["']prices["']\)\s*\)/
+=== structure-and-deploy | From one file to production | Split into routers, read settings and put it online. | a
+When the file gets long, split it by topic. An [[APIRouter]] is a small app:
+
+~~~
+# routers/courses.py
+router = APIRouter(prefix="/courses", tags=["courses"])
+
+@router.get("/{course_id}")
+def get_course(course_id: int, db: Db) -> CourseOut: ...
+
+# main.py
+app = FastAPI(lifespan=lifespan)
+app.include_router(courses.router)
+~~~
+
+**Settings** come from the environment and are checked at the start:
+
+~~~
+class Settings(BaseSettings):
+    database_url: str
+    secret_key: str
+    debug: bool = False
+settings = Settings()          # stops at once if something is missing
+~~~
+
+**lifespan**: load a model or open a pool once at the start, and close it at the end. Never load it inside an endpoint.
+
+**Go online**:
+
+~~~
+fastapi run main.py --workers 4        # or: uvicorn main:app --workers 4
+~~~
+
+@@steps
+Browser | HTTPS arrives at a proxy: Nginx, Caddy or your cloud.
+Proxy | Passes it on to one of the workers.
+Workers | One process per CPU core. Each has its own memory, so shared data belongs into Redis or a database.
+Health | GET /health tells the platform that the app is alive.
+@@end
+
+Limit CORS to your own domain, switch off [[/docs]] if the API is not public, and test with [[TestClient]] in the pipeline.
+--- quiz
+Four workers count visitors in a normal variable. What goes wrong? ¦ Each worker has its own number ¦ Nothing ¦ The variable is too small ¦ Processes do not share memory. Use Redis or the database.
+--- start
+import os
+
+os.environ.pop("SECRET_KEY", None)
+
+class Settings:
+    def __init__(self):
+        self.secret_key = os.environ.get("SECRET_KEY")
+
+settings = Settings()
+print("started with", settings.secret_key)
+--- task
+The app starts without a secret key, and nobody notices. If it is missing, raise <code>RuntimeError("SECRET_KEY is missing")</code> in <code>__init__</code>. Create the settings inside <code>try</code>, and print the error message in <code>except</code>.
+--- swap
+        self.secret_key = os.environ.get("SECRET_KEY")
+
+settings = Settings()
+print("started with", settings.secret_key)
+==>
+        self.secret_key = os.environ.get("SECRET_KEY")
+        if not self.secret_key:
+            raise RuntimeError("SECRET_KEY is missing")
+
+try:
+    settings = Settings()
+    print("started")
+except RuntimeError as e:
+    print("stopped:", e)
+--- expect out
+/SECRET_KEY is missing/
+@@@ flask | - | mid=templates
+=== parameters | Read what people send | Use path values, query values and forms safely. | b
+There are three places where values come from:
+
+~~~
+@app.get("/courses/<int:course_id>")          # path: /courses/7
+def course(course_id): ...
+
+page = request.args.get("page", 1, type=int)  # query: ?page=2
+name = request.form.get("name", "").strip()   # a form
+data = request.get_json(silent=True) or {}    # JSON
+~~~
+
+[[<int:course_id>]] only fits whole numbers. [[/courses/abc]] gives 404 by itself.
+
+[[type=int]] is a good helper: if somebody writes [[?page=abc]], you get the default 1 and no crash.
+
+**Escape what you show.** In a template Flask does it for you. If you build a text yourself, you must do it:
+
+~~~
+from markupsafe import escape
+return f"Hello {escape(name)}"
+~~~
+
+**After a form always redirect**:
+
+~~~
+@app.post("/join")
+def join():
+    save(request.form["email"])
+    return redirect(url_for("thanks"))
+~~~
+
+Otherwise a reload of the page sends the form a second time. This pattern is called post, redirect, get.
+
+[[url_for("thanks")]] builds the address from the name of the function. If you change the address later, all links stay right.
+--- quiz
+What does type=int do in request.args.get("page", 1, type=int)? ¦ It gives a number, or the default if it is not one ¦ It checks the page ¦ It counts pages ¦ So ?page=abc does not crash your site.
+--- start
+from flask import Flask, request
+
+app = Flask(__name__)
+courses = ["HTML", "CSS", "JavaScript", "Python", "SQL"]
+
+@app.get("/courses")
+def listing():
+    page = int(request.args.get("page", 1))
+    return courses[(page - 1) * 2: page * 2]
+
+client = app.test_client()
+for url in ["/courses?page=2", "/courses?page=abc"]:
+    r = client.get(url)
+    print(r.status_code, r.get_json())
+--- task
+<code>?page=abc</code> gives an error 500. Use <code>request.args.get("page", 1, type=int)</code>.
+--- swap
+int(request.args.get("page", 1))
+==>
+request.args.get("page", 1, type=int)
+--- expect out
+/200 \['JavaScript', 'Python'\]\s+200 \['HTML', 'CSS'\]/
+=== sessions-and-login | Sessions and signing in | Remember a visitor and protect pages. | m
+Flask keeps a small [[session]] in a cookie. It is **signed**: the visitor can read it, but not change it.
+
+~~~
+app.secret_key = os.environ["SECRET_KEY"]
+
+@app.post("/login")
+def login():
+    user = find(request.form["email"])
+    if not user or not check_password_hash(user.hash, request.form["password"]):
+        return "Email or password is wrong", 401
+    session.clear()
+    session["user_id"] = user.id
+    return redirect(url_for("home"))
+~~~
+
+Never put anything secret into the session, because people can read it. Only the id.
+
+**Protect pages** with your own decorator:
+
+~~~
+def login_required(view):
+    @functools.wraps(view)
+    def inner(*args, **kwargs):
+        if "user_id" not in session:
+            return redirect(url_for("login_page"))
+        return view(*args, **kwargs)
+    return inner
+
+@app.get("/orders")
+@login_required
+def orders(): ...
+~~~
+
+The order matters: [[@app.get]] stands at the top, [[@login_required]] directly above the function.
+
+For real projects take **Flask-Login**, and **Flask-WTF** for forms with CSRF protection. With [[flash("Saved")]] you show a message exactly once.
+--- quiz
+Can a visitor change the Flask session cookie? ¦ No, the signature would not fit any more ¦ Yes, freely ¦ Only the admin ¦ But reading it is possible, so no secrets inside.
+--- start
+import functools
+from flask import Flask, session
+
+app = Flask(__name__)
+app.secret_key = "only-for-this-lesson"
+
+@app.get("/login")
+def login():
+    session["user"] = "Asha"
+    return "ok"
+
+@app.get("/orders")
+def orders():
+    return "orders of " + session.get("user", "nobody")
+
+client = app.test_client()
+r = client.get("/orders"); print(r.status_code, r.text)
+client.get("/login")
+r = client.get("/orders"); print(r.status_code, r.text)
+--- task
+Guests must not see the page. Write the decorator <code>login_required</code> that returns <code>("please sign in", 401)</code> if <code>"user"</code> is not in the session, and put it on <code>orders</code>.
+--- swap
+@app.get("/orders")
+def orders():
+==>
+def login_required(view):
+    @functools.wraps(view)
+    def inner(*args, **kwargs):
+        if "user" not in session:
+            return "please sign in", 401
+        return view(*args, **kwargs)
+    return inner
+
+@app.get("/orders")
+@login_required
+def orders():
+--- expect out
+/401 please sign in\s+200 orders of Asha/
+=== database | A database with Flask | Save data with SQLAlchemy and show it. | m
+**Flask-SQLAlchemy** turns tables into classes:
+
+~~~
+db = SQLAlchemy(app)
+
+class Note(db.Model):
+    id: Mapped[int] = mapped_column(primary_key=True)
+    text: Mapped[str] = mapped_column(String(200))
+    done: Mapped[bool] = mapped_column(default=False)
+
+@app.get("/notes")
+def notes():
+    rows = db.session.execute(db.select(Note).order_by(Note.id.desc()).limit(20)).scalars()
+    return [{"id": n.id, "text": n.text} for n in rows]
+
+@app.post("/notes")
+def add():
+    note = Note(text=request.json["text"])
+    db.session.add(note)
+    db.session.commit()
+    return {"id": note.id}, 201
+~~~
+
+Nothing is saved before [[commit()]]. If something goes wrong in between, call [[db.session.rollback()]].
+
+**Change the tables later**: do not delete the database. **Flask-Migrate** writes a file for each change:
+
+~~~
+flask db migrate -m "add column done"
+flask db upgrade
+~~~
+
+Read the generated file before you run it. If you rename a column, the tool thinks: delete one, create one. Then the data would be gone.
+
+[[db.get_or_404(Note, note_id)]] loads one row or answers with 404.
+--- quiz
+You call db.session.add(note) and nothing appears in the table. What is missing? ¦ db.session.commit() ¦ A second add ¦ print(note) ¦ Until commit, everything exists only in the session.
+--- start
+import sqlite3
+from flask import Flask, request
+
+app = Flask(__name__)
+db = sqlite3.connect(":memory:", check_same_thread=False)
+db.execute("CREATE TABLE notes (id INTEGER PRIMARY KEY, text TEXT)")
+
+@app.post("/notes")
+def add():
+    db.execute("INSERT INTO notes (text) VALUES (?)", (request.json["text"],))
+    db.commit()
+    return {}, 201
+
+client = app.test_client()
+client.post("/notes", json={"text": "Buy milk"})
+client.post("/notes", json={"text": "Learn Flask"})
+r = client.get("/notes")
+print(r.status_code, r.get_json(silent=True))
+--- task
+The list is missing (405). Add <code>@app.get("/notes")</code> with a function that returns <code>[{"id": i, "text": t} for i, t in db.execute("SELECT id, text FROM notes ORDER BY id DESC")]</code>.
+--- swap
+client = app.test_client()
+==>
+@app.get("/notes")
+def notes():
+    return [{"id": i, "text": t} for i, t in db.execute("SELECT id, text FROM notes ORDER BY id DESC")]
+
+client = app.test_client()
+--- expect out
+/200 \[\{'id': 2, 'text': 'Learn Flask'\}, \{'id': 1, 'text': 'Buy milk'\}\]/
+=== blueprints | Blueprints and an app factory | Give a growing project a clear structure. | a
+**Blueprint**: a part of the site with its own routes.
+
+~~~
+# shop/courses.py
+bp = Blueprint("courses", __name__, url_prefix="/courses")
+
+@bp.get("/<int:course_id>")
+def show(course_id): ...
+
+# address by name: url_for("courses.show", course_id=7)
+~~~
+
+**App factory**: a function that builds the app. Then a test can build its own, with another database:
+
+~~~
+def create_app(config=None):
+    app = Flask(__name__)
+    app.config.from_mapping(DATABASE="shop.db")
+    app.config.from_prefixed_env()         # FLASK_DATABASE=... overwrites it
+    if config: app.config.update(config)
+    db.init_app(app)
+    app.register_blueprint(courses.bp)
+    register_errors(app)
+    return app
+~~~
+
+~~~
+@pytest.fixture
+def client():
+    return create_app({"TESTING": True, "DATABASE": ":memory:"}).test_client()
+~~~
+
+[[current_app]] is the app that handles this request. [[g]] is a small bag that lives for exactly one request, for example for the database connection.
+
+The most common error in bigger projects is "Working outside of application context". It means: you use [[current_app]] or the database without a request. In scripts write [[with app.app_context():]].
+--- quiz
+Why a function create_app? ¦ Tests can build the app with other settings ¦ It is faster ¦ Flask demands it ¦ And parts do not import each other in a circle.
+--- start
+from flask import Blueprint, Flask
+
+app = Flask(__name__)
+
+@app.get("/")
+def home():
+    return "home"
+
+@app.get("/courses/")
+def courses():
+    return "all courses"
+
+client = app.test_client()
+print(client.get("/").text, "|", client.get("/courses/").text)
+--- task
+Split it: make <code>bp = Blueprint("courses", __name__, url_prefix="/courses")</code> with <code>@bp.get("/")</code>, and a function <code>create_app()</code> that builds the app, adds the home page, registers the blueprint and returns the app. Use <code>create_app().test_client()</code>.
+--- solve
+from flask import Blueprint, Flask
+
+bp = Blueprint("courses", __name__, url_prefix="/courses")
+
+@bp.get("/")
+def courses():
+    return "all courses"
+
+def create_app():
+    app = Flask(__name__)
+
+    @app.get("/")
+    def home():
+        return "home"
+
+    app.register_blueprint(bp)
+    return app
+
+client = create_app().test_client()
+print(client.get("/").text, "|", client.get("/courses/").text)
+--- expect code
+/Blueprint\([\s\S]*url_prefix\s*=\s*["']\/courses["'][\s\S]*def create_app\([^)]*\):[\s\S]*register_blueprint\(\s*\w+\s*\)[\s\S]*return app[\s\S]*create_app\(\)\.test_client\(\)/
+=== flask-production | Errors, logs and going live | Prepare Flask for real visitors. | a
+[[flask run --debug]] is only for you. The debug mode shows visitors your code, and worse, it lets them run commands. **Never use it on a public server.**
+
+~~~
+gunicorn -w 4 -b 0.0.0.0:8000 "shop:create_app()"
+~~~
+
+In front of it stands Nginx or the proxy of your cloud with HTTPS. Then tell Flask about it: [[app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)]]. Otherwise it thinks that everything is http.
+
+**Errors**: a friendly page for people, the details in the log.
+
+~~~
+@app.errorhandler(404)
+def not_found(e):
+    return render_template("404.html"), 404
+
+@app.errorhandler(Exception)
+def broken(e):
+    if isinstance(e, HTTPException): return e
+    app.logger.exception("unexpected error")
+    return render_template("500.html"), 500
+~~~
+
+**Check list**:
+
+- [[SECRET_KEY]] long, random and from the environment
+- [[SESSION_COOKIE_SECURE=True]], [[SESSION_COOKIE_SAMESITE="Lax"]]
+- [[MAX_CONTENT_LENGTH = 16 * 1024 * 1024]] for uploads
+- check the names of uploaded files with [[secure_filename]]
+- long jobs go to a queue
+- a [[/health]] address
+
+Flask or Django? Flask gives you a small core, and you choose the parts. Django brings nearly everything with it.
+--- quiz
+Why never debug=True on a public server? ¦ Visitors could run code on your server ¦ It is too colourful ¦ It uses more electricity ¦ The error page of the debugger has a console.
+--- start
+from flask import Flask
+
+app = Flask(__name__)
+
+@app.get("/")
+def home():
+    return {"price": 100 / 0}
+
+r = app.test_client().get("/nothing")
+print(r.status_code, r.text[:15])
+r = app.test_client().get("/")
+print(r.status_code, r.text[:15])
+--- task
+Send friendly JSON errors: <code>@app.errorhandler(404)</code> returns <code>{"error": "not found"}, 404</code>, and <code>@app.errorhandler(500)</code> returns <code>{"error": "please try again"}, 500</code>. Print the whole text (remove <code>[:15]</code>).
+--- swap
+r = app.test_client().get("/nothing")
+print(r.status_code, r.text[:15])
+r = app.test_client().get("/")
+print(r.status_code, r.text[:15])
+==>
+@app.errorhandler(404)
+def not_found(e):
+    return {"error": "not found"}, 404
+
+@app.errorhandler(500)
+def broken(e):
+    return {"error": "please try again"}, 500
+
+r = app.test_client().get("/nothing")
+print(r.status_code, r.text)
+r = app.test_client().get("/")
+print(r.status_code, r.text)
+--- expect out
+/404 \{"error":\s*"not found"\}[\s\S]*500 \{"error":\s*"please try again"\}/
+@@@ django | - | mid=orm-queries
+=== admin | The admin: a ready-made back office | Manage your data in the browser after five lines. | b
+The feature that made Django famous: from your models it builds complete pages to add, change, search and delete data.
+
+~~~
+python manage.py createsuperuser
+~~~
+
+~~~
+@admin.register(Course)
+class CourseAdmin(admin.ModelAdmin):
+    list_display = ["name", "level", "published", "lesson_count"]
+    list_filter = ["level", "published"]
+    search_fields = ["name", "lessons__title"]
+    prepopulated_fields = {"slug": ["name"]}
+
+    @admin.display(description="Lessons")
+    def lesson_count(self, obj):
+        return obj.lessons.count()
+~~~
+
+Open [[/admin/]], and your team can work, on day one of the project.
+
+- [[inlines]]: edit the lessons of a course on the same page.
+- [[actions]]: do something with many rows, for example "publish the selected".
+- [[readonly_fields]]: show, but do not change.
+
+Give your models a [[__str__]]. Otherwise you see "Course object (7)" everywhere.
+
+The admin is for **people you trust**: your own team. Do not turn it into the page for your customers. Change its address, use strong passwords with a second factor, and give each colleague only the rights they need.
+--- quiz
+Who is the admin made for? ¦ Your own team ¦ All visitors ¦ Search engines ¦ For customers build normal pages.
+--- start
+from django.contrib import admin
+from .models import Course
+
+admin.site.register(Course)
+--- task
+Make the list useful. Use <code>@admin.register(Course)</code> with a class <code>CourseAdmin(admin.ModelAdmin)</code>, and set <code>list_display = ["name", "level"]</code> and <code>search_fields = ["name"]</code>.
+--- solve
+from django.contrib import admin
+from .models import Course
+
+@admin.register(Course)
+class CourseAdmin(admin.ModelAdmin):
+    list_display = ["name", "level"]
+    search_fields = ["name"]
+--- expect code
+/@admin\.register\(\s*Course\s*\)\s*class CourseAdmin\(\s*admin\.ModelAdmin\s*\):(?=[\s\S]*list_display\s*=\s*[\[(]\s*["']name["'],\s*["']level["'])(?=[\s\S]*search_fields\s*=\s*[\[(]\s*["']name["'])/
+--- shows
+/admin/shop/course/   a table with name and level, and a search box
+=== class-based-views | Class-based views | Build lists and detail pages with a few lines. | m
+Show a list, show one thing, create, change, delete: you write this again and again. Django has classes for it:
+
+~~~
+class CourseList(ListView):
+    model = Course
+    paginate_by = 20
+
+    def get_queryset(self):
+        return Course.objects.filter(published=True).select_related("author")
+
+class CourseDetail(DetailView):
+    model = Course                 # template: shop/course_detail.html
+
+class CourseCreate(LoginRequiredMixin, CreateView):
+    model = Course
+    fields = ["name", "level"]
+
+    def form_valid(self, form):
+        form.instance.author = self.request.user
+        return super().form_valid(form)
+~~~
+
+~~~
+path("courses/", CourseList.as_view(), name="course-list")
+~~~
+
+@@steps
+dispatch | GET or POST? It calls the matching method.
+get_queryset | Which rows? This is the method that you change most often.
+get_context_data | What does the template get? Add extra values here.
+template | The name is found by itself: shop/course_list.html
+@@end
+
+The mixin comes **first**: [[LoginRequiredMixin, CreateView]]. The other way round the check does not run.
+
+Function or class? A function is easier to read when a page is special. Classes save work when it is one of the five usual pages.
+--- quiz
+Which method do you change to show only published courses? ¦ get_queryset ¦ get ¦ dispatch ¦ It decides which rows the page gets.
+--- start
+from django.views.generic import ListView
+from .models import Course
+
+class CourseList(ListView):
+    model = Course
+--- task
+Show only published courses, 20 on a page: set <code>paginate_by = 20</code>, and write <code>get_queryset(self)</code> that returns <code>Course.objects.filter(published=True)</code>.
+--- add
+    paginate_by = 20
+
+    def get_queryset(self):
+        return Course.objects.filter(published=True)
+--- expect code
+/(?=[\s\S]*paginate_by\s*=\s*20)(?=[\s\S]*def get_queryset\(self\):\s*return (?:Course\.objects|super\(\)\.get_queryset\(\))\.filter\(\s*published\s*=\s*True\s*\))/
+--- shows
+/courses/          courses 1 to 20
+/courses/?page=2   courses 21 to 40
+=== users-and-rights | Users and rights | Use Django's sign-in and check who may change what. | m
+Sign-in, sign-out and password reset are part of Django. One line gives you all addresses:
+
+~~~
+path("accounts/", include("django.contrib.auth.urls")),
+~~~
+
+You only write the templates.
+
+**The most important decision on day one**: make your own user model, even if it is empty. Changing it later is very painful.
+
+~~~
+class User(AbstractUser):
+    pass
+# settings.py
+AUTH_USER_MODEL = "accounts.User"
+~~~
+
+**Protect views**:
+
+~~~
+@login_required
+def edit(request, pk):
+    course = get_object_or_404(Course, pk=pk, author=request.user)
+    ...
+~~~
+
+Look at [[author=request.user]]. Being signed in is not enough! Without it any user could change any course by typing another number into the address. This is the most common hole in web apps.
+
+Rights by group: [[@permission_required("shop.change_course", raise_exception=True)]], or in a template [[{% if perms.shop.change_course %}]].
+
+Django stores passwords as slow hashes and renews them by itself. It also protects you against CSRF, SQL injection and XSS, as long as you do not switch it off with [[mark_safe]] or raw SQL.
+--- quiz
+A user opens /courses/8/edit, but course 8 belongs to somebody else. What stops them? ¦ Filtering by author=request.user ¦ @login_required alone ¦ The template ¦ Signed in only says who it is, not what they may change.
+--- start
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, render
+from .models import Course
+
+def edit(request, pk):
+    course = get_object_or_404(Course, pk=pk)
+    return render(request, "edit.html", {"course": course})
+--- task
+Two holes: add <code>@login_required</code>, and load only courses of this user with <code>author=request.user</code>.
+--- swap
+def edit(request, pk):
+    course = get_object_or_404(Course, pk=pk)
+==>
+@login_required
+def edit(request, pk):
+    course = get_object_or_404(Course, pk=pk, author=request.user)
+--- expect code
+/@login_required\s+def edit\([\s\S]*get_object_or_404\(\s*Course,\s*(?=[^)]*pk\s*=\s*pk)(?=[^)]*author\s*=\s*request\.user)[^)]*\)/
+--- shows
+Guest            -> /accounts/login/
+Another user     -> 404
+The author       -> the edit page
+=== api-with-drf | An API with Django | Turn models into JSON with Django REST Framework. | a
+A phone app needs JSON and not HTML. **Django REST Framework** (DRF) builds the API from your models:
+
+~~~
+class CourseSerializer(serializers.ModelSerializer):
+    lesson_count = serializers.IntegerField(read_only=True)
+    class Meta:
+        model = Course
+        fields = ["id", "name", "level", "lesson_count"]     # never "__all__"
+
+class CourseViewSet(viewsets.ModelViewSet):
+    serializer_class = CourseSerializer
+    permission_classes = [IsAuthenticatedOrReadOnly]
+
+    def get_queryset(self):
+        return Course.objects.annotate(lesson_count=Count("lessons"))
+
+    def perform_create(self, serializer):
+        serializer.save(author=self.request.user)
+
+router = DefaultRouter()
+router.register("courses", CourseViewSet, basename="course")
+~~~
+
+You get list, detail, create, change and delete, plus a page in the browser to try it out.
+
+- **Serializer**: checks the input and makes the output. [[fields = "__all__"]] would also send new private columns that somebody adds next year.
+- **Permissions**: set the default in [[settings]] to [[IsAuthenticated]], and open only what should be public.
+- **Throttling**: a limit per user and hour.
+- **Pages**: [[PAGE_SIZE]], or a list with 100,000 entries goes out at once.
+
+**django-ninja** is a younger choice with type hints, similar to FastAPI.
+--- quiz
+Why not fields = "__all__"? ¦ New private columns would go out by themselves ¦ It is slower to type ¦ It is out of date ¦ List what is public. Everything else stays inside.
+--- start
+from rest_framework import serializers
+from .models import Student
+
+class StudentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Student
+        fields = "__all__"
+--- task
+The student has a phone number that nobody should see. List only <code>["id", "name", "city"]</code>, and check the name: a method <code>validate_name(self, value)</code> that raises <code>serializers.ValidationError("Name is too short")</code> if <code>len(value) &lt; 2</code>, and otherwise returns the value.
+--- swap
+        fields = "__all__"
+==>
+        fields = ["id", "name", "city"]
+
+    def validate_name(self, value):
+        if len(value) < 2:
+            raise serializers.ValidationError("Name is too short")
+        return value
+--- expect code
+/fields\s*=\s*[\[(]\s*["']id["'],\s*["']name["'],\s*["']city["']\s*[\])][\s\S]*def validate_name\(self,\s*(\w+)\):[\s\S]*raise serializers\.ValidationError\([\s\S]*return \1/
+--- shows
+{"id": 1, "name": "Asha", "city": "Chennai"}
+{"name": ["Name is too short"]}
+=== fast-and-live | Fast and online | Find slow queries, cache and check before you publish. | a
+**The usual reason for a slow Django page** is too many queries. Install the Django Debug Toolbar and look: 101 queries for one list? That is N+1.
+
+~~~
+Course.objects.select_related("author")            # one author: JOIN
+Course.objects.prefetch_related("lessons")         # many lessons: one extra query
+Course.objects.annotate(n=Count("lessons"))        # count in the database
+Course.objects.only("id", "name")                  # fewer columns
+~~~
+
+In tests you can fix the number: [[with self.assertNumQueries(3):]].
+
+**Cache**: [[@cache_page(60 * 5)]] for a whole page, [[cache.get_or_set("top", load_top, 300)]] for a value. Never cache a page with personal data for everybody.
+
+**Background**: emails, pictures and reports go to a queue (Celery, or the built-in tasks of newer versions).
+
+**Before you go live**:
+
+~~~
+python manage.py check --deploy
+~~~
+
+- [[DEBUG = False]], or every visitor sees your settings on an error page
+- [[SECRET_KEY]] and the database password from the environment
+- [[ALLOWED_HOSTS]] with your domain
+- [[SECURE_SSL_REDIRECT]], [[SESSION_COOKIE_SECURE]], [[CSRF_COOKIE_SECURE]]
+- [[collectstatic]] and WhiteNoise or a CDN for CSS and pictures
+- run [[migrate]] before the new code starts
+- Gunicorn, not [[runserver]]
+--- quiz
+A list of 100 courses shows the author's name and needs 101 queries. What helps? ¦ select_related("author") ¦ A bigger server ¦ all() ¦ The authors come with the first query through a JOIN.
+--- start
+def course_list(request):
+    courses = Course.objects.all()
+    data = [(c.name, c.author.name, c.lessons.count()) for c in courses]
+    return render(request, "list.html", {"courses": data})
+--- task
+Two extra queries for every course! Load with <code>Course.objects.select_related("author").annotate(n=Count("lessons"))</code>, and use <code>c.n</code> and not <code>c.lessons.count()</code>. Import <code>Count</code> from <code>django.db.models</code>.
+--- solve
+from django.db.models import Count
+
+def course_list(request):
+    courses = Course.objects.select_related("author").annotate(n=Count("lessons"))
+    data = [(c.name, c.author.name, c.n) for c in courses]
+    return render(request, "list.html", {"courses": data})
+--- expect code
+/from django\.db\.models import [^\n]*\bCount\b(?=[\s\S]*select_related\(\s*["']author["']\s*\))(?=[\s\S]*annotate\(\s*n\s*=\s*Count\(\s*["']lessons["']\s*\)\s*\))(?=[\s\S]*\bc\.n\b)(?![\s\S]*\.count\(\))/
+--- shows
+before: 201 queries, 480 ms
+after:    1 query,     9 ms
+@@@ springboot | - | mid=jpa
+=== json-body | Receive and send JSON | Read a request body and choose the right status. | b
+Spring turns JSON into Java objects and back by itself. A [[record]] is perfect for this:
+
+~~~
+record NewCourse(String name, int lessons) {}
+record CourseView(long id, String name) {}
+
+@RestController
+@RequestMapping("/courses")
+class CourseController {
+
+    @PostMapping
+    ResponseEntity<CourseView> create(@RequestBody NewCourse input) {
+        CourseView saved = service.create(input);
+        return ResponseEntity
+            .created(URI.create("/courses/" + saved.id()))
+            .body(saved);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void delete(@PathVariable long id) { service.delete(id); }
+}
+~~~
+
+@@talk Client, Spring, Your method
+Client > Spring | POST {"name":"Java"} | The JSON arrives as text.
+Spring > Your method | NewCourse[name=Java] | Jackson builds the record from it. If a type does not fit, the answer is 400.
+Your method > Spring | CourseView[id=7, ...] | You return a normal object.
+Spring > Client | 201 {"id":7, ...} | It becomes JSON again.
+@@end
+
+- [[@RequestBody]]: from the JSON. [[@RequestParam]]: from [[?page=2]]. [[@PathVariable]]: from the address.
+- Use **different** records for input and output, and never the database entity. Otherwise a new private column goes out by accident.
+--- quiz
+Which annotation reads the JSON of a request? ¦ @RequestBody ¦ @PathVariable ¦ @RequestParam ¦ The others read from the address.
+--- start
+record NewCourse(String name, int lessons) {}
+
+@RestController
+@RequestMapping("/courses")
+class CourseController {
+
+    @PostMapping
+    String create(NewCourse input) {
+        return "created " + input.name();
+    }
+}
+--- task
+The name is always null, because the JSON is not read. Add <code>@RequestBody</code>, and send the right status with <code>@ResponseStatus(HttpStatus.CREATED)</code> below <code>@PostMapping</code>.
+--- swap
+    @PostMapping
+==>
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+====
+create(NewCourse input)
+==>
+create(@RequestBody NewCourse input)
+--- expect code
+/(?=[\s\S]*@PostMapping)(?=[\s\S]*@ResponseStatus\(\s*(?:value\s*=\s*)?HttpStatus\.CREATED\s*\))(?=[\s\S]*create\(\s*@RequestBody\s+NewCourse\s+input\s*\))/
+--- shows
+201 created Java
+=== settings-and-profiles | Settings and profiles | Use other values for test and production without changing code. | m
+Values such as addresses and keys do not belong in the code. They stand in [[application.yml]]:
+
+~~~
+shop:
+  currency: INR
+  free-from: 500
+spring:
+  datasource:
+    url: ${DATABASE_URL}          # from the environment
+~~~
+
+Read them as an object, checked at the start:
+
+~~~
+@ConfigurationProperties("shop")
+@Validated
+record ShopSettings(@NotBlank String currency, @Min(0) int freeFrom) {}
+~~~
+
+If a value is missing or wrong, the app does not start. This is much better than an error at night.
+
+**Profiles** switch between environments: [[application-test.yml]] and [[application-prod.yml]] change only what is different. You start with [[SPRING_PROFILES_ACTIVE=prod]].
+
+~~~
+@Bean @Profile("!prod")
+Mailer fakeMailer() { return (to, text) -> log.info("mail to {}", to); }
+~~~
+
+**Which value wins?** From weak to strong: the yml file, the yml file of the profile, environment variables, command line. So the operations team can change everything without a new build.
+
+Secrets never go into Git, not even into [[application-prod.yml]]. They come from the environment or a vault.
+--- quiz
+The same value is in application.yml and in an environment variable. Which one counts? ¦ The environment variable ¦ The yml file ¦ Both ¦ So a server can overwrite what is in the package.
+--- start
+@Service
+class DeliveryService {
+    int cost(int total) {
+        return total >= 500 ? 0 : 40;
+    }
+}
+--- task
+Take the numbers out of the code. Write <code>@ConfigurationProperties("shop") record ShopSettings(int freeFrom, int delivery) {}</code>, and let the service get it in the constructor and use <code>settings.freeFrom()</code> and <code>settings.delivery()</code>.
+--- solve
+@ConfigurationProperties("shop")
+record ShopSettings(int freeFrom, int delivery) {}
+
+@Service
+class DeliveryService {
+    private final ShopSettings settings;
+
+    DeliveryService(ShopSettings settings) {
+        this.settings = settings;
+    }
+
+    int cost(int total) {
+        return total >= settings.freeFrom() ? 0 : settings.delivery();
+    }
+}
+--- expect code
+/@ConfigurationProperties\(\s*(?:prefix\s*=\s*)?"shop"\s*\)\s*record ShopSettings\(\s*int freeFrom,\s*int delivery\s*\)[\s\S]*DeliveryService\(\s*ShopSettings\s+\w+\s*\)[\s\S]*settings\.freeFrom\(\)\s*\?\s*0\s*:\s*(?:this\.)?settings\.delivery\(\)/
+--- shows
+shop.free-from=500, shop.delivery=40
+cost(300) = 40, cost(700) = 0
+=== transactions-and-lazy | Transactions and the lazy trap | Keep changes together and load data in time. | a
+**@Transactional** makes all changes in a method succeed or fail together:
+
+~~~
+@Transactional
+public void transfer(long from, long to, BigDecimal amount) {
+    accounts.findById(from).orElseThrow().withdraw(amount);
+    accounts.findById(to).orElseThrow().deposit(amount);
+}   // saved here, without a call of save()
+~~~
+
+Three traps that catch everybody:
+
+1. It works only on calls **from outside**. If a method calls another [[@Transactional]] method of the same class, Spring does not notice, because the call does not go through its wrapper.
+2. By default only **unchecked** exceptions undo the changes. A checked [[IOException]] does not. Say [[rollbackFor = Exception.class]].
+3. No slow web calls inside. The database connection stays blocked all the time.
+
+**Lazy loading**: [[order.getItems()]] asks the database only at that moment. If the transaction is already over, you get a [[LazyInitializationException]]. And in a loop it is N+1 queries.
+
+~~~
+@Query("select o from Order o join fetch o.items where o.id = :id")
+Optional<Order> findWithItems(long id);
+
+@EntityGraph(attributePaths = "customer")
+List<Order> findByState(State state);
+~~~
+
+Set [[spring.jpa.open-in-view=false]]. Then you notice such mistakes during development and not in production.
+
+For reading only: [[@Transactional(readOnly = true)]].
+--- quiz
+A method calls another @Transactional method of the same class. What happens? ¦ The annotation of the inner method has no effect ¦ Two transactions start ¦ An error ¦ Only calls from outside go through Spring's wrapper.
+--- start
+@Service
+class TransferService {
+    private final AccountRepository accounts;
+    TransferService(AccountRepository accounts) { this.accounts = accounts; }
+
+    public void transfer(long from, long to, BigDecimal amount) throws IOException {
+        accounts.findById(from).orElseThrow().withdraw(amount);
+        writeReport();                                   // may throw an IOException
+        accounts.findById(to).orElseThrow().deposit(amount);
+    }
+}
+--- task
+If the report fails, the money is gone. Put <code>@Transactional(rollbackFor = Exception.class)</code> above the method, so everything is undone, also for an <code>IOException</code>.
+--- swap
+    public void transfer
+==>
+    @Transactional(rollbackFor = Exception.class)
+    public void transfer
+--- expect code
+/@Transactional\(\s*rollbackFor\s*=\s*\{?\s*(?:Exception|IOException)\.class\s*\}?\s*\)\s*public void transfer/
+--- shows
+Report failed: both accounts are unchanged.
+=== security | Secure your API | Open the public parts and protect the rest. | a
+Add [[spring-boot-starter-security]], and suddenly everything is closed. That is good: better forget to open something than forget to close it.
+
+~~~
+@Configuration
+@EnableMethodSecurity
+class SecurityConfig {
+    @Bean
+    SecurityFilterChain api(HttpSecurity http) throws Exception {
+        return http
+            .authorizeHttpRequests(a -> a
+                .requestMatchers("/", "/courses/**").permitAll()
+                .requestMatchers("/admin/**").hasRole("ADMIN")
+                .anyRequest().authenticated())
+            .oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults()))
+            .sessionManagement(s -> s.sessionCreationPolicy(STATELESS))
+            .csrf(c -> c.disable())          // only because there are no cookies here!
+            .build();
+    }
+    @Bean PasswordEncoder encoder() { return new BCryptPasswordEncoder(); }
+}
+~~~
+
+@@steps
+Filter chain | Every request goes through it before it reaches your controller.
+Who are you? | The token is checked. If it is wrong: 401.
+May you? | The rules are read from top to bottom. The first one that fits counts. If not allowed: 403.
+Controller | Only now your code runs.
+@@end
+
+[[anyRequest().authenticated()]] stands at the end and catches everything that you forgot.
+
+**Whose data?** The rules above do not know who owns order 7. Check it at the method: [[@PreAuthorize("#userId == authentication.name")]], or better, load only the rows of this user.
+
+Disable CSRF protection only if your API uses tokens in the header and no cookies.
+--- quiz
+What should be the last rule? ¦ anyRequest().authenticated() ¦ anyRequest().permitAll() ¦ No rule ¦ Then a forgotten address is closed and not open.
+--- start
+@Bean
+SecurityFilterChain api(HttpSecurity http) throws Exception {
+    return http
+        .authorizeHttpRequests(a -> a
+            .anyRequest().permitAll())
+        .build();
+}
+--- task
+Everything is open. Allow <code>"/courses/**"</code> for all, <code>"/admin/**"</code> only with <code>hasRole("ADMIN")</code>, and everything else only for signed-in users (<code>authenticated()</code>).
+--- swap
+            .anyRequest().permitAll())
+==>
+            .requestMatchers("/courses/**").permitAll()
+            .requestMatchers("/admin/**").hasRole("ADMIN")
+            .anyRequest().authenticated())
+--- expect code
+/requestMatchers\(\s*"\/courses\/\*\*"\s*\)\.permitAll\(\)[\s\S]*requestMatchers\(\s*"\/admin\/\*\*"\s*\)\.hasRole\(\s*"ADMIN"\s*\)[\s\S]*anyRequest\(\)\.authenticated\(\)/
+--- shows
+GET /courses/7      200
+GET /orders         401
+GET /admin/users    403  (signed in, but not an admin)
+=== test-and-observe | Test and watch it | Test slices of the app and see its health in production. | a
+Starting the whole app for each test is slow. Spring can start only a **slice**:
+
+~~~
+@WebMvcTest(CourseController.class)          // only the web part
+class CourseControllerTest {
+    @Autowired MockMvc mvc;
+    @MockitoBean CourseService service;       // a stand-in
+
+    @Test
+    void unknownCourseGives404() throws Exception {
+        when(service.find(9)).thenThrow(new NotFoundException());
+        mvc.perform(get("/courses/9")).andExpect(status().isNotFound());
+    }
+}
+~~~
+
+- Rules without Spring: a normal JUnit test. The fastest and the most important ones.
+- [[@DataJpaTest]]: only the database part. Best with **Testcontainers**: a real PostgreSQL starts in Docker for the test. H2 behaves differently and hides mistakes.
+- [[@SpringBootTest]]: everything. Only a few of these.
+
+**In production**: add [[spring-boot-starter-actuator]].
+
+~~~
+management.endpoints.web.exposure.include=health,prometheus
+management.endpoint.health.probes.enabled=true
+~~~
+
+[[/actuator/health]] tells Kubernetes if the app is alive. [[/actuator/prometheus]] gives numbers: requests, times, memory. Never open **all** endpoints: [[env]] and [[heapdump]] show secrets.
+
+[[server.shutdown=graceful]] lets running requests finish during an update. Virtual threads are one line: [[spring.threads.virtual.enabled=true]].
+--- quiz
+Why Testcontainers and not H2? ¦ You test against the same database as in production ¦ It is prettier ¦ H2 costs money ¦ A query can work in H2 and fail in PostgreSQL.
+--- start
+@WebMvcTest(CourseController.class)
+class CourseControllerTest {
+    @Autowired MockMvc mvc;
+    @MockitoBean CourseService service;
+
+    @Test
+    void showsOneCourse() throws Exception {
+        when(service.find(7)).thenReturn(new CourseView(7, "Java"));
+        mvc.perform(get("/courses/7"));
+    }
+}
+--- task
+This test checks nothing. Add <code>.andExpect(status().isOk())</code> and <code>.andExpect(jsonPath("$.name").value("Java"))</code>.
+--- swap
+        mvc.perform(get("/courses/7"));
+==>
+        mvc.perform(get("/courses/7"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.name").value("Java"));
+--- expect code
+/\.andExpect\(\s*status\(\)\.isOk\(\)\s*\)\s*\.andExpect\(\s*jsonPath\(\s*"\$\.name"\s*\)\.value\(\s*"Java"\s*\)\s*\)/
+--- shows
+CourseControllerTest > showsOneCourse() PASSED
+@@@ dotnet | - | mid=dependency-injection | adv=entity-framework
+=== routes-and-results | Routes and answers | Read values from the address and send the right status. | b
+~~~
+app.MapGet("/courses/{id:int}", (int id, ICourses courses) =>
+    courses.Find(id) is { } course
+        ? Results.Ok(course)
+        : Results.NotFound(new { error = "Not found" }));
+
+app.MapGet("/courses", (string? level, int page = 1) => ...);     // ?level=basic&page=2
+
+app.MapPost("/courses", (NewCourse input, ICourses courses) =>
+{
+    var saved = courses.Add(input);
+    return Results.Created($"/courses/{saved.Id}", saved);
+});
+~~~
+
+ASP.NET sees by itself where each value comes from: a name in curly brackets from the **address**, a simple type from the **query**, an object from the **JSON body**, a registered service from **dependency injection**.
+
+[[{id:int}]] only fits whole numbers. [[string?]] with a question mark may be missing.
+
+**Groups** save repetition:
+
+~~~
+var courses = app.MapGroup("/courses").WithTags("Courses");
+courses.MapGet("/", ListAll);
+courses.MapGet("/{id:int}", GetOne);
+~~~
+
+With [[TypedResults]] and the return type [[Results<Ok<Course>, NotFound>]] the documentation is made from your code.
+
+Besides this short form (Minimal API) there are **controllers** with classes and attributes. Both can do the same. New small services usually take the minimal form.
+--- quiz
+Where does string? level come from in MapGet("/courses", (string? level) => ...)? ¦ From the query, ?level=basic ¦ From the body ¦ From a file ¦ Simple types that are not in the address are read from the query.
+--- start
+var courses = new Dictionary<int, string> { [1] = "C#", [2] = "SQL" };
+
+app.MapGet("/courses/{id}", (int id) => courses[id]);
+--- task
+<code>/courses/9</code> crashes with 500. Use <code>courses.TryGetValue(id, out var name) ? Results.Ok(name) : Results.NotFound()</code>, and allow only numbers with <code>{id:int}</code>.
+--- swap
+app.MapGet("/courses/{id}", (int id) => courses[id]);
+==>
+app.MapGet("/courses/{id:int}", (int id) =>
+    courses.TryGetValue(id, out var name) ? Results.Ok(name) : Results.NotFound());
+--- expect code
+/"\/courses\/\{id:int\}"[\s\S]*TryGetValue\(\s*id\s*,\s*out\s+(?:var|string\??)\s+(\w+)\s*\)\s*\?\s*(?:Typed)?Results\.Ok\(\s*\1\s*\)\s*:\s*(?:Typed)?Results\.NotFound\(\s*\)/
+--- shows
+/courses/1    200 "C#"
+/courses/9    404
+=== middleware | The pipeline | Put logging, errors and rights in the right order. | m
+Each request goes through a chain of small programs, and the answer goes back through the same chain:
+
+@@talk Request, Errors, Sign-in, Rights, Endpoint
+Request > Errors | GET /orders | The outermost one. It catches everything that breaks further inside.
+Errors > Sign-in | next() | Who is this? It reads the token or cookie.
+Sign-in > Rights | next() | May this person do that? If not, 401 or 403, and nobody inside notices.
+Rights > Endpoint | next() | Finally your code runs.
+Endpoint > Request | 200 | The answer walks back through all of them.
+@@end
+
+~~~
+app.UseExceptionHandler();
+app.UseHttpsRedirection();
+app.UseAuthentication();       // who are you?
+app.UseAuthorization();        // may you?
+app.MapGet("/orders", ...).RequireAuthorization();
+~~~
+
+**The order decides.** Authorization before Authentication means: check the rights of somebody you do not know yet.
+
+Your own:
+
+~~~
+app.Use(async (context, next) =>
+{
+    var watch = Stopwatch.StartNew();
+    await next(context);
+    logger.LogInformation("{Path} took {Ms} ms", context.Request.Path, watch.ElapsedMilliseconds);
+});
+~~~
+
+Log like this with names in curly brackets and not with [[$"..."]]. Then the log tool can search by [[Path]] and [[Ms]].
+--- quiz
+What comes first? ¦ UseAuthentication, then UseAuthorization ¦ UseAuthorization, then UseAuthentication ¦ The order does not matter ¦ First find out who it is, then check what they may do.
+--- start
+var app = builder.Build();
+
+app.UseAuthorization();
+app.UseAuthentication();
+
+app.MapGet("/orders", () => "all orders");
+
+app.Run();
+--- task
+Two mistakes: put <code>UseAuthentication</code> before <code>UseAuthorization</code>, and protect the orders with <code>.RequireAuthorization()</code>.
+--- swap
+app.UseAuthorization();
+app.UseAuthentication();
+==>
+app.UseAuthentication();
+app.UseAuthorization();
+====
+() => "all orders");
+==>
+() => "all orders").RequireAuthorization();
+--- expect code
+/app\.UseAuthentication\(\);\s*app\.UseAuthorization\(\);[\s\S]*"all orders"\s*\)\s*\.RequireAuthorization\(\)/
+--- shows
+GET /orders (guest)       401
+GET /orders (signed in)   200 all orders
+=== validation-and-errors | Check input and explain errors | Refuse bad data with one common form of error. | m
+Describe the rules at the record. In .NET 10 the minimal API checks them by itself:
+
+~~~
+builder.Services.AddValidation();
+builder.Services.AddProblemDetails();
+
+record NewCourse(
+    [Required, StringLength(80, MinimumLength = 2)] string Name,
+    [Range(1, 500)] int Lessons);
+
+app.MapPost("/courses", (NewCourse input) => ...);
+~~~
+
+If something is wrong, the answer is 400 and tells exactly what:
+
+~~~
+{
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "errors": { "Lessons": ["The field Lessons must be between 1 and 500."] }
+}
+~~~
+
+This form is called **ProblemDetails**. It is a standard, so all your errors look the same, and client programs need to understand only one form.
+
+In older versions, or for complicated rules ("the end must be after the start"), people use **FluentValidation**.
+
+**Unexpected errors**: with [[UseExceptionHandler]] and [[AddProblemDetails]] visitors get a clean 500 without your source code. In development you see the details.
+
+Use exceptions for what is really unexpected. "This name is taken" is a normal result: return [[Results.Conflict(...)]].
+--- quiz
+What is ProblemDetails? ¦ A standard form for error answers ¦ A list of bugs ¦ A debugger ¦ Every error has title, status and details in the same place.
+--- start
+record NewCourse(string Name, int Lessons);
+
+app.MapPost("/courses", (NewCourse input) => Results.Ok(input));
+--- task
+Add the rules: <code>[Required, StringLength(80)]</code> for <code>Name</code> and <code>[Range(1, 500)]</code> for <code>Lessons</code>. And answer with <code>Results.Created("/courses/1", input)</code>.
+--- solve
+record NewCourse([Required, StringLength(80)] string Name, [Range(1, 500)] int Lessons);
+
+app.MapPost("/courses", (NewCourse input) => Results.Created("/courses/1", input));
+--- expect code
+/record NewCourse\(\s*\[Required,\s*StringLength\(\s*80[^)]*\)\]\s*string Name,\s*\[Range\(\s*1,\s*500\s*\)\]\s*int Lessons\s*\)[\s\S]*Results\.Created\(/
+--- shows
+POST {"name":"C#","lessons":0}
+400 Lessons: The field Lessons must be between 1 and 500.
+=== ef-in-depth | Entity Framework like a pro | Track, project and change data without surprises. | a
+**Load only what you need.** This is the biggest win:
+
+~~~
+var list = await db.Orders
+    .Where(o => o.State == State.Open)
+    .OrderByDescending(o => o.Day)
+    .Select(o => new OrderRow(o.Id, o.Customer.Name, o.Items.Sum(i => i.Price * i.Count)))
+    .Take(20)
+    .ToListAsync(ct);
+~~~
+
+With [[Select]] EF writes one SQL with JOIN and SUM. Without it, it loads whole objects, and in a loop you get N+1 queries.
+
+- [[AsNoTracking()]] for reading: EF does not have to watch the objects.
+- [[Include(o => o.Items)]] loads the items with it, if you really need the objects.
+- [[ToListAsync]] **at the end**. If it stands too early, everything is loaded and the filter runs in your memory.
+
+**Many rows at once**, without loading them:
+
+~~~
+await db.Products.Where(p => p.Old).ExecuteUpdateAsync(s => s.SetProperty(p => p.Active, false));
+~~~
+
+**Two people change the same row**: with a [[[Timestamp] byte[] Version]] the second one gets a [[DbUpdateConcurrencyException]], and does not silently overwrite the first.
+
+**Migrations**: [[dotnet ef migrations add AddLevel]] writes the change, and [[dotnet ef migrations script]] shows the SQL. Read it before it goes to production.
+
+The [[DbContext]] lives for one request ([[AddDbContext]] does it right). Do not share it between threads.
+--- quiz
+Why must ToListAsync stand at the end? ¦ Everything after it runs in memory and not in the database ¦ It sorts the list ¦ It closes the database ¦ Too early, and all rows are loaded first.
+--- start
+var orders = await db.Orders.ToListAsync();
+var open = orders.Where(o => o.State == State.Open).Take(20);
+--- task
+This loads the whole table. Write it as one query: <code>await db.Orders.AsNoTracking().Where(o =&gt; o.State == State.Open).Take(20).ToListAsync()</code>, saved in <code>open</code>.
+--- solve
+var open = await db.Orders
+    .AsNoTracking()
+    .Where(o => o.State == State.Open)
+    .Take(20)
+    .ToListAsync();
+--- expect code
+/var open\s*=\s*await db\.Orders\s*\.AsNoTracking\(\)\s*\.Where\(\s*(\w+)\s*=>\s*\1\.State\s*==\s*State\.Open\s*\)\s*\.Take\(\s*20\s*\)\s*\.ToListAsync\(/
+--- shows
+SELECT TOP(20) ... FROM Orders WHERE State = 0
+=== test-and-publish | Test and publish | Test the whole API in memory and put it into a container. | a
+**The rules**: normal unit tests with xUnit.
+
+~~~
+[Theory]
+[InlineData(300, 40)]
+[InlineData(500, 0)]
+public void Delivery_cost(int total, int expected) =>
+    Assert.Equal(expected, new Delivery().Cost(total));
+~~~
+
+**The whole API**, in memory and without a real network:
+
+~~~
+public class ApiTests(WebApplicationFactory<Program> factory)
+    : IClassFixture<WebApplicationFactory<Program>>
+{
+    [Fact]
+    public async Task Unknown_course_gives_404()
+    {
+        var res = await factory.CreateClient().GetAsync("/courses/999");
+        Assert.Equal(HttpStatusCode.NotFound, res.StatusCode);
+    }
+}
+~~~
+
+You can swap services for the test with [[WithWebHostBuilder]]. A real database for tests comes from Testcontainers.
+
+**Settings**: [[appsettings.json]], then [[appsettings.Production.json]], then environment variables ([[ConnectionStrings__Shop]] with two underscores). Secrets on your computer: [[dotnet user-secrets]].
+
+**Publish**:
+
+~~~
+dotnet publish -c Release /t:PublishContainer      # a container without a Dockerfile
+~~~
+
+- [[app.MapHealthChecks("/health")]] for the platform
+- **OpenTelemetry** for logs, numbers and traces
+- **.NET Aspire** starts your API, database and cache together while you develop, and shows all logs in one page.
+--- quiz
+What does WebApplicationFactory do? ¦ It starts your API in memory for tests ¦ It makes web pages ¦ It publishes the app ¦ You send real requests without a network and without a server.
+--- start
+public class DeliveryTests
+{
+    [Fact]
+    public void Works()
+    {
+        var cost = new Delivery().Cost(300);
+    }
+}
+--- task
+The test checks nothing. Make it a <code>[Theory]</code> with <code>[InlineData(300, 40)]</code> and <code>[InlineData(500, 0)]</code>, the parameters <code>(int total, int expected)</code>, and <code>Assert.Equal(expected, new Delivery().Cost(total));</code>
+--- solve
+public class DeliveryTests
+{
+    [Theory]
+    [InlineData(300, 40)]
+    [InlineData(500, 0)]
+    public void Delivery_cost(int total, int expected)
+    {
+        Assert.Equal(expected, new Delivery().Cost(total));
+    }
+}
+--- expect code
+/\[Theory\]\s*\[InlineData\(\s*300\s*,\s*40\s*\)\]\s*\[InlineData\(\s*500\s*,\s*0\s*\)\]\s*public void \w+\(\s*int total,\s*int expected\s*\)[\s\S]*Assert\.Equal\(\s*expected\s*,\s*new Delivery\(\)\.Cost\(\s*total\s*\)\s*\)/
+--- shows
+Passed!  - Failed: 0, Passed: 2, Total: 2

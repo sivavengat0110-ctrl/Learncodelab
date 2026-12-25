@@ -1,0 +1,1120 @@
+@@@ tailwind | Tailwind CSS | TW | web | html | index.html | Style pages with small ready-made classes | Learn Tailwind CSS in your browser: utility classes, layout, responsive design, hover states and your own theme colours. Edit and see the page change at once.
+=== first-classes | Your first utility classes | See how Tailwind styles a page with small classes such as p-4 and text-lg.
+In normal CSS you invent a class name and write rules for it somewhere else. In **Tailwind** you put many small, ready-made classes right on the element. Each class does one thing.
+
+~~~
+<button class="bg-blue-600 text-white px-4 py-2 rounded-lg">Save</button>
+~~~
+
+- [[bg-blue-600]] sets the background. Colours go from 50 (very light) to 950 (very dark).
+- [[px-4]] is padding left and right, [[py-2]] is padding top and bottom. One step is 0.25rem, so 4 means 1rem.
+- [[rounded-lg]] makes round corners.
+
+The script line at the top of the example loads Tailwind in the browser. That is fine for learning. In a real project a build tool creates one small CSS file that holds only the classes you used.
+--- quiz
+What does px-4 do? ¦ Adds padding on the left and right ¦ Makes the text 4 pixels wide ¦ Adds a margin at the top ¦ p is padding and x means the horizontal direction: left and right.
+--- start
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.13/dist/index.global.js"></script>
+
+<div class="p-6">
+  <h1 class="text-2xl font-bold">Hello Tailwind</h1>
+  <button class="mt-4">Save</button>
+</div>
+--- task
+Make the button look like a real button. Add <code>bg-blue-600</code>, <code>text-white</code>, <code>px-4</code>, <code>py-2</code> and <code>rounded-lg</code> to it.
+--- solve
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.13/dist/index.global.js"></script>
+
+<div class="p-6">
+  <h1 class="text-2xl font-bold">Hello Tailwind</h1>
+  <button class="mt-4 bg-blue-600 text-white px-4 py-2 rounded-lg">Save</button>
+</div>
+--- expect code
+/<button class="(?=[^"]*bg-blue-600)(?=[^"]*text-white)(?=[^"]*px-4)(?=[^"]*py-2)(?=[^"]*rounded-lg)[^"]*"/
+=== layout | Rows, columns and grids | Build a card layout with flex, grid and gap classes.
+Layout classes are the CSS words you know, made short.
+
+- [[flex]] puts children in a row. [[items-center]] lines them up in the middle. [[justify-between]] pushes them apart.
+- [[grid grid-cols-3]] makes three equal columns.
+- [[gap-4]] adds space **between** the items, so you do not need margins.
+
+~~~
+<div class="grid grid-cols-3 gap-4">
+  <div class="p-4 border rounded-lg">One</div>
+  <div class="p-4 border rounded-lg">Two</div>
+  <div class="p-4 border rounded-lg">Three</div>
+</div>
+~~~
+
+Use flex for one line of things, such as a menu. Use grid when rows and columns must line up, such as cards.
+--- quiz
+Which class puts space between the children of a grid? ¦ gap-4 ¦ border-4 ¦ cols-4 ¦ gap works for both flex and grid and does not add space at the outside.
+--- start
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.13/dist/index.global.js"></script>
+
+<div class="p-6">
+  <div>
+    <div class="p-4 border rounded-lg">HTML</div>
+    <div class="p-4 border rounded-lg">CSS</div>
+    <div class="p-4 border rounded-lg">JavaScript</div>
+  </div>
+</div>
+--- task
+Give the inner <code>&lt;div&gt;</code> the classes <code>grid</code>, <code>grid-cols-3</code> and <code>gap-4</code> so the cards stand side by side.
+--- solve
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.13/dist/index.global.js"></script>
+
+<div class="p-6">
+  <div class="grid grid-cols-3 gap-4">
+    <div class="p-4 border rounded-lg">HTML</div>
+    <div class="p-4 border rounded-lg">CSS</div>
+    <div class="p-4 border rounded-lg">JavaScript</div>
+  </div>
+</div>
+--- expect code
+/<div class="(?=[^"]*\bgrid\b)(?=[^"]*grid-cols-3)(?=[^"]*gap-4)[^"]*"/
+=== responsive-and-states | Phones, hover and focus | Change styles by screen size and state with prefixes such as md: and hover:.
+A **prefix** in front of a class says when it counts.
+
+- [[md:grid-cols-3]] works only from 768 pixels and wider.
+- [[hover:bg-blue-700]] works while the mouse is on top.
+- [[focus-visible:outline-2]] works when someone reaches the button with the keyboard.
+
+Tailwind is **mobile first**. A class without a prefix is for every size, starting with phones. Then you add rules for bigger screens.
+
+~~~
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">...</div>
+~~~
+
+Read it like this: one column on a phone, three columns from medium screens up.
+
+Drag the divider of the result panel, or open the page on a phone, to see it change.
+--- quiz
+What does md:grid-cols-3 mean? ¦ Three columns on medium screens and wider ¦ Three columns only on phones ¦ Three medium-size columns on every screen ¦ The prefix is a minimum width. Smaller screens keep the class without a prefix.
+--- start
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.13/dist/index.global.js"></script>
+
+<div class="p-6 grid grid-cols-3 gap-4">
+  <a href="#" class="p-4 border rounded-lg">Lessons</a>
+  <a href="#" class="p-4 border rounded-lg">Projects</a>
+  <a href="#" class="p-4 border rounded-lg">Jobs</a>
+</div>
+--- task
+Three columns are too tight on a phone. Use <code>grid-cols-1</code> for phones and <code>md:grid-cols-3</code> for wider screens. Then add <code>hover:bg-blue-50</code> to the first link.
+--- solve
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.13/dist/index.global.js"></script>
+
+<div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+  <a href="#" class="p-4 border rounded-lg hover:bg-blue-50">Lessons</a>
+  <a href="#" class="p-4 border rounded-lg">Projects</a>
+  <a href="#" class="p-4 border rounded-lg">Jobs</a>
+</div>
+--- expect code
+/^(?=[\s\S]*["\s]grid-cols-1)(?=[\s\S]*md:grid-cols-3)(?=[\s\S]*hover:bg-blue-50)/
+=== theme | Your own colours | Add brand colours and fonts to Tailwind with @theme.
+Every company has its own colours. In Tailwind version 4 you describe them in CSS with [[@theme]], and matching classes appear by themselves.
+
+~~~
+<style type="text/tailwindcss">
+  @theme {
+    --color-brand: #2f4fe0;
+  }
+</style>
+
+<h1 class="text-brand">Hello</h1>
+<button class="bg-brand">Buy</button>
+~~~
+
+One line gives you [[text-brand]], [[bg-brand]], [[border-brand]] and more. When the brand colour changes, you change one line and the whole site follows. Designers call such a named value a **design token**.
+--- quiz
+You add --color-leaf in @theme. Which class can you use now? ¦ bg-leaf ¦ leaf-color ¦ theme-leaf ¦ Tailwind builds bg-, text- and border- classes from every --color- name.
+--- start
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.13/dist/index.global.js"></script>
+<style type="text/tailwindcss">
+  @theme {
+  }
+</style>
+
+<div class="p-6">
+  <h1 class="text-2xl font-bold">LearnCodeLab</h1>
+</div>
+--- task
+Inside <code>@theme</code> add <code>--color-brand: #2f4fe0;</code> and give the heading the class <code>text-brand</code>.
+--- solve
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.13/dist/index.global.js"></script>
+<style type="text/tailwindcss">
+  @theme {
+    --color-brand: #2f4fe0;
+  }
+</style>
+
+<div class="p-6">
+  <h1 class="text-2xl font-bold text-brand">LearnCodeLab</h1>
+</div>
+--- expect code
+/--color-brand:\s*#2f4fe0[\s\S]*<h1 class="[^"]*text-brand/i
+
+@@@ accessibility | Web accessibility | A11Y | web | html | index.html | Build pages that everybody can use | Learn web accessibility by doing: meaningful HTML, alt text, labels, keyboard use, contrast and ARIA. Based on the ideas of WCAG 2.2.
+=== meaningful-html | HTML with meaning | Use real buttons, headings and landmarks so screen readers understand your page.
+Some people listen to a page with a **screen reader**. It reads the HTML, not the look. If everything is a [[div]], the page has no shape for them.
+
+~~~
+<header>...</header>
+<nav>...</nav>
+<main>
+  <h1>Bus times</h1>
+  <button>Search</button>
+</main>
+~~~
+
+- [[main]], [[nav]] and [[header]] are **landmarks**. A user can jump straight to them.
+- Headings from [[h1]] to [[h6]] work like a table of contents. Do not skip levels.
+- A [[button]] can be reached with the Tab key and pressed with Enter or Space. A clickable [[div]] cannot.
+
+The first rule of accessibility: use the right HTML element, and most of the work is done for you.
+--- quiz
+Why is a real button better than a clickable div? ¦ It works with the keyboard and tells screen readers what it is ¦ It loads faster ¦ It always looks nicer ¦ The browser gives a button its role, focus and key handling for free.
+--- start
+<div class="top">City Library</div>
+<div>
+  <div class="big">Find a book</div>
+  <input aria-label="Book title">
+  <div onclick="alert('Searching')">Search</div>
+</div>
+--- task
+Give the page meaning. Use <code>&lt;main&gt;</code> for the main part, <code>&lt;h1&gt;</code> for "Find a book" and a real <code>&lt;button&gt;</code> for Search.
+--- solve
+<header>City Library</header>
+<main>
+  <h1>Find a book</h1>
+  <input aria-label="Book title">
+  <button onclick="alert('Searching')">Search</button>
+</main>
+--- expect code
+/<main>[\s\S]*<h1>\s*Find a book\s*<\/h1>[\s\S]*<button[^>]*>\s*Search\s*<\/button>[\s\S]*<\/main>/i
+=== labels-and-alt | Labels and image text | Connect every form field to a label and describe images with alt text.
+A picture without text is silent for a blind visitor. A field without a label is a guessing game.
+
+~~~
+<label for="email">Email</label>
+<input id="email" type="email" autocomplete="email">
+
+<img src="chart.png" alt="Sales grew from 20 to 35 units in May">
+~~~
+
+- [[for]] and [[id]] must match. Then a tap on the label also opens the field, which helps everybody on a phone.
+- Alt text says what the picture **tells**, not "image of". For pure decoration write [[alt=""]], and the screen reader skips it.
+- A placeholder is not a label. It vanishes when you type.
+--- quiz
+What is the right alt for a picture that is only decoration? ¦ alt="" ¦ No alt attribute at all ¦ alt="decoration picture" ¦ An empty alt tells the screen reader to skip it. Without any alt, it may read out the file name.
+--- start
+<form>
+  <span>Phone number</span>
+  <input id="phone" type="tel">
+</form>
+<img src="https://placehold.co/300x120?text=Closed+on+Monday">
+--- task
+Turn the span into a <code>&lt;label&gt;</code> that belongs to the field, and give the image an <code>alt</code> that says the shop is <strong>closed on Monday</strong>.
+--- solve
+<form>
+  <label for="phone">Phone number</label>
+  <input id="phone" type="tel">
+</form>
+<img src="https://placehold.co/300x120?text=Closed+on+Monday" alt="The shop is closed on Monday">
+--- expect code
+/^(?=[\s\S]*<label[^>]*for="phone")(?=[\s\S]*<img[^>]*alt="[^"]*closed on monday[^"]*")/i
+=== keyboard-and-focus | Keyboard and focus | Make every action work without a mouse and keep the focus visible.
+Many people never use a mouse: people with shaking hands, blind users, and fast typists. Try it now on any site: press Tab and see where you are.
+
+Three rules:
+
+1. Everything you can click must be reachable with **Tab**.
+2. You must always **see** where the focus is.
+3. The order must follow the page from top to bottom.
+
+~~~
+button:focus-visible {
+  outline: 3px solid #2f4fe0;
+  outline-offset: 2px;
+}
+~~~
+
+[[focus-visible]] shows the ring for keyboard users and hides it for mouse clicks. Never write [[outline: none]] without putting something better in its place.
+--- quiz
+What is wrong with outline: none on buttons? ¦ Keyboard users cannot see where they are ¦ The button stops working ¦ The page loads more slowly ¦ The focus ring is the mouse pointer of keyboard users.
+--- start
+<style>
+  button { padding: 10px 16px; border: 1px solid #999; border-radius: 8px; background: #fff; }
+  button:focus { outline: none; }
+</style>
+<button>Back</button>
+<button>Next</button>
+--- task
+Remove the rule that hides the ring. Add <code>button:focus-visible</code> with <code>outline: 3px solid #2f4fe0</code>. Then click into the page and press Tab.
+--- solve
+<style>
+  button { padding: 10px 16px; border: 1px solid #999; border-radius: 8px; background: #fff; }
+  button:focus-visible { outline: 3px solid #2f4fe0; outline-offset: 2px; }
+</style>
+<button>Back</button>
+<button>Next</button>
+--- expect code
+/^(?![\s\S]*outline:\s*none)(?=[\s\S]*button:focus-visible\s*\{[^}]*outline:\s*3px solid #2f4fe0)/i
+=== contrast | Colour contrast | Measure the contrast between text and background and reach the WCAG level.
+Light grey text on white looks elegant and is hard to read in the sun or with weak eyes. **Contrast** is a number from 1 (same colour) to 21 (black on white).
+
+The WCAG rules at level AA ask for:
+
+- **4.5** for normal text
+- **3** for large text and for the edges of buttons and fields
+
+The code in the editor calculates the number. First each colour part is changed to brightness as the eye feels it, then the two brightness values are compared.
+
+Also never use colour **alone** to say something. "Fields in red are wrong" does not help a person who cannot see red. Add a word or an icon.
+--- quiz
+Which contrast does normal text need for WCAG level AA? ¦ At least 4.5 ¦ At least 2 ¦ Exactly 21 ¦ 4.5 to 1 is the limit for normal text. Large text may have 3 to 1.
+--- start
+<p id="text" style="color:#aaaaaa; background:#ffffff; padding:12px">Our opening hours are 9 to 5.</p>
+<script>
+  const text = "#aaaaaa";
+  const back = "#ffffff";
+
+  function light(hex) {
+    const [r, g, b] = [1, 3, 5].map(i => {
+      const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+  const a = light(text), b = light(back);
+  const contrast = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  document.getElementById("text").style.color = text;
+  console.log("Contrast: " + contrast.toFixed(2) + (contrast >= 4.5 ? " - pass" : " - too low"));
+</script>
+--- task
+The text colour is too light. Change the constant <code>text</code> to a darker colour, for example <code>#595959</code>, until the console says <strong>pass</strong>.
+--- solve
+<p id="text" style="color:#aaaaaa; background:#ffffff; padding:12px">Our opening hours are 9 to 5.</p>
+<script>
+  const text = "#595959";
+  const back = "#ffffff";
+
+  function light(hex) {
+    const [r, g, b] = [1, 3, 5].map(i => {
+      const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+  const a = light(text), b = light(back);
+  const contrast = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  document.getElementById("text").style.color = text;
+  console.log("Contrast: " + contrast.toFixed(2) + (contrast >= 4.5 ? " - pass" : " - too low"));
+</script>
+--- expect out
+/Contrast: \d+\.\d+ - pass/
+
+@@@ ux | UX and UI design for developers | UX | web | html | index.html | Make screens people understand | Learn the design basics every developer needs: hierarchy, spacing, clear words, states and usability tests. Change real screens and see the difference.
+=== hierarchy | Show what matters first | Use size, weight and space to guide the eye to the main action.
+People do not read a screen. They **scan** it. Your job is to make the most important thing easy to find.
+
+Three tools do most of the work:
+
+- **Size and weight.** The title is bigger and bolder than the rest.
+- **Colour.** Only the main button gets the strong colour. The others stay quiet.
+- **Space.** Things that belong together stand close. Different groups stand apart.
+
+A good test: close your eyes a little until the screen is blurred. What do you still see? That should be the main thing.
+
+One screen, one main action. Two loud buttons fight each other, and people stop to think.
+--- quiz
+How many main (loud) buttons should one screen normally have? ¦ One ¦ As many as there are actions ¦ None ¦ One clear main action helps people decide quickly. Other actions can look quieter.
+--- start
+<style>
+  body { font-family: system-ui; padding: 24px; }
+  .title { font-size: 16px; }
+  .btn { padding: 10px 16px; border-radius: 8px; border: 0; background: #2f4fe0; color: #fff; }
+</style>
+<p class="title">Your order is ready</p>
+<p>Pick it up at counter 3 before 6 pm.</p>
+<button class="btn">Show pickup code</button>
+<button class="btn">Change time</button>
+--- task
+Make <code>.title</code> <strong>28px</strong> with <code>font-weight: 700</code>. Then give the second button the classes <code>btn quiet</code> and add a <code>.quiet</code> rule with a <code>transparent</code> background and dark text.
+--- solve
+<style>
+  body { font-family: system-ui; padding: 24px; }
+  .title { font-size: 28px; font-weight: 700; }
+  .btn { padding: 10px 16px; border-radius: 8px; border: 0; background: #2f4fe0; color: #fff; }
+  .quiet { background: transparent; color: #0c0c10; }
+</style>
+<p class="title">Your order is ready</p>
+<p>Pick it up at counter 3 before 6 pm.</p>
+<button class="btn">Show pickup code</button>
+<button class="btn quiet">Change time</button>
+--- expect code
+/^(?=[\s\S]*\.title\s*\{[^}]*28px)(?=[\s\S]*\.title\s*\{[^}]*font-weight:\s*(700|bold))(?=[\s\S]*\.quiet\s*\{[^}]*transparent)(?=[\s\S]*class="btn quiet")/
+=== states | Every state of a screen | Design loading, empty, error and success, not only the perfect picture.
+A design picture shows a list full of nice data. Real life has more **states**:
+
+1. **Loading**: the data is on its way.
+2. **Empty**: there is nothing yet. Say what to do next.
+3. **Error**: something failed. Say what happened and how to fix it.
+4. **Success**: the normal view.
+
+~~~
+if (state === "loading") return "Loading your orders...";
+if (state === "error")   return "We could not load your orders. Try again.";
+if (orders.length === 0) return "No orders yet. Start with the menu.";
+~~~
+
+Good error text has two parts: what went wrong, and what the person can do now. "Error 0x80" helps nobody.
+--- quiz
+What should an empty screen tell the user? ¦ What to do next ¦ Nothing, empty is clear ¦ The error code ¦ An empty state is a chance to guide the person to the first step.
+--- start
+<div id="app"></div>
+<script>
+  function view(state, orders) {
+    if (state === "loading") return "Loading your orders...";
+    if (state === "error") return "Error 500";
+    return orders.join(", ");
+  }
+  console.log(view("loading", []));
+  console.log(view("error", []));
+  console.log(view("ok", []));
+  console.log(view("ok", ["Dosa", "Coffee"]));
+  document.getElementById("app").textContent = view("ok", []);
+</script>
+--- task
+Two states are bad. For an error return <code>We could not load your orders. Try again.</code> For an empty list return <code>No orders yet. Start with the menu.</code>
+--- solve
+<div id="app"></div>
+<script>
+  function view(state, orders) {
+    if (state === "loading") return "Loading your orders...";
+    if (state === "error") return "We could not load your orders. Try again.";
+    if (orders.length === 0) return "No orders yet. Start with the menu.";
+    return orders.join(", ");
+  }
+  console.log(view("loading", []));
+  console.log(view("error", []));
+  console.log(view("ok", []));
+  console.log(view("ok", ["Dosa", "Coffee"]));
+  document.getElementById("app").textContent = view("ok", []);
+</script>
+--- expect out
+/We could not load your orders\. Try again\.\s+No orders yet\. Start with the menu\.\s+Dosa, Coffee/
+=== usability-test | Test with real people | Run a small usability test and count what goes wrong.
+You know your own screen too well. The only way to see its problems is to watch someone else use it.
+
+How to run a small test:
+
+1. Write three **tasks**, not questions: "Order a coffee for 5 pm."
+2. Ask five people, one at a time. Stay quiet and watch.
+3. Write down where they stop, go back or ask.
+4. Fix the biggest problem. Test again.
+
+Five people find most of the big problems, so small tests done often beat one big test. A simple number to follow is the **success rate**: how many people finish the task.
+
+Say this at the start: "We test the screen, not you." People relax and show you more.
+--- quiz
+What should you do while a person tries your screen? ¦ Stay quiet and watch ¦ Explain each button ¦ Finish the task for them ¦ If you help, you never learn where your screen fails.
+--- start
+<script>
+  const tests = [
+    { person: "Asha",  done: true,  seconds: 20 },
+    { person: "Ravi",  done: false, seconds: 95 },
+    { person: "Meena", done: true,  seconds: 31 },
+    { person: "John",  done: true,  seconds: 24 },
+    { person: "Divya", done: false, seconds: 80 }
+  ];
+  const ok = tests.filter(t => t.done).length;
+  console.log("Finished: " + ok + " of " + tests.length);
+</script>
+--- task
+Also print the success rate as a percent in this form: <code>Success rate: 60%</code>. Calculate it from <code>ok</code> and <code>tests.length</code>.
+--- solve
+<script>
+  const tests = [
+    { person: "Asha",  done: true,  seconds: 20 },
+    { person: "Ravi",  done: false, seconds: 95 },
+    { person: "Meena", done: true,  seconds: 31 },
+    { person: "John",  done: true,  seconds: 24 },
+    { person: "Divya", done: false, seconds: 80 }
+  ];
+  const ok = tests.filter(t => t.done).length;
+  console.log("Finished: " + ok + " of " + tests.length);
+  console.log("Success rate: " + (ok / tests.length * 100) + "%");
+</script>
+--- expect out
+/Success rate: 60%/
+
+@@@ nextjs | Next.js | NX | remote | typescript | app/page.tsx | React websites that load fast | Learn Next.js with the App Router: pages, server and client components, loading data, server actions and SEO. Your code is checked as you go.
+=== pages-and-routes | Pages from folders | Create routes with folders and page files in the Next.js App Router.
+React draws components. **Next.js** adds everything a full website needs around it: pages, data loading, server code and speed.
+
+Start a project on your computer with [[npx create-next-app@latest]].
+
+A **folder** is a part of the address, and a file called [[page.tsx]] is the page.
+
+~~~
+app/page.tsx            ->  /
+app/about/page.tsx      ->  /about
+app/courses/[id]/page.tsx  ->  /courses/python
+~~~
+
+A page is a normal component that you export as default:
+
+~~~
+export default function AboutPage() {
+  return <h1>About us</h1>;
+}
+~~~
+
+Square brackets such as [[[id]]] mean "any value goes here". A file called [[layout.tsx]] wraps the pages below it, for example with a menu.
+--- quiz
+Which file makes the page /contact? ¦ app/contact/page.tsx ¦ app/contact.html ¦ pages/contact/layout.tsx ¦ The folder gives the address and page.tsx is the page inside it.
+--- start
+// app/about/page.tsx
+export default function AboutPage() {
+  return null;
+}
+--- task
+Return a <code>&lt;main&gt;</code> with an <code>&lt;h1&gt;</code> that says <strong>About us</strong>.
+--- solve
+// app/about/page.tsx
+export default function AboutPage() {
+  return (
+    <main>
+      <h1>About us</h1>
+    </main>
+  );
+}
+--- expect code
+/export default function AboutPage\(\)[\s\S]*<main>\s*<h1>\s*About us\s*<\/h1>\s*<\/main>/
+--- shows
+The page http://localhost:3000/about shows the heading "About us".
+=== server-components | Server components and data | Load data directly inside a server component with async and await.
+In Next.js a component runs **on the server** unless you say something else. That has two big advantages: it can read data directly, and its code is never sent to the visitor's phone.
+
+~~~
+export default async function CoursesPage() {
+  const res = await fetch("https://example.com/api/courses");
+  const courses = await res.json();
+  return (
+    <ul>
+      {courses.map((c) => <li key={c.id}>{c.name}</li>)}
+    </ul>
+  );
+}
+~~~
+
+The component is [[async]], so you can simply [[await]] the data. No loading state and no effect are needed.
+
+Secrets such as a database password are safe in a server component, because only finished HTML leaves the server.
+--- quiz
+Where does a normal component in the app folder run? ¦ On the server ¦ Only in the browser ¦ In the database ¦ Server components are the default. You must write "use client" to get a browser component.
+--- start
+type Course = { id: number; name: string };
+
+export default function CoursesPage() {
+  const res = fetch("https://example.com/api/courses");
+  const courses: Course[] = [];
+
+  return (
+    <ul>
+      {courses.map((c) => <li key={c.id}>{c.name}</li>)}
+    </ul>
+  );
+}
+--- task
+Make the component <code>async</code>, <code>await</code> the fetch, and fill <code>courses</code> with <code>await res.json()</code>.
+--- solve
+type Course = { id: number; name: string };
+
+export default async function CoursesPage() {
+  const res = await fetch("https://example.com/api/courses");
+  const courses: Course[] = await res.json();
+
+  return (
+    <ul>
+      {courses.map((c) => <li key={c.id}>{c.name}</li>)}
+    </ul>
+  );
+}
+--- expect code
+/export default async function CoursesPage[\s\S]*=\s*await fetch\([\s\S]*=\s*await res\.json\(\)/
+--- shows
+The server sends ready HTML: a list with one line for each course.
+=== client-components | Client components | Add clicks and state with the use client line.
+Clicks, typing and state need the browser. Put [["use client"]] on the first line and the component runs there.
+
+~~~
+"use client";
+import { useState } from "react";
+
+export default function LikeButton() {
+  const [likes, setLikes] = useState(0);
+  return <button onClick={() => setLikes(likes + 1)}>{likes} likes</button>;
+}
+~~~
+
+A good habit: keep the page itself on the server and make only the small part that reacts a client component. Then the visitor downloads less JavaScript and the page starts faster.
+
+You need [[use client]] for: [[useState]], [[useEffect]], [[onClick]], and browser things like [[localStorage]].
+--- quiz
+When do you need "use client"? ¦ When the component uses state or clicks ¦ In every file ¦ When it reads a database ¦ State and events live in the browser. Reading a database belongs on the server.
+--- start
+export default function Counter() {
+  return <button>0</button>;
+}
+--- task
+Make a counter that works: add <code>"use client";</code> on the first line, import <code>useState</code>, and add one on every click.
+--- solve
+"use client";
+import { useState } from "react";
+
+export default function Counter() {
+  const [count, setCount] = useState(0);
+  return <button onClick={() => setCount(count + 1)}>{count}</button>;
+}
+--- expect code
+/^\s*["']use client["'];?[\s\S]*import\s*\{\s*useState\s*\}\s*from\s*["']react["'][\s\S]*useState\(0\)[\s\S]*onClick=/
+--- shows
+A button that shows 0. Each click adds one.
+=== actions-and-seo | Server actions and SEO | Save a form without writing an API, and set the title for search engines.
+A **server action** is a function that runs on the server but can be used by a form. You do not have to build an API route for it.
+
+~~~
+async function save(formData: FormData) {
+  "use server";
+  const email = formData.get("email");
+  // check it, then store it in the database
+}
+
+<form action={save}>
+  <input name="email" type="email" required />
+  <button>Join</button>
+</form>
+~~~
+
+Anyone can call a server action, so always check the data and the login **inside** the function.
+
+For search engines export [[metadata]] from a page:
+
+~~~
+export const metadata = {
+  title: "Learn Python | LearnCodeLab",
+  description: "Free Python lessons with a live editor.",
+};
+~~~
+
+Because the HTML comes ready from the server, search engines can read it easily.
+--- quiz
+What must you always do inside a server action? ¦ Check the data and who is asking ¦ Add use client ¦ Return HTML ¦ Forms can be sent by anyone, also with tools. Never trust the input.
+--- start
+export default function JoinPage() {
+  async function save(formData: FormData) {
+    console.log(formData.get("email"));
+  }
+
+  return (
+    <form>
+      <input name="email" type="email" required />
+      <button>Join</button>
+    </form>
+  );
+}
+--- task
+Turn <code>save</code> into a server action with the line <code>"use server";</code>, connect it to the form with <code>action={save}</code>, and export <code>metadata</code> with the title <strong>Join us</strong>.
+--- solve
+export const metadata = { title: "Join us" };
+
+export default function JoinPage() {
+  async function save(formData: FormData) {
+    "use server";
+    console.log(formData.get("email"));
+  }
+
+  return (
+    <form action={save}>
+      <input name="email" type="email" required />
+      <button>Join</button>
+    </form>
+  );
+}
+--- expect code
+/^(?=[\s\S]*export const metadata\b[\s\S]*?title:\s*["']Join us["'])(?=[\s\S]*["']use server["'])(?=[\s\S]*<form action=\{save\}>)/
+--- shows
+The browser tab says "Join us". After the form is sent, the email appears in the server's terminal.
+
+@@@ express | Express | EX | node | javascript | server.js | Build web servers with Node.js | Learn Express, the classic web framework for Node.js: routes, parameters, JSON, middleware, routers and errors. Send test requests right in the browser.
+=== first-server | Your first server | Create an Express app, add a route and test it with a request.
+**Express** is a small framework that answers web requests with JavaScript. You say: when someone asks for this address, run this function.
+
+~~~
+const express = require("express");
+const app = express();
+
+app.get("/", (req, res) => {
+  res.send("Hello from the server");
+});
+
+app.listen(3000);
+~~~
+
+- [[req]] is the request: what the visitor asks.
+- [[res]] is the response: what you send back.
+
+A browser tab cannot open a real server port. So on this page we use a small practice copy of Express and send **test requests** with [[supertest]], a tool that real projects use for tests. The same code works on your computer after [[npm install express supertest]].
+--- quiz
+What does app.get("/hello", ...) do? ¦ Runs the function when someone asks for /hello ¦ Downloads the page /hello ¦ Starts the server on port hello ¦ It connects a method and an address with your function.
+--- start
+const express = require("express");
+const request = require("supertest");
+const app = express();
+
+app.get("/", (req, res) => {
+  res.send("Hello from the server");
+});
+
+// your new route here
+
+
+async function test() {
+  const home = await request(app).get("/");
+  console.log(home.status, home.text);
+  const time = await request(app).get("/time");
+  console.log(time.status, time.text);
+}
+test();
+--- task
+The second request gets 404. Add a route for <code>/time</code> that sends <strong>It is learning time</strong>.
+--- solve
+const express = require("express");
+const request = require("supertest");
+const app = express();
+
+app.get("/", (req, res) => {
+  res.send("Hello from the server");
+});
+
+// your new route here
+app.get("/time", (req, res) => {
+  res.send("It is learning time");
+});
+
+async function test() {
+  const home = await request(app).get("/");
+  console.log(home.status, home.text);
+  const time = await request(app).get("/time");
+  console.log(time.status, time.text);
+}
+test();
+--- expect out
+/200 It is learning time/
+=== params-and-json | Parameters and JSON | Read values from the address and answer with JSON.
+Real APIs send **JSON** and take values from the address.
+
+~~~
+app.get("/courses/:id", (req, res) => {
+  const course = courses.find((c) => c.id === req.params.id);
+  if (!course) return res.status(404).json({ error: "Not found" });
+  res.json(course);
+});
+~~~
+
+- [[:id]] in the path is a **parameter**. You read it from [[req.params.id]]. It is always text.
+- [[?sort=name]] at the end of an address is a **query**. You read it from [[req.query.sort]].
+- [[res.status(404)]] sets the code. The word [[return]] is important: without it the function goes on and tries to answer twice.
+--- quiz
+For the route /users/:id, what is req.params.id when someone opens /users/7? ¦ The text "7" ¦ The number 7 ¦ undefined ¦ Everything from the address is text. Use Number() when you need a number.
+--- start
+const express = require("express");
+const request = require("supertest");
+const app = express();
+
+const courses = [
+  { id: "python", name: "Python", lessons: 24 },
+  { id: "sql", name: "SQL", lessons: 10 }
+];
+
+app.get("/courses/:id", (req, res) => {
+  const course = courses.find((c) => c.id === req.params.id);
+  res.json(course);
+});
+
+async function test() {
+  for (const url of ["/courses/sql", "/courses/magic"]) {
+    const r = await request(app).get(url);
+    console.log(url, r.status, r.body);
+  }
+}
+test();
+--- task
+For a course that does not exist, answer with status <strong>404</strong> and the JSON <code>{ error: "Course not found" }</code>.
+--- solve
+const express = require("express");
+const request = require("supertest");
+const app = express();
+
+const courses = [
+  { id: "python", name: "Python", lessons: 24 },
+  { id: "sql", name: "SQL", lessons: 10 }
+];
+
+app.get("/courses/:id", (req, res) => {
+  const course = courses.find((c) => c.id === req.params.id);
+  if (!course) return res.status(404).json({ error: "Course not found" });
+  res.json(course);
+});
+
+async function test() {
+  for (const url of ["/courses/sql", "/courses/magic"]) {
+    const r = await request(app).get(url);
+    console.log(url, r.status, r.body);
+  }
+}
+test();
+--- expect out
+/\/courses\/magic 404 \{ error: 'Course not found' \}/
+=== middleware | Middleware | Run code before your routes to log, read JSON and check keys.
+**Middleware** is a function in the middle: between the request and your route. It can look at the request, change it, stop it, or pass it on with [[next()]].
+
+~~~
+app.use((req, res, next) => {
+  console.log(req.method, req.url);
+  next();
+});
+~~~
+
+If you forget [[next()]], the request hangs forever.
+
+Order matters. Express goes from top to bottom, so put middleware **above** the routes that need it.
+
+A very useful one is built in: [[app.use(express.json())]] reads a JSON body and puts it into [[req.body]].
+
+You can also give a middleware to only one route: [[app.post("/notes", checkKey, handler)]].
+--- quiz
+What happens when a middleware does not call next() and does not answer? ¦ The request hangs ¦ Express skips it ¦ The server stops ¦ Nobody sends an answer, so the visitor waits until the time limit.
+--- start
+const express = require("express");
+const request = require("supertest");
+const app = express();
+app.use(express.json());
+
+function checkKey(req, res, next) {
+  // answer 401 when the header x-key is not "secret"
+  next();
+}
+
+app.post("/notes", checkKey, (req, res) => {
+  res.status(201).json({ saved: req.body.text });
+});
+
+async function test() {
+  const bad = await request(app).post("/notes").send({ text: "Hi" });
+  console.log("no key:", bad.status);
+  const good = await request(app).post("/notes").set("x-key", "secret").send({ text: "Hi" });
+  console.log("with key:", good.status, good.body);
+}
+test();
+--- task
+Finish <code>checkKey</code>: if <code>req.get("x-key")</code> is not <code>"secret"</code>, answer with <code>res.status(401).json({ error: "Wrong key" })</code> and stop.
+--- solve
+const express = require("express");
+const request = require("supertest");
+const app = express();
+app.use(express.json());
+
+function checkKey(req, res, next) {
+  if (req.get("x-key") !== "secret") {
+    return res.status(401).json({ error: "Wrong key" });
+  }
+  next();
+}
+
+app.post("/notes", checkKey, (req, res) => {
+  res.status(201).json({ saved: req.body.text });
+});
+
+async function test() {
+  const bad = await request(app).post("/notes").send({ text: "Hi" });
+  console.log("no key:", bad.status);
+  const good = await request(app).post("/notes").set("x-key", "secret").send({ text: "Hi" });
+  console.log("with key:", good.status, good.body);
+}
+test();
+--- expect out
+/no key: 401\s+with key: 201 \{ saved: 'Hi' \}/
+=== routers-and-errors | Routers and errors | Split a big app into routers and catch every error in one place.
+When an app grows, one file gets crowded. A **router** is a small app for one topic. You mount it at an address.
+
+~~~
+const notes = express.Router();
+notes.get("/", list);
+notes.get("/:id", show);
+
+app.use("/notes", notes);
+~~~
+
+Errors deserve one place too. A middleware with **four** parameters is an error handler. Put it last.
+
+~~~
+app.use((err, req, res, next) => {
+  console.error(err.message);
+  res.status(500).json({ error: "Something went wrong" });
+});
+~~~
+
+Write the details to your own log, but send only a friendly text to the visitor. Error details can help an attacker. In Express 5, errors inside [[async]] functions reach this handler by themselves.
+--- quiz
+How does Express know that a middleware handles errors? ¦ It has four parameters ¦ Its name is error ¦ It is written first ¦ Express counts the parameters: err, req, res, next.
+--- start
+const express = require("express");
+const request = require("supertest");
+const app = express();
+
+const notes = express.Router();
+notes.get("/", (req, res) => res.json(["Buy milk"]));
+notes.get("/broken", async (req, res) => {
+  throw new Error("Database password is wrong");
+});
+
+app.use("/notes", notes);
+
+// add the error handler here
+
+
+async function test() {
+  console.log((await request(app).get("/notes")).body);
+  const r = await request(app).get("/notes/broken");
+  console.log(r.status, r.text);
+}
+test();
+--- task
+The visitor can see a secret detail. Add an error handler with four parameters that answers with status 500 and <code>{ error: "Something went wrong" }</code>.
+--- solve
+const express = require("express");
+const request = require("supertest");
+const app = express();
+
+const notes = express.Router();
+notes.get("/", (req, res) => res.json(["Buy milk"]));
+notes.get("/broken", async (req, res) => {
+  throw new Error("Database password is wrong");
+});
+
+app.use("/notes", notes);
+
+// add the error handler here
+app.use((err, req, res, next) => {
+  res.status(500).json({ error: "Something went wrong" });
+});
+
+async function test() {
+  console.log((await request(app).get("/notes")).body);
+  const r = await request(app).get("/notes/broken");
+  console.log(r.status, r.text);
+}
+test();
+--- expect out
+/500 \{"error":"Something went wrong"\}/
+
+@@@ graphql | GraphQL | GQL | node | javascript | main.js | Ask an API for exactly what you need | Learn GraphQL with the real GraphQL library in your browser: queries, schemas, resolvers and mutations.
+=== first-query | Your first query | Write a schema and ask for exactly the fields you want.
+With REST you call many addresses and often get too much or too little. With **GraphQL** there is one address, and the client writes a **query** that lists the fields it wants. The answer has the same shape.
+
+~~~
+{
+  course {
+    name
+    lessons
+  }
+}
+~~~
+
+The server describes everything it can give in a **schema**. Each field has a type: [[String]], [[Int]], [[Boolean]] and so on. A [[!]] means "never empty".
+
+~~~
+type Course { name: String!  lessons: Int }
+type Query  { course: Course }
+~~~
+
+The editor below uses the real GraphQL library, so mistakes in your query give real error messages.
+--- quiz
+Who decides which fields are sent in GraphQL? ¦ The client, in its query ¦ The server alone ¦ The database ¦ The client lists the fields. The schema only says what is possible.
+--- start
+const { graphql, buildSchema } = require("graphql");
+
+const schema = buildSchema(`
+  type Course { name: String! lessons: Int level: String }
+  type Query { course: Course }
+`);
+const rootValue = {
+  course: { name: "Python", lessons: 24, level: "beginner" }
+};
+
+async function main() {
+  const source = `{ course { name } }`;
+  const result = await graphql({ schema, source, rootValue });
+  console.log(JSON.stringify(result.data || result.errors[0].message));
+}
+main();
+--- task
+Ask for the <code>lessons</code> field too, so the answer has the name and the number of lessons.
+--- solve
+const { graphql, buildSchema } = require("graphql");
+
+const schema = buildSchema(`
+  type Course { name: String! lessons: Int level: String }
+  type Query { course: Course }
+`);
+const rootValue = {
+  course: { name: "Python", lessons: 24, level: "beginner" }
+};
+
+async function main() {
+  const source = `{ course { name lessons } }`;
+  const result = await graphql({ schema, source, rootValue });
+  console.log(JSON.stringify(result.data || result.errors[0].message));
+}
+main();
+--- expect out
+/\{"course":\{(?=[^}]*"name":"Python")(?=[^}]*"lessons":24)[^}]*\}\}/
+=== arguments-and-resolvers | Arguments and resolvers | Give a field an argument and write the function that finds the data.
+A **resolver** is the function that finds the value of a field. A field can take **arguments**, just like a function.
+
+~~~
+type Query { course(id: ID!): Course }
+~~~
+
+~~~
+const rootValue = {
+  course: ({ id }) => courses.find((c) => c.id === id)
+};
+~~~
+
+In real apps the value usually comes from a **variable**, so the query text stays the same and nobody can slip extra query text into it:
+
+~~~
+query One($id: ID!) { course(id: $id) { name } }
+~~~
+
+A warning: if every course in a list asks the database again for its teacher, one query can start a hundred database calls. This is the **N+1 problem**. Tools such as DataLoader collect the calls into one.
+--- quiz
+What is a resolver? ¦ The function that finds the value of a field ¦ A list of errors ¦ The address of the API ¦ GraphQL calls a resolver for each field that was asked for.
+--- start
+const { graphql, buildSchema } = require("graphql");
+
+const schema = buildSchema(`
+  type Course { id: ID! name: String! }
+  type Query { course(id: ID!): Course }
+`);
+const courses = [{ id: "1", name: "Python" }, { id: "2", name: "SQL" }];
+
+const rootValue = {
+  course: ({ id }) => null
+};
+
+async function main() {
+  const source = `query One($id: ID!) { course(id: $id) { name } }`;
+  const result = await graphql({ schema, source, rootValue, variableValues: { id: "2" } });
+  console.log(JSON.stringify(result.data || result.errors[0].message));
+}
+main();
+--- task
+Finish the resolver: return the course from <code>courses</code> that has the same <code>id</code>. The answer should be <strong>SQL</strong>.
+--- solve
+const { graphql, buildSchema } = require("graphql");
+
+const schema = buildSchema(`
+  type Course { id: ID! name: String! }
+  type Query { course(id: ID!): Course }
+`);
+const courses = [{ id: "1", name: "Python" }, { id: "2", name: "SQL" }];
+
+const rootValue = {
+  course: ({ id }) => courses.find((c) => c.id === id)
+};
+
+async function main() {
+  const source = `query One($id: ID!) { course(id: $id) { name } }`;
+  const result = await graphql({ schema, source, rootValue, variableValues: { id: "2" } });
+  console.log(JSON.stringify(result.data || result.errors[0].message));
+}
+main();
+--- expect out
+/\{"course":\{"name":"SQL"\}\}/
+=== mutations | Mutations | Change data with a mutation and an input type.
+Queries read. **Mutations** change something: add, update or delete. It is a clear sign for everyone who reads the code.
+
+~~~
+input NewNote { text: String! }
+
+type Mutation {
+  addNote(note: NewNote!): Note!
+}
+~~~
+
+An [[input]] type groups the values you send. A mutation gives back the new object, so the screen can update without a second request.
+
+GraphQL checks the types for you: a missing [[text]] never reaches your code. But rules such as "not longer than 200 letters" and "is this person allowed?" are still your job.
+
+When is GraphQL a good choice? When many different screens need different parts of the same data. For a small public API, REST is often simpler and easier to cache.
+--- quiz
+Which operation changes data? ¦ mutation ¦ query ¦ input ¦ By agreement queries only read. Mutations may change data.
+--- start
+const { graphql, buildSchema } = require("graphql");
+
+const schema = buildSchema(`
+  type Note { id: Int! text: String! }
+  input NewNote { text: String! }
+  type Query { notes: [Note!]! }
+  type Mutation { addNote(note: NewNote!): Note! }
+`);
+const notes = [];
+const rootValue = {
+  notes: () => notes,
+  addNote: ({ note }) => {
+    const added = { id: notes.length + 1, text: note.text };
+    notes.push(added);
+    return added;
+  }
+};
+
+async function main() {
+  const source = `{ notes { id text } }`;
+  const result = await graphql({ schema, source, rootValue });
+  console.log(JSON.stringify(result.data || result.errors[0].message));
+}
+main();
+--- task
+Change <code>source</code> to a mutation that adds a note with the text <strong>Learn GraphQL</strong> and asks for <code>id</code> and <code>text</code> back.
+--- solve
+const { graphql, buildSchema } = require("graphql");
+
+const schema = buildSchema(`
+  type Note { id: Int! text: String! }
+  input NewNote { text: String! }
+  type Query { notes: [Note!]! }
+  type Mutation { addNote(note: NewNote!): Note! }
+`);
+const notes = [];
+const rootValue = {
+  notes: () => notes,
+  addNote: ({ note }) => {
+    const added = { id: notes.length + 1, text: note.text };
+    notes.push(added);
+    return added;
+  }
+};
+
+async function main() {
+  const source = `mutation { addNote(note: { text: "Learn GraphQL" }) { id text } }`;
+  const result = await graphql({ schema, source, rootValue });
+  console.log(JSON.stringify(result.data || result.errors[0].message));
+}
+main();
+--- expect out
+/"addNote":\{(?=[^}]*"id":1)(?=[^}]*"text":"Learn GraphQL")/

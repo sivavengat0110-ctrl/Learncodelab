@@ -1,0 +1,24 @@
+-- LearnCodeLab database. Copy EVERYTHING in this file, paste it into Supabase > SQL Editor and press Run. Every command is on one line. You can run it again at any time: nothing gets lost.
+create table if not exists public.progress (user_id uuid not null references auth.users (id) on delete cascade, lesson_id text not null, done_at timestamptz not null default now(), primary key (user_id, lesson_id));
+create table if not exists public.course_sizes (course text primary key, lessons int not null);
+create table if not exists public.badges (id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users (id) on delete cascade, course text not null, name text not null, done_on date not null default current_date, unique (user_id, course));
+alter table public.progress enable row level security;
+alter table public.course_sizes enable row level security;
+alter table public.badges enable row level security;
+do $$ begin create policy own_progress on public.progress for all to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id); exception when duplicate_object then null; end $$;
+do $$ begin create policy own_badges on public.badges for select to authenticated using ((select auth.uid()) = user_id); exception when duplicate_object then null; end $$;
+do $$ begin alter table public.progress add constraint progress_id_form check (lesson_id ~ '^[@a-z0-9][A-Za-z0-9@/_.:-]{0,139}$') not valid; exception when duplicate_object then null; end $$;
+revoke all on public.progress, public.course_sizes, public.badges from anon, authenticated;
+grant select, insert, update, delete on public.progress to authenticated;
+grant select on public.badges to authenticated;
+create or replace function public.progress_guard() returns trigger language plpgsql security definer set search_path = '' as $$ begin if new.done_at > now() then new.done_at := now(); end if; if (select count(*) from public.progress where user_id = new.user_id) > 5000 then raise exception 'too many rows'; end if; return new; end $$;
+create or replace trigger progress_guard before insert on public.progress for each row execute function public.progress_guard();
+create or replace function public.claim_badge(p_course text, p_name text) returns uuid language plpgsql security definer set search_path = '' as $$ declare me uuid := auth.uid(); want int; have int; last date; clean text := left(btrim(regexp_replace(regexp_replace(coalesce(p_name, ''), '[<>[:cntrl:]]', '', 'g'), '\s+', ' ', 'g')), 40); out uuid; begin if me is null then raise exception 'please sign in'; end if; if clean = '' then raise exception 'name is missing'; end if; select lessons into want from public.course_sizes where course = p_course; if want is null then raise exception 'unknown course'; end if; select count(*), max(done_at)::date into have, last from public.progress where user_id = me and starts_with(lesson_id, p_course || '/'); if have < want then raise exception 'course is not finished'; end if; insert into public.badges (user_id, course, name, done_on) values (me, p_course, clean, last) on conflict (user_id, course) do update set name = excluded.name returning id into out; return out; end $$;
+create or replace function public.get_badge(p_id uuid) returns table (name text, course text, done_on date) language sql stable security definer set search_path = '' as $$ select b.name, b.course, b.done_on from public.badges b where b.id = p_id $$;
+create or replace function public.delete_me() returns void language plpgsql security definer set search_path = '' as $$ begin if auth.uid() is null then raise exception 'please sign in'; end if; delete from auth.users where id = auth.uid(); end $$;
+revoke execute on function public.progress_guard(), public.claim_badge(text, text), public.get_badge(uuid), public.delete_me() from public, anon, authenticated;
+grant execute on function public.claim_badge(text, text), public.delete_me() to authenticated;
+grant execute on function public.get_badge(uuid) to anon, authenticated;
+insert into public.course_sizes (course, lessons) values __SIZES__ on conflict (course) do update set lessons = excluded.lessons;
+notify pgrst, 'reload schema';
+select (select count(*) from public.course_sizes) as courses, (select count(*) from public.progress) as saved_lessons, (select count(*) from public.badges) as badges, 'Everything is ready' as result;

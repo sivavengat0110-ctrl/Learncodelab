@@ -1,0 +1,1021 @@
+@@@ angular | - | mid=signals-and-services
+=== inputs-and-outputs | Components that talk | Pass values down with input() and report clicks with output(). | b
+A page is a tree of components. A parent gives values to a child, and the child reports what happened:
+
+@@talk Parent, Child
+Parent > Child | [name]="course.name" | Square brackets: the value of a variable goes down.
+Child > Parent | open.emit() | A click. The child sends an event up.
+Parent | (open)="show(course)" | Round brackets: the parent listens and decides.
+@@end
+
+~~~
+@Component({
+  selector: "app-card",
+  template: `<h3>{{ name() }}</h3> <button (click)="open.emit()">Open</button>`
+})
+export class CardComponent {
+  name = input.required<string>();
+  open = output<void>();
+}
+~~~
+
+[[input()]] gives a **signal**, so you read it with round brackets: [[name()]]. With [[input.required]] Angular reports an error if the parent forgets the value.
+
+The parent writes: [[<app-card [name]="c.name" (open)="show(c)" />]]. It must list [[CardComponent]] in its [[imports]].
+
+Older code uses [[@Input()]] and [[@Output()]] with an [[EventEmitter]]. It means the same, and you will meet it in many projects.
+
+[[model()]] is input and output in one, for values that go both ways: [[[(checked)]="done"]].
+--- quiz
+What do square brackets in [name]="course.name" mean? ¦ The value of the variable is passed down ¦ A list ¦ An event ¦ Without brackets the plain text "course.name" would be passed.
+--- start
+import { Component } from "@angular/core";
+
+@Component({
+  selector: "app-card",
+  template: `<h3>HTML</h3> <button>Open</button>`
+})
+export class CardComponent {
+}
+--- task
+Make it usable for every course: add <code>name = input.required&lt;string&gt;();</code> and <code>open = output&lt;void&gt;();</code>. In the template show <code>{{ name() }}</code>, and on click call <code>open.emit()</code>. Import both from <code>"@angular/core"</code>.
+--- solve
+import { Component, input, output } from "@angular/core";
+
+@Component({
+  selector: "app-card",
+  template: `<h3>{{ name() }}</h3> <button (click)="open.emit()">Open</button>`
+})
+export class CardComponent {
+  name = input.required<string>();
+  open = output<void>();
+}
+--- expect code
+/^(?=[\s\S]*\{\{\s*name\(\)\s*\}\})(?=[\s\S]*\(click\)="open\.emit\(\)")(?=[\s\S]*name\s*=\s*input\.required<\s*string\s*>\(\))(?=[\s\S]*open\s*=\s*output<\s*void\s*>\(\))/
+=== forms | Forms with checks | Build a form from signals and show clear messages. | m
+Angular has had two kinds of forms for a long time: template-driven ([[ngModel]]) for small ones and **reactive forms** ([[FormGroup]]) for big ones. You will find both in existing projects.
+
+The newest way is **signal forms**. The data is a signal, and the form is built around it:
+
+~~~
+import { form, FormField, required, email } from "@angular/forms/signals";
+
+model = signal({ email: "", age: 18 });
+
+loginForm = form(this.model, (f) => {
+  required(f.email, { message: "Please write your email." });
+  email(f.email, { message: "An email needs an @." });
+});
+~~~
+
+In the template connect each field:
+
+~~~
+<input type="email" [formField]="loginForm.email" />
+@if (loginForm.email().touched() && loginForm.email().invalid()) {
+  <p role="alert">{{ loginForm.email().errors()[0].message }}</p>
+}
+~~~
+
+[[touched()]] becomes true when somebody has left the field. So the message does not shout before anybody has typed.
+
+Signal forms came as a trial in Angular 21 and are stable since Angular 22. In an older project use reactive forms: the ideas (value, rules, touched, errors) are the same.
+--- quiz
+Why check touched() before showing an error? ¦ So the message comes only after the person has used the field ¦ It is faster ¦ Angular demands it ¦ A form that is red before you start is unfriendly.
+--- start
+import { Component, signal } from "@angular/core";
+import { form, FormField, required } from "@angular/forms/signals";
+
+@Component({
+  selector: "app-join",
+  imports: [FormField],
+  template: `
+    <input [formField]="joinForm.name" />
+  `
+})
+export class JoinComponent {
+  model = signal({ name: "" });
+  joinForm = form(this.model, (f) => {
+  });
+}
+--- task
+Add the rule <code>required(f.name, { message: "Please write your name." });</code>. In the template, show the message in <code>&lt;p role="alert"&gt;</code> with <code>@if (joinForm.name().touched() &amp;&amp; joinForm.name().invalid())</code>.
+--- swap
+    <input [formField]="joinForm.name" />
+==>
+    <input [formField]="joinForm.name" />
+    @if (joinForm.name().touched() && joinForm.name().invalid()) {
+      <p role="alert">{{ joinForm.name().errors()[0].message }}</p>
+    }
+====
+  joinForm = form(this.model, (f) => {
+==>
+  joinForm = form(this.model, (f) => {
+    required(f.name, { message: "Please write your name." });
+--- expect code
+/@if\s*\(\s*joinForm\.name\(\)\.touched\(\)\s*&&\s*joinForm\.name\(\)\.invalid\(\)\s*\)\s*\{\s*<p role="alert">[\s\S]*required\(\s*f\.name,\s*\{\s*message:\s*["']Please write your name\.?["']\s*\}\s*\)/
+--- shows
+(empty field, after leaving it)  Please write your name.
+=== load-with-resource | Load data with httpResource | Get data that follows a signal, with loading and errors built in. | a
+You want to load a course whenever the id changes. In the past this needed RxJS with [[switchMap]] and some care. [[httpResource]] does it in one line:
+
+~~~
+import { httpResource } from "@angular/common/http";
+
+id = signal(1);
+course = httpResource<Course>(() => `/api/courses/${this.id()}`);
+~~~
+
+It reads the signal [[id()]]. When the id changes, it stops the old request and starts a new one. So an old answer can never overwrite a newer one.
+
+In the template all states are ready to use:
+
+~~~
+@if (course.isLoading()) {
+  <p>Loading...</p>
+} @else if (course.error()) {
+  <p>Could not load. <button (click)="course.reload()">Try again</button></p>
+} @else if (course.hasValue()) {
+  <h1>{{ course.value().name }}</h1>
+}
+~~~
+
+It is for **reading**. To save something, call [[HttpClient]] with [[post]] in a service, and then [[course.reload()]].
+
+**RxJS** is still there and strong when events flow over time: search while typing, messages from a socket. [[toSignal()]] turns such a stream into a signal, so the template stays simple.
+--- quiz
+The id changes from 1 to 2 while course 1 is still loading. What happens? ¦ The old request is stopped and a new one starts ¦ Both are shown ¦ Nothing ¦ That is why late answers cannot mix up the page.
+--- start
+import { Component, signal } from "@angular/core";
+import { httpResource } from "@angular/common/http";
+
+@Component({
+  selector: "app-course",
+  template: `<h1>{{ course.value()?.name }}</h1>`
+})
+export class CourseComponent {
+  id = signal(1);
+  course = httpResource<{ name: string }>(() => "/api/courses/1");
+}
+--- task
+Two repairs: the address must follow the signal (use <code>${this.id()}</code> in backticks), and the template must show <strong>Loading...</strong> in a <code>&lt;p&gt;</code> while <code>course.isLoading()</code> is true, otherwise the heading.
+--- swap
+  template: `<h1>{{ course.value()?.name }}</h1>`
+==>
+  template: `
+    @if (course.isLoading()) {
+      <p>Loading...</p>
+    } @else {
+      <h1>{{ course.value()?.name }}</h1>
+    }
+  `
+====
+"/api/courses/1"
+==>
+`/api/courses/${this.id()}`
+--- expect code
+/@if\s*\(\s*course\.isLoading\(\)\s*\)\s*\{\s*<p>\s*Loading\.{3}\s*<\/p>\s*\}\s*@else[\s\S]*httpResource<[\s\S]*`\/api\/courses\/\$\{\s*this\.id\(\)\s*\}`/
+--- shows
+Loading...
+HTML for beginners
+=== guards-and-speed | Protected pages and a fast start | Load pages only when needed and check access. | a
+**Load later.** Everything in one file makes the first visit slow. Let the router load a page when somebody opens it:
+
+~~~
+export const routes: Routes = [
+  { path: "", component: HomeComponent },
+  { path: "admin",
+    loadComponent: () => import("./admin.component").then((m) => m.AdminComponent),
+    canActivate: [signedIn] },
+];
+~~~
+
+Inside a page, [[@defer]] does the same for one part:
+
+~~~
+@defer (on viewport) {
+  <app-big-chart />
+} @placeholder {
+  <p>The chart comes here.</p>
+}
+~~~
+
+The code of the chart is loaded when people scroll to it.
+
+**Guards** decide if a page may open:
+
+~~~
+export const signedIn: CanActivateFn = () =>
+  inject(AuthService).user() ? true : inject(Router).createUrlTree(["/login"]);
+~~~
+
+A guard only hides the page. The data must be protected on the server.
+
+**When does Angular draw again?** Since version 22 new components use **OnPush** by default: they are checked when an input or a signal changes, or after an event in them. So keep your state in signals. If you only change a field of an object, the page may not notice it.
+--- quiz
+What does @defer (on viewport) do? ¦ It loads the part when it is scrolled into view ¦ It hides the part for ever ¦ It loads everything twice ¦ The first page stays small and opens faster.
+--- start
+import { Routes } from "@angular/router";
+import { HomeComponent } from "./home.component";
+import { AdminComponent } from "./admin.component";
+import { signedIn } from "./guards";
+
+export const routes: Routes = [
+  { path: "", component: HomeComponent },
+  { path: "admin", component: AdminComponent },
+];
+--- task
+Load the admin page only when needed, with <code>loadComponent: () =&gt; import("./admin.component").then((m) =&gt; m.AdminComponent)</code>, protect it with <code>canActivate: [signedIn]</code>, and remove the import line of <code>AdminComponent</code>.
+--- solve
+import { Routes } from "@angular/router";
+import { HomeComponent } from "./home.component";
+import { signedIn } from "./guards";
+
+export const routes: Routes = [
+  { path: "", component: HomeComponent },
+  {
+    path: "admin",
+    loadComponent: () => import("./admin.component").then((m) => m.AdminComponent),
+    canActivate: [signedIn],
+  },
+];
+--- expect code
+/^(?![\s\S]*import \{\s*AdminComponent)(?=[\s\S]*loadComponent:\s*\(\)\s*=>\s*import\(\s*["']\.\/admin\.component["']\s*\)\.then\(\s*\(?(\w+)\)?\s*=>\s*\1\.AdminComponent\s*\))(?=[\s\S]*canActivate:\s*\[\s*signedIn\s*\])/
+--- shows
+/admin (guest)   -> goes to /login
+/admin (signed in) -> admin-component.js is loaded, then the page opens
+@@@ bootstrap | - | mid=cards
+=== spacing-and-text | Space, text and colours | Use the short helper classes for daily work. | b
+Bootstrap has hundreds of small helper classes. You need only a handful, and they follow a pattern.
+
+**Space**: a letter for the kind, a letter for the side, a number from 0 to 5.
+
+- [[m]] is outside (margin), [[p]] is inside (padding)
+- [[t]] top, [[b]] bottom, [[s]] start (left), [[e]] end (right), [[x]] both sides, [[y]] top and bottom
+- 1 is 0.25rem, 2 is 0.5rem, 3 is 1rem, 4 is 1.5rem, 5 is 3rem
+
+So [[mt-3]] is 1rem at the top, and [[px-4]] is 1.5rem inside on the left and right.
+
+**Text**: [[text-center]], [[fw-bold]], [[fs-4]], [[lead]] for an opening line, [[text-body-secondary]] for quiet text.
+
+**Colours have a meaning**: [[primary]] main thing, [[success]] worked, [[warning]] careful, [[danger]] error or delete. You combine them: [[text-danger]], [[bg-success]], [[btn-warning]], [[alert-danger]].
+
+Best pair: [[text-bg-primary]] sets the background **and** a text colour that can be read on it.
+
+Do not say something only with colour. About one man in twelve does not see red and green well. Add a word: "Error: ...".
+--- quiz
+What does mt-3 mean? ¦ Margin at the top, step 3 ¦ Medium text, size 3 ¦ Three tables ¦ m is margin, t is top, and 3 is 1rem.
+--- start
+%%bootstrap
+<div class="container">
+  <h1>Welcome</h1>
+  <p>Learn in small steps.</p>
+  <p>Your last payment did not work.</p>
+</div>
+--- task
+Style it: the container gets <code>py-5 text-center</code>, the first paragraph <code>lead</code>, and the last paragraph <code>alert alert-danger mt-4</code>.
+--- swap
+<div class="container">
+==>
+<div class="container py-5 text-center">
+====
+<p>Learn
+==>
+<p class="lead">Learn
+====
+<p>Your last
+==>
+<p class="alert alert-danger mt-4">Your last
+--- expect code
+/<div class="container (?=[^"]*py-5)(?=[^"]*text-center)[^"]*">[\s\S]*<p class="lead">[\s\S]*<p class="(?=[^"]*\balert\b)(?=[^"]*alert-danger)(?=[^"]*mt-4)[^"]*">/
+=== navbar | A menu that folds up | Build a navigation bar with a button for phones. | m
+The Bootstrap navbar is a row on wide screens and a button on phones. Three parts work together:
+
+~~~
+<nav class="navbar navbar-expand-md bg-body-tertiary">
+  <div class="container">
+    <a class="navbar-brand" href="#">Shop</a>
+    <button class="navbar-toggler" type="button"
+            data-bs-toggle="collapse" data-bs-target="#menu"
+            aria-controls="menu" aria-expanded="false" aria-label="Open menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <div class="navbar-nav ms-auto">
+        <a class="nav-link active" aria-current="page" href="#">Home</a>
+        <a class="nav-link" href="#">Prices</a>
+      </div>
+    </div>
+  </div>
+</nav>
+~~~
+
+- [[navbar-expand-md]]: from the size "md" (768px) on it is a row.
+- [[data-bs-toggle]] and [[data-bs-target="#menu"]]: this button opens the part with [[id="menu"]]. You write no JavaScript, but you must load the **Bootstrap script**.
+- [[ms-auto]] pushes the links to the right.
+
+"The button does nothing" has two usual reasons: the script [[bootstrap.bundle.min.js]] is missing, or the id and the target are different.
+--- quiz
+The menu button does nothing on the phone. What do you check first? ¦ Is the Bootstrap script loaded, and does the target match the id? ¦ The colour of the button ¦ The size of the phone ¦ The CSS alone cannot open the menu.
+--- start
+%%bootstrap
+<nav class="navbar navbar-expand-md bg-body-tertiary">
+  <div class="container">
+    <a class="navbar-brand" href="#">Shop</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#top" aria-label="Open menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <div class="navbar-nav ms-auto">
+        <a class="nav-link" href="#">Home</a>
+        <a class="nav-link" href="#">Prices</a>
+      </div>
+    </div>
+  </div>
+</nav>
+--- task
+The button does not open the menu. Repair the <code>data-bs-target</code> so it is <code>#menu</code>, and add the script at the end: <code>&lt;script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"&gt;&lt;/script&gt;</code>
+--- swap
+data-bs-target="#top"
+==>
+data-bs-target="#menu"
+====
+</nav>
+==>
+</nav>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+--- expect code
+/data-bs-target="#menu"[\s\S]*<\/nav>[\s\S]*<script src="[^"]*bootstrap\.bundle\.min\.js"><\/script>/
+=== forms-and-checks | Forms with messages | Style inputs, line them up and show errors. | m
+Without classes a form looks poor. Three classes are enough for most of it:
+
+~~~
+<div class="mb-3">
+  <label class="form-label" for="mail">Email</label>
+  <input class="form-control" id="mail" type="email" aria-describedby="mailHelp">
+  <div class="form-text" id="mailHelp">We never share it.</div>
+</div>
+~~~
+
+- [[form-control]] for text fields, [[form-select]] for dropdowns, [[form-check]] around check boxes.
+- [[mb-3]] gives each field the same distance.
+- Side by side: put the fields into a [[row]] with [[col-md-6]].
+
+**Errors**: add [[is-invalid]] to the field and a message right after it:
+
+~~~
+<input class="form-control is-invalid" id="pin" value="12">
+<div class="invalid-feedback">The PIN code has six digits.</div>
+~~~
+
+The message is only visible when the field before it has [[is-invalid]]. Your JavaScript or your server adds this class.
+
+[[input-group]] glues a sign to a field, for example ₹ in front of a price.
+--- quiz
+The invalid-feedback text is not visible. Why? ¦ The input before it has no is-invalid ¦ It needs a colour ¦ It must be a button ¦ The message shows up only together with this class.
+--- start
+%%bootstrap
+<form class="container py-4">
+  <label for="pin">PIN code</label>
+  <input id="pin" value="12">
+  <div class="invalid-feedback">The PIN code has six digits.</div>
+  <button>Save</button>
+</form>
+--- task
+Make it a clean form that shows the error: the label gets <code>form-label</code>, the input <code>form-control is-invalid</code>, the button <code>btn btn-primary mt-3</code>.
+--- swap
+<label for="pin">
+==>
+<label class="form-label" for="pin">
+====
+<input id="pin"
+==>
+<input class="form-control is-invalid" id="pin"
+====
+<button>
+==>
+<button class="btn btn-primary mt-3">
+--- expect code
+/<label(?=[^>]*class="form-label")[^>]*>[\s\S]*<input(?=[^>]*class="[^"]*form-control)(?=[^>]*is-invalid)[^>]*>[\s\S]*<button(?=[^>]*class="btn btn-primary mt-3")/
+=== modal-and-toast | Windows, tabs and accordions | Use ready-made parts that react to clicks. | a
+Bootstrap brings parts that move, and you control them only with attributes. All follow the same idea: a button says **what** it opens ([[data-bs-toggle]]) and **which one** ([[data-bs-target]]).
+
+~~~
+<button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#sure">Delete</button>
+
+<div class="modal fade" id="sure" tabindex="-1" aria-labelledby="sureTitle" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header"><h2 class="modal-title fs-5" id="sureTitle">Delete this course?</h2></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Keep it</button>
+        <button class="btn btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+~~~
+
+Bootstrap cares for the keyboard: Escape closes the window, and Tab stays inside.
+
+Others work in the same way: **accordion** (questions that open), **tabs**, **offcanvas** (a drawer from the side), **collapse**.
+
+From JavaScript: [[bootstrap.Modal.getOrCreateInstance("#sure").show()]]. **Toasts** and **tooltips** must always be started like this, because they cost time on big pages.
+
+Good words on buttons say what happens: "Delete" and "Keep it", not "OK" and "Cancel".
+--- quiz
+Which attribute closes the window? ¦ data-bs-dismiss="modal" ¦ data-bs-toggle="close" ¦ href="#" ¦ It works on every button inside the window.
+--- start
+%%bootstrap
+%%bootstrapjs
+<div class="p-4">
+  <button class="btn btn-danger">Delete</button>
+</div>
+
+<div class="modal fade" id="sure" tabindex="-1" aria-labelledby="t">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title fs-5" id="t">Delete this course?</h2></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary">Keep it</button>
+      <button class="btn btn-danger">Yes, delete</button>
+    </div>
+  </div></div>
+</div>
+--- task
+Connect it: the first button gets <code>data-bs-toggle="modal"</code> and <code>data-bs-target="#sure"</code>, and "Keep it" gets <code>data-bs-dismiss="modal"</code>.
+--- swap
+<button class="btn btn-danger">Delete</button>
+==>
+<button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#sure">Delete</button>
+====
+<button class="btn btn-secondary">Keep it</button>
+==>
+<button class="btn btn-secondary" data-bs-dismiss="modal">Keep it</button>
+--- expect code
+/<button(?=[^>]*data-bs-toggle="modal")(?=[^>]*data-bs-target="#sure")[^>]*>Delete<\/button>[\s\S]*<button(?=[^>]*data-bs-dismiss="modal")[^>]*>Keep it/
+=== your-own-look | Your own look with variables | Change colours and corners so it does not look like every other page. | a
+Many people see at once: "This is Bootstrap." It does not have to be so. Every part reads its values from CSS variables:
+
+~~~
+:root {
+  --bs-body-font-family: "Inter", system-ui, sans-serif;
+  --bs-border-radius: 12px;
+}
+.btn-primary {
+  --bs-btn-bg: #2f5bd8;
+  --bs-btn-border-color: #2f5bd8;
+  --bs-btn-hover-bg: #2347b0;
+  --bs-btn-hover-border-color: #2347b0;
+}
+~~~
+
+Load your file **after** Bootstrap. Never change the Bootstrap file itself: at the next update your work is gone.
+
+**Dark mode** is one attribute: [[<html data-bs-theme="dark">]]. It also works for a single part of the page, for example only the footer.
+
+**Deeper** you go with Sass. There you change the source values, and all parts are calculated from them:
+
+~~~
+$primary: #2f5bd8;
+$border-radius: .75rem;
+@import "bootstrap/scss/bootstrap";
+~~~
+
+With Sass you can also leave out what you do not use, and the CSS file becomes much smaller.
+
+When does Bootstrap fit? Admin pages, tools for a company, a first version that must be ready on Friday. For a page with a very own design, plain CSS or Tailwind is often less work, because you do not fight against a finished look.
+--- quiz
+Why must your CSS come after Bootstrap? ¦ With equal selectors the later rule wins ¦ Bootstrap would delete it ¦ It loads faster ¦ Then your values replace the ones from Bootstrap.
+--- start
+%%bootstrap
+<style>
+</style>
+
+<div class="p-4">
+  <button class="btn btn-primary">Start the course</button>
+</div>
+--- task
+Give the button your colour. Write a rule for <code>.btn-primary</code> with <code>--bs-btn-bg: #0f172e;</code>, <code>--bs-btn-border-color: #0f172e;</code> and <code>--bs-btn-hover-bg: #26345c;</code>.
+--- swap
+<style>
+==>
+<style>
+  .btn-primary {
+    --bs-btn-bg: #0f172e;
+    --bs-btn-border-color: #0f172e;
+    --bs-btn-hover-bg: #26345c;
+  }
+--- expect code
+/\.btn-primary\s*\{(?=[^}]*--bs-btn-bg:\s*#0f172e)(?=[^}]*--bs-btn-border-color:\s*#0f172e)(?=[^}]*--bs-btn-hover-bg:\s*#26345c)/i
+@@@ sass | - | mid=mixins
+=== parts-and-use | Split your styles into files | Use partials and @use to keep order. | m
+One file with 3,000 lines is hard to work with. Sass lets you split it. A file whose name begins with an underscore is a **partial**: it is only a part and does not become its own CSS file.
+
+~~~
+styles/
+  _colors.scss      $brand: #2f5bd8;
+  _buttons.scss
+  main.scss
+~~~
+
+~~~
+// main.scss
+@use "colors";
+@use "buttons";
+
+h1 { color: colors.$brand; }
+~~~
+
+With [[@use]] each file has its own name space: [[colors.$brand]]. You see where a value comes from, and two files can both have a [[$size]]. Shorter: [[@use "colors" as c;]] and then [[c.$brand]].
+
+A name that begins with a hyphen ([[$-secret]]) stays private in its file.
+
+The old [[@import]] threw everything into one big pot. It is out of date and will be removed from Sass. If you see it in a project, there is a tool for the change: [[sass-migrator]].
+
+Sass also has its own modules: [[@use "sass:math";]] and then [[math.div(10px, 2)]]. Division with [[/]] is out of date too.
+--- quiz
+What does the underscore in _colors.scss mean? ¦ The file is only a part and makes no CSS file of its own ¦ The file is secret ¦ The file is deleted ¦ It is meant to be loaded by another file.
+--- start
+@use "sass:math";
+
+$space: 24px;
+
+.card {
+  padding: $space;
+}
+--- task
+Calculate a smaller value: add <code>gap: math.div($space, 2);</code> to the card, so the CSS shows <strong>12px</strong>.
+--- swap
+  padding: $space;
+==>
+  padding: $space;
+  gap: math.div($space, 2);
+--- expect code
+/@use "sass:math"[\s\S]*\.card\s*\{[^}]*gap:\s*math\.div\(\s*\$space\s*,\s*2\s*\)/
+=== loops-and-maps | Lists, maps and loops | Create many classes from a few lines. | m
+You need helper classes for five distances. Do not write them by hand:
+
+~~~
+@for $i from 1 through 5 {
+  .mt-#{$i} { margin-top: $i * 4px; }
+}
+~~~
+
+[[#{...}]] puts a value into a name. Out come [[.mt-1]] with 4px up to [[.mt-5]] with 20px.
+
+A **map** joins names with values:
+
+~~~
+$states: (
+  "ok":    #14794f,
+  "wait":  #8a6d00,
+  "error": #b3261e
+);
+
+@each $name, $color in $states {
+  .text-#{$name} { color: $color; }
+}
+~~~
+
+If you add a fourth state, you change one line.
+
+Read a single value with [[map.get($states, "ok")]] (from [[@use "sass:map"]]).
+
+Conditions exist as well: [[@if $i == 1 { ... } @else { ... }]].
+
+Be careful with loops in loops. Ten colours times ten steps times four states are 400 rules, and most of them nobody uses. Look at the finished CSS from time to time, not only at your short Sass.
+--- quiz
+What does .mt-#{$i} become when $i is 3? ¦ .mt-3 ¦ .mt-$i ¦ .mt-#3 ¦ The value is put into the name.
+--- start
+$sizes: ("small": 14px, "normal": 18px, "big": 28px);
+
+.text-small { font-size: 14px; }
+--- task
+Replace the single rule by a loop: <code>@each $name, $size in $sizes</code> that makes <code>.text-small</code>, <code>.text-normal</code> and <code>.text-big</code>.
+--- solve
+$sizes: ("small": 14px, "normal": 18px, "big": 28px);
+
+@each $name, $size in $sizes {
+  .text-#{$name} { font-size: $size; }
+}
+--- expect code
+/@each\s+\$(\w+)\s*,\s*\$(\w+)\s+in\s+\$sizes\s*\{\s*\.text-#\{\$\1\}\s*\{\s*font-size:\s*\$\2;?\s*\}\s*\}/
+=== functions | Your own functions | Calculate values and change colours. | a
+A **mixin** writes rules. A **function** gives back a value:
+
+~~~
+@use "sass:math";
+
+@function rem($px) {
+  @return math.div($px, 16px) * 1rem;
+}
+
+h1 { font-size: rem(40px); }      // 2.5rem
+~~~
+
+You think in pixels from the design, and the CSS gets rem.
+
+**Colours**: Sass can calculate them.
+
+~~~
+@use "sass:color";
+
+$brand: #2f5bd8;
+.btn:hover { background: color.adjust($brand, $lightness: -10%); }
+.btn:disabled { background: color.scale($brand, $lightness: 60%); }
+~~~
+
+[[adjust]] adds a fixed amount. [[scale]] moves a part of the way towards white or black. That usually looks more natural.
+
+**What Sass cannot do**: it runs **before** the browser. It does not know the width of the window or whether dark mode is on. A Sass variable is a fixed value in the finished file. A CSS variable ([[--brand]]) lives in the browser and can change there.
+
+So take both: Sass for calculating and building, CSS variables for everything that changes while the page is open. In a CSS variable write [[--brand: #{$brand};]], or Sass does not replace the name.
+--- quiz
+Dark mode should change a colour while the page is open. Which variable do you need? ¦ A CSS variable (--brand) ¦ A Sass variable ($brand) ¦ Neither ¦ Sass variables are gone when the browser gets the file.
+--- start
+@use "sass:math";
+
+h1 { font-size: 2.5rem; }
+p { font-size: 1.125rem; }
+--- task
+Write <code>@function rem($px)</code> that returns <code>math.div($px, 16px) * 1rem</code>. Then use <code>rem(40px)</code> for the h1 and <code>rem(18px)</code> for the p.
+--- solve
+@use "sass:math";
+
+@function rem($px) {
+  @return math.div($px, 16px) * 1rem;
+}
+
+h1 { font-size: rem(40px); }
+p { font-size: rem(18px); }
+--- expect code
+/@function rem\(\s*\$(\w+)\s*\)\s*\{\s*@return math\.div\(\s*\$\1\s*,\s*16px\s*\)\s*\*\s*1rem;?\s*\}[\s\S]*h1\s*\{\s*font-size:\s*rem\(40px\)[\s\S]*p\s*\{\s*font-size:\s*rem\(18px\)/
+=== responsive-mixin | Media queries with a mixin | Write screen sizes once and use them everywhere. | a
+In a big project the number 768px stands in 60 places. One day it must change. A mixin with a map solves this for ever:
+
+~~~
+@use "sass:map";
+
+$screens: ("tablet": 700px, "desktop": 1100px);
+
+@mixin from($name) {
+  @if not map.has-key($screens, $name) {
+    @error "Unknown screen: #{$name}";
+  }
+  @media (min-width: map.get($screens, $name)) {
+    @content;
+  }
+}
+
+.cards {
+  display: grid;
+  gap: 16px;
+
+  @include from("tablet")  { grid-template-columns: 1fr 1fr; }
+  @include from("desktop") { grid-template-columns: repeat(4, 1fr); }
+}
+~~~
+
+[[@content]] is the place for the rules that you write in the curly brackets.
+
+Look how it reads: the card says **by itself** how it looks on each screen. You do not search in three files.
+
+[[@error]] stops with a clear message when somebody makes a typing mistake. This saves an hour of searching.
+
+Do not nest deeper than three levels. [[.page .list .item .title a]] is strong and long, and nobody can overwrite it any more.
+--- quiz
+What does @content do in a mixin? ¦ It puts in the rules from the curly brackets of the call ¦ It loads a file ¦ It writes the text of the page ¦ The mixin is the frame, and @content is the hole in it.
+--- start
+.cards {
+  display: grid;
+
+  @media (min-width: 700px) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+--- task
+Write <code>@mixin tablet</code> with <code>@media (min-width: 700px) { @content; }</code>, and use it in the card with <code>@include tablet { ... }</code>.
+--- solve
+@mixin tablet {
+  @media (min-width: 700px) {
+    @content;
+  }
+}
+
+.cards {
+  display: grid;
+
+  @include tablet {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+--- expect code
+/@mixin tablet(?:\(\s*\))?\s*\{\s*@media\s*\(min-width:\s*700px\)\s*\{\s*@content;?\s*\}\s*\}[\s\S]*@include tablet(?:\(\s*\))?\s*\{\s*grid-template-columns:\s*1fr 1fr;?\s*\}/
+=== sass-or-css | Sass or modern CSS? | Know what CSS can do alone today and when Sass still helps. | a
+When Sass was born, CSS could do very little. That has changed:
+
+- **Variables**: CSS has [[--name]], and they can change in the browser.
+- **Nesting**: CSS can do it itself.
+- **Calculating**: [[calc()]], [[clamp()]], [[min()]].
+- **Changing colours**: [[color-mix(in oklab, var(--brand), white 20%)]].
+
+What is still only in Sass: loops, maps, mixins and functions of your own, and joining many files when the page is built.
+
+@@steps
+Small site | Plain CSS. No tools, nothing to install.
+Design system with many versions | Sass. Loops and maps save hundreds of lines.
+Component framework | CSS files for each component, or Tailwind. Often without Sass.
+Old project | Keep Sass, but write new values as CSS variables.
+@@end
+
+A small difference in nesting: in Sass you can glue names together ([[&__title]] becomes [[.card__title]]). In CSS this does not work. There [[&]] always stands for the whole selector.
+
+**In a project**: [[npm install -D sass]], and Vite understands [[.scss]] files at once. Alone: [[npx sass --watch styles/main.scss:css/main.css]].
+--- quiz
+Which of these can plain CSS not do today? ¦ Loops that create classes ¦ Variables ¦ Nesting ¦ Loops, maps and your own mixins still need Sass.
+--- start
+$brand: #2f5bd8;
+
+.button {
+  background: $brand;
+}
+--- task
+Make the colour changeable in the browser: write <code>:root { --brand: #{$brand}; }</code> and use <code>var(--brand)</code> in the button.
+--- solve
+$brand: #2f5bd8;
+
+:root {
+  --brand: #{$brand};
+}
+
+.button {
+  background: var(--brand);
+}
+--- expect code
+/:root\s*\{\s*--brand:\s*#\{\$brand\};?\s*\}[\s\S]*\.button\s*\{\s*background(?:-color)?:\s*var\(--brand\)/
+@@@ jquery | - | mid=hide-show
+=== chain-and-classes | Chains, classes and values | Do several things in one line and read form fields. | b
+jQuery methods give back the same selection. So you can hang the next one on it. This is a **chain**:
+
+~~~
+$("#box")
+  .addClass("open")
+  .text("Hello")
+  .fadeIn(200);
+~~~
+
+**Read or write?** The same method does both. Without a value it reads, with a value it writes:
+
+~~~
+$("#name").val()            // read the input
+$("#name").val("Asha")      // write it
+$("h1").text()              // read
+$("h1").text("New title")   // write
+$("img").attr("alt", "A cat")
+$("#agree").prop("checked") // true or false
+~~~
+
+Use [[prop]] for checked, disabled and selected. Use [[attr]] for everything else.
+
+**Classes** instead of single styles: [[$("p").css("color", "red")]] hides the look inside your script. Better write a class in CSS and switch it: [[toggleClass("active")]].
+
+[[text()]] or [[html()]]? For text from people always take [[text()]]. With [[html()]] a script that somebody typed would run on your page.
+--- quiz
+What does $("#name").val() do? ¦ It reads what is in the field ¦ It empties the field ¦ It checks the field ¦ Without a value the method reads.
+--- start
+%%jquery
+<style>.big { font-size: 2rem; color: navy; }</style>
+<input id="name" placeholder="Your name">
+<button id="go">Greet</button>
+<p id="out"></p>
+
+<script>
+  $("#go").click(function () {
+    $("#out").text("Hello");
+  });
+</script>
+--- task
+Read the name with <code>$("#name").val()</code>, show <code>"Hello " + name</code>, and in the same chain add the class <code>big</code> with <code>.addClass("big")</code>.
+--- swap
+    $("#out").text("Hello");
+==>
+    const name = $("#name").val();
+    $("#out").text("Hello " + name).addClass("big");
+--- expect code
+/\$\(\s*["']#out["']\s*\)\s*\.text\([\s\S]*?\)\s*\.addClass\(\s*["']big["']\s*\)/
+=== events-later | Clicks on things that come later | Use on() with a selector for lists that grow. | m
+You add a new row to a list, and its button does nothing. Why? [[$(".del").click(...)]] looks **once** for buttons and connects them. A button that comes later was not there yet.
+
+Listen on the parent, and name the child:
+
+~~~
+$("#list").on("click", ".del", function () {
+  $(this).closest("li").remove();
+});
+~~~
+
+@@steps
+Click on .del | The click happens on the button inside the list item.
+It rises | The event goes up to its parents. All events do that.
+#list hears it | jQuery asks: did it come from something with the class del? Yes.
+Your function | Inside it, this is the button. closest finds the li around it.
+@@end
+
+**Finding neighbours**: [[closest("li")]] goes up, [[find("b")]] goes down, [[next()]] and [[prev()]] go to the side, [[siblings()]] gives all brothers and sisters.
+
+**Adding**: [[append]] at the end, [[prepend]] at the start, [[before]] and [[after]] outside.
+
+Inside the function use [[function () {}]] and not an arrow function. Only then [[this]] is the element that was clicked.
+--- quiz
+New rows do not react to clicks. What do you use? ¦ $("#list").on("click", ".del", ...) ¦ $(".del").click(...) once more on every change ¦ A reload of the page ¦ The parent is always there and hears the clicks of all its children.
+--- start
+%%jquery
+<ul id="list"><li>Milk <button class="del">x</button></li></ul>
+<button id="add">Add</button>
+
+<script>
+  $("#add").click(function () {
+    $("#list").append('<li>New <button class="del">x</button></li>');
+  });
+
+  $(".del").click(function () {
+    $(this).closest("li").remove();
+  });
+</script>
+--- task
+The x on new rows does nothing. Change the second part to <code>$("#list").on("click", ".del", function () { ... })</code>.
+--- swap
+  $(".del").click(function () {
+==>
+  $("#list").on("click", ".del", function () {
+--- expect code
+/\$\(\s*["']#list["']\s*\)\.on\(\s*["']click["'],\s*["']\.del["'],\s*function\s*\(\w*\)\s*\{\s*\$\(\s*this\s*\)\.closest\(\s*["']li["']\s*\)\.remove\(\)/
+=== ajax | Load data with AJAX | Get JSON from a server and handle errors. | m
+**AJAX** means: get something from the server without loading the page again.
+
+~~~
+$.getJSON("/api/courses")
+  .done(function (courses) {
+    const items = courses.map((c) => $("<li>").text(c.name));
+    $("#list").empty().append(items);
+  })
+  .fail(function (xhr) {
+    $("#message").text("Could not load (" + xhr.status + ").");
+  })
+  .always(function () {
+    $("#spinner").hide();
+  });
+~~~
+
+[[$("<li>").text(...)]] creates an element and fills it safely.
+
+For sending there is the long form:
+
+~~~
+$.ajax({
+  url: "/api/courses",
+  method: "POST",
+  contentType: "application/json",
+  data: JSON.stringify({ name: "HTML" })
+});
+~~~
+
+If you leave out [[contentType]] and [[JSON.stringify]], jQuery sends the data like an old form ([[name=HTML]]). Many servers then answer 400 or 415.
+
+Unlike [[fetch]], jQuery treats 404 and 500 as an error by itself. They land in [[.fail()]].
+
+You can also use it with [[await]]: [[const courses = await $.getJSON(url);]]
+--- quiz
+The server answers with 500. Where do you land? ¦ In .fail() ¦ In .done() ¦ Nowhere ¦ jQuery counts every status outside 200 to 299 (and 304) as an error.
+--- start
+%%jquery
+<ul id="list"></ul>
+<p id="message"></p>
+
+<script>
+  // a pretend server for this lesson
+  const load = () => $.Deferred().reject({ status: 500 }).promise();
+
+  load().done(function (names) {
+    $("#list").append(names.map((n) => $("<li>").text(n)));
+  });
+</script>
+--- task
+The server fails, and the visitor sees nothing. Add <code>.fail(function (xhr) { ... })</code> that writes <code>"Could not load (" + xhr.status + ")."</code> into <code>#message</code>.
+--- swap
+    $("#list").append(names.map((n) => $("<li>").text(n)));
+  });
+==>
+    $("#list").append(names.map((n) => $("<li>").text(n)));
+  }).fail(function (xhr) {
+    $("#message").text("Could not load (" + xhr.status + ").");
+  });
+--- expect code
+/\.fail\(\s*(?:function\s*\(\s*(\w+)\s*\)|\(?\s*(\w+)\s*\)?\s*=>)\s*\{?\s*\$\(\s*["']#message["']\s*\)\.text\([\s\S]*?\.status/
+=== plugins | Use and write plugins | Add your own method to jQuery. | a
+A **plugin** is a new method for [[$]]. There are thousands: date pickers, tables, sliders. Before you take one, look: when was the last update? A plugin that has been dead for eight years is a security risk.
+
+Writing one is short:
+
+~~~
+$.fn.countdown = function (options) {
+  const settings = $.extend({ from: 10, onEnd: $.noop }, options);
+
+  return this.each(function () {
+    const $box = $(this);
+    let n = settings.from;
+    $box.text(n);
+    const timer = setInterval(function () {
+      $box.text(--n);
+      if (n <= 0) { clearInterval(timer); settings.onEnd.call($box[0]); }
+    }, 1000);
+  });
+};
+
+$(".clock").countdown({ from: 5 });
+~~~
+
+The three habits of a good plugin:
+
+1. [[return this.each(...)]]: it works for many elements, and the chain goes on.
+2. **Default values** with [[$.extend]].
+3. Only one name in [[$.fn]].
+
+If another library also uses [[$]], wrap your code: [[(function ($) { ... })(jQuery);]].
+--- quiz
+Why does a plugin return this? ¦ So the next method can be chained ¦ To stop the page ¦ To save memory ¦ $("p").mark().fadeIn() only works if mark gives the selection back.
+--- start
+%%jquery
+<p class="note">Remember the milk</p>
+<p class="note">Call Asha</p>
+
+<script>
+  $.fn.mark = function () {
+    // your plugin
+  };
+
+  $(".note").mark().css("padding", "8px");
+</script>
+--- task
+Write the plugin: every element gets <code>background: gold</code> with <code>.css("background", color)</code>. Take the colour as a parameter with a default (<code>function (color = "gold")</code>), and return the selection.
+--- swap
+function () {
+    // your plugin
+==>
+function (color = "gold") {
+    return this.css("background", color);
+--- expect code
+/\$\.fn\.mark\s*=\s*function\s*\(\s*(\w+)\s*=\s*["']gold["']\s*\)\s*\{[\s\S]*return this[\s\S]*\.css\(\s*["']background(?:-color)?["']\s*,\s*\1\s*\)/
+=== without-jquery | From jQuery to modern JavaScript | Translate old code line by line. | a
+jQuery was born in 2006, when every browser was different. Today browsers agree, and most of it is built in. Still, a very large part of all websites uses jQuery. So you must be able to read it, and to replace it step by step.
+
+~~~
+$("#box")                     document.querySelector("#box")
+$(".item")                    document.querySelectorAll(".item")
+$(el).on("click", fn)         el.addEventListener("click", fn)
+$(el).addClass("on")          el.classList.add("on")
+$(el).toggleClass("on")       el.classList.toggle("on")
+$(el).text("Hi")              el.textContent = "Hi"
+$(el).val()                   el.value
+$(el).attr("href")            el.getAttribute("href")
+$(el).closest("li")           el.closest("li")
+$(el).remove()                el.remove()
+$.getJSON(url)                fetch(url).then((r) => r.json())
+$(function () { })            <script defer> or type="module"
+~~~
+
+Two differences cause trouble:
+
+1. [[$(".item").hide()]] works on **all** of them. [[querySelectorAll]] gives a list, and you must loop: [[.forEach((el) => ...)]].
+2. jQuery is silent if nothing is found. [[querySelector]] then gives [[null]], and the next dot is an error. Write [[?.]] if it may be missing.
+
+How to get rid of it in an old project: do not add new jQuery code, and change a file whenever you work on it anyway. The library goes when the last file is done.
+--- quiz
+$(".item").hide() works on all items. What do you need without jQuery? ¦ querySelectorAll and a loop ¦ querySelector ¦ Nothing, it is the same ¦ querySelector only gives the first one.
+--- start
+<button id="go">Mark all</button>
+<p class="item">One</p>
+<p class="item">Two</p>
+<style>.on { background: gold; }</style>
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script>
+  $("#go").on("click", function () {
+    $(".item").toggleClass("on");
+  });
+</script>
+--- task
+Remove jQuery. Delete its script line and write the same with <code>document.querySelector("#go").addEventListener(...)</code>, <code>document.querySelectorAll(".item").forEach(...)</code> and <code>classList.toggle("on")</code>.
+--- swap
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script>
+  $("#go").on("click", function () {
+    $(".item").toggleClass("on");
+  });
+==>
+<script>
+  document.querySelector("#go").addEventListener("click", () => {
+    document.querySelectorAll(".item").forEach((el) => el.classList.toggle("on"));
+  });
+--- expect code
+/^(?![\s\S]*(?:jquery|\$\())(?=[\s\S]*addEventListener\(\s*["']click["'])(?=[\s\S]*querySelectorAll\(\s*["']\.item["']\s*\)\s*\.forEach\([\s\S]*classList\.toggle\(\s*["']on["']\s*\))/i

@@ -1,0 +1,824 @@
+@@@ python | - | mid=list-comprehensions | adv=recursion
+=== types-and-casting | Types: what kind of value is it? | Change text into numbers and find out why "5" + 3 fails. | b | after=numbers-and-maths
+Every value has a **type**. The type decides what you can do with it.
+
+~~~
+type("Asha")   # str    text
+type(42)       # int    whole number
+type(3.5)      # float  decimal number
+type(True)     # bool   true or false
+type(None)     # NoneType, "nothing here"
+~~~
+
+Python does not mix types by itself. [["5" + 3]] stops with a [[TypeError]]. This is good: Python does not guess. You say what you want:
+
+~~~
+int("5") + 3        # 8
+"5" + str(3)        # "53"
+float("3.5")        # 3.5
+int(3.9)            # 3, it cuts and does not round
+round(3.9)          # 4
+~~~
+
+What a person types with [[input()]] is always text. So [[age = int(input("Age: "))]] is a line you will write often.
+
+**True or false?** These count as false: [[0]], [[""]], [[[]]], [[None]]. Everything else is true. So you can write [[if names:]] for "if the list is not empty".
+
+A trap: [[bool("False")]] is True, because the text is not empty.
+--- quiz
+What does int("12") + 3 give? ¦ 15 ¦ "123" ¦ An error ¦ int turns the text into a number first.
+--- start
+price = "499"
+count = 2
+
+print("total:", price * count)
+--- task
+It prints <code>499499</code>, because text times 2 is the text twice. Turn the price into a number, so it prints <code>total: 998</code>.
+--- swap
+price * count
+==>
+int(price) * count
+--- expect out
+/total: 998\b/
+=== range-and-enumerate | range, enumerate and zip | Count, number and walk through two lists together. | b | after=loops
+[[range]] gives numbers. The end is **not** included:
+
+~~~
+range(5)          # 0 1 2 3 4
+range(1, 6)       # 1 2 3 4 5
+range(0, 20, 5)   # 0 5 10 15
+range(5, 0, -1)   # 5 4 3 2 1
+~~~
+
+Do you need the position **and** the value? Do not count by hand:
+
+~~~
+for number, name in enumerate(["Asha", "Ravi"], start=1):
+    print(number, name)
+~~~
+
+Two lists that belong together:
+
+~~~
+for name, marks in zip(names, scores):
+    print(name, marks)
+~~~
+
+@@trace
+names = ["Asha", "Ravi"]
+marks = [82, 67]
+for n, m in zip(names, marks):
+    print(n, m)
+---
+1 | names=[Asha, Ravi] | The first list.
+2 | names=[Asha, Ravi], marks=[82, 67] | The second list has the same length.
+3 | n=Asha, m=82 | zip takes the first value of each list, like a zipper.
+4 | n=Asha, m=82 | Both are printed. | Asha 82
+3 | n=Ravi, m=67 | Now the second value of each.
+4 | n=Ravi, m=67 | After that both lists are finished, and the loop ends. | Asha 82 / Ravi 67
+@@end
+
+[[zip]] stops at the shorter list. If that would be a mistake, say so: [[zip(a, b, strict=True)]] gives an error when the lengths are different.
+--- quiz
+Which numbers does range(2, 6) give? ¦ 2 3 4 5 ¦ 2 3 4 5 6 ¦ 0 to 6 ¦ The end is not included.
+--- start
+names = ["Asha", "Ravi", "Meena"]
+marks = [82, 67, 91]
+
+for i in range(3):
+    print(names[i], marks[i])
+--- task
+Write it without <code>range</code> and square brackets. Use <code>enumerate(zip(names, marks), start=1)</code> and print lines like <code>1. Asha 82</code>.
+--- solve
+names = ["Asha", "Ravi", "Meena"]
+marks = [82, 67, 91]
+
+for place, (name, mark) in enumerate(zip(names, marks), start=1):
+    print(f"{place}. {name} {mark}")
+--- expect out
+/1\. Asha 82\s+2\. Ravi 67\s+3\. Meena 91/
+=== match-statement | match: many cases, clearly written | Replace long if chains and unpack data at the same time. | m
+Ten times [[elif]] is hard to read. Since Python 3.10 there is [[match]]:
+
+~~~
+match command:
+    case "start":
+        print("Go")
+    case "stop" | "quit":
+        print("Bye")
+    case _:
+        print("I do not know this")
+~~~
+
+[[_]] fits everything. Put it last.
+
+The real strength is that it looks at the **shape** of the data and unpacks it:
+
+~~~
+match event:
+    case {"type": "click", "x": x, "y": y}:
+        print("click at", x, y)
+    case ["move", direction]:
+        print("move", direction)
+    case int(n) if n < 0:
+        print("negative number")
+~~~
+
+If the shape fits, the parts are saved in variables. An [[if]] behind it is an extra condition.
+
+One trap: a plain name in a case does **not** compare. It catches everything. [[case RED:]] saves the value in a new variable RED. With a dot it compares: [[case Color.RED:]].
+--- quiz
+What does case _: mean? ¦ Everything that did not fit before ¦ An empty text ¦ An error ¦ It is the "otherwise" of match and belongs at the end.
+--- start
+def answer(command):
+    if command == "help":
+        return "Ask me anything"
+    return "?"
+
+print(answer("help"))
+print(answer(["buy", "pen", 3]))
+print(answer(["buy", "book"]))
+print(answer("dance"))
+--- task
+Write it with <code>match command:</code>. A list <code>["buy", item, number]</code> gives <code>3 x pen</code>, a list <code>["buy", item]</code> gives <code>1 x book</code>, everything else gives <code>I do not know this</code>.
+--- solve
+def answer(command):
+    match command:
+        case "help":
+            return "Ask me anything"
+        case ["buy", item, number]:
+            return f"{number} x {item}"
+        case ["buy", item]:
+            return f"1 x {item}"
+        case _:
+            return "I do not know this"
+
+print(answer("help"))
+print(answer(["buy", "pen", 3]))
+print(answer(["buy", "book"]))
+print(answer("dance"))
+--- expect out
+/Ask me anything\s+3 x pen\s+1 x book\s+I do not know this/
+=== dates | Dates and times | Calculate with days and show dates in a clear form. | m
+~~~
+from datetime import date, datetime, timedelta
+
+today = date.today()
+exam  = date(2026, 3, 29)
+print((exam - today).days)               # days until then
+print(today + timedelta(weeks=2))        # in two weeks
+print(exam.strftime("%d %B %Y"))         # 29 March 2026
+~~~
+
+Subtract two dates and you get a [[timedelta]]. Its [[.days]] is what you want.
+
+**From text to date and back**:
+
+- [[date.fromisoformat("2026-03-29")]] reads the best form of all: year, month, day.
+- [[datetime.strptime("29/03/2026", "%d/%m/%Y")]] reads any other form. You describe it.
+- [[strftime]] writes it.
+
+The most used letters: [[%d]] day, [[%m]] month as a number, [[%B]] month name, [[%Y]] year, [[%H:%M]] time, [[%A]] weekday.
+
+**Time zones**: a time without a zone is a riddle. Save world time and change it only for showing:
+
+~~~
+from datetime import timezone
+from zoneinfo import ZoneInfo
+
+now = datetime.now(timezone.utc)
+print(now.astimezone(ZoneInfo("Asia/Kolkata")))
+~~~
+
+There is no [[timedelta(months=1)]], because a month does not have a fixed length.
+--- quiz
+What does (date(2026, 3, 5) - date(2026, 3, 1)).days give? ¦ 4 ¦ 5 ¦ 34 ¦ It is the distance between the days, not the number of days in the row.
+--- start
+from datetime import date, timedelta
+
+start = date(2026, 3, 1)
+print("course starts:", start)
+--- task
+The course has 6 weeks. Print <code>course ends:</code> with <code>start + timedelta(weeks=6)</code> in the form <code>12 April 2026</code>, and <code>weekday:</code> with the name of that day.
+--- add
+end = start + timedelta(weeks=6)
+print("course ends:", end.strftime("%d %B %Y"))
+print("weekday:", end.strftime("%A"))
+--- expect out
+/course ends: 12 April 2026\s+weekday: Sunday/
+=== files | Read and write files | Save text, read it line by line and work with CSV. | m
+~~~
+with open("notes.txt", "w", encoding="utf-8") as f:
+    f.write("Learn Python\n")
+
+with open("notes.txt", encoding="utf-8") as f:
+    for line in f:
+        print(line.strip())
+~~~
+
+The second value is the **mode**:
+
+- [["r"]] read (the default). Error if the file does not exist.
+- [["w"]] write. **Deletes the old content at once!**
+- [["a"]] append at the end.
+
+[[with]] closes the file for you, even if an error happens in between. Always write [[encoding="utf-8"]], or Tamil letters and emoji break on some computers.
+
+Reading line by line needs little memory, even for a file with 10 GB. [[f.read()]] loads everything at once.
+
+**CSV**: do not cut it yourself with [[split(",")]]. A name such as "Kumar, Asha" would break it. Python can do it:
+
+~~~
+import csv
+with open("students.csv", newline="", encoding="utf-8") as f:
+    for row in csv.DictReader(f):
+        print(row["name"], int(row["marks"]))
+~~~
+
+**Paths** are easiest with [[pathlib]]: [[Path("data") / "students.csv"]], [[path.exists()]], [[path.read_text(encoding="utf-8")]].
+--- quiz
+You open an existing file with mode "w". What happens to its content? ¦ It is deleted at once ¦ You add to the end ¦ You get an error ¦ To add something, use "a".
+--- start
+from pathlib import Path
+
+Path("log.txt").write_text("start\n", encoding="utf-8")
+
+with open("log.txt", "w", encoding="utf-8") as f:
+    f.write("second line\n")
+
+print(Path("log.txt").read_text(encoding="utf-8"))
+--- task
+The first line is lost. Change the mode, so the new line is <strong>added</strong>. Then print <code>lines:</code> and how many lines the file has.
+--- swap
+"log.txt", "w"
+==>
+"log.txt", "a"
+====
+print(Path("log.txt").read_text(encoding="utf-8"))
+==>
+text = Path("log.txt").read_text(encoding="utf-8")
+print(text)
+print("lines:", len(text.splitlines()))
+--- expect out
+/start\s+second line\s+lines: 2/
+=== modules-and-pip | Your own modules, pip and venv | Split a program into files and install packages safely. | m
+Every [[.py]] file is a **module**. Another file can use it:
+
+~~~
+# prices.py
+TAX = 0.18
+def with_tax(price):
+    return round(price * (1 + TAX), 2)
+
+if __name__ == "__main__":
+    print(with_tax(100))        # runs only when you start this file
+
+# main.py
+from prices import with_tax
+~~~
+
+When you import a file, Python runs it once. The line [[if __name__ == "__main__":]] keeps your tests from running then.
+
+Do not name your file [[random.py]] or [[json.py]]. Python would import yours and not the real one. This gives very strange errors.
+
+**Packages from others** come from PyPI. Each project gets its own box, so that projects do not disturb each other:
+
+@@steps
+python -m venv .venv | Make a box for this project.
+activate | source .venv/bin/activate (Mac, Linux) or .venv\Scripts\activate (Windows).
+pip install requests | The package goes only into this box.
+pip freeze > requirements.txt | Write down what you use, so others can install the same.
+@@end
+
+The tool **uv** does all of this in one and is much faster: [[uv init]], [[uv add requests]], [[uv run main.py]].
+
+Check the name before you install. Attackers publish packages with names that look nearly the same.
+--- quiz
+What is a virtual environment for? ¦ Each project has its own packages and versions ¦ The program runs faster ¦ It protects from viruses ¦ Project A can use version 1 and project B version 2.
+--- start
+def with_tax(price):
+    return round(price * 1.18, 2)
+
+print("test:", with_tax(100))
+
+print("name of this module:", __name__)
+--- task
+The test line should run only when the file is started directly. Put it under <code>if __name__ == "__main__":</code>, below the function.
+--- swap
+print("test:", with_tax(100))
+==>
+if __name__ == "__main__":
+    print("test:", with_tax(100))
+--- expect code
+/if __name__ == ["']__main__["']:\s*\n\s+print\(\s*["']test:["'],\s*with_tax\(100\)\s*\)/
+=== collections | Counter, defaultdict and deque | Let Python count and group for you. | m
+The module [[collections]] has special containers that save you many lines.
+
+**Counter** counts:
+
+~~~
+from collections import Counter
+
+votes = Counter(["tea", "coffee", "tea", "tea"])
+votes["tea"]            # 3
+votes["water"]          # 0, no error
+votes.most_common(1)    # [('tea', 3)]
+~~~
+
+**defaultdict** groups. If a key is new, it makes the start value by itself:
+
+~~~
+from collections import defaultdict
+
+by_city = defaultdict(list)
+for name, city in people:
+    by_city[city].append(name)      # no "if city not in ..." needed
+~~~
+
+**deque** is a list that is quick at both ends. With [[maxlen]] it keeps only the newest:
+
+~~~
+from collections import deque
+
+last = deque(maxlen=3)
+for n in range(10):
+    last.append(n)
+print(list(last))       # [7, 8, 9]
+~~~
+
+[[list.pop(0)]] must move all other values. With 100,000 entries this is slow. [[deque.popleft()]] is always fast.
+--- quiz
+Counter("banana")["x"] gives what? ¦ 0 ¦ An error ¦ None ¦ A Counter answers 0 for things it has never seen.
+--- start
+people = [("Asha", "Chennai"), ("Ravi", "Madurai"), ("Meena", "Chennai"), ("Divya", "Trichy"), ("Suresh", "Madurai"), ("Karthik", "Chennai")]
+
+for name, city in people:
+    print(name, city)
+--- task
+Group the names by city with <code>defaultdict(list)</code> and print <code>dict(by_city)</code>. Then find the city with the most people with <code>Counter(...).most_common(1)</code> and print <code>top: Chennai 3</code>.
+--- solve
+from collections import Counter, defaultdict
+
+people = [("Asha", "Chennai"), ("Ravi", "Madurai"), ("Meena", "Chennai"), ("Divya", "Trichy"), ("Suresh", "Madurai"), ("Karthik", "Chennai")]
+
+by_city = defaultdict(list)
+for name, city in people:
+    by_city[city].append(name)
+print(dict(by_city))
+
+city, count = Counter(city for name, city in people).most_common(1)[0]
+print("top:", city, count)
+--- expect out
+/'Chennai': \['Asha', 'Meena', 'Karthik'\][\s\S]*top: Chennai 3/
+=== magic-methods | Magic methods and properties | Teach your objects to add, compare and print themselves. | m | after=classes-and-objects
+Why does [[len("abc")]] work, and [["a" + "b"]] too? Because these types have methods with two underscores. You can write them for your own classes:
+
+~~~
+class Money:
+    def __init__(self, amount):
+        self.amount = amount
+    def __repr__(self):                 # how it is printed
+        return f"Money({self.amount})"
+    def __add__(self, other):           # a + b
+        return Money(self.amount + other.amount)
+    def __eq__(self, other):            # a == b
+        return isinstance(other, Money) and self.amount == other.amount
+    def __lt__(self, other):            # a < b, also for sorted()
+        return self.amount < other.amount
+~~~
+
+Always write [[__repr__]]. Without it you see [[<Money object at 0x7f...>]] when you look for a mistake.
+
+**Properties** look like a value, but run your code:
+
+~~~
+class Circle:
+    def __init__(self, r):
+        self.r = r              # goes through the check below
+    @property
+    def r(self):
+        return self._r
+    @r.setter
+    def r(self, value):
+        if value <= 0: raise ValueError("The radius must be positive")
+        self._r = value
+    @property
+    def area(self):
+        return 3.14159 * self.r ** 2
+~~~
+
+[[c.area]] needs no brackets and is always right. The underscore in [[_r]] says: please do not touch from outside.
+--- quiz
+Which method is used by print(my_object) if there is no __str__? ¦ __repr__ ¦ __init__ ¦ __add__ ¦ __repr__ is also used in lists and in the debugger.
+--- start
+class Money:
+    def __init__(self, amount):
+        self.amount = amount
+
+a = Money(100)
+b = Money(50)
+print(a)
+--- task
+Write <code>__repr__</code> (gives <code>Money(100)</code>), <code>__add__</code> and <code>__lt__</code>. Then print <code>a + b</code> and <code>sorted([a, b])</code>.
+--- solve
+class Money:
+    def __init__(self, amount):
+        self.amount = amount
+
+    def __repr__(self):
+        return f"Money({self.amount})"
+
+    def __add__(self, other):
+        return Money(self.amount + other.amount)
+
+    def __lt__(self, other):
+        return self.amount < other.amount
+
+a = Money(100)
+b = Money(50)
+print(a)
+print(a + b)
+print(sorted([a, b]))
+--- expect out
+/Money\(100\)\s+Money\(150\)\s+\[Money\(50\), Money\(100\)\]/
+=== decorators | Decorators | Add something to a function without changing it. | a | after=generators
+You want to know how long five functions take. Write the same three lines in each of them? Better: write a function that **wraps** another one.
+
+~~~
+import functools, time
+
+def timed(fn):
+    @functools.wraps(fn)
+    def inner(*args, **kwargs):
+        start = time.perf_counter()
+        result = fn(*args, **kwargs)
+        print(fn.__name__, "took", time.perf_counter() - start)
+        return result
+    return inner
+
+@timed
+def load(n):
+    return sum(range(n))
+~~~
+
+@@steps
+@timed | This line means the same as: load = timed(load).
+inner | The name load now points to the wrapper.
+before | A call of load(10) runs the wrapper first: it notes the time.
+fn(...) | Then it calls the real function with the same values.
+after | It prints the time and gives the result on. The caller notices nothing.
+@@end
+
+- [[*args, **kwargs]]: takes any values and passes them on.
+- [[functools.wraps]] keeps the name and the help text of the real function.
+- Do not forget [[return result]], or everything returns None.
+
+You know some already: [[@property]], [[@dataclass]], [[@app.get("/")]]. A very useful ready one is [[@functools.cache]]: it remembers results.
+
+A decorator with its own value needs one more function around it: [[@retry(times=3)]].
+--- quiz
+What does @timed above def load mean? ¦ load = timed(load) ¦ load runs now ¦ timed is deleted ¦ The function is replaced by its wrapped version.
+--- start
+import functools
+
+def slow_square(n):
+    print("working on", n)
+    return n * n
+
+print(slow_square(4))
+print(slow_square(4))
+--- task
+Write the decorator <code>remember</code>: it keeps a dictionary <code>saved</code>, calls the function only for new values of <code>n</code>, and returns the saved result otherwise. Put <code>@remember</code> above <code>slow_square</code>. "working on 4" must appear only once.
+--- solve
+import functools
+
+def remember(fn):
+    saved = {}
+
+    @functools.wraps(fn)
+    def inner(n):
+        if n not in saved:
+            saved[n] = fn(n)
+        return saved[n]
+    return inner
+
+@remember
+def slow_square(n):
+    print("working on", n)
+    return n * n
+
+print(slow_square(4))
+print(slow_square(4))
+--- expect out
+/^working on 4\s+16\s+16\s*$/
+=== context-managers | Write your own with | Open and close things safely with a context manager. | a | after=decorators
+[[with open(...)]] closes the file even after an error. You can build the same for everything that has a beginning and an end: a database, a timer, a lock, a temporary setting.
+
+The short way uses a generator:
+
+~~~
+from contextlib import contextmanager
+
+@contextmanager
+def changed(settings, **new):
+    old = dict(settings)
+    settings.update(new)          # before the block
+    try:
+        yield settings            # here the block runs
+    finally:
+        settings.clear()          # after the block, always
+        settings.update(old)
+
+with changed(config, debug=True):
+    run_tests()
+~~~
+
+[[try / finally]] is the important part. Without it, an error in the block would skip the clean-up.
+
+The long way is a class with two methods:
+
+~~~
+class Connection:
+    def __enter__(self):
+        self.db = connect()
+        return self.db            # this is what "as" gets
+    def __exit__(self, kind, error, trace):
+        self.db.close()
+        return False              # False: let the error through
+~~~
+
+If [[__exit__]] returns True, the error is swallowed. Do that only on purpose.
+
+A ready one that is good to know: [[with contextlib.suppress(FileNotFoundError):]] ignores exactly this one error.
+--- quiz
+Why does the clean-up stand in finally? ¦ It also runs when the block has an error ¦ It runs faster ¦ yield needs it ¦ Without finally, an error would jump over the clean-up.
+--- start
+from contextlib import contextmanager
+
+@contextmanager
+def step(name):
+    print("start", name)
+    yield
+    print("end", name)
+
+try:
+    with step("import"):
+        raise ValueError("broken file")
+except ValueError:
+    print("error seen")
+--- task
+After an error, "end import" is missing. Put <code>yield</code> into <code>try</code> and the last print into <code>finally</code>.
+--- swap
+    yield
+    print("end", name)
+==>
+    try:
+        yield
+    finally:
+        print("end", name)
+--- expect out
+/start import\s+end import\s+error seen/
+=== itertools | itertools and lazy pipelines | Join, cut and group long streams without filling the memory. | a | after=context-managers
+A generator hands out one value after another. You can put several of them in a row, like pipes. Nothing is calculated until somebody asks, and never more than one row is in memory:
+
+~~~
+lines  = open("big.log", encoding="utf-8")
+errors = (l for l in lines if "ERROR" in l)
+codes  = (l.split()[2] for l in errors)
+first  = list(itertools.islice(codes, 10))    # reads only as far as needed
+~~~
+
+The module [[itertools]] has the building blocks:
+
+- [[chain(a, b)]]: one after the other
+- [[islice(x, 10)]]: the first ten of anything
+- [[batched(x, 100)]]: packs of 100 (Python 3.12 and newer)
+- [[pairwise(x)]]: neighbours: (1,2), (2,3), (3,4)
+- [[accumulate(x)]]: running sum
+- [[product]], [[combinations]], [[permutations]]: all possibilities
+- [[groupby(x, key)]]: neighbours with the same key
+
+The trap with [[groupby]]: it only joins **neighbours**. So sort by the same key first.
+
+Another trap: a generator can be used **once**. After that it is empty, and there is no error. If you need the values twice, make a list.
+--- quiz
+You loop twice over the same generator. What happens the second time? ¦ It is empty ¦ The same values again ¦ An error ¦ A generator can only go forward and is used up after one round.
+--- start
+from itertools import accumulate, pairwise
+
+steps = [3000, 4500, 2000, 8000]
+
+print("days:", len(steps))
+--- task
+Print <code>running total:</code> with <code>list(accumulate(steps))</code>, and <code>change:</code> with a list of the differences between neighbours (use <code>pairwise</code>): <code>[1500, -2500, 6000]</code>.
+--- add
+print("running total:", list(accumulate(steps)))
+print("change:", [b - a for a, b in pairwise(steps)])
+--- expect out
+/running total: \[3000, 7500, 9500, 17500\]\s+change: \[1500, -2500, 6000\]/
+=== logging | Logging and finding mistakes | Replace print by logs and read error messages from the bottom. | a | after=type-hints
+**Read an error from the bottom.** The last line says **what** happened. The lines above show **where**, with the newest call last:
+
+~~~
+Traceback (most recent call last):
+  File "shop.py", line 12, in <module>
+    total(cart)
+  File "shop.py", line 7, in total
+    return sum(p["price"] for p in cart)
+KeyError: 'price'
+~~~
+
+So: in line 7 a product has no price. The mistake is perhaps earlier, where the product was made.
+
+**logging** instead of print: you can choose how much you want to see, and every line gets a time.
+
+~~~
+import logging
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+log = logging.getLogger(__name__)
+
+log.debug("cart: %s", cart)        # only while searching
+log.info("order %s saved", 4711)
+log.warning("stock is low")
+log.exception("payment failed")    # inside except: with the whole traceback
+~~~
+
+**Stop and look**: write [[breakpoint()]] in your code. The program stops there. [[p cart]] prints a value, [[n]] goes to the next line, [[c]] goes on.
+
+Never write [[except: pass]]. It hides every mistake, also your typing errors. Catch only the error that you expect.
+--- quiz
+Where in a traceback do you look first? ¦ At the last line ¦ At the first line ¦ In the middle ¦ It names the kind of error and the reason.
+--- start
+import logging, sys
+
+logging.basicConfig(level=logging.DEBUG, format="%(levelname)s %(message)s", stream=sys.stdout, force=True)
+log = logging.getLogger("shop")
+
+cart = [{"name": "Pen", "price": 10}, {"name": "Gift"}, {"name": "Book", "price": 120}]
+
+total = 0
+for p in cart:
+    total += p["price"]
+print("total:", total)
+--- task
+The gift has no price, and the program stops. Catch the <code>KeyError</code> inside the loop, log <code>log.warning("no price: %s", p["name"])</code>, and go on. The total must be 130.
+--- swap
+    total += p["price"]
+==>
+    try:
+        total += p["price"]
+    except KeyError:
+        log.warning("no price: %s", p["name"])
+--- expect out
+/WARNING no price: Gift\s+total: 130/
+=== sqlite | A database in your program | Save and search data with SQLite and safe queries. | a | after=logging
+Python brings a complete database with it. It needs no server, only a file:
+
+~~~
+import sqlite3
+
+con = sqlite3.connect("shop.db")        # or ":memory:" for a test
+con.execute("CREATE TABLE IF NOT EXISTS items (id INTEGER PRIMARY KEY, name TEXT, price INT)")
+
+with con:                                # saves at the end, or undoes all on an error
+    con.execute("INSERT INTO items (name, price) VALUES (?, ?)", ("Pen", 10))
+
+for name, price in con.execute("SELECT name, price FROM items WHERE price < ?", (50,)):
+    print(name, price)
+~~~
+
+**Never build SQL with an f-string.** If somebody types [[x' OR '1'='1]], it becomes part of your command and shows all rows. With the question mark the value stays a value. This attack is called **SQL injection**, and it is still one of the most common holes.
+
+- [[con.row_factory = sqlite3.Row]]: then you can write [[row["name"]]].
+- [[executemany]]: many rows at once, much faster.
+- [[with con:]] saves, but does not close. Call [[con.close()]] at the end.
+
+SQLite is enough for apps on one computer and for small websites. If many people write at the same time, use PostgreSQL. The SQL stays nearly the same.
+--- quiz
+Why a question mark and not an f-string? ¦ Typed text can never become part of the command ¦ It is shorter ¦ f-strings are too slow ¦ The database gets the command and the values separately.
+--- start
+import sqlite3
+
+con = sqlite3.connect(":memory:")
+con.execute("CREATE TABLE users (name TEXT, secret TEXT)")
+con.executemany("INSERT INTO users VALUES (?, ?)", [("asha", "tea"), ("ravi", "cricket")])
+
+typed = "x' OR '1'='1"          # an attacker types this
+
+rows = con.execute(f"SELECT * FROM users WHERE name = '{typed}'").fetchall()
+print("rows found:", len(rows))
+--- task
+The attacker sees all users. Use a question mark and pass <code>(typed,)</code> as the second value. Then 0 rows are found.
+--- swap
+con.execute(f"SELECT * FROM users WHERE name = '{typed}'")
+==>
+con.execute("SELECT * FROM users WHERE name = ?", (typed,))
+--- expect out
+/rows found: 0\b/
+=== faster-code | Make Python fast | Measure first, choose the right container and know when to use more cores. | a | after=sqlite
+**Measure, do not guess.** People are nearly always wrong about the slow part.
+
+~~~
+python -m timeit "'x' in list(range(1000))"
+python -m cProfile -s cumtime main.py
+~~~
+
+What helps, in this order:
+
+1. **The right container.** [[x in list]] looks at every value. [[x in set]] finds it at once. With 10,000 names this is the difference between minutes and milliseconds.
+2. **A better way.** A loop inside a loop with 10,000 entries makes 100 million steps. A dictionary often removes the inner loop.
+3. **Built-in functions.** [[sum]], [[max]], [[sorted]], [["".join(...)]] run in C.
+4. **NumPy or Polars** for many numbers.
+5. **Remember results**: [[@functools.cache]].
+
+**More at the same time?** Three tools, and it depends on what you wait for:
+
+- Waiting for the network or files: [[asyncio]] or threads.
+- Calculating: several **processes** ([[ProcessPoolExecutor]]). In normal Python only one thread calculates at a time, because of the **GIL**. There are newer builds without it (free-threaded Python).
+
+Write clear code first. Make only the slow 5 percent clever.
+--- quiz
+You ask 10,000 times "is this name in the list?" What helps most? ¦ Turn the list into a set ¦ A faster computer ¦ Shorter names ¦ A set finds a value at once and does not look at each one.
+--- start
+import time
+
+known = list(range(20_000))
+asked = list(range(10_000, 30_000, 7))
+
+start = time.perf_counter()
+found = sum(1 for x in asked if x in known)
+slow = time.perf_counter() - start
+
+print("found:", found)
+--- task
+Make <code>known_set = set(known)</code>, count again in the set (save it in <code>found2</code>), and measure the time in <code>fast</code>. Print <code>same result:</code> with <code>found == found2</code> and <code>faster:</code> with <code>fast &lt; slow</code>.
+--- add
+
+known_set = set(known)
+start = time.perf_counter()
+found2 = sum(1 for x in asked if x in known_set)
+fast = time.perf_counter() - start
+
+print("same result:", found == found2)
+print("faster:", fast < slow)
+--- expect out
+/same result: True\s+faster: True/
+=== project-expenses | Project: where does the money go? | Build a complete small program with classes, checks and a report. | a
+A real program has layers. Each one has a single job and knows as little as possible about the others:
+
+@@talk Input, Rules, Store, Report
+Input > Rules | "tea, 20" | Text comes in. It may be wrong.
+Rules | ValueError? | Here it is checked and turned into a clean object.
+Rules > Store | Expense(tea, 20) | Only good data gets into the store.
+Store > Report | list of expenses | The report asks the store and makes a clear overview.
+@@end
+
+~~~
+@dataclass(frozen=True)
+class Expense:
+    what: str
+    amount: float
+
+def parse(line: str) -> Expense:
+    what, _, amount = line.partition(",")
+    if not what.strip():
+        raise ValueError("what is missing")
+    return Expense(what.strip(), float(amount))
+~~~
+
+Why so? You can test [[parse]] without a file. You can later read from a website and not from text, and only one layer changes.
+
+**Go further on your own computer**: save it as JSON or in SQLite, add months, build a command line with [[argparse]] ([[python money.py add tea 20]]), write tests with pytest, and put it on GitHub. A finished small project says more about you than ten certificates.
+--- quiz
+Why check the data at the entrance? ¦ Then everything behind it can trust the data ¦ It is faster ¦ Reports need errors ¦ One check at the door saves fifty checks inside the house.
+--- start
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Expense:
+    what: str
+    amount: float
+
+def parse(line):
+    what, _, amount = line.partition(",")
+    return Expense(what.strip(), float(amount))
+
+lines = ["tea, 20", "bus, 35", "tea, 15", "lunch, abc", "book, 240"]
+--- task
+Read all lines. For a broken line print <code>skipped: lunch, abc</code> (catch the <code>ValueError</code>). Then add up the amounts for each thing and print them, the biggest first: <code>book 240.0</code>, <code>tea 35.0</code>, <code>bus 35.0</code>.
+--- add
+
+totals = {}
+for line in lines:
+    try:
+        e = parse(line)
+    except ValueError:
+        print("skipped:", line)
+        continue
+    totals[e.what] = totals.get(e.what, 0) + e.amount
+
+for what, amount in sorted(totals.items(), key=lambda t: t[1], reverse=True):
+    print(what, amount)
+--- expect out
+/skipped: lunch, abc\s+book 240\.0\s+tea 35\.0\s+bus 35\.0/

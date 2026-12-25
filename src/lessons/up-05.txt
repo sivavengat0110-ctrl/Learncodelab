@@ -1,0 +1,1154 @@
+@@@ javascript | - | mid=array-methods
+=== comparisons-and-switch | Comparing values and switch | Learn why three equals signs are better than two. | b | after=conditions | mode=js | lang=javascript
+A condition is a question with the answer [[true]] or [[false]].
+
+~~~
+5 > 3          // true
+5 >= 5         // true
+"a" === "a"    // true
+5 !== 4        // true, "not equal"
+~~~
+
+There are two ways to ask "is it equal?". [[==]] changes the types until they fit. That gives strange results: [[0 == ""]] is true, and [[null == undefined]] too. [[===]] compares the value **and** the type. Always use three.
+
+Join questions with [[&&]] (and), [[||]] (or), [[!]] (not).
+
+**Short forms** you will see everywhere:
+
+~~~
+const label = age >= 18 ? "adult" : "child";
+const name  = input || "guest";     // if input is empty, 0, null ...
+const count = saved ?? 10;          // only if saved is null or undefined
+~~~
+
+The difference between [[||]] and [[??]] matters: with [[0 || 10]] you get 10, with [[0 ?? 10]] you get 0.
+
+For many fixed cases there is [[switch]]:
+
+~~~
+switch (day) {
+  case "Sat":
+  case "Sun":
+    console.log("weekend");
+    break;
+  default:
+    console.log("work");
+}
+~~~
+
+Do not forget [[break]], or the program runs on into the next case.
+--- quiz
+What is 0 ?? 10? ¦ 0 ¦ 10 ¦ true ¦ ?? takes the second value only for null and undefined. 0 is a real value.
+--- start
+const score = 0;
+
+const shown = score || 50;
+console.log("score:", shown);
+--- task
+The player really has 0 points, but the program shows 50. Repair it with <code>??</code>. Then print <code>result: pass</code> or <code>result: try again</code> with a <code>? :</code> (pass from 40 points on).
+--- solve
+const score = 0;
+
+const shown = score ?? 50;
+console.log("score:", shown);
+console.log("result:", shown >= 40 ? "pass" : "try again");
+--- expect out
+/score: 0\s+result: try again/
+=== numbers-and-random | Numbers, rounding and chance | Round prices, read numbers from text and roll a dice. | b | after=data-types-and-strings | mode=js | lang=javascript
+JavaScript has one type for whole and decimal numbers. [[%]] gives the rest of a division: [[7 % 3]] is 1. With it you find even numbers: [[n % 2 === 0]].
+
+~~~
+Math.round(4.6)    // 5
+Math.floor(4.6)    // 4, always down
+Math.ceil(4.1)     // 5, always up
+Math.max(3, 9, 5)  // 9
+(12.5).toFixed(2)  // "12.50", a text
+~~~
+
+**Text to number**: what comes from an input field is always text. [["5" + 3]] is "53". Change it first: [[Number("5") + 3]] is 8.
+
+If it is not possible you get [[NaN]], "not a number". Check it with [[Number.isNaN(x)]].
+
+**A surprise**: [[0.1 + 0.2]] is 0.30000000000000004. The computer counts in twos and cannot write 0.1 exactly. So count money in the smallest unit (paise), or round at the end.
+
+**Chance**: [[Math.random()]] gives a number from 0 up to nearly 1. A dice:
+
+~~~
+Math.floor(Math.random() * 6) + 1    // 1 to 6
+~~~
+
+**Nice output**: [[(1234567).toLocaleString("en-IN")]] gives 12,34,567.
+--- quiz
+What is "5" + 3 in JavaScript? ¦ "53" ¦ 8 ¦ An error ¦ One of them is a text, so + joins them.
+--- start
+const typed = "250";        // from an input field
+const tip = 50;
+
+console.log("total:", typed + tip);
+--- task
+The result should be 300, not 25050. Use <code>Number(typed)</code>. Then print <code>each:</code> with the total divided by <strong>7</strong> friends, with two digits (<code>toFixed(2)</code>).
+--- solve
+const typed = "250";        // from an input field
+const tip = 50;
+
+const total = Number(typed) + tip;
+console.log("total:", total);
+console.log("each:", (total / 7).toFixed(2));
+--- expect out
+/total: 300\s+each: 42\.86/
+=== string-methods | Working with text | Search, cut, replace and split strings. | b | after=numbers-and-random | mode=js | lang=javascript
+A string is a row of characters. The first one has number 0.
+
+~~~
+const s = "Learn JavaScript";
+s.length              // 16
+s[0]                  // "L"
+s.at(-1)              // "t", the last one
+s.toLowerCase()       // "learn javascript"
+s.includes("Java")    // true
+s.startsWith("Le")    // true
+s.indexOf("J")        // 6, or -1 if it is not there
+s.slice(6, 10)        // "Java", from 6 up to but not including 10
+s.replaceAll("a", "4")
+~~~
+
+A string **never changes**. Each method gives you a new one. This line does nothing useful: [[s.toUpperCase();]]. You must save the result: [[s = s.toUpperCase();]] (with [[let]]).
+
+**Text to list and back**:
+
+~~~
+"red,green,blue".split(",")        // ["red", "green", "blue"]
+["red", "green"].join(" and ")     // "red and green"
+~~~
+
+People type spaces by mistake. Use [[trim()]] on everything that comes from a form.
+
+Two more for tidy output: [["7".padStart(3, "0")]] gives 007, and [["-".repeat(20)]] draws a line.
+--- quiz
+What does "code".slice(1, 3) give? ¦ "od" ¦ "cod" ¦ "ode" ¦ It starts at 1 and stops before 3.
+--- start
+const typed = "  asha KUMAR ";
+
+console.log("[" + typed + "]");
+--- task
+Make a clean name. Remove the spaces with <code>trim()</code>, make everything small, <code>split(" ")</code> it, give each word a big first letter, and join it again. Print <strong>Asha Kumar</strong>.
+--- solve
+const typed = "  asha KUMAR ";
+
+const clean = typed.trim().toLowerCase().split(" ")
+  .map((w) => w[0].toUpperCase() + w.slice(1))
+  .join(" ");
+console.log(clean);
+--- expect out
+/^Asha Kumar\s*$/m
+=== scope | Where a variable lives | Understand let, const, var and blocks. | m | after=array-methods | mode=js | lang=javascript
+A variable lives only inside the curly brackets where it was made. This is its **scope**.
+
+@@trace
+let total = 0;
+for (const price of [10, 20]) {
+  const tax = price * 0.1;
+  total += price + tax;
+}
+console.log(total);
+---
+1 | total=0 | total is made outside, so everyone below can see it.
+2 | total=0, price=10 | The loop starts. price lives only inside the loop.
+3 | total=0, price=10, tax=1 | tax is made inside the brackets.
+4 | total=11, price=10, tax=1 | The code inside can use the outer variable total.
+2 | total=11, price=20 | Next round: the old tax is gone. A new block starts empty.
+4 | total=33, price=20, tax=2 | 11 + 20 + 2 is 33.
+6 | total=33 | After the loop price and tax do not exist any more. | 33
+@@end
+
+- [[const]]: cannot get a new value. Take it by default. (A list in a const can still get new items.)
+- [[let]]: can change.
+- [[var]]: the old way. It ignores blocks and lives in the whole function. Do not use it in new code.
+
+If you use a variable before its line, you get an error. This helps you: with [[var]] you silently got [[undefined]].
+
+Two variables with the same name in different blocks are two different variables. The inner one hides the outer one. This is called **shadowing**, and it is a common reason for "why does my value not change?"
+--- quiz
+What happens to a const made inside a loop when the loop ends? ¦ It is gone ¦ It becomes global ¦ It turns into let ¦ It lives only between its curly brackets.
+--- start
+let best = 0;
+
+for (const n of [4, 9, 7]) {
+  if (n > best) {
+    let best = n;
+  }
+}
+console.log("best:", best);
+--- task
+It prints 0 and not 9. The word <code>let</code> inside the <code>if</code> makes a new variable that hides the outer one. Repair it.
+--- swap
+    let best = n;
+==>
+    best = n;
+--- expect out
+/best: 9\b/
+=== destructuring-and-spread | Unpack and copy | Take values out of objects and lists, and copy with three dots. | m | after=objects | mode=js | lang=javascript
+**Unpacking** saves you many lines:
+
+~~~
+const user = { name: "Asha", city: "Chennai", age: 21 };
+
+const { name, city } = user;            // two variables at once
+const { age: years, job = "none" } = user;  // other name, default value
+const [first, second] = ["red", "blue"];
+~~~
+
+It works in functions too. Then the call explains itself:
+
+~~~
+function sendMail({ to, subject = "Hello" }) { ... }
+sendMail({ to: "a@b.in" });
+~~~
+
+**Three dots** spread something out:
+
+~~~
+const more = [...list, 4, 5];
+const older = { ...user, age: 22 };     // copy with one change
+Math.max(...[3, 9, 5]);                  // 9
+~~~
+
+Why copy at all? Objects and lists are not copied by [[=]]. Both names point to the **same thing**:
+
+~~~
+const a = [1, 2];
+const b = a;
+b.push(3);
+console.log(a);    // [1, 2, 3]  surprise!
+~~~
+
+[[...]] copies only the first level. An object inside is still shared. For a complete copy use [[structuredClone(user)]].
+--- quiz
+const b = a; b.push(3); What happens to the list a? ¦ It also has the 3, because both are the same list ¦ Nothing ¦ It becomes empty ¦ = copies only the pointer to the list, not the list.
+--- start
+const user = { name: "Asha", city: "Madurai", points: 10 };
+
+const next = user;
+next.points = 20;
+
+console.log("before:", user.points, "after:", next.points);
+--- task
+The old value should stay. Make <code>next</code> a copy with spread: <code>{ ...user, points: 20 }</code>. Then unpack <code>name</code> and <code>city</code> from <code>next</code> in one line and print <code>Asha from Madurai</code>.
+--- solve
+const user = { name: "Asha", city: "Madurai", points: 10 };
+
+const next = { ...user, points: 20 };
+
+console.log("before:", user.points, "after:", next.points);
+const { name, city } = next;
+console.log(`${name} from ${city}`);
+--- expect out
+/before: 10 after: 20\s+Asha from Madurai/
+=== sets-and-maps | Set and Map | Remove doubles and count things fast. | m | after=destructuring-and-spread | mode=js | lang=javascript
+A **Set** is a collection without doubles:
+
+~~~
+const tags = new Set(["js", "css", "js"]);
+tags.size          // 2
+tags.has("css")    // true
+tags.add("html");
+const list = [...tags];
+~~~
+
+The shortest way to remove doubles from a list: [[[...new Set(list)]]]. Asking [[has]] is quick even with a million entries. [[list.includes]] must look at each one.
+
+Newer browsers can also compare sets: [[a.union(b)]], [[a.intersection(b)]], [[a.difference(b)]].
+
+A **Map** joins a key with a value, like an object, but:
+
+- The key can be anything, also a number or an object.
+- It remembers the order and knows its [[size]].
+- There are no surprises with names such as "constructor".
+
+~~~
+const count = new Map();
+for (const word of words) {
+  count.set(word, (count.get(word) ?? 0) + 1);
+}
+for (const [word, n] of count) console.log(word, n);
+~~~
+
+Which one when? A fixed thing with known names (a user, a product) is an **object**. A growing collection where you search by key is a **Map**.
+
+Groups in one line: [[Object.groupBy(people, (p) => p.city)]].
+--- quiz
+How do you remove doubles from a list in one line? ¦ [...new Set(list)] ¦ list.sort() ¦ list.length = 1 ¦ A Set keeps each value once, and the dots make a list again.
+--- start
+const visits = ["Asha", "Ravi", "Asha", "Meena", "Asha", "Ravi"];
+
+console.log("visits:", visits.length);
+--- task
+Print <code>people:</code> with the number of different names (use a <code>Set</code>). Then count the visits with a <code>Map</code> and print <code>Asha:</code> with her number.
+--- add
+console.log("people:", new Set(visits).size);
+
+const count = new Map();
+for (const name of visits) {
+  count.set(name, (count.get(name) ?? 0) + 1);
+}
+console.log("Asha:", count.get("Asha"));
+--- expect out
+/people: 3\s+Asha: 3/
+=== json-and-storage | JSON and saving in the browser | Turn objects into text and keep them after a reload. | m | after=input-events
+**JSON** is text that looks like a JavaScript object. Programs in all languages use it to exchange data. Names stand in double quotes, and there are no comments and no functions.
+
+~~~
+const text = JSON.stringify({ name: "Asha", points: 10 });
+// '{"name":"Asha","points":10}'
+const user = JSON.parse(text);
+~~~
+
+[[JSON.stringify(user, null, 2)]] writes it with line breaks, so people can read it.
+
+[[JSON.parse]] stops with an error if the text is broken. So put it into [[try]] when the text comes from outside.
+
+**localStorage** is a small memory in the browser. It stays after a reload and even after a restart. It can only save text, and this is where JSON helps:
+
+~~~
+localStorage.setItem("cart", JSON.stringify(cart));
+const cart = JSON.parse(localStorage.getItem("cart") ?? "[]");
+~~~
+
+The [[?? "[]"]] is for the first visit, when nothing is there yet.
+
+Know the limits: about 5 MB, only on this device and in this browser, and every script on the page can read it. So no passwords and no secrets.
+
+What disappears in JSON: [[undefined]] and functions are left out, and a date becomes a text.
+--- quiz
+Why JSON.stringify before saving in localStorage? ¦ It can only save text ¦ To make it secret ¦ To make it smaller ¦ An object would be saved as "[object Object]".
+--- start
+<script>
+  const cart = [{ item: "Pen", price: 10 }, { item: "Book", price: 120 }];
+
+  const text = String(cart);
+  console.log("saved:", text);
+</script>
+--- task
+What is saved is useless: <code>[object Object]</code>. Use <code>JSON.stringify(cart)</code>. Then read it back with <code>JSON.parse(text)</code> and print <code>first item:</code> with the name of the first item.
+--- solve
+<script>
+  const cart = [{ item: "Pen", price: 10 }, { item: "Book", price: 120 }];
+
+  const text = JSON.stringify(cart);
+  console.log("saved:", text);
+
+  const back = JSON.parse(text);
+  console.log("first item:", back[0].item);
+</script>
+--- expect out
+/saved: \[\{"item":"Pen"[\s\S]*first item: Pen/
+=== dates | Dates and times | Create, compare and show dates without mistakes. | m | after=json-and-storage | mode=js | lang=javascript
+~~~
+const now  = new Date();
+const day  = new Date("2026-03-01T10:30:00");
+day.getFullYear()   // 2026
+day.getMonth()      // 2  -> March!  Months start at 0
+day.getDate()       // 1, the day of the month
+day.getDay()        // 0, the weekday, Sunday is 0
+~~~
+
+Two traps in five lines: the month starts at 0, and [[getDay]] is the **weekday**.
+
+**Show it**: do not glue it together yourself. The browser knows each language:
+
+~~~
+day.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })
+// 1 March 2026
+~~~
+
+**Calculate**: subtract two dates and you get milliseconds. A day has 86,400,000 of them.
+
+~~~
+const days = Math.round((end - start) / 86400000);
+~~~
+
+**Time zones**: save and send times as [[toISOString()]], such as [[2026-03-01T05:00:00.000Z]]. The Z means world time (UTC). Turn it into local time only when you show it.
+
+[[Temporal]] is the new, much better way for dates. The newest browsers have it and older ones do not yet, so look at the support before you use it. For many date jobs today, people take a small library such as date-fns.
+--- quiz
+new Date(2026, 0, 15) is a day in which month? ¦ January ¦ December ¦ The month does not exist ¦ Months start with 0, so 0 is January.
+--- start
+const start = new Date("2026-03-01T00:00:00Z");
+const exam = new Date("2026-03-29T00:00:00Z");
+
+console.log("milliseconds:", exam - start);
+--- task
+Print <code>days left:</code> with the number of days, and <code>weekday:</code> with the name of the exam day. For the name use a list of seven names (Sunday first) and <code>exam.getUTCDay()</code>.
+--- add
+console.log("days left:", Math.round((exam - start) / 86400000));
+
+const names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+console.log("weekday:", names[exam.getUTCDay()]);
+--- expect out
+/days left: 28\s+weekday: Sunday/
+=== errors | Errors: try, catch and throw | Handle problems without stopping the whole program. | m | after=dates | mode=js | lang=javascript
+When something goes wrong, JavaScript **throws** an error. If nobody catches it, the program stops at that line.
+
+~~~
+try {
+  const data = JSON.parse(text);
+  show(data);
+} catch (error) {
+  console.log("Cannot read this file:", error.message);
+} finally {
+  hideSpinner();     // always, with or without an error
+}
+~~~
+
+Your own functions can throw too. Do this when they cannot do their work:
+
+~~~
+function divide(a, b) {
+  if (b === 0) throw new Error("Cannot divide by zero");
+  return a / b;
+}
+~~~
+
+The most common messages, and what they mean:
+
+- [[x is not defined]]: a typing mistake, or the variable lives in another block.
+- [[Cannot read properties of undefined (reading 'name')]]: the thing **before** [[.name]] is missing.
+- [[x is not a function]]: you call something that is not a function. Often a wrong name.
+
+For the second one there is the **question mark dot**: [[user?.address?.city]] gives [[undefined]] and no error if a part is missing.
+
+Do not write an empty [[catch]]. An error that nobody sees is the hardest one to find.
+--- quiz
+"Cannot read properties of undefined (reading 'name')" in user.name. What is undefined? ¦ user ¦ name ¦ The whole page ¦ The part before the dot is missing.
+--- start
+const answers = ['{"name": "Asha"}', '{"name": ', '{}'];
+
+for (const text of answers) {
+  const user = JSON.parse(text);
+  console.log("Hello", user.name.toUpperCase());
+}
+--- task
+The program must survive all three. Put the two lines in <code>try</code>, and print <code>skipped</code> in <code>catch</code>. For the empty object show <code>Hello GUEST</code>: use <code>(user.name ?? "guest")</code>.
+--- solve
+const answers = ['{"name": "Asha"}', '{"name": ', '{}'];
+
+for (const text of answers) {
+  try {
+    const user = JSON.parse(text);
+    console.log("Hello", (user.name ?? "guest").toUpperCase());
+  } catch (error) {
+    console.log("skipped");
+  }
+}
+--- expect out
+/Hello ASHA\s+skipped\s+Hello GUEST/
+=== event-bubbling | Events that rise up | Use one listener for a whole list. | m | after=input-events
+Click a button inside a card inside the page. Who gets the click? All three, from the inside to the outside. This is called **bubbling**.
+
+@@steps
+button | The click happens here first. Its listeners run.
+li | Then the list item around it gets the same click.
+ul | Then the list. One listener here hears the clicks of all items.
+document | At the end the whole page. Unless someone called stopPropagation().
+@@end
+
+This is very useful. For 100 items you do not need 100 listeners. Put **one** on the list and look what was clicked. The name for it is **event delegation**:
+
+~~~
+list.addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (!button) return;               // clicked beside a button
+  button.parentElement.remove();
+});
+~~~
+
+- [[event.target]] is the innermost element that was hit.
+- [[closest("button")]] goes up from there until it finds a button.
+- It also works for items that you add **later**.
+
+[[event.preventDefault()]] is something else: it stops what the browser would do by itself, for example send a form or follow a link.
+--- quiz
+What does event.preventDefault() do in a form's submit event? ¦ It stops the page from reloading ¦ It deletes the form ¦ It stops the bubbling ¦ The browser would send the form and load a new page. Now your code takes over.
+--- start
+<ul id="list">
+  <li>Buy milk <button>Done</button></li>
+  <li>Learn CSS <button>Done</button></li>
+</ul>
+<button id="more">Add</button>
+
+<script>
+  const list = document.getElementById("list");
+
+  document.querySelectorAll("#list button").forEach((b) => {
+    b.addEventListener("click", () => b.parentElement.remove());
+  });
+
+  document.getElementById("more").addEventListener("click", () => {
+    list.insertAdjacentHTML("beforeend", "<li>New task <button>Done</button></li>");
+  });
+</script>
+--- task
+New tasks cannot be removed, because they have no listener. Replace the <code>forEach</code> part with one listener on <code>list</code>: use <code>event.target.closest("button")</code> and remove its <code>parentElement</code>.
+--- swap
+  document.querySelectorAll("#list button").forEach((b) => {
+    b.addEventListener("click", () => b.parentElement.remove());
+  });
+==>
+  list.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (button) button.parentElement.remove();
+  });
+--- expect code
+/list\.addEventListener\(\s*["']click["'],\s*(?:function\s*)?\(?\s*(\w+)\s*\)?\s*(?:=>)?\s*\{[\s\S]*\1\.target\.closest\(\s*["']button["']\s*\)[\s\S]*parentElement\.remove\(\)/
+=== form-checks | Check a form | Read a form, show messages and stop wrong input. | m | after=event-bubbling
+Listen to [[submit]] on the **form**, not to the click on the button. People also send a form with the Enter key.
+
+~~~
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const data = Object.fromEntries(new FormData(form));
+  if (data.password.length < 8) {
+    message.textContent = "The password needs 8 characters or more.";
+    return;
+  }
+  send(data);
+});
+~~~
+
+[[FormData]] collects all fields that have a [[name]]. [[Object.fromEntries]] makes an object out of it.
+
+Good messages help people finish:
+
+1. Say **what to do**: "Write your email with an @" and not "Invalid input".
+2. Put the message **beside** the field, and move the cursor there with [[input.focus()]].
+3. Keep what was typed. Nobody wants to fill in everything again.
+4. Give the message box [[role="alert"]], so screen readers say it aloud.
+
+Show text from people with [[textContent]], never with [[innerHTML]]. With innerHTML somebody could type a script, and it would run on your page.
+--- quiz
+Why listen to submit and not to the click on the button? ¦ The Enter key also sends the form ¦ click does not exist ¦ submit is faster ¦ submit fires in every case, with mouse, Enter or a phone keyboard.
+--- start
+<form id="join">
+  <label>Name <input name="name"></label>
+  <button>Join</button>
+</form>
+<p id="message" role="alert"></p>
+
+<script>
+  const form = document.getElementById("join");
+  const message = document.getElementById("message");
+
+  form.addEventListener("submit", () => {
+    message.textContent = "Welcome " + form.name.value;
+  });
+</script>
+--- task
+The page reloads and the message is lost. Take <code>event</code> as a parameter and call <code>event.preventDefault()</code>. Read the field with <code>form.elements.name.value.trim()</code>, and if it is empty, show <strong>Please write your name.</strong> and <code>return</code>.
+--- swap
+  form.addEventListener("submit", () => {
+    message.textContent = "Welcome " + form.name.value;
+  });
+==>
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const name = form.elements.name.value.trim();
+    if (name === "") {
+      message.textContent = "Please write your name.";
+      return;
+    }
+    message.textContent = "Welcome " + name;
+  });
+--- expect code
+/addEventListener\(\s*["']submit["'],[\s\S]*\.preventDefault\(\)[\s\S]*elements\.name\.value\.trim\(\)[\s\S]*Please write your name\.?[\s\S]*return/
+=== classes | Classes | Build many similar objects with their own methods. | m | after=errors | mode=js | lang=javascript
+A **class** is a plan. With [[new]] you build objects from it:
+
+~~~
+class Account {
+  #balance = 0;                       // private, only visible inside
+
+  constructor(owner) {
+    this.owner = owner;
+  }
+  deposit(amount) {
+    if (amount <= 0) throw new Error("Amount must be positive");
+    this.#balance += amount;
+  }
+  get balance() {                     // read it like a value
+    return this.#balance;
+  }
+  static bank = "Learn Bank";         // belongs to the class, not to one object
+}
+
+const a = new Account("Asha");
+a.deposit(500);
+a.balance            // 500
+~~~
+
+[[this]] is the object that is being used. With [[#]] a field is really private: [[a.#balance = 1000000]] is an error. So nobody can go around your check.
+
+**Inheritance**: a class can build on another one.
+
+~~~
+class Savings extends Account {
+  constructor(owner, rate) {
+    super(owner);                     // first the parent
+    this.rate = rate;
+  }
+}
+~~~
+
+Do not build deep family trees. Often it is easier if an object simply **has** another object.
+--- quiz
+What does #balance mean? ¦ The field can only be used inside the class ¦ It is a comment ¦ It is a number ¦ Code from outside gets an error. It must use the methods.
+--- start
+class Counter {
+  value = 0;
+
+  add() {
+    this.value++;
+  }
+}
+
+const c = new Counter();
+c.add();
+c.value = 999;          // anyone can cheat
+console.log("value:", c.value);
+--- task
+Stop the cheating. Make the field private (<code>#value</code>), add a getter <code>get value()</code>, and remove the cheating line. Call <code>add()</code> twice and print <code>value: 2</code>.
+--- solve
+class Counter {
+  #value = 0;
+
+  add() {
+    this.#value++;
+  }
+  get value() {
+    return this.#value;
+  }
+}
+
+const c = new Counter();
+c.add();
+c.add();
+console.log("value:", c.value);
+--- expect out
+/value: 2\b/
+=== closures | Closures | Functions that remember where they were born. | a | mode=js | lang=javascript
+A function can use the variables around it. And it **keeps** them, even when the outer function has long finished. This is a closure.
+
+@@trace
+function makeCounter() {
+  let n = 0;
+  return () => ++n;
+}
+const a = makeCounter();
+a(); a();
+const b = makeCounter();
+b();
+---
+5 | - | We call makeCounter().
+2 | a.n=0 | It makes a variable n that belongs to this call.
+3 | a.n=0 | It gives back a small function. This function still holds on to n.
+6 | a.n=2 | Each call of a() raises the same n: 1, then 2.
+7 | a.n=2, b.n=0 | A second call of makeCounter() makes a new n of its own.
+8 | a.n=2, b.n=1 | b counts for itself. The two do not disturb each other.
+@@end
+
+You have used closures already: each event listener that uses a variable from outside is one.
+
+What are they good for?
+
+- **Private data**: nobody can reach [[n]] from outside.
+- **Functions made to order**: [[const addTax = (rate) => (price) => price * (1 + rate);]]
+- **Remember results** (memoize): save what was calculated before.
+- **Debounce**: wait until someone has stopped typing.
+
+~~~
+function debounce(fn, ms) {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), ms);
+  };
+}
+~~~
+--- quiz
+Two counters are made with makeCounter(). Do they share the number? ¦ No, each call has its own variable ¦ Yes ¦ Only on Mondays ¦ Every call of the outer function makes new variables.
+--- start
+function slowSquare(n) {
+  console.log("working on", n);
+  return n * n;
+}
+
+console.log(slowSquare(4));
+console.log(slowSquare(4));
+--- task
+Write <code>remember(fn)</code>. It keeps a <code>Map</code> and returns a function: if the number is already in the map, give the saved value, otherwise call <code>fn</code> and save it. Make <code>const fast = remember(slowSquare)</code> and use <code>fast(4)</code> twice, instead of the two old calls.
+--- solve
+function slowSquare(n) {
+  console.log("working on", n);
+  return n * n;
+}
+
+function remember(fn) {
+  const saved = new Map();
+  return (n) => {
+    if (!saved.has(n)) saved.set(n, fn(n));
+    return saved.get(n);
+  };
+}
+
+const fast = remember(slowSquare);
+console.log(fast(4));
+console.log(fast(4));
+--- expect out
+/^working on 4\s+16\s+16\s*$/
+=== this-and-prototypes | this and prototypes | Find out why this is sometimes undefined. | a | mode=js | lang=javascript
+[[this]] is not decided where a function is **written**, but how it is **called**.
+
+~~~
+user.greet()        // this = user   (what stands before the dot)
+const g = user.greet;
+g()                 // this = undefined   (nothing before the dot)
+~~~
+
+This happens all the time without anyone noticing: [[setTimeout(user.greet, 1000)]] or [[button.addEventListener("click", user.greet)]]. You pass the function without its object.
+
+Three ways to repair it:
+
+~~~
+setTimeout(() => user.greet(), 1000);    // call it with the dot
+setTimeout(user.greet.bind(user), 1000); // glue the object to it
+~~~
+
+The third one is an **arrow function**. It has no [[this]] of its own and takes the one from around it. That is why arrows are good inside methods and bad **as** methods.
+
+**Prototypes**: where does [[[1, 2].map]] come from? The list itself does not have it. JavaScript looks in the list, then in its **prototype** ([[Array.prototype]]), then in the prototype of that one, until it finds the name or reaches the end.
+
+@@steps
+[1, 2] | Has the list itself something called map? No.
+Array.prototype | Yes, here it is. All lists share this one function.
+Object.prototype | Here you would find toString. After it comes null, the end of the chain.
+@@end
+
+A [[class]] does exactly this: its methods lie in the prototype, once for all objects.
+--- quiz
+const g = user.greet; g(); What is this inside? ¦ undefined ¦ user ¦ g ¦ Nothing stands before the dot, because there is no dot.
+--- start
+class Player {
+  constructor(name) { this.name = name; }
+  greet() { console.log("Hi, I am", this?.name); }
+}
+
+const p = new Player("Asha");
+
+function later(fn) { fn(); }
+
+later(p.greet);
+--- task
+It prints "undefined" and not the name. Repair the last line, with an arrow function or with <code>bind</code>.
+--- swap
+later(p.greet);
+==>
+later(() => p.greet());
+--- expect out
+/Hi, I am Asha/
+=== promises | Promises, async and await | Wait for slow things without stopping the page. | a | mode=js | lang=javascript
+Some things take time: a file from the net, a timer. JavaScript does not stop. You get a **promise**: "the result comes later". It is pending first, and then either fulfilled or rejected.
+
+~~~
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+
+async function start() {
+  console.log("one");
+  await wait(1000);
+  console.log("two");      // one second later
+}
+~~~
+
+[[await]] pauses **this function** until the result is there. The page stays alive. It works only inside an [[async]] function (or in a module).
+
+**One after another, or at the same time?** This is where most time is lost:
+
+~~~
+const a = await load("a");              // 1 s
+const b = await load("b");              // + 1 s = 2 s
+
+const [a, b] = await Promise.all([load("a"), load("b")]);   // 1 s
+~~~
+
+- [[Promise.all]]: all together. If one fails, everything fails.
+- [[Promise.allSettled]]: waits for all and tells you for each one how it ended.
+- [[Promise.race]]: the first one counts. Good for a time limit.
+
+Errors are caught with a normal [[try / catch]] around the [[await]]. If you forget the [[await]], the error escapes, and you get a promise where you expected a value.
+--- quiz
+Three independent requests take 1 second each. How long with Promise.all? ¦ About 1 second ¦ 3 seconds ¦ 0 seconds ¦ They run at the same time, so you wait only for the slowest one.
+--- start
+const load = (name, ms) =>
+  new Promise((done) => setTimeout(() => done(name + " ready"), ms));
+
+async function start() {
+  const a = await load("menu", 300);
+  const b = await load("photos", 300);
+  console.log(a);
+  console.log(b);
+}
+
+start();
+--- task
+Load both at the same time with <code>await Promise.all([...])</code>, and unpack the results into <code>[a, b]</code>.
+--- swap
+  const a = await load("menu", 300);
+  const b = await load("photos", 300);
+==>
+  const [a, b] = await Promise.all([load("menu", 300), load("photos", 300)]);
+--- expect code
+/const \[\s*a\s*,\s*b\s*\]\s*=\s*await Promise\.all\(\s*\[\s*load\(["']menu["'],\s*300\),\s*load\(["']photos["'],\s*300\)\s*\]\s*\)/
+=== event-loop | The event loop | Predict the order in which JavaScript does things. | a | mode=js | lang=javascript
+JavaScript does **one thing at a time**. How can it wait for ten downloads? It puts them on lists and comes back to them.
+
+@@trace
+console.log("A");
+setTimeout(() => console.log("B"), 0);
+Promise.resolve().then(() => console.log("C"));
+console.log("D");
+---
+1 | tasks=empty, microtasks=empty | Normal code runs at once. | A
+2 | tasks=print B, microtasks=empty | The timer is finished, but its function goes on the list of tasks. It must wait.
+3 | tasks=print B, microtasks=print C | The promise goes on another list, the microtasks.
+4 | tasks=print B, microtasks=empty | The normal code goes on to the end first. | A / D
+3 | tasks=print B, microtasks=empty | Now the lists. All microtasks come first. | A / D / C
+2 | tasks=empty, microtasks=empty | Then one task. Zero milliseconds means: as soon as there is time. | A / D / C / B
+@@end
+
+The rule: **normal code, then all microtasks (promises), then one task (timer, click)**, and again.
+
+Why does it matter? A long calculation blocks everything. No click works, no animation moves. If something takes more than about 50 ms:
+
+- Cut it into pieces and take a break between them: [[await new Promise((r) => setTimeout(r))]].
+- Or move it into a **Web Worker**. This is a second thread with its own loop. It cannot touch the page, but it can calculate as long as it likes and send you the result as a message.
+--- quiz
+What is printed first: a setTimeout of 0 ms or a finished promise's then? ¦ The promise ¦ The timer ¦ Both together ¦ Microtasks come before the next task.
+--- start
+console.log("start");
+
+setTimeout(() => console.log("timer"), 0);
+
+console.log("end");
+--- task
+Add a line between the timer and the end: <code>Promise.resolve().then(() =&gt; console.log("promise"));</code>. Before you run it, guess the order of the four words.
+--- swap
+console.log("end");
+==>
+Promise.resolve().then(() => console.log("promise"));
+
+console.log("end");
+--- expect out
+/start\s+end\s+promise\s+timer/
+=== fetch-and-show | Load data and show it | Fetch from an API and handle loading, empty and error. | a
+[[fetch]] loads data from the net. It needs **two** awaits: one for the answer, one for its content.
+
+~~~
+async function load() {
+  status.textContent = "Loading...";
+  try {
+    const res = await fetch("https://api.example.com/courses");
+    if (!res.ok) throw new Error("Server says " + res.status);
+    const courses = await res.json();
+    status.textContent = courses.length ? "" : "No courses yet.";
+    show(courses);
+  } catch (error) {
+    status.textContent = "Could not load. Please try again.";
+  }
+}
+~~~
+
+@@talk Your code, Browser, Server
+Your code > Browser | fetch("/courses") | Your code asks. It goes on at once and gets a promise.
+Browser > Server | GET /courses | The browser sends the request.
+Server > Browser | 200 OK, [ ... ] | The answer begins. The first await is finished. Now check res.ok.
+Browser > Your code | await res.json() | The second await collects the text and turns it into objects.
+@@end
+
+The most common mistake: fetch does **not** throw an error for 404 or 500. It throws only when there is no connection. So always check [[res.ok]].
+
+Four states belong to every list: loading, empty, error, and the data. Beginners build only the last one.
+
+If someone types quickly, an old answer can arrive after a newer one. Stop the old request with an [[AbortController]].
+--- quiz
+The server answers with 404. Does fetch throw an error? ¦ No, you must check res.ok ¦ Yes ¦ Only in Safari ¦ For fetch an answer is an answer, also a bad one.
+--- start
+<p id="status"></p>
+<ul id="list"></ul>
+
+<script>
+  // a pretend server, so the lesson works without the net
+  const fetchCourses = async () => ({ ok: false, status: 500, json: async () => [] });
+
+  async function load() {
+    const res = await fetchCourses();
+    const courses = await res.json();
+    document.getElementById("list").innerHTML = courses.map((c) => `<li>${c}</li>`).join("");
+  }
+  load();
+</script>
+--- task
+The server has a problem, and the visitor sees an empty page. Check <code>if (!res.ok) throw new Error(...)</code>, put everything in <code>try</code>, and in <code>catch</code> write <strong>Could not load. Please try again.</strong> into <code>#status</code> (with <code>textContent</code>).
+--- swap
+    const res = await fetchCourses();
+    const courses = await res.json();
+    document.getElementById("list").innerHTML = courses.map((c) => `<li>${c}</li>`).join("");
+==>
+    try {
+      const res = await fetchCourses();
+      if (!res.ok) throw new Error("Server says " + res.status);
+      const courses = await res.json();
+      document.getElementById("list").innerHTML = courses.map((c) => `<li>${c}</li>`).join("");
+    } catch (error) {
+      document.getElementById("status").textContent = "Could not load. Please try again.";
+    }
+--- expect code
+/try\s*\{[\s\S]*if\s*\(\s*!\s*res\.ok\s*\)\s*\{?\s*throw new Error\([\s\S]*catch\s*(?:\(\w+\))?\s*\{[\s\S]*(?:textContent|innerText)\s*=\s*["'`]Could not load\. Please try again\.?["'`]/
+=== iterators-and-generators | Iterators and generators | Make your own loops and endless lists. | a | mode=js | lang=javascript
+Why can [[for...of]] walk through lists, strings, sets and maps? They all follow the same agreement: they can give you a **next** value until they are done.
+
+A **generator** is the easiest way to make something like this. It is a function with a star. [[yield]] hands out a value and **pauses** right there:
+
+~~~
+function* countdown(n) {
+  while (n > 0) {
+    yield n;
+    n--;
+  }
+}
+for (const x of countdown(3)) console.log(x);   // 3 2 1
+~~~
+
+The values are made one by one, only when somebody asks. So a list may be endless:
+
+~~~
+function* ids() {
+  let n = 1;
+  while (true) yield "id-" + n++;
+}
+const next = ids();
+next.next().value    // "id-1"
+next.next().value    // "id-2"
+~~~
+
+Your own objects can join in too, with a method called [[Symbol.iterator]]:
+
+~~~
+class Playlist {
+  songs = ["one", "two"];
+  *[Symbol.iterator]() { yield* this.songs; }
+}
+~~~
+
+There is also a version that waits: [[async function*]] with [[for await]]. It is good for reading a big answer piece by piece, for example the words of an AI model.
+--- quiz
+What does yield do? ¦ Hands out a value and pauses the function ¦ Ends the function for ever ¦ Prints the value ¦ On the next call it goes on exactly where it stopped.
+--- start
+function* evenNumbers() {
+  let n = 2;
+  while (true) {
+    yield n;
+    n += 2;
+  }
+}
+
+const first = evenNumbers().next().value;
+console.log("first:", first);
+--- task
+Write a generator <code>take(count, source)</code> that yields only the first <code>count</code> values of any source and then stops (<code>return</code>). Print <code>[...take(4, evenNumbers())]</code>.
+--- add
+
+function* take(count, source) {
+  if (count <= 0) return;
+  for (const value of source) {
+    yield value;
+    if (--count === 0) return;
+  }
+}
+
+console.log([...take(4, evenNumbers())]);
+--- expect out
+/\[\s*2,\s*4,\s*6,\s*8\s*\]/
+=== modules | Modules | Split your code into files with import and export. | a
+When a file has 500 lines, split it. Each file is a **module** and shares only what it wants:
+
+~~~
+// cart.js
+let items = [];                       // private to this file
+export function add(item) { items.push(item); }
+export const count = () => items.length;
+export default class Cart { }
+
+// main.js
+import Cart, { add, count } from "./cart.js";
+~~~
+
+In the page: [[<script type="module" src="main.js"></script>]]. Now several things change by themselves:
+
+- The script waits until the HTML is read (like [[defer]]).
+- Variables are not global any more.
+- Strict mode is on, so sloppy mistakes become errors.
+- It does **not** work when you open the file with a double click ([[file://]]). You need a small server, for example Live Server in VS Code.
+
+**Load it only when needed**:
+
+~~~
+button.onclick = async () => {
+  const { drawChart } = await import("./chart.js");
+  drawChart();
+};
+~~~
+
+The heavy chart code is loaded with the first click. The page itself starts faster.
+
+A tool such as **Vite** joins many modules into few files for the real website and removes what nobody uses (tree shaking).
+
+Avoid circles: a.js imports b.js, and b.js imports a.js.
+--- quiz
+A page with type="module" does not work with a double click on the file. Why? ¦ Modules need a server, file:// is not allowed ¦ The code is too long ¦ Modules only work on phones ¦ Start a small local server, for example Live Server.
+--- start
+<script>
+  // tools.js
+  const double = (n) => n * 2;
+  const secret = 42;
+
+  // main.js
+  console.log(double(21));
+</script>
+--- task
+Write this code as two modules would look. Above the first part keep the comment <code>// tools.js</code>, put <code>export</code> in front of <code>const double</code> only. Below <code>// main.js</code> add <code>import { double } from "./tools.js";</code>. (The preview shows an error here, because it is only one file. Your code is checked.)
+--- solve
+<script type="module">
+  // tools.js
+  export const double = (n) => n * 2;
+  const secret = 42;
+
+  // main.js
+  import { double } from "./tools.js";
+  console.log(double(21));
+</script>
+--- expect code
+/^(?![\s\S]*export const secret)(?=[\s\S]*export const double\s*=[\s\S]*import \{\s*double\s*\} from ["']\.\/tools\.js["'])/
+=== debugging | Find the bug | Use breakpoints and the console like a professional. | a | mode=js | lang=javascript
+Professionals do not make fewer mistakes. They find them faster. They work like a detective and do not guess.
+
+@@steps
+Repeat it | Find the exact steps that show the bug every time.
+Make it small | Remove everything that is not needed, until a few lines are left.
+Look | Stop the program and look at the real values, not at the ones you expect.
+Explain | Say aloud why it happens. Only then change the code.
+Test | Try the same steps again, and write a test so it never comes back.
+@@end
+
+**Breakpoint**: open F12, then Sources, and click on a line number. The program stops there. You see all variables and go on step by step. The word [[debugger;]] in your code does the same.
+
+**More than console.log**:
+
+~~~
+console.log({ price, count });     // shows names and values
+console.table(users);              // a list as a table
+console.time("load"); console.timeEnd("load");
+console.trace();                   // who called this function?
+~~~
+
+One trap: the console shows an object as it is **when you open it**, not as it was when you printed it. To see the state of that moment, print a copy: [[console.log(structuredClone(user))]].
+
+The typical bugs: one too many or one too few ([[<=]] and not [[<]]), text and not a number, a missing [[await]], and [[=]] where [[===]] was meant.
+--- quiz
+What do you do first with a bug? ¦ Find steps that show it every time ¦ Change something and hope ¦ Write everything again ¦ If you cannot repeat it, you cannot know that it is repaired.
+--- start
+// Should print the sum of the last 3 days: 60
+const sales = ["10", "20", "30"];
+
+let sum = 0;
+for (let i = 0; i <= sales.length; i++) {
+  sum += sales[i];
+}
+console.log("sum:", sum);
+--- task
+There are two typical bugs here: the loop goes one step too far, and the values are text. Find and repair both, so it prints <code>sum: 60</code>.
+--- swap
+i <= sales.length
+==>
+i < sales.length
+====
+sum += sales[i];
+==>
+sum += Number(sales[i]);
+--- expect out
+/sum: 60\b/
+=== project-todo | Project: a task list that remembers | Build a small app with state, events and saving. | a
+Your first real app. The trick that all big frameworks use as well: keep the **data** in one place, and always draw the page **from the data**.
+
+@@talk Click, Data, Page
+Click > Data | tasks.push(...) | Something happens. We change only the data.
+Data > Page | render() | Then we draw the whole list again from the data.
+Data | localStorage | At the same moment we save the data for the next visit.
+Page > Click | - | The new page waits for the next click. A circle that never gets out of step.
+@@end
+
+~~~
+let tasks = JSON.parse(localStorage.getItem("tasks") ?? "[]");
+
+function render() {
+  list.replaceChildren(...tasks.map((t) => {
+    const li = document.createElement("li");
+    li.textContent = t.text;          // safe, also if someone types HTML
+    return li;
+  }));
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+~~~
+
+Why not change the page directly? Because soon two places know the truth: the data and the page. Then they differ, and you search for hours.
+
+**When it works, go on**: tick off a task, delete it, show how many are open, filter by "open" and "done". Each time the same way: change the data, call [[render()]].
+
+This is the idea behind React and Vue. You are ready for them now.
+--- quiz
+Somebody ticks off a task. What do you do first? ¦ Change the data, then draw again ¦ Change the colour on the page ¦ Reload the page ¦ The page is only a picture of the data.
+--- start
+<form id="form"><input id="text" placeholder="New task"><button>Add</button></form>
+<ul id="list"></ul>
+
+<script>
+  let tasks = ["Learn HTML", "Learn CSS"];
+  const list = document.getElementById("list");
+
+  function render() {
+    list.replaceChildren(...tasks.map((t) => {
+      const li = document.createElement("li");
+      li.textContent = t;
+      return li;
+    }));
+  }
+
+  render();
+</script>
+--- task
+Make the form work. On <code>submit</code>: <code>preventDefault()</code>, read <code>#text</code> with <code>trim()</code>, and if it is not empty, <code>tasks.push(...)</code> it, empty the field and call <code>render()</code>.
+--- swap
+  render();
+</script>
+==>
+  document.getElementById("form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const input = document.getElementById("text");
+    const text = input.value.trim();
+    if (!text) return;
+    tasks.push(text);
+    input.value = "";
+    render();
+  });
+
+  render();
+</script>
+--- expect code
+/addEventListener\(\s*["']submit["'][\s\S]*preventDefault\(\)[\s\S]*\.trim\(\)[\s\S]*tasks\.push\([\s\S]*\.value\s*=\s*["']{2}[\s\S]*render\(\)[\s\S]*render\(\)/

@@ -1,0 +1,1460 @@
+@@@ java | - | mid=classes | adv=streams
+=== strings-and-input | Text in Java | Compare, cut and build strings the right way. | b | after=variables-types
+A [[String]] is an object, not a simple value. That is why there is one famous trap:
+
+~~~
+String a = new String("yes");
+String b = new String("yes");
+a == b          // false! Are they the same object?
+a.equals(b)     // true.  Do they have the same letters?
+~~~
+
+**Always compare text with equals.** And if one of them may be [[null]], write the fixed one first: [["yes".equals(answer)]].
+
+Useful methods:
+
+~~~
+"Learn Java".length()             // 10
+"Learn Java".substring(6)         // "Java"
+"Learn Java".toUpperCase()
+" asha ".strip()                  // without spaces at the ends
+"a,b,c".split(",")                // an array with 3 parts
+String.join(" - ", "a", "b")      // "a - b"
+String.format("%.2f rupees", 9.5) // "9.50 rupees"
+~~~
+
+A String never changes. Each method gives you a new one. If you put together a long text in a loop, this makes thousands of copies. Then use a [[StringBuilder]]:
+
+~~~
+var sb = new StringBuilder();
+for (int i = 0; i < 3; i++) sb.append(i).append(' ');
+~~~
+
+Long texts over several lines stand between three quotes: [["""]].
+--- quiz
+How do you compare two texts in Java? ¦ a.equals(b) ¦ a == b ¦ a = b ¦ == asks if they are the same object, not if the letters are equal.
+--- start
+public class Main {
+    public static void main(String[] args) {
+        String typed = new String(" Yes ");
+
+        if (typed == "yes") {
+            System.out.println("Welcome");
+        } else {
+            System.out.println("Bye");
+        }
+    }
+}
+--- task
+It says "Bye", although the person typed Yes. Use <code>typed.strip().equalsIgnoreCase("yes")</code>.
+--- swap
+typed == "yes"
+==>
+typed.strip().equalsIgnoreCase("yes")
+--- expect code
+/typed\.(?:strip|trim)\(\)\.equalsIgnoreCase\(\s*"yes"\s*\)/
+=== arrays-and-switch | Arrays and switch | Work with fixed rows of values and write short switches. | b | after=loops
+An **array** has a fixed length. You choose it once:
+
+~~~
+int[] marks = {82, 67, 91};
+marks[0]          // 82, counting starts at 0
+marks.length      // 3, without brackets
+marks[3]          // stops with ArrayIndexOutOfBoundsException
+
+for (int m : marks) System.out.println(m);
+~~~
+
+@@trace
+int[] a = {5, 9, 2};
+int max = a[0];
+for (int x : a) {
+    if (x > max) max = x;
+}
+System.out.println(max);
+---
+1 | a=[5, 9, 2] | Three numbers in a row.
+2 | a=[5, 9, 2], max=5 | Start with the first one. Not with 0, because all could be negative.
+4 | max=5, x=5 | 5 is not bigger than 5. Nothing happens.
+4 | max=9, x=9 | 9 is bigger, so max becomes 9.
+4 | max=9, x=2 | 2 is not bigger.
+6 | max=9 | The biggest number is found. | 9
+@@end
+
+The modern **switch** gives back a value and needs no [[break]]:
+
+~~~
+String kind = switch (day) {
+    case "SAT", "SUN" -> "weekend";
+    case "FRI"        -> "nearly there";
+    default           -> "work";
+};
+~~~
+
+Helpers: [[Arrays.sort(marks)]], [[Arrays.toString(marks)]]. If you print an array directly you see something like [[[I@1b6d3586]].
+
+If the length changes, take an [[ArrayList]] and not an array.
+--- quiz
+int[] a = {5, 9, 2}; What is a[3]? ¦ An error, the last place is 2 ¦ 2 ¦ 0 ¦ Three values have the places 0, 1 and 2.
+--- start
+public class Main {
+    static String grade(int marks) {
+        return "?";
+    }
+
+    public static void main(String[] args) {
+        int[] all = {95, 72, 40};
+        for (int m : all) {
+            System.out.println(m + " " + grade(m));
+        }
+    }
+}
+--- task
+Return the grade with a switch: <code>return switch (marks / 10) { case 9, 10 -> "A"; case 7, 8 -> "B"; default -> "C"; };</code>
+--- swap
+        return "?";
+==>
+        return switch (marks / 10) {
+            case 9, 10 -> "A";
+            case 7, 8 -> "B";
+            default -> "C";
+        };
+--- expect code
+/return switch\s*\(\s*marks\s*\/\s*10\s*\)\s*\{\s*case 9,\s*10\s*->\s*"A";\s*case 7,\s*8\s*->\s*"B";\s*default\s*->\s*"C";\s*\};/
+=== inheritance-and-interfaces | Inheritance and interfaces | Build on other classes and promise what a class can do. | m | after=classes
+An **interface** is a promise: "I can do this." It says nothing about how.
+
+~~~
+interface Payment {
+    void pay(int amount);
+    default String receipt() { return "Thank you"; }   // ready-made
+}
+
+class Card implements Payment {
+    @Override
+    public void pay(int amount) { System.out.println("Card: " + amount); }
+}
+~~~
+
+Now your shop needs to know only [[Payment]]. Card, UPI or cash all fit, and a new one needs no change in the shop:
+
+~~~
+static void checkout(Payment p) { p.pay(499); }
+~~~
+
+This is called **polymorphism**: the same call, and each object does it in its own way.
+
+**Inheritance** with [[extends]] takes over the code of a parent class. A class can have only one parent, but many interfaces.
+
+- [[super(...)]] calls the constructor of the parent.
+- [[@Override]] lets the compiler check that you really replace a method. Always write it.
+- An [[abstract class]] is a half-finished parent. You cannot make an object of it.
+
+Rule of thumb: use interfaces a lot, and inheritance seldom. "A car **has** an engine", so do not let Car extend Engine.
+--- quiz
+What does @Override do? ¦ The compiler checks that a method of the parent is really replaced ¦ It makes the method faster ¦ It deletes the parent ¦ With a typing mistake in the name you get an error at once.
+--- start
+interface Shape {
+    double area();
+}
+
+class Square implements Shape {
+    double side;
+    Square(double side) { this.side = side; }
+    @Override
+    public double area() { return side * side; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Shape[] shapes = { new Square(3) };
+        double total = 0;
+        for (Shape s : shapes) total += s.area();
+        System.out.println(total);
+    }
+}
+--- task
+Add a class <code>Rectangle implements Shape</code> with <code>width</code> and <code>height</code>, and put <code>new Rectangle(2, 5)</code> into the array. The total is then 19.0.
+--- swap
+public class Main {
+==>
+class Rectangle implements Shape {
+    double width, height;
+    Rectangle(double width, double height) { this.width = width; this.height = height; }
+    @Override
+    public double area() { return width * height; }
+}
+
+public class Main {
+====
+{ new Square(3) }
+==>
+{ new Square(3), new Rectangle(2, 5) }
+--- expect code
+/class Rectangle implements Shape\s*\{[\s\S]*public double area\(\)\s*\{\s*return\s+(?:this\.)?(?:width\s*\*\s*(?:this\.)?height|height\s*\*\s*(?:this\.)?width)\s*;[\s\S]*new Rectangle\(\s*2\s*,\s*5\s*\)/
+=== generics-and-lambdas | Generics and lambdas | Write methods for every type and pass code as a value. | m | after=collections
+[[List<String>]] says what is in the list. The compiler then refuses everything else. You can write your own types like that:
+
+~~~
+class Box<T> {
+    private final T value;
+    Box(T value) { this.value = value; }
+    T get() { return value; }
+}
+Box<String> b = new Box<>("tea");
+~~~
+
+[[T]] is a place holder. [[<T extends Number>]] means: any type, as long as it is a number.
+
+**Lambdas** are small functions without a name:
+
+~~~
+names.sort((a, b) -> a.length() - b.length());
+names.removeIf(n -> n.isBlank());
+names.forEach(System.out::println);         // a method as a value
+~~~
+
+Behind each lambda is an interface with exactly one method. These you meet every day:
+
+- [[Predicate<T>]]: gives true or false ([[test]])
+- [[Function<T, R>]]: makes one thing into another ([[apply]])
+- [[Consumer<T>]]: does something, gives nothing back ([[accept]])
+- [[Supplier<T>]]: gives something ([[get]])
+
+**Sorting** reads best like this: [[list.sort(Comparator.comparing(Student::city).thenComparing(Student::name))]].
+--- quiz
+What does a Predicate give back? ¦ true or false ¦ A text ¦ Nothing ¦ It answers a yes-or-no question about a value.
+--- start
+import java.util.*;
+import java.util.function.*;
+
+public class Main {
+    static List<Integer> even(List<Integer> list) {
+        var result = new ArrayList<Integer>();
+        for (int n : list) if (n % 2 == 0) result.add(n);
+        return result;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(even(List.of(1, 2, 3, 4)));
+    }
+}
+--- task
+Make it general: <code>static &lt;T&gt; List&lt;T&gt; keep(List&lt;T&gt; list, Predicate&lt;T&gt; test)</code>. Call it with <code>keep(List.of(1, 2, 3, 4), n -> n % 2 == 0)</code>, and with the words <code>"tea", "coffee"</code> and <code>w -> w.length() > 3</code>.
+--- solve
+import java.util.*;
+import java.util.function.*;
+
+public class Main {
+    static <T> List<T> keep(List<T> list, Predicate<T> test) {
+        var result = new ArrayList<T>();
+        for (T x : list) if (test.test(x)) result.add(x);
+        return result;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(keep(List.of(1, 2, 3, 4), n -> n % 2 == 0));
+        System.out.println(keep(List.of("tea", "coffee"), w -> w.length() > 3));
+    }
+}
+--- expect code
+/static\s+<T>\s+List<T>\s+keep\(\s*List<T>\s+\w+\s*,\s*Predicate<T>\s+(\w+)\s*\)[\s\S]*\1\.test\([\s\S]*keep\([\s\S]*n\s*->\s*n\s*%\s*2\s*==\s*0[\s\S]*->\s*\w+\.length\(\)\s*>\s*3/
+=== optional-and-enums | Enums and Optional | Name fixed choices and handle "nothing there" without a crash. | m | after=generics-and-lambdas
+**Enum**: a type with a few fixed values. Better than numbers or texts, because typing mistakes are not possible:
+
+~~~
+enum Status {
+    OPEN("Waiting"), PAID("Thank you"), SENT("On the way");
+
+    final String text;
+    Status(String text) { this.text = text; }
+}
+Status s = Status.PAID;
+~~~
+
+An enum can have fields and methods. In a [[switch]] the compiler reminds you if you forgot a value.
+
+**The billion-dollar mistake**: [[null]]. A method finds no user and gives back null. Somewhere later a line crashes with a [[NullPointerException]].
+
+[[Optional]] says it openly: "perhaps there is nothing".
+
+~~~
+Optional<User> find(int id) { ... }
+
+String name = find(7).map(User::name).orElse("guest");
+User user   = find(7).orElseThrow(() -> new IllegalArgumentException("No user 7"));
+find(7).ifPresent(u -> send(u));
+~~~
+
+Use it for **results** of methods. Do not use it for fields or parameters. Never call [[get()]] without looking first: then you have the same crash again. For lists you need no Optional: give back an empty list.
+--- quiz
+A method may find nothing. What should it return? ¦ Optional ¦ null ¦ -1 ¦ Then the caller sees in the type that the value may be missing.
+--- start
+import java.util.*;
+
+public class Main {
+    static Map<Integer, String> users = Map.of(1, "Asha", 2, "Ravi");
+
+    static String find(int id) {
+        return users.get(id);
+    }
+
+    public static void main(String[] args) {
+        System.out.println(find(1).toUpperCase());
+        System.out.println(find(9).toUpperCase());
+    }
+}
+--- task
+User 9 does not exist, and the program crashes. Let <code>find</code> return <code>Optional&lt;String&gt;</code> with <code>Optional.ofNullable(users.get(id))</code>. Print <code>find(9).map(String::toUpperCase).orElse("GUEST")</code>, and the same for 1.
+--- swap
+static String find(int id) {
+        return users.get(id);
+==>
+static Optional<String> find(int id) {
+        return Optional.ofNullable(users.get(id));
+====
+find(1).toUpperCase()
+==>
+find(1).map(String::toUpperCase).orElse("GUEST")
+====
+find(9).toUpperCase()
+==>
+find(9).map(String::toUpperCase).orElse("GUEST")
+--- expect code
+/static Optional<String> find\([\s\S]*Optional\.ofNullable\([\s\S]*find\(\s*9\s*\)\.map\(\s*String::toUpperCase\s*\)\.orElse\(\s*"GUEST"\s*\)/
+=== files-and-dates | Files and dates | Read and write files and calculate with dates. | m | after=optional-and-enums
+**Files** are short today, thanks to [[Files]] and [[Path]]:
+
+~~~
+Path p = Path.of("notes.txt");
+Files.writeString(p, "first line\n");
+Files.writeString(p, "second line\n", StandardOpenOption.APPEND);
+
+for (String line : Files.readAllLines(p)) System.out.println(line);
+
+try (var lines = Files.lines(p)) {              // for big files
+    System.out.println(lines.filter(l -> l.contains("line")).count());
+}
+~~~
+
+[[try (...)]] with round brackets closes the file by itself, also after an error. This is **try-with-resources**. Use it for files, databases and network connections.
+
+Reading files can fail, so Java makes you handle an [[IOException]]: catch it, or write [[throws IOException]] on the method.
+
+**Dates**: use [[java.time]]. The old [[Date]] and [[Calendar]] are full of traps.
+
+~~~
+LocalDate start = LocalDate.of(2026, 3, 1);
+LocalDate end   = start.plusWeeks(6);
+long days = ChronoUnit.DAYS.between(start, end);           // 42
+end.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"));     // 12.04.2026
+~~~
+
+[[LocalDate]] is a day, [[Instant]] is a moment in the world, [[ZonedDateTime]] is a time in a place.
+--- quiz
+What does try (var f = ...) do? ¦ It closes f by itself at the end ¦ It tries three times ¦ It hides errors ¦ Also when an error happens in the block.
+--- start
+import java.time.*;
+import java.time.temporal.ChronoUnit;
+
+public class Main {
+    public static void main(String[] args) {
+        LocalDate start = LocalDate.of(2026, 3, 1);
+        System.out.println("start: " + start);
+    }
+}
+--- task
+The course ends 6 weeks later. Print <code>end: </code> with <code>start.plusWeeks(6)</code>, and <code>days: </code> with <code>ChronoUnit.DAYS.between(start, end)</code>.
+--- swap
+        System.out.println("start: " + start);
+==>
+        System.out.println("start: " + start);
+        LocalDate end = start.plusWeeks(6);
+        System.out.println("end: " + end);
+        System.out.println("days: " + ChronoUnit.DAYS.between(start, end));
+--- expect code
+/start\.plusWeeks\(\s*6\s*\)[\s\S]*ChronoUnit\.DAYS\.between\(\s*start\s*,\s*end\s*\)/
+=== sealed-and-patterns | Pattern matching | Unpack objects and let the compiler check all cases. | a
+In the past you asked for the type, then cast, then read the fields. Now one line does all of it:
+
+~~~
+if (obj instanceof String s && s.length() > 3) { ... }     // s is ready to use
+~~~
+
+Together with **records** and **sealed** types this becomes very strong:
+
+~~~
+sealed interface Shape permits Circle, Rect {}
+record Circle(double r) implements Shape {}
+record Rect(double w, double h) implements Shape {}
+
+double area(Shape s) {
+    return switch (s) {
+        case Circle(double r)         -> Math.PI * r * r;
+        case Rect(double w, double h) -> w * h;
+    };
+}
+~~~
+
+- [[sealed ... permits]]: only these two types may exist.
+- So the switch needs **no default**. The compiler knows that it is complete.
+- If somebody adds a [[Triangle]] next year, every switch that forgot it becomes an error. The compiler writes your to-do list.
+- [[case Rect(double w, double h) when w == h -> ...]]: an extra condition.
+
+This is a good way to describe data that comes in a few fixed forms: events, answers of a server, ways to pay.
+
+The older way (a method [[area()]] in each class) is still good when you add new **types** often. The switch is better when you add new **actions** often.
+--- quiz
+Why does the switch over a sealed type need no default? ¦ The compiler knows all possible types ¦ default is not allowed ¦ It would be slower ¦ And it reports an error when a new type is missing.
+--- start
+sealed interface Payment permits Cash, Card {}
+record Cash(int amount) implements Payment {}
+record Card(int amount, String last4) implements Payment {}
+
+public class Main {
+    static String show(Payment p) {
+        return "?";
+    }
+
+    public static void main(String[] args) {
+        System.out.println(show(new Cash(50)));
+        System.out.println(show(new Card(499, "4242")));
+    }
+}
+--- task
+Return with a <code>switch (p)</code>: for <code>Cash(int amount)</code> the text <code>"Cash " + amount</code>, for <code>Card(int amount, String last4)</code> the text <code>"Card " + last4 + ": " + amount</code>. No default.
+--- swap
+        return "?";
+==>
+        return switch (p) {
+            case Cash(int amount) -> "Cash " + amount;
+            case Card(int amount, String last4) -> "Card " + last4 + ": " + amount;
+        };
+--- expect code
+/switch\s*\(\s*p\s*\)\s*\{\s*case Cash\(\s*(?:int|var)\s+(\w+)\s*\)\s*->\s*"Cash "\s*\+\s*\1;\s*case Card\(\s*(?:int|var)\s+\w+\s*,\s*(?:String|var)\s+\w+\s*\)\s*->[\s\S]*?;\s*\}/
+=== threads | Doing many things at once | Use threads, virtual threads and safe counters. | a
+A computer has many cores. With **threads** your program can use them, or wait for a hundred answers at once.
+
+~~~
+try (var pool = Executors.newVirtualThreadPerTaskExecutor()) {
+    Future<String> a = pool.submit(() -> load("a"));
+    Future<String> b = pool.submit(() -> load("b"));
+    System.out.println(a.get() + b.get());
+}                                    // waits until all are finished
+~~~
+
+**Virtual threads** (since Java 21) are very light. You can have a hundred thousand of them. They are made for **waiting**: web requests, databases. For pure calculating a pool with as many threads as cores is right.
+
+**The danger**: two threads change the same value.
+
+@@talk Thread A, count, Thread B
+Thread A > count | read: 5 | A reads the value.
+Thread B > count | read: 5 | At the same moment B reads it too.
+Thread A > count | write: 6 | A adds one and writes 6.
+Thread B > count | write: 6 | B does the same. Two additions, but only one is visible.
+@@end
+
+[[count++]] is really three steps. This is a **race condition**. Solutions:
+
+- [[AtomicInteger]] with [[incrementAndGet()]]
+- [[ConcurrentHashMap]] for maps
+- [[synchronized]] or a lock around the critical lines
+- the best one: share nothing that changes. Records are safe.
+--- quiz
+Why is count++ dangerous with two threads? ¦ It is read, add and write, and another thread can come in between ¦ ++ is slow ¦ Threads cannot count ¦ So one of the additions is lost now and then.
+--- start
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+
+public class Main {
+    static int count = 0;
+
+    public static void main(String[] args) {
+        try (var pool = Executors.newFixedThreadPool(8)) {
+            for (int i = 0; i < 100_000; i++) pool.submit(() -> count++);
+        }
+        System.out.println("count: " + count);
+    }
+}
+--- task
+The result is mostly less than 100000. Use <code>static AtomicInteger count = new AtomicInteger();</code>, <code>count.incrementAndGet()</code> and at the end <code>count.get()</code>.
+--- swap
+static int count = 0;
+==>
+static AtomicInteger count = new AtomicInteger();
+====
+() -> count++
+==>
+() -> count.incrementAndGet()
+====
+"count: " + count
+==>
+"count: " + count.get()
+--- expect code
+/AtomicInteger\s+count\s*=\s*new AtomicInteger\((?:0)?\)[\s\S]*count\.(?:incrementAndGet|getAndIncrement)\(\)[\s\S]*count\.get\(\)/
+=== junit-and-build | Tests and builds | Test with JUnit and build with Maven or Gradle. | a
+On your own computer one file is enough. A real project has hundreds, plus libraries. A **build tool** loads the libraries, compiles, tests and packs everything:
+
+~~~
+my-shop/
+  pom.xml                       what the project needs (Maven)
+  src/main/java/shop/Price.java
+  src/test/java/shop/PriceTest.java
+~~~
+
+~~~
+mvn test         compile and test
+mvn package      make a .jar file
+./gradlew test   the same with Gradle
+~~~
+
+**JUnit** is the standard for tests:
+
+~~~
+class PriceTest {
+    @Test
+    void addsTax() {
+        assertEquals(118, Price.withTax(100));
+    }
+
+    @Test
+    void refusesNegativePrices() {
+        assertThrows(IllegalArgumentException.class, () -> Price.withTax(-1));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"100, 118", "0, 0", "50, 59"})
+    void manyCases(int price, int expected) {
+        assertEquals(expected, Price.withTax(price));
+    }
+}
+~~~
+
+The names say what should happen. When a test fails, the name alone tells you what is broken.
+
+[[assertEquals(expected, real)]]: the expected value comes **first**. Otherwise the error message says it the wrong way round.
+--- quiz
+What does assertThrows check? ¦ That the code really gives the expected error ¦ That there is no error ¦ That the code is fast ¦ Refusing bad input is a feature, so test it as well.
+--- start
+public class Main {
+    static int withTax(int price) {
+        return Math.round(price * 1.18f);
+    }
+
+    static void check(String name, int expected, int real) {
+        System.out.println((expected == real ? "ok    " : "WRONG ") + name);
+    }
+
+    public static void main(String[] args) {
+        check("adds tax", 118, withTax(100));
+    }
+}
+--- task
+Refuse negative prices: in <code>withTax</code> throw <code>new IllegalArgumentException("price")</code> if <code>price &lt; 0</code>. In <code>main</code> call <code>withTax(-1)</code> in a <code>try</code>, and print <code>ok    refuses negative prices</code> in the <code>catch</code>.
+--- swap
+        return Math.round(price * 1.18f);
+==>
+        if (price < 0) throw new IllegalArgumentException("price");
+        return Math.round(price * 1.18f);
+====
+        check("adds tax", 118, withTax(100));
+==>
+        check("adds tax", 118, withTax(100));
+        try {
+            withTax(-1);
+            System.out.println("WRONG refuses negative prices");
+        } catch (IllegalArgumentException e) {
+            System.out.println("ok    refuses negative prices");
+        }
+--- expect code
+/if\s*\(\s*price\s*<\s*0\s*\)\s*\{?\s*throw new IllegalArgumentException\([\s\S]*try\s*\{[\s\S]*withTax\(\s*-1\s*\)[\s\S]*catch\s*\(\s*IllegalArgumentException[\s\S]*ok\s+refuses negative prices/
+=== project-library | Project: a small library | Build a program with records, maps, streams and clear errors. | a
+Combine what you know: a library where people borrow books.
+
+@@steps
+Data | record Book(String id, String title). A record never changes.
+State | A Map from book id to the name of the reader. Only this changes.
+Rules | You cannot borrow a book twice, or one that does not exist.
+Questions | Who has what? Which books are free? Streams answer this.
+Tests | Try every rule, above all the ones that must refuse something.
+@@end
+
+~~~
+void lend(String id, String reader) {
+    if (!books.containsKey(id)) throw new IllegalArgumentException("No book " + id);
+    if (lent.putIfAbsent(id, reader) != null)
+        throw new IllegalStateException(books.get(id).title() + " is already lent");
+}
+~~~
+
+Two kinds of errors, and the difference matters:
+
+- [[IllegalArgumentException]]: you gave me something wrong.
+- [[IllegalStateException]]: it is right, but not possible at the moment.
+
+Keep the fields [[private final]]. If you give out a list, give out a copy ([[List.copyOf(...)]]), or somebody changes your inside from outside.
+
+**Go further**: save it in a file, add dates and a fee, then build a web API from it with Spring Boot. That is the next course.
+--- quiz
+A book exists, but it is already lent. Which exception fits? ¦ IllegalStateException ¦ IllegalArgumentException ¦ NullPointerException ¦ The request is fine, only the state does not allow it now.
+--- start
+import java.util.*;
+
+record Book(String id, String title) {}
+
+class Library {
+    private final Map<String, Book> books = new TreeMap<>();
+    private final Map<String, String> lent = new HashMap<>();
+
+    void add(Book b) { books.put(b.id(), b); }
+
+    void lend(String id, String reader) {
+        lent.put(id, reader);
+    }
+
+    List<String> free() {
+        return books.values().stream().filter(b -> !lent.containsKey(b.id())).map(Book::title).toList();
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        var lib = new Library();
+        lib.add(new Book("b1", "Rivers"));
+        lib.add(new Book("b2", "Stars"));
+        lib.lend("b1", "Asha");
+        System.out.println(lib.free());
+        try {
+            lib.lend("b1", "Ravi");
+            System.out.println("lent twice!");
+        } catch (IllegalStateException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+}
+--- task
+A book must not be lent twice. In <code>lend</code> throw <code>new IllegalStateException(books.get(id).title() + " is already lent")</code> if <code>lent.containsKey(id)</code>.
+--- swap
+        lent.put(id, reader);
+==>
+        if (lent.containsKey(id)) throw new IllegalStateException(books.get(id).title() + " is already lent");
+        lent.put(id, reader);
+--- expect code
+/(?:lent\.containsKey\(\s*id\s*\)|lent\.putIfAbsent\(\s*id\s*,\s*reader\s*\)\s*!=\s*null)\s*\)\s*\{?\s*throw new IllegalStateException\(\s*books\.get\(\s*id\s*\)\.title\(\)\s*\+\s*" is already lent"\s*\)/
+@@@ c | - | mid=pointers
+=== conditions-and-input | Decisions | Use if, else and switch, and avoid the = trap. | b | after=variables-printf
+~~~
+if (marks >= 80) {
+    printf("great\n");
+} else if (marks >= 50) {
+    printf("passed\n");
+} else {
+    printf("try again\n");
+}
+~~~
+
+C has a small and dangerous trap. [[=]] puts a value in, [[==]] compares:
+
+~~~
+if (x = 5)      /* sets x to 5, and 5 counts as true. Always! */
+if (x == 5)     /* this is what you meant */
+~~~
+
+Turn on the warnings of your compiler, and it tells you: [[gcc -Wall -Wextra main.c]].
+
+In C there was no true and false at first: **0 is false, everything else is true**. The header [[stdbool.h]] gives you [[bool]], [[true]] and [[false]].
+
+Join conditions with [[&&]] (and), [[||]] (or), [[!]] (not).
+
+[[switch]] is good for many fixed whole numbers. Do not forget [[break]], or the program falls through into the next case.
+
+Dividing whole numbers cuts: [[7 / 2]] is 3. Write [[7 / 2.0]] for 3.5. The rest is [[7 % 2]].
+--- quiz
+What does if (x = 5) do? ¦ It sets x to 5 and is always true ¦ It compares x with 5 ¦ It gives an error ¦ One equals sign stores a value. You need two to compare.
+--- start
+#include <stdio.h>
+
+int main() {
+    int marks = 42;
+
+    if (marks = 50) {
+        printf("exactly 50\n");
+    } else {
+        printf("not 50\n");
+    }
+    printf("marks: %d\n", marks);
+    return 0;
+}
+--- task
+It says "exactly 50" and changes the marks. Repair the condition, so it prints <strong>not 50</strong> and <strong>marks: 42</strong>.
+--- swap
+marks = 50)
+==>
+marks == 50)
+--- expect out
+/not 50\s+marks: 42/
+=== strings | Text in C | Understand char arrays and the hidden zero. | b | after=arrays
+C has no type for text. A text is a row of characters with a **zero** at the end. The zero says: here it stops.
+
+~~~
+char name[] = "Asha";     /* 5 places: A s h a \0 */
+~~~
+
+@@steps
+name[0] = 'A' | One character stands in single quotes.
+name[3] = 'a' | The fourth letter.
+name[4] = '\0' | The hidden zero. Every function for text looks for it.
+name[5] | Not yours any more. Writing here destroys other data.
+@@end
+
+So a text with 4 letters needs **5** places. Forgetting this is one of the oldest security holes in the world.
+
+The helpers are in [[string.h]]:
+
+~~~
+strlen(name)              /* 4, without the zero */
+strcmp(a, b) == 0         /* equal? */
+strcpy(to, from)          /* copies, does not check the size! */
+snprintf(to, sizeof(to), "%s %d", name, 7);   /* checks the size */
+~~~
+
+[[a == b]] compares the places in memory and not the letters. Always use [[strcmp]], and remember: **0 means equal**.
+
+For new code take [[snprintf]]. It never writes more than you allow.
+--- quiz
+How many places does char s[] = "tea"; use? ¦ 4 ¦ 3 ¦ 5 ¦ Three letters and the zero at the end.
+--- start
+#include <stdio.h>
+#include <string.h>
+
+int main() {
+    char word[] = "level";
+    int n = strlen(word);
+
+    printf("length: %d\n", n);
+    return 0;
+}
+--- task
+Print the word backwards: a loop from <code>n - 1</code> down to <code>0</code> with <code>printf("%c", word[i]);</code>, and at the end <code>printf("\n");</code>. (Declare <code>int i;</code> at the top.) Change the word to <strong>"tea"</strong>.
+--- solve
+#include <stdio.h>
+#include <string.h>
+
+int main() {
+    char word[] = "tea";
+    int n = strlen(word);
+    int i;
+
+    printf("length: %d\n", n);
+    for (i = n - 1; i >= 0; i--) {
+        printf("%c", word[i]);
+    }
+    printf("\n");
+    return 0;
+}
+--- expect out
+/length: 3\s+aet/
+=== memory | Ask for memory | Use malloc and free without leaks. | m | after=pointers
+Normal variables live on the **stack**. They disappear when the function ends. If you do not know the size before, or if the data must live longer, ask for memory on the **heap**:
+
+~~~
+int *a = malloc(n * sizeof(int));
+if (a == NULL) return 1;          /* no memory left */
+a[0] = 42;
+free(a);
+a = NULL;
+~~~
+
+@@trace
+int *a = malloc(3 * sizeof(int));
+a[0] = 10;
+a[1] = 20;
+free(a);
+a = NULL;
+---
+1 | a=address of 3 places | The system gives you room for three numbers. Their content is not zero, it is rubbish.
+2 | a=address of 3 places, a[0]=10 | Use it like an array.
+3 | a=address of 3 places, a[0]=10, a[1]=20 | And the next one.
+4 | a=address, but not yours | You gave the memory back. The pointer still points there. Dangerous!
+5 | a=NULL | Now a mistake shows itself at once.
+@@end
+
+Four classic mistakes:
+
+1. **Leak**: [[free]] is forgotten. The program needs more and more memory.
+2. **Use after free**: reading something that is already given back.
+3. **Double free**: giving it back twice.
+4. **Too far**: writing to [[a[3]]] of three places.
+
+Tools find them: [[gcc -fsanitize=address -g main.c]], or valgrind. Use them always, not only when something is broken.
+
+Rule: whoever calls [[malloc]] decides who calls [[free]]. Write it down in a comment.
+--- quiz
+What is a memory leak? ¦ Memory that is never given back ¦ A broken chip ¦ A wrong number ¦ In a program that runs for weeks, the memory is full one day.
+--- start
+#include <stdio.h>
+#include <stdlib.h>
+
+int main() {
+    int n = 5;
+    int i;
+    int *squares;
+
+    squares = malloc(n * sizeof(int));
+    for (i = 0; i < n; i++) {
+        squares[i] = i * i;
+    }
+    printf("last: %d\n", squares[n]);
+    return 0;
+}
+--- task
+Two mistakes: the last place is <code>n - 1</code>, not <code>n</code>, and the memory is never given back. Repair both (<code>free(squares);</code> before <code>return</code>). It prints <code>last: 16</code>.
+--- swap
+squares[n]);
+==>
+squares[n - 1]);
+    free(squares);
+--- expect code
+/squares\[\s*n\s*-\s*1\s*\]\s*\);[\s\S]*free\(\s*squares\s*\);[\s\S]*return 0;/
+=== linked-list | Structs that point to each other | Build a list that can grow without an end. | m | after=structs
+A struct can hold a pointer to another one of its kind. So you get a chain:
+
+~~~
+struct Node {
+    int value;
+    struct Node *next;
+};
+~~~
+
+@@steps
+head -> 10 | The first node. Its next points to the second.
+20 | You reach it only through the first one.
+30 | Its next is NULL. This is the end of the chain.
+new -> head | Adding at the front: the new node points to the old head. Then it is the head.
+@@end
+
+~~~
+struct Node *add(struct Node *head, int value) {
+    struct Node *n = malloc(sizeof(struct Node));
+    n->value = value;
+    n->next = head;
+    return n;                 /* the new head */
+}
+~~~
+
+[[n->value]] is short for [[(*n).value]].
+
+**Walk through it**:
+
+~~~
+for (p = head; p != NULL; p = p->next) printf("%d ", p->value);
+~~~
+
+**Give everything back**: save [[next]] before you free the node. After [[free(p)]] you may not read [[p->next]] any more.
+
+An array is faster to read, because its values lie side by side. A list is good when you add and remove a lot. Trees, graphs and hash tables are built with the same idea.
+--- quiz
+What is in next of the last node? ¦ NULL ¦ 0 as a value ¦ The first node ¦ NULL says: here the chain ends.
+--- start
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Node {
+    int value;
+    struct Node *next;
+};
+
+struct Node *add(struct Node *head, int value) {
+    struct Node *n = malloc(sizeof(struct Node));
+    n->value = value;
+    n->next = head;
+    return n;
+}
+
+int main() {
+    struct Node *head = NULL;
+    struct Node *p;
+    int sum = 0;
+
+    head = add(head, 30);
+    head = add(head, 20);
+    head = add(head, 10);
+
+    printf("first: %d\n", head->value);
+    return 0;
+}
+--- task
+Walk through the list with <code>for (p = head; p != NULL; p = p->next)</code>, add up all values in <code>sum</code>, and print <code>sum: 60</code>.
+--- swap
+    printf("first: %d\n", head->value);
+==>
+    printf("first: %d\n", head->value);
+    for (p = head; p != NULL; p = p->next) {
+        sum += p->value;
+    }
+    printf("sum: %d\n", sum);
+--- expect out
+/first: 10\s+sum: 60/
+=== files-and-make | Files, headers and make | Split a program and build it with one command. | a
+**Files**:
+
+~~~
+FILE *f = fopen("notes.txt", "r");
+char line[200];
+if (f == NULL) { perror("notes.txt"); return 1; }
+while (fgets(line, sizeof(line), f)) printf("%s", line);
+fclose(f);
+~~~
+
+Check each time whether [[fopen]] worked. [[perror]] prints the reason, for example "No such file or directory". Read with [[fgets]] and never with [[gets]]: it does not check the size and was removed from C.
+
+**Several files**: a header ([[.h]]) says what exists, and the [[.c]] file does it.
+
+~~~
+/* price.h */
+#ifndef PRICE_H
+#define PRICE_H
+double with_tax(double price);
+#endif
+~~~
+
+The [[#ifndef]] lines stop the header from being read twice.
+
+@@steps
+Preprocessor | Puts in the #include files and replaces #define names.
+Compiler | Turns each .c file into machine code: price.o, main.o.
+Linker | Joins all .o files and libraries into one program.
+@@end
+
+"undefined reference to with_tax" comes from the **linker**: the function was announced, but its [[.c]] file is not in the build.
+
+**make** builds only what has changed:
+
+~~~
+shop: main.o price.o
+	cc -o shop main.o price.o
+~~~
+
+The line with the command must begin with a **tab**. Bigger projects use CMake.
+--- quiz
+"undefined reference to with_tax". What is wrong? ¦ The file with the function was not linked ¦ A semicolon is missing ¦ The computer is too slow ¦ The compiler knew the name, but the linker found no code for it.
+--- start
+#include <stdio.h>
+
+#define TAX 18
+
+double with_tax(double price);
+
+int main() {
+    printf("%.2f\n", with_tax(100));
+    return 0;
+}
+--- task
+The function is announced but does not exist. Write it below <code>main</code>: <code>double with_tax(double price)</code> returns <code>price * (100 + TAX) / 100</code>. It prints 118.00.
+--- add
+
+double with_tax(double price) {
+    return price * (100 + TAX) / 100;
+}
+--- expect out
+/118\.00/
+=== function-pointers | Functions as values | Give a function to another one and sort anything. | a
+A function also has a place in memory. So you can point to it and pass it on:
+
+~~~
+int add(int a, int b) { return a + b; }
+int (*op)(int, int) = add;
+printf("%d\n", op(2, 3));       /* 5 */
+~~~
+
+Read the type from the inside: [[op]] is a pointer to a function that takes two ints and returns an int. A [[typedef]] makes it readable: [[typedef int (*Op)(int, int);]]
+
+The best-known use is [[qsort]]. It can sort everything, because **you** tell it how to compare:
+
+~~~
+int by_price(const void *a, const void *b) {
+    const struct Item *x = a, *y = b;
+    return (x->price > y->price) - (x->price < y->price);
+}
+qsort(items, count, sizeof(items[0]), by_price);
+~~~
+
+The result is negative, zero or positive: first smaller, equal, first bigger. Do not write [[x->price - y->price]]. With very big numbers it overflows and gives the wrong sign.
+
+[[void *]] is a pointer to "anything". The compiler cannot check it any more, so be careful.
+
+You find this idea everywhere in C: menus, buttons, drivers in the Linux kernel. A struct full of function pointers is the way to build something like objects.
+--- quiz
+What must a compare function for qsort return if both are equal? ¦ 0 ¦ 1 ¦ true ¦ Negative means smaller, 0 equal, positive bigger.
+--- start
+#include <stdio.h>
+
+/* small to big */
+void sort(int *a, int n) {
+    int i, j, t;
+    for (i = 0; i < n; i++) {
+        for (j = 0; j < n - 1 - i; j++) {
+            if (a[j] > a[j + 1]) {
+                t = a[j];
+                a[j] = a[j + 1];
+                a[j + 1] = t;
+            }
+        }
+    }
+}
+
+int main() {
+    int a[4] = {7, 2, 9, 4};
+    int i;
+
+    sort(a, 4);
+    for (i = 0; i < 4; i++) printf("%d ", a[i]);
+    printf("\n");
+    return 0;
+}
+--- task
+Give the function a third value <code>int down</code>. If it is 1, sort from big to small: use the condition <code>(down ? a[j] &lt; a[j + 1] : a[j] &gt; a[j + 1])</code>. Call <code>sort(a, 4, 1)</code>. (In your own compiler you would pass a compare function here.)
+--- swap
+void sort(int *a, int n) {
+==>
+void sort(int *a, int n, int down) {
+====
+if (a[j] > a[j + 1]) {
+==>
+if (down ? a[j] < a[j + 1] : a[j] > a[j + 1]) {
+====
+sort(a, 4);
+==>
+sort(a, 4, 1);
+--- expect out
+/9 7 4 2/
+@@@ cpp | - | mid=classes | adv=smart-pointers
+=== strings-and-loops | Strings and modern loops | Work with text, auto and range loops. | b | after=hello-cpp
+C++ has a real type for text. You do not have to think about zeros and sizes:
+
+~~~
+#include <string>
+string s = "Learn";
+s += " C++";                 // joins
+s.size()                     // 9
+s.substr(0, 5)               // "Learn"
+s.find("C++")                // 6, or string::npos if it is not there
+s == "Learn C++"             // compares the letters, as you expect
+to_string(42)                // number to text
+stoi("42")                   // text to number
+~~~
+
+**Range loop**: walk through everything without counting:
+
+~~~
+for (const auto& name : names) cout << name << '\n';
+~~~
+
+- [[auto]]: the compiler finds the type itself.
+- [[&]]: do not copy, look at the original.
+- [[const]]: I only read it.
+
+These three together are the best habit for loops in C++. Without [[&]] each long text would be copied.
+
+Write ['\n'] and not [[endl]]. [[endl]] also empties the output buffer every time. In a loop with 100,000 lines this is much slower.
+
+[[using namespace std;]] is fine for small examples. In real projects people write [[std::string]], so that names do not clash.
+--- quiz
+Why const auto& in a loop? ¦ No copy is made and nothing can be changed by mistake ¦ It counts faster ¦ It is needed for numbers ¦ For big objects the copies would cost a lot of time.
+--- start
+#include <iostream>
+#include <string>
+#include <vector>
+using namespace std;
+
+int main() {
+    vector<string> words = {"tea", "coffee", "water"};
+    string longest;
+
+    for (int i = 0; i < words.size(); i++) {
+        cout << words[i] << endl;
+    }
+    return 0;
+}
+--- task
+Use a range loop <code>for (const auto&amp; w : words)</code>. Inside keep the longest word (<code>if (w.size() > longest.size()) longest = w;</code>), and after the loop print <code>longest: coffee</code>.
+--- swap
+    for (int i = 0; i < words.size(); i++) {
+        cout << words[i] << endl;
+    }
+==>
+    for (const auto& w : words) {
+        if (w.size() > longest.size()) longest = w;
+    }
+    cout << "longest: " << longest << '\n';
+--- expect code
+/for\s*\(\s*const auto\s*&\s*(\w+)\s*:\s*words\s*\)[\s\S]*\1\.(?:size|length)\(\)\s*>\s*longest\.(?:size|length)\(\)[\s\S]*cout\s*<<\s*"longest: "\s*<<\s*longest/
+=== inheritance | Inheritance and virtual | Let different objects answer the same call. | m | after=classes
+~~~
+class Shape {
+public:
+    virtual double area() const = 0;     // every shape must have it
+    virtual ~Shape() = default;
+};
+
+class Circle : public Shape {
+    double r;
+public:
+    explicit Circle(double r) : r(r) {}
+    double area() const override { return 3.14159 * r * r; }
+};
+~~~
+
+- [[virtual]]: decide while the program runs which version is called.
+- [[= 0]]: there is no code here. [[Shape]] is **abstract**, and you cannot make an object of it.
+- [[override]]: the compiler checks that you really replace something. A typing mistake in the name becomes an error.
+- [[virtual ~Shape()]]: if you delete a Circle through a Shape pointer, the destructor of Circle must run too. A class with virtual functions always needs this.
+
+**The trap: slicing.** [[Shape s = circle;]] or [[vector<Shape>]] copies only the Shape part, and the rest is cut off. Use pointers: [[vector<unique_ptr<Shape>>]].
+
+After the colon stands the **initialiser list**: [[: r(r)]]. It fills the fields directly. This is faster than an assignment in the body, and [[const]] fields need it.
+--- quiz
+Why does a base class need a virtual destructor? ¦ So the destructor of the child also runs ¦ To make it faster ¦ It is only style ¦ Otherwise the memory of the child part may never be given back.
+--- start
+#include <iostream>
+#include <memory>
+#include <vector>
+using namespace std;
+
+class Animal {
+public:
+    string sound() const { return "..."; }
+    virtual ~Animal() = default;
+};
+
+class Dog : public Animal {
+public:
+    string sound() const { return "woof"; }
+};
+
+int main() {
+    vector<unique_ptr<Animal>> zoo;
+    zoo.push_back(make_unique<Dog>());
+    for (const auto& a : zoo) cout << a->sound() << '\n';
+    return 0;
+}
+--- task
+The dog says "...". Make <code>sound</code> in <code>Animal</code> <strong>virtual</strong>, and mark the one in <code>Dog</code> with <code>override</code>.
+--- swap
+    string sound() const { return "..."; }
+==>
+    virtual string sound() const { return "..."; }
+====
+    string sound() const { return "woof"; }
+==>
+    string sound() const override { return "woof"; }
+--- expect code
+/virtual\s+(?:std::)?string\s+sound\(\)\s*const\s*\{[\s\S]*class Dog[\s\S]*sound\(\)\s*const\s+override/
+=== raii | RAII: clean up by itself | Tie every resource to the life of an object. | m | after=inheritance
+C++ has no garbage collector and does not need one. An object is destroyed **exactly** when its block ends, and its **destructor** runs. So let an object own the resource:
+
+@@trace
+{
+    File f("log.txt");
+    f.write("start");
+    throw Error();
+}
+---
+2 | f=open | The constructor opens the file.
+3 | f=open | You work with it.
+4 | f=open | An error! The block is left at once.
+5 | f=closed | On the way out the destructor of f runs and closes the file. You wrote no line for that.
+@@end
+
+This idea is called **RAII**. All good classes work like this: [[vector]], [[string]], [[unique_ptr]], [[ifstream]], [[lock_guard]].
+
+The most important rule that follows: **do not write new and delete yourself.**
+
+~~~
+int* p = new int[n];     // who deletes it? And if an error comes first?
+vector<int> v(n);        // question answered
+~~~
+
+**Rule of zero**: if all your fields clean up after themselves, your class needs no destructor and no copy functions.
+
+If you do own something raw, then you must think about all five: destructor, copy, copy assignment, move, move assignment (**rule of five**). Often [[= delete]] for copying is the best answer.
+--- quiz
+When does the destructor of a local object run? ¦ When its block ends, also after an error ¦ When the memory is full ¦ Never by itself ¦ That is why RAII is so reliable.
+--- start
+#include <iostream>
+#include <stdexcept>
+using namespace std;
+
+class Door {
+public:
+    Door() { cout << "open\n"; }
+};
+
+int main() {
+    try {
+        Door d;
+        throw runtime_error("fire");
+    } catch (const exception& e) {
+        cout << "error: " << e.what() << '\n';
+    }
+    return 0;
+}
+--- task
+The door stays open after an error. Add a destructor <code>~Door()</code> that prints <code>closed</code>. The order must be: open, closed, error: fire.
+--- swap
+    Door() { cout << "open\n"; }
+==>
+    Door() { cout << "open\n"; }
+    ~Door() { cout << "closed\n"; }
+--- expect code
+/~Door\(\)\s*\{\s*(?:std::)?cout\s*<<\s*"closed(?:\\n)?"/
+=== templates | Templates | Write a function once for all types. | a
+A template is a pattern. The compiler makes a real function from it for each type that you use:
+
+~~~
+template <typename T>
+T biggest(const vector<T>& v) {
+    T best = v.at(0);
+    for (const T& x : v) if (x > best) best = x;
+    return best;
+}
+biggest(vector<int>{3, 9, 5});           // 9
+biggest(vector<string>{"b", "c", "a"});  // "c"
+~~~
+
+It costs nothing at run time. The price is longer compile times and, in the past, terrible error messages: 200 lines from deep inside a library.
+
+**Concepts** (C++20) solve that. You say what the type must be able to do:
+
+~~~
+template <typename T>
+concept Comparable = requires(T a, T b) { a > b; };
+
+template <Comparable T>
+T biggest(const vector<T>& v) { ... }
+~~~
+
+Now the message says: "Comparable is not fulfilled".
+
+A class can be a template too: [[template <typename T> class Stack { vector<T> items; ... };]]
+
+- Templates belong into the **header**, because the compiler needs the whole pattern.
+- With [[auto]] as a parameter it gets even shorter: [[auto twice(auto x) { return x + x; }]].
+- [[constexpr]] functions can already calculate while compiling.
+--- quiz
+When is the function for a type made from a template? ¦ While compiling ¦ When the program starts ¦ While it runs ¦ So there is no cost later.
+--- start
+#include <iostream>
+#include <string>
+#include <vector>
+using namespace std;
+
+int sum(const vector<int>& v) {
+    int total = 0;
+    for (int x : v) total += x;
+    return total;
+}
+
+int main() {
+    cout << sum({1, 2, 3}) << '\n';
+    return 0;
+}
+--- task
+Make it a template: <code>template &lt;typename T&gt; T sum(const vector&lt;T&gt;&amp; v)</code> with <code>T total{};</code>. Print the sum of <code>vector&lt;int&gt;{1, 2, 3}</code> and of <code>vector&lt;double&gt;{0.5, 1.25}</code>.
+--- swap
+int sum(const vector<int>& v) {
+    int total = 0;
+    for (int x : v) total += x;
+==>
+template <typename T>
+T sum(const vector<T>& v) {
+    T total{};
+    for (const T& x : v) total += x;
+====
+    cout << sum({1, 2, 3}) << '\n';
+==>
+    cout << sum(vector<int>{1, 2, 3}) << '\n';
+    cout << sum(vector<double>{0.5, 1.25}) << '\n';
+--- expect code
+/template\s*<\s*(?:typename|class)\s+(\w+)\s*>\s*\1\s+sum\(\s*const\s+(?:std::)?vector<\s*\1\s*>\s*&\s*v\s*\)[\s\S]*vector<\s*double\s*>\s*\{/
+=== move-semantics | Moving, not copying | Hand over big data without copying it. | a
+A vector with a million numbers is only a small object with a pointer to the big data. **Copying** makes a million new numbers. **Moving** hands over the pointer:
+
+~~~
+vector<int> a(1'000'000);
+vector<int> b = a;               // copy: slow, both have the data
+vector<int> c = std::move(a);    // move: fast, a is now empty
+~~~
+
+@@steps
+Before | a -> [one million numbers]. c does not exist yet.
+move(a) | It moves nothing by itself. It only says: "a may be emptied".
+c takes over | c gets the pointer. a gets nothing.
+After | c -> [one million numbers]. Do not use a any more, except to fill it again.
+@@end
+
+When do you need it?
+
+- **Handing over at the end**: [[items.push_back(std::move(text));]] if you do not need [[text]] any more.
+- **unique_ptr** can only be moved: there is always exactly one owner.
+- **In constructors**: [[explicit User(string name) : name(std::move(name)) {}]].
+
+When do you **not** need it? At [[return]]: [[return result;]] is already moved or not even that. [[return std::move(result);]] can even make it slower.
+
+For **reading only** pass [[const vector<int>&]]. For text you only look at, take [[string_view]]. It is a window onto an existing text and copies nothing. But it must not live longer than the text.
+--- quiz
+What is in a after vector b = std::move(a);? ¦ Nothing reliable, usually it is empty ¦ The same data ¦ A copy ¦ The data now belongs to b.
+--- start
+#include <iostream>
+#include <string>
+#include <vector>
+using namespace std;
+
+int main() {
+    vector<string> lines;
+    string text(1000, 'x');
+
+    lines.push_back(text);          // copies 1000 letters
+
+    cout << "in the list: " << lines[0].size() << '\n';
+    cout << "left in text: " << text.size() << '\n';
+    return 0;
+}
+--- task
+The variable <code>text</code> is not needed afterwards. Move it into the list with <code>std::move(text)</code>. Then <code>left in text</code> is 0.
+--- swap
+lines.push_back(text);          // copies 1000 letters
+==>
+lines.push_back(std::move(text));
+--- expect code
+/lines\.(?:push|emplace)_back\(\s*(?:std::)?move\(\s*text\s*\)\s*\)/
+=== algorithms-and-ranges | Algorithms and ranges | Sort, search and filter with lambdas and pipes. | a
+Before you write a loop, look whether it already exists. The standard library has more than 100 algorithms, and they are correct and fast:
+
+~~~
+#include <algorithm>
+#include <numeric>
+
+sort(v.begin(), v.end());
+auto it = find(v.begin(), v.end(), 42);        // it == v.end() means: not found
+int n   = count_if(v.begin(), v.end(), [](int x) { return x > 10; });
+int sum = accumulate(v.begin(), v.end(), 0);
+erase_if(v, [](int x) { return x < 0; });       // C++20
+~~~
+
+The [[[](int x) { ... }]] is a **lambda**. In the square brackets you say which outer variables it may use: [[[limit]]] copies, [[[&total]]] uses the original.
+
+**Ranges** (C++20) are easier to read. You pass the whole container, and you can build pipes:
+
+~~~
+#include <ranges>
+namespace views = std::views;
+
+ranges::sort(people, {}, &Person::age);          // sort by a field
+
+for (int x : v | views::filter([](int n) { return n % 2 == 0; })
+               | views::transform([](int n) { return n * n; })
+               | views::take(3))
+    cout << x << ' ';
+~~~
+
+The pipe calculates only what is needed. After three values it stops.
+
+A lambda with [[[&]]] that lives longer than the variables it uses is a common mistake. Then it points to something that no longer exists.
+--- quiz
+find(...) gives v.end(). What does this mean? ¦ The value was not found ¦ It is the last value ¦ The vector is empty ¦ end() points behind the last value.
+--- start
+#include <algorithm>
+#include <iostream>
+#include <string>
+#include <vector>
+using namespace std;
+
+struct Student { string name; int marks; };
+
+int main() {
+    vector<Student> all = {{"Asha", 82}, {"Ravi", 45}, {"Meena", 91}};
+
+    for (const auto& s : all) cout << s.name << ' ' << s.marks << '\n';
+    return 0;
+}
+--- task
+Before the loop: sort by marks, the highest first, with <code>sort(all.begin(), all.end(), [](const Student&amp; a, const Student&amp; b) { return a.marks > b.marks; });</code>. After the loop print <code>passed: 2</code> with <code>count_if</code> (marks at least 50).
+--- swap
+    for (const auto& s : all) cout << s.name << ' ' << s.marks << '\n';
+==>
+    sort(all.begin(), all.end(), [](const Student& a, const Student& b) { return a.marks > b.marks; });
+    for (const auto& s : all) cout << s.name << ' ' << s.marks << '\n';
+    cout << "passed: " << count_if(all.begin(), all.end(), [](const Student& s) { return s.marks >= 50; }) << '\n';
+--- expect code
+/sort\([\s\S]*?\.marks\s*>\s*\w+\.marks[\s\S]*count_if\([\s\S]*?\.marks\s*>=\s*50/
+=== threads-and-build | Threads, warnings and CMake | Run work at the same time and let tools find mistakes. | a
+~~~
+#include <thread>
+#include <mutex>
+
+mutex m;
+int total = 0;
+
+void work() {
+    for (int i = 0; i < 100000; i++) {
+        lock_guard<mutex> lock(m);      // opens again at the end of the block
+        total++;
+    }
+}
+
+jthread a(work), b(work);               // wait for the end by themselves
+~~~
+
+If two threads touch the same value and at least one writes, this is a **data race**. In C++ the result is then not only wrong, but **undefined**: anything can happen. Protect it with a [[mutex]], or use [[atomic<int>]] for a single number.
+
+**Undefined behaviour** is the big danger of C++: reading behind the end, using a dangling reference, overflow of an int. It often works for years, and then not. Let tools look for it:
+
+~~~
+g++ -std=c++20 -Wall -Wextra -Werror -g -fsanitize=address,undefined main.cpp
+g++ -fsanitize=thread ...        # finds data races
+~~~
+
+**CMake** describes the build for all systems:
+
+~~~
+cmake_minimum_required(VERSION 3.20)
+project(shop CXX)
+set(CMAKE_CXX_STANDARD 20)
+add_executable(shop main.cpp price.cpp)
+~~~
+
+Then [[cmake -B build && cmake --build build]]. Libraries come with vcpkg or Conan.
+--- quiz
+What does lock_guard do at the end of its block? ¦ It opens the lock by itself ¦ It deletes the mutex ¦ It stops the thread ¦ RAII again. You cannot forget it, not even after an error.
+--- start
+#include <iostream>
+#include <mutex>
+#include <thread>
+using namespace std;
+
+int total = 0;
+mutex m;
+
+void work() {
+    for (int i = 0; i < 100000; i++) {
+        total++;
+    }
+}
+
+int main() {
+    thread a(work), b(work);
+    a.join();
+    b.join();
+    cout << total << '\n';
+    return 0;
+}
+--- task
+The result is often less than 200000. Protect the line with <code>lock_guard&lt;mutex&gt; lock(m);</code> inside the loop.
+--- swap
+        total++;
+==>
+        lock_guard<mutex> lock(m);
+        total++;
+--- expect code
+/lock_guard\s*(?:<\s*(?:std::)?mutex\s*>)?\s+\w+\s*[({]\s*m\s*[)}]\s*;\s*total\+\+/

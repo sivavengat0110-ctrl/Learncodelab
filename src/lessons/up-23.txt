@@ -1,0 +1,2041 @@
+@@@ android | - | mid=state | adv=lists-and-internet
+=== layouts | Rows, columns and modifiers | Arrange a screen with Jetpack Compose. | b | after=first-screen
+Three boxes are enough for almost every screen:
+
+- [[Column]]: things below each other.
+- [[Row]]: things beside each other.
+- [[Box]]: things on top of each other.
+
+~~~
+Row(
+    modifier = Modifier.fillMaxWidth().padding(16.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    Text("Total", modifier = Modifier.weight(1f))
+    Text("₹500", fontWeight = FontWeight.Bold)
+}
+~~~
+
+@@steps
+Modifier.fillMaxWidth() | As wide as the screen.
+.padding(16.dp) | Space around it.
+weight(1f) | "Take all the space that is left." So the price goes to the right edge.
+dp and sp | dp for sizes, sp for text. sp grows if somebody has set large letters.
+@@end
+
+**The order of modifiers matters.** [[Modifier.background(Blue).padding(16.dp)]] paints the space too. [[Modifier.padding(16.dp).background(Blue)]] does not.
+
+With [[@Preview]] you see the screen in Android Studio without starting the phone.
+--- quiz
+What does weight(1f) do in a Row? ¦ It takes the space that is left ¦ It makes the text bold ¦ It adds 1 dp ¦ Two parts with weight(1f) share the space equally.
+--- start
+@Composable
+fun PriceRow() {
+    Row(modifier = Modifier.fillMaxWidth()) {
+        Text("Total")
+        Text("₹500")
+    }
+}
+--- task
+Give the row <code>.padding(16.dp)</code>, and push the price to the right edge: <code>modifier = Modifier.weight(1f)</code> on the first text.
+--- solve
+@Composable
+fun PriceRow() {
+    Row(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+        Text("Total", modifier = Modifier.weight(1f))
+        Text("₹500")
+    }
+}
+--- expect code
+/\.padding\(\s*16\.dp\s*\)[\s\S]*Text\(\s*"Total"\s*,\s*(?:modifier\s*=\s*)?Modifier\.weight\(\s*1f\s*\)\s*\)/
+=== viewmodel | ViewModel: state that survives | Keep data when the phone is turned. | m | after=state
+If you turn the phone, Android builds the screen again, and [[remember]] is empty. A **ViewModel** lives longer than the screen:
+
+~~~
+class CartViewModel : ViewModel() {
+    private val _items = MutableStateFlow<List<Item>>(emptyList())
+    val items: StateFlow<List<Item>> = _items.asStateFlow()
+
+    fun add(item: Item) {
+        _items.update { it + item }
+    }
+}
+
+@Composable
+fun CartScreen(vm: CartViewModel = viewModel()) {
+    val items by vm.items.collectAsStateWithLifecycle()
+    ...
+}
+~~~
+
+@@talk Screen, ViewModel, Repository
+Screen > ViewModel | add(pen) | A click. The screen only says what happened.
+ViewModel > Repository | save | The logic is here, and not in the screen.
+ViewModel > Screen | new list | The StateFlow has a new value, and the screen draws itself again.
+Screen > ViewModel | phone turned | A new screen, but the same ViewModel. Nothing is lost.
+@@end
+
+**Data goes down, events go up.** The screen gets values and reports clicks. This makes it easy to test and to preview.
+
+- [[_items]] is private and can be changed. [[items]] is public and can only be read.
+- [[_items.update { it + item }]] makes a **new** list. If you change the old one, the screen notices nothing.
+--- quiz
+Why is _items private? ¦ Only the ViewModel may change the state ¦ It is faster ¦ Compose demands it ¦ So there is exactly one place where changes happen.
+--- start
+class CounterViewModel : ViewModel() {
+    val count = MutableStateFlow(0)
+
+    fun add() {
+        count.value = 1
+    }
+}
+--- task
+Make it safe: a private <code>_count</code> as <code>MutableStateFlow(0)</code>, a public <code>val count: StateFlow&lt;Int&gt; = _count.asStateFlow()</code>, and in <code>add()</code>: <code>_count.update { it + 1 }</code>.
+--- solve
+class CounterViewModel : ViewModel() {
+    private val _count = MutableStateFlow(0)
+    val count: StateFlow<Int> = _count.asStateFlow()
+
+    fun add() {
+        _count.update { it + 1 }
+    }
+}
+--- expect code
+/private val _count\s*=\s*MutableStateFlow\(\s*0\s*\)[\s\S]*val count\s*(?::\s*StateFlow<Int>)?\s*=\s*_count\.asStateFlow\(\)[\s\S]*_count\.(?:update\s*\{\s*it\s*\+\s*1\s*\}|value\s*(?:\+=\s*1|\+\+|=\s*_count\.value\s*\+\s*1))/
+=== navigation | Move between screens | Open screens, pass values and go back. | m | after=viewmodel
+An app is mostly **one** Activity with many screens. A **NavHost** decides which one is visible:
+
+~~~
+@Serializable object ProductList
+@Serializable data class ProductDetail(val id: Int)
+
+val nav = rememberNavController()
+
+NavHost(nav, startDestination = ProductList) {
+    composable<ProductList> {
+        ListScreen(onOpen = { id -> nav.navigate(ProductDetail(id)) })
+    }
+    composable<ProductDetail> { entry ->
+        DetailScreen(id = entry.toRoute<ProductDetail>().id, onBack = { nav.navigateUp() })
+    }
+}
+~~~
+
+@@steps
+List | The stack has one page: List.
+Tap on product 7 | ProductDetail(7) is put on top.
+Back | The top page goes away. The list is still there, at the same scroll position.
+@@end
+
+- Pass only the **id**, and not the whole product. The next screen loads it itself and is then always up to date.
+- The screens do not know [[nav]]. They report [[onOpen(id)]]. So you can test and reuse them.
+- **Deep links** open a certain screen from an email or a message.
+- After signing in, take the sign-in page off the stack: [[popUpTo(Login) { inclusive = true }]]. Otherwise "back" leads to it.
+--- quiz
+What do you pass to the detail screen? ¦ Only the id ¦ The whole product with pictures ¦ Nothing ¦ Small, safe, and the data is always fresh.
+--- start
+@Serializable object Home
+@Serializable data class Order(val id: Int)
+
+NavHost(nav, startDestination = Home) {
+    composable<Home> {
+        HomeScreen(onOpen = { })
+    }
+}
+--- task
+Open an order: in <code>onOpen</code> write <code>{ id -> nav.navigate(Order(id)) }</code>. Add <code>composable&lt;Order&gt; { entry -> OrderScreen(entry.toRoute&lt;Order&gt;().id) }</code>.
+--- solve
+@Serializable object Home
+@Serializable data class Order(val id: Int)
+
+NavHost(nav, startDestination = Home) {
+    composable<Home> {
+        HomeScreen(onOpen = { id -> nav.navigate(Order(id)) })
+    }
+    composable<Order> { entry ->
+        OrderScreen(entry.toRoute<Order>().id)
+    }
+}
+--- expect code
+/onOpen\s*=\s*\{\s*(\w+)\s*->\s*nav\.navigate\(\s*Order\(\s*(?:id\s*=\s*)?\1\s*\)\s*\)\s*\}[\s\S]*composable<Order>\s*\{\s*(\w+)\s*->\s*OrderScreen\(\s*(?:id\s*=\s*)?\2\.toRoute<Order>\(\)\.id\s*\)/
+=== room-database | Save data on the phone | Store rows with Room and see changes live. | a
+An app should also work in the lift without internet. **Room** is the database on the phone, a comfortable cover around SQLite:
+
+~~~
+@Entity
+data class Note(@PrimaryKey(autoGenerate = true) val id: Int = 0, val text: String, val done: Boolean = false)
+
+@Dao
+interface NoteDao {
+    @Query("SELECT * FROM Note WHERE done = 0 ORDER BY id DESC")
+    fun open(): Flow<List<Note>>
+
+    @Upsert
+    suspend fun save(note: Note)
+
+    @Delete
+    suspend fun delete(note: Note)
+}
+~~~
+
+@@talk Screen, Room, Server
+Screen > Room | show open notes | The Flow delivers the list at once, also offline.
+Room > Screen | 3 notes | They are on the screen after a few milliseconds.
+Server > Room | 1 new note | In the background fresh data is loaded and saved.
+Room > Screen | 4 notes | The Flow reports by itself. Nobody has to press "refresh".
+@@end
+
+This is called **offline first**: the screen reads only from the database. The network fills the database.
+
+- [[suspend]]: may take time, and runs away from the main thread.
+- Room checks your SQL **while building**. A typing mistake is a red line and not a crash.
+- If you change the table, you need a **migration**. Otherwise people lose their data at the next update.
+- Small settings (dark mode, language) do not belong in Room but in **DataStore**.
+--- quiz
+Why does open() return a Flow? ¦ The screen gets each change automatically ¦ It is shorter ¦ It loads from the internet ¦ When a row changes, Room sends the new list.
+--- start
+@Dao
+interface TaskDao {
+    @Query("SELECT * FROM Task")
+    fun all(): List<Task>
+
+    @Insert
+    fun add(task: Task)
+}
+--- task
+Let the list report changes by itself: return <code>Flow&lt;List&lt;Task&gt;&gt;</code>. And do not block the screen: make <code>add</code> a <code>suspend fun</code>.
+--- solve
+@Dao
+interface TaskDao {
+    @Query("SELECT * FROM Task")
+    fun all(): Flow<List<Task>>
+
+    @Insert
+    suspend fun add(task: Task)
+}
+--- expect code
+/fun all\(\)\s*:\s*Flow<List<Task>>[\s\S]*suspend fun add\(\s*task:\s*Task\s*\)/
+=== test-and-publish | Test, protect and publish | Bring an app safely to the Play Store. | a
+**Tests**:
+
+~~~
+@Test fun addingRaisesTheCount() = runTest {
+    val vm = CounterViewModel()
+    vm.add()
+    assertEquals(1, vm.count.value)
+}
+
+@Test fun buttonAdds() {
+    rule.setContent { CounterScreen() }
+    rule.onNodeWithText("Add").performClick()
+    rule.onNodeWithText("1").assertIsDisplayed()
+}
+~~~
+
+@@steps
+Internal test | Up to 100 testers of your own, within minutes.
+Closed test | New private accounts need a group of testers for two weeks before they may publish.
+Release build | R8 makes the app small and removes unused code. Test exactly this one!
+App bundle (.aab) | Google makes the fitting package for each phone.
+Staged rollout | 5 percent first. Look at crashes, then everybody.
+@@end
+
+- The **signing key** proves that updates are from you. Keep a copy in a safe place, and use Play App Signing.
+- No secret keys in the app. Anybody can open it up. Secrets belong on your server.
+- Ask for **permissions** only when they are needed, and explain why. An app that asks for contacts at the start is deleted.
+- Fill in the data safety form honestly.
+- Look at **Android vitals**: crashes and "app does not respond". Google shows bad apps less often.
+- Try an old, cheap phone, large letters and TalkBack.
+--- quiz
+Where does the secret API key belong? ¦ On your own server ¦ In strings.xml ¦ In the code, but hidden ¦ An app can be taken apart by anybody.
+--- start
+@Test
+fun addingRaisesTheCount() {
+    val vm = CounterViewModel()
+    vm.add()
+}
+--- task
+A test without a check always passes. Call <code>add()</code> twice, and check with <code>assertEquals(2, vm.count.value)</code>.
+--- solve
+@Test
+fun addingRaisesTheCount() {
+    val vm = CounterViewModel()
+    vm.add()
+    vm.add()
+    assertEquals(2, vm.count.value)
+}
+--- expect code
+/vm\.add\(\)\s*vm\.add\(\)\s*assertEquals\(\s*2\s*,\s*vm\.count\.value\s*\)/
+@@@ flutter | - | mid=state
+=== flutter-layout | Arrange a screen | Use Row, Column, Expanded and padding. | b | after=widgets
+In Flutter everything is a widget, also the space:
+
+~~~
+Padding(
+  padding: const EdgeInsets.all(16),
+  child: Row(
+    children: [
+      const Icon(Icons.shopping_cart),
+      const SizedBox(width: 12),
+      Expanded(child: Text(item.name)),
+      Text('₹${item.price}'),
+    ],
+  ),
+)
+~~~
+
+@@steps
+Row | Children beside each other. Column: below each other.
+Expanded | Takes the space that is left.
+mainAxisAlignment | In the direction of the row: start, center, spaceBetween.
+crossAxisAlignment | Across it.
+Yellow and black stripes | "RenderFlex overflowed": something is too wide. Put it into Expanded, or let it scroll.
+@@end
+
+**The basic rule of the layout**: *constraints go down, sizes go up, the parent sets the position.* The parent says "at most 300 wide", the child says "I am 120 wide", and the parent decides where.
+
+- A long page: [[SingleChildScrollView]] or [[ListView]].
+- [[const]] in front of widgets that never change makes the app faster.
+- **Hot reload** shows each change in less than a second.
+--- quiz
+You see yellow and black stripes. What helps? ¦ Put the long text into Expanded ¦ Restart the phone ¦ More const ¦ Then it only takes the space there is.
+--- start
+Row(
+  children: [
+    Text(item.name),
+    Text('₹${item.price}'),
+  ],
+)
+--- task
+A long name breaks out of the screen. Put it into <code>Expanded(child: ...)</code>, and put <code>const SizedBox(width: 12)</code> between the two texts.
+--- solve
+Row(
+  children: [
+    Expanded(child: Text(item.name)),
+    const SizedBox(width: 12),
+    Text('₹${item.price}'),
+  ],
+)
+--- expect code
+/Expanded\(\s*child:\s*Text\(item\.name\)\s*,?\s*\)\s*,\s*(?:const\s+)?SizedBox\(\s*width:\s*12\s*\)\s*,\s*Text\(/
+=== lists-and-network | Lists from the internet | Load JSON and show loading, error and data. | m
+~~~
+class Product {
+  final int id;
+  final String name;
+  Product({required this.id, required this.name});
+  factory Product.fromJson(Map<String, dynamic> j) => Product(id: j['id'], name: j['name']);
+}
+
+Future<List<Product>> load() async {
+  final res = await http.get(Uri.parse('https://api.example.com/products'));
+  if (res.statusCode != 200) throw Exception('Server says ${res.statusCode}');
+  final list = jsonDecode(res.body) as List;
+  return list.map((j) => Product.fromJson(j)).toList();
+}
+~~~
+
+@@steps
+Future | "The value comes later."
+Waiting | snapshot has nothing yet: show a turning wheel.
+Error | snapshot.hasError: a message and a button "Try again".
+Data | ListView.builder draws only the rows that are visible. 10,000 are no problem.
+@@end
+
+~~~
+FutureBuilder<List<Product>>(
+  future: products,
+  builder: (context, snapshot) {
+    if (snapshot.hasError) return const Text('Could not load');
+    if (!snapshot.hasData) return const CircularProgressIndicator();
+    return ListView.builder(
+      itemCount: snapshot.data!.length,
+      itemBuilder: (context, i) => ListTile(title: Text(snapshot.data![i].name)),
+    );
+  },
+)
+~~~
+
+**A classic mistake**: [[future: load()]] directly in [[build]]. Then it loads again with each redraw. Start it once in [[initState]] and keep it in a variable.
+--- quiz
+Where do you start load()? ¦ In initState, once ¦ In build ¦ In every row ¦ build runs very often.
+--- start
+FutureBuilder<String>(
+  future: name,
+  builder: (context, snapshot) {
+    return Text(snapshot.data!);
+  },
+)
+--- task
+It crashes as long as there is no data. First handle <code>snapshot.hasError</code> (return <code>const Text('Could not load')</code>), then <code>!snapshot.hasData</code> (return <code>const CircularProgressIndicator()</code>).
+--- solve
+FutureBuilder<String>(
+  future: name,
+  builder: (context, snapshot) {
+    if (snapshot.hasError) return const Text('Could not load');
+    if (!snapshot.hasData) return const CircularProgressIndicator();
+    return Text(snapshot.data!);
+  },
+)
+--- expect code
+/if\s*\(\s*snapshot\.hasError\s*\)\s*\{?\s*return\s+(?:const\s+)?Text\([\s\S]*if\s*\(\s*!\s*snapshot\.hasData\s*\)\s*\{?\s*return\s+(?:const\s+)?CircularProgressIndicator\([\s\S]*return Text\(\s*snapshot\.data!/
+=== flutter-navigation | Several screens | Open pages, pass values and use go_router. | m
+The simple way: put a page on top, and take it away again.
+
+~~~
+final result = await Navigator.push(
+  context,
+  MaterialPageRoute(builder: (context) => DetailPage(id: 7)),
+);
+
+Navigator.pop(context, 'saved');        // back, with an answer
+~~~
+
+For bigger apps take **go_router**. Then each page has an address, as on the web:
+
+~~~
+final router = GoRouter(
+  routes: [
+    GoRoute(path: '/', builder: (context, state) => const HomePage()),
+    GoRoute(path: '/product/:id', builder: (context, state) => DetailPage(id: state.pathParameters['id']!)),
+  ],
+  redirect: (context, state) => signedIn || state.matchedLocation == '/login' ? null : '/login',
+);
+~~~
+
+@@steps
+context.push('/product/7') | A new page on top. "Back" works.
+context.go('/') | Replaces everything. Good after signing in.
+A link in an email | Opens exactly this page (deep link).
+redirect | Not signed in? Then to /login, in one single place.
+@@end
+
+After an [[await]] the page may be gone already. So check [[if (!context.mounted) return;]] before you use [[context]] again. The analyser warns you about it.
+--- quiz
+What does redirect in go_router do? ¦ It decides in one place who may see which page ¦ It makes pages faster ¦ It draws a button ¦ So you do not forget the check on any page.
+--- start
+onPressed: () async {
+  await save();
+  Navigator.pop(context);
+}
+--- task
+While it is saving, the person may have left the page. Check <code>if (!context.mounted) return;</code> after the <code>await</code>, and give <code>'saved'</code> back with <code>pop</code>.
+--- solve
+onPressed: () async {
+  await save();
+  if (!context.mounted) return;
+  Navigator.pop(context, 'saved');
+}
+--- expect code
+/await save\(\);\s*if\s*\(\s*!\s*context\.mounted\s*\)\s*\{?\s*return;\s*\}?\s*Navigator\.(?:pop\(\s*context\s*,\s*['"]saved['"]\s*\)|of\(context\)\.pop\(\s*['"]saved['"]\s*\));/
+=== riverpod | Share state in the whole app | Keep state outside of widgets with Riverpod. | a
+[[setState]] is right for one widget. But the shopping cart is needed on five pages. **Riverpod** puts it beside the widgets:
+
+~~~
+class Cart extends Notifier<List<Item>> {
+  @override
+  List<Item> build() => [];
+
+  void add(Item item) => state = [...state, item];
+}
+
+final cartProvider = NotifierProvider<Cart, List<Item>>(Cart.new);
+
+class CartIcon extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final count = ref.watch(cartProvider).length;
+    return Badge(label: Text('$count'), child: const Icon(Icons.shopping_cart));
+  }
+}
+~~~
+
+@@steps
+ref.watch | "Show it, and draw me again when it changes." In build.
+ref.read | "Only once." In a button: ref.read(cartProvider.notifier).add(item).
+state = [...] | A new list. With state.add(item) nobody would notice anything.
+FutureProvider | For data from the net. Gives loading, error and data in one piece.
+@@end
+
+Other ways: **Provider** (simpler and older), **BLoC** (stricter, with events, popular in big teams). The idea is the same everywhere: the logic is outside of the widgets, and widgets only show it.
+
+For **tests** you replace a provider: [[ProviderScope(overrides: [apiProvider.overrideWithValue(FakeApi())])]].
+--- quiz
+What do you use in a button? ¦ ref.read ¦ ref.watch ¦ setState ¦ You only want to call something, not to draw again.
+--- start
+class Counter extends Notifier<List<String>> {
+  @override
+  List<String> build() => [];
+
+  void add(String name) {
+    state.add(name);
+  }
+}
+--- task
+The screen does not change, because it is still the same list. Make a new one: <code>state = [...state, name];</code>
+--- solve
+class Counter extends Notifier<List<String>> {
+  @override
+  List<String> build() => [];
+
+  void add(String name) {
+    state = [...state, name];
+  }
+}
+--- expect code
+/state\s*=\s*\[\s*\.\.\.state\s*,\s*name\s*\]\s*;/
+=== flutter-release | Test and publish | Write widget tests and build for both stores. | a
+**A widget test** runs without a phone, in milliseconds:
+
+~~~
+testWidgets('a tap raises the number', (tester) async {
+  await tester.pumpWidget(const MaterialApp(home: CounterPage()));
+  expect(find.text('0'), findsOneWidget);
+
+  await tester.tap(find.byIcon(Icons.add));
+  await tester.pump();                            // draw the next picture
+
+  expect(find.text('1'), findsOneWidget);
+});
+~~~
+
+@@steps
+flutter analyze | Finds mistakes without running.
+flutter test | All widget tests.
+flutter run --profile | Measure the speed on a real phone, never in debug mode.
+flutter build appbundle | For Google Play.
+flutter build ipa | For the App Store. Needs a Mac or a cloud service.
+@@end
+
+- [[pump()]] draws one picture, [[pumpAndSettle()]] waits until all animations are over.
+- **DevTools** shows slow pictures (over 16 ms) and which widgets are drawn too often.
+- Long calculations go into [[Isolate.run(() => ...)]]. Otherwise everything stutters.
+- Names, icons and permissions are set separately for Android and iOS.
+- Apple checks by hand. Plan two days, and give them a test account.
+
+**Platform channels** connect Dart with Kotlin and Swift, if there is no package for something. In most cases there is one on pub.dev. Look at when it was last updated.
+--- quiz
+After tester.tap the test still sees the old text. What is missing? ¦ await tester.pump() ¦ A longer timeout ¦ A real phone ¦ In a test the next picture is only drawn when you say so.
+--- start
+testWidgets('like button', (tester) async {
+  await tester.pumpWidget(const MaterialApp(home: LikePage()));
+  await tester.tap(find.byIcon(Icons.favorite));
+  expect(find.text('1 likes'), findsOneWidget);
+});
+--- task
+Draw the next picture after the tap: <code>await tester.pump();</code>
+--- solve
+testWidgets('like button', (tester) async {
+  await tester.pumpWidget(const MaterialApp(home: LikePage()));
+  await tester.tap(find.byIcon(Icons.favorite));
+  await tester.pump();
+  expect(find.text('1 likes'), findsOneWidget);
+});
+--- expect code
+/tester\.tap\([^\n]*\);\s*await tester\.pump(?:AndSettle)?\(\s*[^)]*\);\s*expect/
+@@@ react-native | - | mid=styles | adv=lists
+=== core-components | Building blocks and touches | Use Pressable, TextInput and the keyboard correctly. | b | after=first-app
+There is no HTML on a phone. Each part has its own name:
+
+| Web | React Native |
+|---|---|
+| [[<div>]] | [[<View>]] |
+| [[<p>, <span>]] | [[<Text>]] |
+| [[<button>]] | [[<Pressable>]] |
+| [[<input>]] | [[<TextInput>]] |
+| [[<img>]] | [[<Image>]] |
+
+**All text must be in [[<Text>]].** Otherwise the app crashes.
+
+~~~
+const [name, setName] = useState('');
+
+<TextInput value={name} onChangeText={setName} placeholder="Your name" autoCapitalize="words" />
+<Pressable onPress={save} disabled={!name} style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
+  <Text style={styles.label}>Save</Text>
+</Pressable>
+~~~
+
+@@steps
+onChangeText | Gives the text directly, not an event.
+keyboardType="email-address" | The right keyboard. Also numeric, phone-pad.
+KeyboardAvoidingView | Pushes the page up, so that the keyboard does not cover the field.
+SafeAreaView | Keeps clear of the notch and the round corners.
+hitSlop={10} | Makes a small button easier to hit. At least 44 points.
+@@end
+--- quiz
+What does onChangeText give you? ¦ The new text ¦ An event object ¦ The last letter only ¦ So you can pass setName directly.
+--- start
+export default function Form() {
+  const [email, setEmail] = useState('');
+  return (
+    <View>
+      <TextInput value={email} placeholder="Email" />
+    </View>
+  );
+}
+--- task
+You cannot type anything. Add <code>onChangeText={setEmail}</code>, and the right keyboard: <code>keyboardType="email-address"</code>.
+--- solve
+export default function Form() {
+  const [email, setEmail] = useState('');
+  return (
+    <View>
+      <TextInput value={email} onChangeText={setEmail} keyboardType="email-address" placeholder="Email" />
+    </View>
+  );
+}
+--- expect code
+/<TextInput(?=[^>]*onChangeText=\{setEmail\})(?=[^>]*keyboardType="email-address")[^>]*\/>/
+=== rn-navigation | Screens with Expo Router | Files become screens, like on the web. | m | after=styles
+With **Expo Router** each file in the folder [[app]] is a screen:
+
+@@steps
+app/index.tsx | /
+app/product/[id].tsx | /product/7
+app/(tabs)/_layout.tsx | The bar with tabs at the bottom.
+app/_layout.tsx | The frame around everything.
+@@end
+
+~~~
+import { Link, router, useLocalSearchParams } from 'expo-router';
+
+<Link href="/product/7">Open the lamp</Link>
+
+router.push('/product/7');        // a new page on top
+router.replace('/home');          // no way back, for example after signing in
+router.back();
+
+const { id } = useLocalSearchParams<{ id: string }>();
+~~~
+
+Because every screen has an address, **deep links** work by themselves: a message opens exactly the right page.
+
+**Protect pages**: in the layout, ask if somebody is signed in, and show [[<Redirect href="/login" />]] if not. In one place, and not on each page.
+
+Parameters are always **text**. [[id]] is ['7'] and not 7. For calculations: [[Number(id)]].
+--- quiz
+Which file is the page /product/7? ¦ app/product/[id].tsx ¦ app/product/7.tsx ¦ app/product.7.tsx ¦ The square brackets stand for any value.
+--- start
+import { router } from 'expo-router';
+
+async function signIn() {
+  await login();
+  router.push('/home');
+}
+--- task
+After signing in, "back" leads to the sign-in page again. Use <code>replace</code> instead of <code>push</code>.
+--- solve
+import { router } from 'expo-router';
+
+async function signIn() {
+  await login();
+  router.replace('/home');
+}
+--- expect code
+/router\.replace\(\s*['"]\/home['"]\s*\)/
+=== rn-data | Load and save data | Handle loading, errors and offline use. | m | after=rn-navigation
+Phones lose their connection all the time. So each request has **three** possible states:
+
+~~~
+const { data, isPending, error, refetch } = useQuery({
+  queryKey: ['products'],
+  queryFn: async () => {
+    const res = await fetch('https://api.example.com/products');
+    if (!res.ok) throw new Error(`Server says ${res.status}`);
+    return res.json();
+  },
+});
+
+if (isPending) return <ActivityIndicator />;
+if (error) return <Pressable onPress={() => refetch()}><Text>Try again</Text></Pressable>;
+return <FlatList data={data} ... />;
+~~~
+
+@@steps
+First visit | Loads, shows the wheel.
+Page closed and opened again | The old data is there at once, and fresh data is loaded in the background.
+No network | The old list stays visible. A small note: "Offline".
+Pull down | onRefresh loads again.
+@@end
+
+**Where do you save what?**
+
+- [[AsyncStorage]]: settings and drafts. Not encrypted!
+- [[expo-secure-store]]: sign-in tokens.
+- [[expo-sqlite]]: many rows.
+
+[[fetch]] gives **no** error for 404 or 500. You have to check [[res.ok]] yourself.
+--- quiz
+Where does the sign-in token belong? ¦ In expo-secure-store ¦ In AsyncStorage ¦ In a file ¦ AsyncStorage is not encrypted.
+--- start
+async function load() {
+  const res = await fetch('https://api.example.com/products');
+  return res.json();
+}
+--- task
+If the server answers with 500, this continues as if nothing had happened. Throw an error if <code>!res.ok</code>: <code>throw new Error('Server says ' + res.status)</code>.
+--- solve
+async function load() {
+  const res = await fetch('https://api.example.com/products');
+  if (!res.ok) throw new Error('Server says ' + res.status);
+  return res.json();
+}
+--- expect code
+/if\s*\(\s*!\s*res\.ok\s*\)\s*\{?\s*throw new Error\([\s\S]*res\.status[\s\S]*return res\.json\(\)/
+=== rn-animations | Smooth animations | Move things at 60 pictures a second. | a
+JavaScript is busy with loading and calculating. If it also moves the pictures, everything stutters. **Reanimated** runs animations on a thread of their own:
+
+~~~
+const x = useSharedValue(0);
+const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+
+const pan = Gesture.Pan()
+  .onUpdate((e) => { x.value = e.translationX; })
+  .onEnd(() => { x.value = withSpring(0); });
+
+<GestureDetector gesture={pan}>
+  <Animated.View style={[styles.card, style]} />
+</GestureDetector>
+~~~
+
+@@steps
+Finger moves | The gesture gives a new number, 60 times a second.
+x.value | A shared value. It lives on the drawing thread.
+useAnimatedStyle | The card moves. JavaScript and React do nothing.
+Let go | withSpring lets it swing back softly.
+@@end
+
+- Animate [[transform]] and [[opacity]]. Width and height force everything to be arranged again.
+- [[withTiming(1, { duration: 200 })]] for simple things, and 150 to 300 ms feel right.
+- Respect "reduce motion": [[useReducedMotion()]].
+- **Lists**: [[FlatList]] with [[keyExtractor]], small rows in [[memo]]. For very long lists **FlashList**.
+- Measure on a cheap Android phone, in a release build. In development everything is slower.
+--- quiz
+Why does Reanimated not stutter? ¦ The animation does not run in the JavaScript thread ¦ It skips pictures ¦ It uses videos ¦ So it goes on even while JavaScript is busy.
+--- start
+const opacity = useSharedValue(0);
+
+useEffect(() => {
+  opacity.value = 1;
+}, []);
+
+const style = useAnimatedStyle(() => ({ opacity: 1 }));
+--- task
+Let it appear softly: <code>withTiming(1, { duration: 200 })</code> in the effect, and use <code>opacity.value</code> in the style.
+--- solve
+const opacity = useSharedValue(0);
+
+useEffect(() => {
+  opacity.value = withTiming(1, { duration: 200 });
+}, []);
+
+const style = useAnimatedStyle(() => ({ opacity: opacity.value }));
+--- expect code
+/opacity\.value\s*=\s*withTiming\(\s*1\s*,\s*\{\s*duration:\s*200\s*\}\s*\)[\s\S]*opacity:\s*opacity\.value/
+=== rn-publish | Build and publish | Create store builds and send small updates. | a
+You do not need a Mac: **EAS** builds in the cloud.
+
+@@steps
+npx expo-doctor | Do all packages fit together?
+eas build --platform all | A file for each store.
+eas submit | Sends it to TestFlight and the Play Store.
+Testers | Friends install it and report mistakes.
+Release | Google: some days. Apple: usually one or two days, with a person who checks.
+eas update | Later: send small changes of JavaScript directly, without the store.
+@@end
+
+**What goes with [[eas update]]?** Text, colours, logic in JavaScript. What not: new native packages, permissions, icons. And no completely different function behind Apple's back. This is against the rules.
+
+**Before you release**:
+
+- Sentry or a similar service, so that you hear about crashes.
+- Keys: everything in the app can be read by anybody. [[EXPO_PUBLIC_...]] is **public**. Secrets stay on your server.
+- Permissions with an honest explanation: "The camera is used to scan the bar code."
+- A way to **delete the account** in the app. Both stores demand it.
+- Try with large letters, dark mode, without network, and on an old phone.
+
+**Tests**: [[jest]] and React Native Testing Library for components, **Maestro** for whole ways through the app: "Sign in, buy a lamp, see the receipt."
+--- quiz
+Can you send a new camera package with eas update? ¦ No, it needs a new build ¦ Yes ¦ Only on Android ¦ Native code is only in the file from the store.
+--- start
+const res = await fetch('https://api.payments.com/charge', {
+  method: 'POST',
+  headers: { Authorization: 'Bearer ' + process.env.EXPO_PUBLIC_PAYMENT_SECRET },
+});
+--- task
+The secret is in the app, and everybody can read it. Call your own server at <code>https://api.example.com/pay</code> instead, with the token of the signed-in person: <code>'Bearer ' + session.token</code>.
+--- solve
+const res = await fetch('https://api.example.com/pay', {
+  method: 'POST',
+  headers: { Authorization: 'Bearer ' + session.token },
+});
+--- expect code
+/^(?![\s\S]*SECRET)[\s\S]*fetch\(\s*['"]https:\/\/api\.example\.com\/pay['"][\s\S]*session\.token/
+@@@ unity | - | mid=collisions
+=== unity-input | Read input and move | Move a player with the Input System. | b | after=game-loop
+~~~
+public class Player : MonoBehaviour
+{
+    [SerializeField] private float speed = 5f;
+    private Vector2 move;
+
+    public void OnMove(InputValue value) => move = value.Get<Vector2>();
+
+    void Update()
+    {
+        Vector3 direction = new Vector3(move.x, 0f, move.y);
+        transform.Translate(direction * speed * Time.deltaTime, Space.World);
+    }
+}
+~~~
+
+@@steps
+Input action "Move" | Keys WASD, arrow keys, gamepad, touch. All in one place.
+OnMove | Is called when something changes. Gives x and y from -1 to 1.
+speed * Time.deltaTime | 5 metres a second, no matter how fast the computer is.
+[SerializeField] | The number appears in the Inspector. You can try values while the game is running.
+@@end
+
+- [[private]] with [[[SerializeField]]] is better than [[public]]: visible in the editor, but not for other scripts.
+- Diagonally the player would be faster: [[Vector2.ClampMagnitude(move, 1f)]].
+- Changes made while the game is running are **lost** when you press Stop. Write good values down.
+
+The **game feel** comes from small things: a little acceleration, a small camera movement, a sound. Try, do not calculate.
+--- quiz
+What does [SerializeField] do? ¦ Shows a private field in the Inspector ¦ Saves the game ¦ Makes it public for all ¦ So you can change numbers without changing the code.
+--- start
+public class Player : MonoBehaviour
+{
+    private float speed = 5f;
+
+    void Update()
+    {
+        transform.Translate(Vector3.forward * speed);
+    }
+}
+--- task
+On a fast computer the player runs away. Multiply by <code>Time.deltaTime</code>, and show the speed in the Inspector with <code>[SerializeField]</code>.
+--- solve
+public class Player : MonoBehaviour
+{
+    [SerializeField] private float speed = 5f;
+
+    void Update()
+    {
+        transform.Translate(Vector3.forward * speed * Time.deltaTime);
+    }
+}
+--- expect code
+/\[SerializeField\]\s*private float speed[\s\S]*Translate\((?=[^;]*speed)(?=[^;]*Time\.deltaTime)[^;]*\);/
+=== physics | Physics with Rigidbody | Push, jump and check the ground. | m | after=collisions
+If something should fall, bounce and be pushed, give it a **Rigidbody** and let the physics engine move it:
+
+~~~
+public class Jumper : MonoBehaviour
+{
+    [SerializeField] private float jumpForce = 6f;
+    [SerializeField] private LayerMask ground;
+    private Rigidbody body;
+    private bool wantsJump;
+
+    void Awake() => body = GetComponent<Rigidbody>();
+
+    void OnJump() => wantsJump = true;
+
+    void FixedUpdate()
+    {
+        bool onGround = Physics.CheckSphere(transform.position, 0.2f, ground);
+        if (wantsJump && onGround)
+            body.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+        wantsJump = false;
+    }
+}
+~~~
+
+@@steps
+Update | Once for each picture: 60 to 240 times a second, uneven.
+FixedUpdate | Exactly 50 times a second. This is where physics belongs.
+Force | A constant push, like wind.
+Impulse | One kick, like a jump.
+linearVelocity | The speed directly (in Unity 6; before that it was called velocity).
+@@end
+
+- Never move a Rigidbody with [[transform.position]]. It then goes through walls.
+- Read input in [[Update]] or in an event, and use it in [[FixedUpdate]]. Otherwise clicks get lost.
+- Very fast things (bullets): set collision detection to **Continuous**, or use [[Physics.Raycast]].
+--- quiz
+Where do you push a Rigidbody? ¦ In FixedUpdate ¦ In Update ¦ In Awake ¦ Physics works in even steps.
+--- start
+void Update()
+{
+    if (wantsJump)
+        body.AddForce(Vector3.up * jumpForce);
+}
+--- task
+Move it to <code>FixedUpdate</code>, make it one kick with <code>ForceMode.Impulse</code>, only if <code>onGround</code>, and set <code>wantsJump = false;</code> at the end.
+--- solve
+void FixedUpdate()
+{
+    if (wantsJump && onGround)
+        body.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+    wantsJump = false;
+}
+--- expect code
+/void FixedUpdate\(\)\s*\{\s*if\s*\(\s*(?:wantsJump\s*&&\s*onGround|onGround\s*&&\s*wantsJump)\s*\)[\s\S]*AddForce\([^;]*ForceMode\.Impulse\s*\)\s*;[\s\S]*wantsJump\s*=\s*false\s*;/
+=== unity-ui | Points, menus and sound | Connect the game with the screen through events. | m | after=physics
+The coin should not know that there is a text on the screen. Otherwise nothing works any more if the text is missing. **Events** separate the two:
+
+~~~
+public class GameState : MonoBehaviour
+{
+    public static event Action<int> ScoreChanged;
+    private int score;
+
+    public void AddPoints(int points)
+    {
+        score += points;
+        ScoreChanged?.Invoke(score);
+    }
+}
+
+public class ScoreText : MonoBehaviour
+{
+    [SerializeField] private TMP_Text label;
+    void OnEnable() => GameState.ScoreChanged += Show;
+    void OnDisable() => GameState.ScoreChanged -= Show;
+    private void Show(int score) => label.text = $"{score} points";
+}
+~~~
+
+@@talk Coin, GameState, ScoreText, Sound
+Coin > GameState | AddPoints(10) | The coin was touched.
+GameState > ScoreText | ScoreChanged(10) | Whoever is interested hears it.
+GameState > Sound | ScoreChanged(10) | The sound listens too. The coin knows nothing about it.
+@@end
+
+**Always unsubscribe** in [[OnDisable]]. Otherwise a destroyed object is called, and you get a [[MissingReferenceException]].
+
+**Pause**: [[Time.timeScale = 0f]] stops everything that uses deltaTime. Menus that should still move use [[Time.unscaledDeltaTime]].
+--- quiz
+Why unsubscribe in OnDisable? ¦ Otherwise a destroyed object is called ¦ To save electricity ¦ Unity demands it ¦ The event still knows it.
+--- start
+public class ScoreText : MonoBehaviour
+{
+    [SerializeField] private TMP_Text label;
+
+    void OnEnable() => GameState.ScoreChanged += Show;
+
+    private void Show(int score) => label.text = "points";
+}
+--- task
+Unsubscribe in <code>OnDisable</code> with <code>-=</code>, and show the real number: <code>$"{score} points"</code>.
+--- solve
+public class ScoreText : MonoBehaviour
+{
+    [SerializeField] private TMP_Text label;
+
+    void OnEnable() => GameState.ScoreChanged += Show;
+    void OnDisable() => GameState.ScoreChanged -= Show;
+
+    private void Show(int score) => label.text = $"{score} points";
+}
+--- expect code
+/void OnDisable\(\)\s*(?:=>\s*GameState\.ScoreChanged\s*-=\s*Show\s*;|\{\s*GameState\.ScoreChanged\s*-=\s*Show\s*;\s*\})[\s\S]*\$"\{score\} points"/
+=== scriptable-objects | Data as files | Describe weapons and levels without touching code. | a
+You have 40 weapons. 40 classes? No: **one** class and 40 files with numbers.
+
+~~~
+[CreateAssetMenu(menuName = "Game/Weapon")]
+public class WeaponData : ScriptableObject
+{
+    public string title;
+    public int damage;
+    public float cooldown;
+    public AudioClip sound;
+}
+
+public class Weapon : MonoBehaviour
+{
+    [SerializeField] private WeaponData data;
+    public void Hit(Health target) => target.Damage(data.damage);
+}
+~~~
+
+@@steps
+Right click > Create > Game > Weapon | A new file: Sword.asset
+Enter numbers | Damage 12, cooldown 0.5.
+Drag it to the weapon | The same script behaves differently.
+100 enemies with the sword | All use one file. It is in the memory only once.
+@@end
+
+Game designers can work without programming, and changes do not cause conflicts in the code.
+
+**Careful**: changes to a ScriptableObject **stay** while you play in the editor, but not in the finished game. So never save the state of the game in there. Only fixed data.
+
+**Saving the game**: your own class, to JSON, into [[Application.persistentDataPath]]:
+
+~~~
+File.WriteAllText(path, JsonUtility.ToJson(save));
+~~~
+
+Write a version number into it. One day you will want to read old saves.
+--- quiz
+100 enemies use the same WeaponData. How often is it in the memory? ¦ Once ¦ 100 times ¦ Never ¦ All of them only point to it.
+--- start
+public class EnemyData
+{
+    public string title;
+    public int health;
+}
+--- task
+Turn it into a file type: derive from <code>ScriptableObject</code>, and add <code>[CreateAssetMenu(menuName = "Game/Enemy")]</code>.
+--- solve
+[CreateAssetMenu(menuName = "Game/Enemy")]
+public class EnemyData : ScriptableObject
+{
+    public string title;
+    public int health;
+}
+--- expect code
+/\[CreateAssetMenu\([^\]]*menuName\s*=\s*"Game\/Enemy"[^\]]*\)\]\s*public class EnemyData\s*:\s*ScriptableObject/
+=== object-pooling | 60 pictures a second | Reuse objects and find what makes a game slow. | a
+Each picture has 16.6 milliseconds. If something takes longer, it stutters.
+
+[[Instantiate]] and [[Destroy]] for each bullet make waste, and now and then the **garbage collector** stops the game to clean up. So reuse them:
+
+~~~
+private ObjectPool<Bullet> pool;
+
+void Awake() => pool = new ObjectPool<Bullet>(
+    createFunc: () => Instantiate(prefab),
+    actionOnGet: b => b.gameObject.SetActive(true),
+    actionOnRelease: b => b.gameObject.SetActive(false));
+
+void Shoot() => pool.Get().Fire(this);
+// in the bullet, when it hits something: pool.Release(this)
+~~~
+
+@@steps
+First shot | The pool is empty: make a new bullet.
+It hits | Do not destroy it. Switch it off and put it back.
+Second shot | Take the same one out of the pool.
+After a minute | 30 bullets for thousands of shots, no waste.
+@@end
+
+**First measure, then improve.** The **Profiler** shows what takes how long. Typical finds:
+
+- [[GetComponent]] or [[GameObject.Find]] in [[Update]]. Do it once in [[Awake]].
+- Text that is built new in every picture. Only when the number changes.
+- Too many different materials: many **draw calls**. Share materials and combine textures.
+- Shadows and lights on phones.
+
+Always measure on the **real device**. In the editor everything is slower and different.
+--- quiz
+What does a pool do with a used bullet? ¦ Switches it off and keeps it ¦ Destroys it ¦ Makes a copy ¦ So nothing has to be made or thrown away.
+--- start
+void Update()
+{
+    GetComponent<Renderer>().material.color = color;
+    GameObject.Find("Player").GetComponent<Health>().Show();
+}
+--- task
+Searching in each picture is slow. Get both once in <code>Awake</code>: <code>body = GetComponent&lt;Renderer&gt;();</code> and <code>health = GameObject.Find("Player").GetComponent&lt;Health&gt;();</code>, and use only the two fields in <code>Update</code>.
+--- solve
+private Renderer body;
+private Health health;
+
+void Awake()
+{
+    body = GetComponent<Renderer>();
+    health = GameObject.Find("Player").GetComponent<Health>();
+}
+
+void Update()
+{
+    body.material.color = color;
+    health.Show();
+}
+--- expect code
+/void Awake\(\)\s*\{(?=[^}]*body\s*=\s*GetComponent<Renderer>\(\))(?=[^}]*health\s*=\s*GameObject\.Find\("Player"\)\.GetComponent<Health>\(\))[^}]*\}[\s\S]*void Update\(\)\s*\{(?![^}]*(?:Find|GetComponent))[^}]*body\.[^}]*health\.Show\(\)/
+@@@ unreal | - | mid=blueprint-bridge
+=== unreal-components | Build actors from components | Put a mesh, a collision and logic together. | b | after=actors
+An actor is an empty box. What it can do comes from its **components**:
+
+~~~
+ACoin::ACoin()
+{
+    PrimaryActorTick.bCanEverTick = false;
+
+    Trigger = CreateDefaultSubobject<USphereComponent>(TEXT("Trigger"));
+    RootComponent = Trigger;
+
+    Mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
+    Mesh->SetupAttachment(RootComponent);
+}
+~~~
+
+@@steps
+Constructor | Runs very early, also in the editor. Only create components here.
+RootComponent | The root. Its position is the position of the actor.
+SetupAttachment | Hangs the mesh on the root. If the root moves, it moves along.
+BeginPlay | The game starts. Now you can talk to other actors.
+Tick | In every picture. Switch it off if you do not need it!
+@@end
+
+- [[TObjectPtr<UStaticMeshComponent> Mesh;]] with [[UPROPERTY()]] in the header. **Without UPROPERTY** the garbage collector does not know about it, clears it away, and the game crashes some minutes later.
+- Names in Unreal: **A** for actors, **U** for objects and components, **F** for simple structures, **E** for lists of choices.
+--- quiz
+What happens to a pointer without UPROPERTY? ¦ The object can be cleared away, and the game crashes ¦ It is faster ¦ Nothing ¦ The garbage collector only knows what is marked.
+--- start
+ALamp::ALamp()
+{
+    Mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
+    Light = CreateDefaultSubobject<UPointLightComponent>(TEXT("Light"));
+}
+--- task
+Make the mesh the root (<code>RootComponent = Mesh;</code>), and hang the light on it with <code>Light->SetupAttachment(RootComponent);</code>.
+--- solve
+ALamp::ALamp()
+{
+    Mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
+    RootComponent = Mesh;
+    Light = CreateDefaultSubobject<UPointLightComponent>(TEXT("Light"));
+    Light->SetupAttachment(RootComponent);
+}
+--- expect code
+/(?:RootComponent\s*=\s*Mesh|SetRootComponent\(\s*Mesh\s*\))\s*;[\s\S]*Light->SetupAttachment\(\s*(?:RootComponent|Mesh|GetRootComponent\(\))\s*\)\s*;/
+=== unreal-input | Enhanced Input | Bind keys to actions and move a character. | m | after=blueprint-bridge
+In Unreal 5 keys are not in the code. You make **input actions** ("Jump", "Move") and a **mapping context** that connects them with keys.
+
+~~~
+void AHero::SetupPlayerInputComponent(UInputComponent* PlayerInput)
+{
+    Super::SetupPlayerInputComponent(PlayerInput);
+    auto* Input = CastChecked<UEnhancedInputComponent>(PlayerInput);
+    Input->BindAction(MoveAction, ETriggerEvent::Triggered, this, &AHero::Move);
+    Input->BindAction(JumpAction, ETriggerEvent::Started, this, &ACharacter::Jump);
+}
+
+void AHero::Move(const FInputActionValue& Value)
+{
+    const FVector2D Axis = Value.Get<FVector2D>();
+    AddMovementInput(GetActorForwardVector(), Axis.Y);
+    AddMovementInput(GetActorRightVector(), Axis.X);
+}
+~~~
+
+@@steps
+Key W | Comes from the keyboard.
+Mapping context | "W means Move, forward". Another one for driving a car.
+Input action Move | A value with x and y.
+AHero::Move | Your function, 60 times a second as long as the key is held.
+AddMovementInput | The character moves, with acceleration and stairs.
+@@end
+
+- **Started**: once when pressing. **Triggered**: as long as it is held. **Completed**: when letting go.
+- [[Super::...]] calls the version of the parent class. If you forget it, important things are missing, and it is hard to find out why.
+- For a character take [[ACharacter]]. Walking, jumping, falling and multiplayer are already inside.
+--- quiz
+Which event for a jump? ¦ Started ¦ Triggered ¦ Completed ¦ A jump should happen once when the key is pressed.
+--- start
+void AHero::SetupPlayerInputComponent(UInputComponent* PlayerInput)
+{
+    auto* Input = CastChecked<UEnhancedInputComponent>(PlayerInput);
+    Input->BindAction(JumpAction, ETriggerEvent::Triggered, this, &ACharacter::Jump);
+}
+--- task
+Call <code>Super::SetupPlayerInputComponent(PlayerInput);</code> first, and let the jump happen only once with <code>ETriggerEvent::Started</code>.
+--- solve
+void AHero::SetupPlayerInputComponent(UInputComponent* PlayerInput)
+{
+    Super::SetupPlayerInputComponent(PlayerInput);
+    auto* Input = CastChecked<UEnhancedInputComponent>(PlayerInput);
+    Input->BindAction(JumpAction, ETriggerEvent::Started, this, &ACharacter::Jump);
+}
+--- expect code
+/Super::SetupPlayerInputComponent\(\s*PlayerInput\s*\)\s*;[\s\S]*BindAction\(\s*JumpAction\s*,\s*ETriggerEvent::Started\s*,/
+=== timers-and-damage | Timers, damage and events | Do things later and tell others about it. | m | after=overlaps
+Do not count seconds in [[Tick]]. Use a **timer**:
+
+~~~
+GetWorldTimerManager().SetTimer(SpawnTimer, this, &ASpawner::SpawnEnemy, 2.0f, true);     // every 2 seconds
+GetWorldTimerManager().ClearTimer(SpawnTimer);
+~~~
+
+**Damage** has a ready way that every actor understands:
+
+~~~
+UGameplayStatics::ApplyDamage(Target, 25.f, GetInstigatorController(), this, nullptr);
+
+float AEnemy::TakeDamage(float Amount, const FDamageEvent& Event, AController* By, AActor* Causer)
+{
+    const float Real = Super::TakeDamage(Amount, Event, By, Causer);
+    Health = FMath::Clamp(Health - Real, 0.f, MaxHealth);
+    OnHealthChanged.Broadcast(Health);
+    if (Health <= 0.f) Destroy();
+    return Real;
+}
+~~~
+
+@@talk Bullet, Enemy, Health bar
+Bullet > Enemy | ApplyDamage(25) | The bullet does not need to know what it hits.
+Enemy > Health bar | OnHealthChanged(75) | A delegate: whoever is interested listens.
+Health bar > Enemy | nothing | The bar only shows. The enemy does not know it.
+@@end
+
+A **delegate** with [[BlueprintAssignable]] also works in Blueprints. So programmers write the logic, and designers connect effects and sounds.
+
+[[FMath::Clamp]] keeps the value between 0 and the maximum. Without it, health can be -25, and the bar is drawn backwards.
+--- quiz
+What does the last value true in SetTimer mean? ¦ Repeat for ever ¦ Start at once ¦ Only once ¦ With false it rings a single time.
+--- start
+float AEnemy::TakeDamage(float Amount, const FDamageEvent& Event, AController* By, AActor* Causer)
+{
+    Health = Health - Amount;
+    return Amount;
+}
+--- task
+Keep the health between 0 and <code>MaxHealth</code> with <code>FMath::Clamp(Health - Amount, 0.f, MaxHealth)</code>, and call <code>Destroy()</code> if it is 0 or less.
+--- solve
+float AEnemy::TakeDamage(float Amount, const FDamageEvent& Event, AController* By, AActor* Causer)
+{
+    Health = FMath::Clamp(Health - Amount, 0.f, MaxHealth);
+    if (Health <= 0.f)
+    {
+        Destroy();
+    }
+    return Amount;
+}
+--- expect code
+/Health\s*=\s*FMath::Clamp\(\s*Health\s*-\s*Amount\s*,\s*0(?:\.0?f?)?\s*,\s*MaxHealth\s*\)\s*;[\s\S]*if\s*\(\s*Health\s*<=\s*0(?:\.0?f?)?\s*\)\s*\{?\s*Destroy\(\)\s*;/
+=== replication | Multiplayer basics | Let the server decide and copy values to players. | a
+In a network game each player has his own copy of the world. Who is right? **The server.** Always. Otherwise somebody simply says "I have 9,999 lives".
+
+~~~
+UPROPERTY(ReplicatedUsing = OnRep_Health)
+float Health = 100.f;
+
+UFUNCTION(Server, Reliable, WithValidation)
+void ServerShoot(FVector Direction);
+
+void AHero::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+{
+    Super::GetLifetimeReplicatedProps(Out);
+    DOREPLIFETIME(AHero, Health);
+}
+~~~
+
+@@talk Player A, Server, Player B
+Player A > Server | ServerShoot(direction) | "I would like to shoot." Only a request.
+Server > Server | allowed? ammunition? hit? | The server checks and calculates.
+Server > Player A | Health of B = 75 | The new value is copied to everybody.
+Server > Player B | Health = 75 | OnRep_Health runs: the bar gets shorter, the picture turns red.
+@@end
+
+- [[HasAuthority()]]: am I the server? Only then change important values.
+- **Reliable** arrives for certain, but costs. For steps and effects take Unreliable.
+- **Prediction**: your own movement starts at once, and is corrected if the server disagrees. Without it, the game feels like chewing gum. [[ACharacter]] does this by itself.
+- Test with delay and packet loss: **Editor Preferences > Play > Network emulation**.
+--- quiz
+Who decides if a shot hits? ¦ The server ¦ The player who shoots ¦ The player who is hit ¦ Never trust the computer of a player.
+--- start
+void AChest::Open(AHero* Hero)
+{
+    Hero->Gold += 100;
+}
+--- task
+Every player could give himself gold. Only the server may do this: return at once if <code>!HasAuthority()</code>.
+--- solve
+void AChest::Open(AHero* Hero)
+{
+    if (!HasAuthority())
+    {
+        return;
+    }
+    Hero->Gold += 100;
+}
+--- expect code
+/if\s*\(\s*!\s*HasAuthority\(\)\s*\)\s*\{?\s*return\s*;\s*\}?\s*Hero->Gold\s*\+=\s*100|if\s*\(\s*HasAuthority\(\)\s*\)\s*\{?\s*Hero->Gold\s*\+=\s*100/
+=== unreal-optimise | Make it fast and finish it | Measure, load later and package the game. | a
+@@steps
+stat unit | Who is slow: game code, drawing thread or graphics card?
+stat game, Unreal Insights | Which function takes so long?
+Repair the biggest thing | Not ten small ones.
+Measure again | Is it really better?
+@@end
+
+**Typical finds**:
+
+- **Tick** on 500 actors. Switch it off, use timers and events.
+- **Hard references**: a Blueprint that knows a weapon loads this weapon with all its pictures. In the end the menu loads the whole game. Take [[TSoftObjectPtr]] and load when needed.
+- [[SpawnActor]] in masses: use a pool.
+- Loops over [[GetAllActorsOfClass]] in each picture. Let the actors register themselves.
+
+**Nanite** draws millions of triangles, **Lumen** calculates light live. Both are great and expensive. On weak hardware you need lower settings, and you should test them early.
+
+**C++ or Blueprint?** Both! The core in C++ (rules, calculations, network), and what is connected and tried out in Blueprints (effects, levels, menus).
+
+**Package early.** Do it in the first week and not in the last: [[File > Package Project]]. Much of what runs in the editor breaks in the finished game, most of all missing files that are only known by their name.
+--- quiz
+What do you do before you improve something? ¦ Measure what is slow ¦ Rewrite everything in C++ ¦ Switch off all lights ¦ The reason is almost never where you think it is.
+--- start
+ACloud::ACloud()
+{
+    PrimaryActorTick.bCanEverTick = true;
+}
+
+void ACloud::Tick(float Delta)
+{
+    Super::Tick(Delta);
+    CheckWeather();
+}
+--- task
+The weather only needs to be checked every 5 seconds. Switch the tick off, and start a timer in <code>BeginPlay</code>: <code>GetWorldTimerManager().SetTimer(WeatherTimer, this, &amp;ACloud::CheckWeather, 5.0f, true);</code>
+--- solve
+ACloud::ACloud()
+{
+    PrimaryActorTick.bCanEverTick = false;
+}
+
+void ACloud::BeginPlay()
+{
+    Super::BeginPlay();
+    GetWorldTimerManager().SetTimer(WeatherTimer, this, &ACloud::CheckWeather, 5.0f, true);
+}
+--- expect code
+/bCanEverTick\s*=\s*false\s*;[\s\S]*void ACloud::BeginPlay\(\)\s*\{[\s\S]*Super::BeginPlay\(\)\s*;[\s\S]*SetTimer\(\s*WeatherTimer\s*,\s*this\s*,\s*&ACloud::CheckWeather\s*,\s*5(?:\.0?f?)?\s*,\s*true\s*\)/
+@@@ solidity | - | mid=owner-and-rules | adv=reentrancy
+=== how-blockchains-work | What is a smart contract? | Understand blocks, transactions and gas. | b | after=-
+A blockchain is a notebook that thousands of computers keep together. Nobody can secretly tear out a page.
+
+@@steps
+Transaction | "Asha sends 1 ETH to Ravi", signed with her private key.
+Block | Many transactions together, every 12 seconds on Ethereum.
+Chain | Each block contains the fingerprint of the one before. Change an old one, and nothing fits any more.
+Smart contract | A program with its own address and its own account. It does exactly what is in the code.
+@@end
+
+What is special about it:
+
+- **It cannot be changed.** A mistake stays there for ever, unless you planned a way out.
+- **Everything is public.** Also variables that are called [[private]]. This word only means that other contracts cannot read them.
+- **Each step costs.** This is called **gas**. Saving is expensive, reading from outside is free.
+- **It knows nothing about the world.** No weather, no prices. For this you need an **oracle**.
+
+**When do you need it?** When several parties do not trust each other and nobody should be in charge. In all other cases a normal database is cheaper, faster and easier to repair.
+
+You learn with a **test network** (Sepolia) and play money. Never with real money.
+--- quiz
+A variable is private. Can others read its value? ¦ Yes, everything on the chain can be seen ¦ No, never ¦ Only the owner ¦ Never store passwords or secrets in a contract.
+--- start
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Hello {
+    string text = "Hello";
+}
+--- task
+Nobody can read the text easily. Make the variable <code>public</code>. Solidity then writes a reading function for it by itself.
+--- solve
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Hello {
+    string public text = "Hello";
+}
+--- expect code
+/string\s+public\s+text\s*=\s*"Hello"\s*;/
+=== mappings-and-structs | Store data | Use mappings, structs and events. | m | after=owner-and-rules
+~~~
+contract Tasks {
+    struct Task {
+        string text;
+        bool done;
+    }
+
+    mapping(address => Task[]) private tasks;
+    event Added(address indexed who, uint256 number, string text);
+
+    function add(string calldata text) external {
+        tasks[msg.sender].push(Task(text, false));
+        emit Added(msg.sender, tasks[msg.sender].length - 1, text);
+    }
+
+    function finish(uint256 number) external {
+        tasks[msg.sender][number].done = true;
+    }
+}
+~~~
+
+@@steps
+mapping(address => ...) | A cupboard with a drawer for every address. You cannot go through all of them.
+msg.sender | Who is calling? This cannot be faked.
+struct | Several values together.
+event | A line in the log. Cheap, and web pages can listen to it.
+@@end
+
+- An unknown key gives **0**, [[false]] or an empty text. There is no "does not exist". If you need to know it, store a [[bool exists]].
+- [[calldata]]: only read what comes in. The cheapest. [[memory]]: a copy for the moment. [[storage]]: saved for ever. The most expensive.
+- **No loops over lists that anybody can make longer.** With 10,000 entries it costs too much gas, and the function never works again.
+--- quiz
+What do you get from a mapping for an unknown address? ¦ The zero value (0, false, empty) ¦ An error ¦ null ¦ So "0" can also mean "never set".
+--- start
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Votes {
+    uint256 public yes;
+
+    function vote() external {
+        yes += 1;
+    }
+}
+--- task
+Everybody can vote a hundred times. Add <code>mapping(address => bool) public voted;</code>, stop with <code>require(!voted[msg.sender], "Already voted");</code>, and set it to <code>true</code>.
+--- solve
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Votes {
+    uint256 public yes;
+    mapping(address => bool) public voted;
+
+    function vote() external {
+        require(!voted[msg.sender], "Already voted");
+        voted[msg.sender] = true;
+        yes += 1;
+    }
+}
+--- expect code
+/mapping\(\s*address\s*=>\s*bool\s*\)\s+(?:public|private|internal)?\s*voted\s*;[\s\S]*require\(\s*!voted\[msg\.sender\][^;]*\)\s*;[\s\S]*voted\[msg\.sender\]\s*=\s*true\s*;/
+=== tokens | Tokens with ready standards | Understand ERC-20 and use OpenZeppelin. | m | after=mappings-and-structs
+A **token** is only a contract with a table: who has how much? So that all wallets understand it, there is the standard **ERC-20**: [[transfer]], [[balanceOf]], [[approve]], [[transferFrom]].
+
+**Do not write it yourself.** Take the tested library OpenZeppelin:
+
+~~~
+import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+
+contract ClassPoints is ERC20 {
+    constructor() ERC20("Class Points", "CP") {
+        _mint(msg.sender, 1000 * 10 ** decimals());
+    }
+}
+~~~
+
+@@talk You, Token, Shop
+You > Token | approve(shop, 50) | "The shop may take up to 50 from me."
+Shop > Token | transferFrom(you, shop, 50) | The shop takes it.
+Token > Shop | done | The table: you 50 less, the shop 50 more.
+@@end
+
+- **18 decimals**: there are no fractions in Solidity. 1 token is stored as 1000000000000000000.
+- [[approve]] without a limit is dangerous. If the other contract has a hole, everything is gone.
+- **ERC-721** (NFT): each one is unique. **ERC-1155**: both kinds in one contract.
+
+A note about money: whoever sells tokens to other people quickly gets into financial law. Get advice before you do that. For learning, the test network is enough.
+--- quiz
+How is 1 token with 18 decimals stored? ¦ As 1 followed by 18 zeros ¦ As 1 ¦ As 1.0 ¦ Solidity knows only whole numbers.
+--- start
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+
+contract SchoolCoin is ERC20 {
+    constructor() ERC20("School Coin", "SC") {
+        _mint(msg.sender, 500);
+    }
+}
+--- task
+This makes only a tiny fraction of a coin. Make 500 whole ones: <code>500 * 10 ** decimals()</code>.
+--- solve
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+
+contract SchoolCoin is ERC20 {
+    constructor() ERC20("School Coin", "SC") {
+        _mint(msg.sender, 500 * 10 ** decimals());
+    }
+}
+--- expect code
+/_mint\(\s*msg\.sender\s*,\s*500\s*\*\s*\(?\s*10\s*\*\*\s*decimals\(\)\s*\)?\s*\)/
+=== testing-contracts | Test before it is too late | Write tests with Foundry and let them try random values. | a
+Once it is online, you cannot repair it. So a contract has more tests than code.
+
+~~~
+contract BankTest is Test {
+    Bank bank;
+    address asha = makeAddr("asha");
+
+    function setUp() public {
+        bank = new Bank();
+        vm.deal(asha, 10 ether);
+    }
+
+    function test_WithdrawGivesTheMoneyBack() public {
+        vm.startPrank(asha);
+        bank.deposit{value: 1 ether}();
+        bank.withdraw();
+        assertEq(asha.balance, 10 ether);
+    }
+
+    function test_RevertWhen_NothingIsThere() public {
+        vm.expectRevert("Nothing to pay");
+        bank.withdraw();
+    }
+
+    function testFuzz_Deposit(uint96 amount) public { ... }     // Foundry tries 256 random values
+}
+~~~
+
+@@steps
+forge test | All tests, in seconds, without a network.
+vm.prank(asha) | The next call comes from Asha.
+vm.expectRevert | This MUST fail. Tests for forbidden things are the most important.
+Fuzzing | Random values find cases nobody has thought of: 0, 1, the biggest number.
+Invariant | Must always be true: "The sum of all accounts is never more than the money in the contract."
+@@end
+
+Then: **Slither** finds typical holes automatically. A test network for weeks. For real money an **audit** by other people, and a reward for whoever finds a hole.
+--- quiz
+What does vm.expectRevert check? ¦ That the next call fails as planned ¦ That nothing fails ¦ That it is cheap ¦ Forbidden things must really be forbidden.
+--- start
+function test_OnlyOwner() public {
+    vm.prank(stranger);
+    shop.setPrice(5);
+}
+--- task
+A stranger must not change the price. Expect the error: <code>vm.expectRevert("Not the owner");</code> before the call, and check afterwards that the price is still <code>100</code> with <code>assertEq(shop.price(), 100);</code>.
+--- solve
+function test_OnlyOwner() public {
+    vm.expectRevert("Not the owner");
+    vm.prank(stranger);
+    shop.setPrice(5);
+    assertEq(shop.price(), 100);
+}
+--- expect code
+/vm\.expectRevert\(\s*"Not the owner"\s*\)\s*;[\s\S]*shop\.setPrice\(5\)\s*;\s*assertEq\(\s*shop\.price\(\)\s*,\s*100\s*\)\s*;/
+=== contract-security | Think like a cautious bank | Avoid the most expensive mistakes in contracts. | a
+Every contract with money in it is attacked, day and night, by programs. A list of what has cost the most:
+
+@@steps
+Forgotten rights | A function that everybody may call, although only the owner should.
+Reentrancy | Money goes out before the balance is changed.
+Price from one exchange | Somebody moves the price for a second with borrowed money.
+Chance from the block | block.timestamp is not random. Others can work it out beforehand.
+Lost key | One person, one key, everything gone. Use a multi-signature wallet.
+@@end
+
+**Good habits**:
+
+1. **Checks, effects, interactions**: first check, then change your own data, and only then call others.
+2. Use OpenZeppelin: [[Ownable]], [[AccessControl]], [[ReentrancyGuard]], [[Pausable]].
+3. **Pull instead of push**: do not send money to 100 people in a loop. Let each one collect it. Otherwise one address that refuses blocks all the others.
+4. Prices from a real oracle such as Chainlink, and check how old the value is.
+5. An emergency stop, limits per day, and slow changes with a **timelock**.
+
+**Write less.** Each line you leave out cannot have a hole. And keep only as much money in the contract as you could lose.
+
+This course explains protection. Only test your own contracts, or those in a published reward programme and within its rules.
+--- quiz
+Why is block.timestamp bad for a lottery? ¦ It can be predicted and influenced ¦ It is too slow ¦ It costs too much ¦ Use a provable source of chance (VRF).
+--- start
+function payAll() external {
+    for (uint256 i = 0; i < people.length; i++) {
+        payable(people[i]).transfer(share[people[i]]);
+    }
+}
+--- task
+One address that refuses blocks everybody. Let each one collect alone: <code>function collect() external</code> with <code>uint256 amount = share[msg.sender];</code>, set the share to <code>0</code> <strong>first</strong>, then send with <code>msg.sender.call{value: amount}("")</code>, and check <code>ok</code>.
+--- solve
+function collect() external {
+    uint256 amount = share[msg.sender];
+    require(amount > 0, "Nothing to collect");
+    share[msg.sender] = 0;
+    (bool ok, ) = msg.sender.call{value: amount}("");
+    require(ok, "Payment failed");
+}
+--- expect code
+/function collect\(\) external[^{]*\{[\s\S]*uint256 amount\s*=\s*share\[msg\.sender\]\s*;[\s\S]*share\[msg\.sender\]\s*=\s*0\s*;[\s\S]*(?:payable\()?msg\.sender\)?\.call\{\s*value:\s*amount\s*\}\(\s*""\s*\)\s*;\s*require\(\s*ok/
+@@@ salesforce | - | mid=bulk-triggers | adv=lightning
+=== platform-basics | How Salesforce is built | Know objects, fields, rights and clicks before code. | b | after=-
+Salesforce keeps everything about customers in one place: companies (**Account**), people (**Contact**), chances for a sale (**Opportunity**), and requests for help (**Case**).
+
+@@steps
+Object | A table. Account, or your own: Machine__c
+Field | A column. Phone, or your own: Serial_Number__c
+Record | A row.
+Relationship | A machine belongs to a company.
+Page | Drag and drop, no code.
+@@end
+
+Everything you make yourself ends in [[__c]] (custom).
+
+**Clicks before code**: first look if it works with settings. **Flow** can do much of what needed code earlier: when a record is saved, send an email, create a task, change a field. Code only when Flow is not enough. This saves money, and administrators can look after it themselves.
+
+**Rights in three layers**:
+
+1. **Object and field** (permission sets): may this person see salaries at all?
+2. **Record** (sharing): which rows? Only your own, or those of the team?
+3. **Organisation-wide default**: strict to start with, then open step by step.
+
+Work in a **sandbox** and never directly in the real system. A free **Developer Edition** and the learning site Trailhead are perfect for practising.
+--- quiz
+What does __c at the end of a name mean? ¦ Made by your own company ¦ It is closed ¦ It is a copy ¦ The standard fields have no ending.
+--- start
+SELECT Id, Name FROM Account
+--- task
+Get the companies from Chennai: add <code>Phone</code> to the fields, and the condition <code>BillingCity = 'Chennai'</code>. Sort by <code>Name</code>, at most <code>50</code>.
+--- solve
+SELECT Id, Name, Phone
+FROM Account
+WHERE BillingCity = 'Chennai'
+ORDER BY Name
+LIMIT 50
+--- expect code
+/SELECT\s+Id\s*,\s*Name\s*,\s*Phone\s+FROM\s+Account\s+WHERE\s+BillingCity\s*=\s*'Chennai'\s+ORDER BY\s+Name(?:\s+ASC)?\s+LIMIT\s+50/i
+=== soql-relationships | Queries over relationships | Go from child to parent and back. | m | after=objects-and-soql
+SOQL has no JOIN. You walk along the relationships instead.
+
+**From child to parent**: with a dot, up to 5 steps:
+
+~~~
+SELECT Name, Account.Name, Account.Owner.Email FROM Contact
+~~~
+
+**From parent to children**: a query inside the query:
+
+~~~
+SELECT Name, (SELECT LastName FROM Contacts ORDER BY LastName) FROM Account
+~~~
+
+**Counting and adding up**:
+
+~~~
+SELECT StageName, COUNT(Id) number, SUM(Amount) total
+FROM Opportunity
+WHERE CloseDate = THIS_QUARTER
+GROUP BY StageName
+HAVING SUM(Amount) > 100000
+~~~
+
+@@steps
+Contact → Account.Name | One dot. For your own relationships: Machine__r.Name (r and not c!).
+Account → (SELECT ... FROM Contacts) | The plural name of the relationship.
+In Apex | for (Contact c : account.Contacts) { ... }
+Bind | WHERE Name = :name. The colon protects against injected text.
+@@end
+
+- **Selective**: with more than 100,000 rows you need a condition on an indexed field (Id, Name, External Id, lookup). Otherwise the query stops with an error.
+- Dates are comfortable: [[TODAY, LAST_N_DAYS:30, THIS_YEAR]].
+- [[WITH USER_MODE]] respects the rights of the person who is signed in. Always use it for data that you show.
+--- quiz
+What is the name for the way over your own field Machine__c? ¦ Machine__r.Name ¦ Machine__c.Name ¦ Machine.Name ¦ __c is the id, and __r is the way to the record.
+--- start
+SELECT Subject, AccountId
+FROM Case
+WHERE Status = 'New'
+--- task
+Show the <strong>name</strong> of the company instead of its id (<code>Account.Name</code>), only cases from the last 30 days (<code>CreatedDate = LAST_N_DAYS:30</code>), and respect the rights with <code>WITH USER_MODE</code>.
+--- solve
+SELECT Subject, Account.Name
+FROM Case
+WHERE Status = 'New' AND CreatedDate = LAST_N_DAYS:30
+WITH USER_MODE
+--- expect code
+/SELECT\s+Subject\s*,\s*Account\.Name\s+FROM\s+Case\s+WHERE\s+(?:Status\s*=\s*'New'\s+AND\s+CreatedDate\s*=\s*LAST_N_DAYS:30|CreatedDate\s*=\s*LAST_N_DAYS:30\s+AND\s+Status\s*=\s*'New')\s+WITH\s+USER_MODE/i
+=== apex-tests | Tests in Apex | Test with your own data and with 200 records. | m | after=bulk-triggers
+Without tests nothing goes live: Salesforce demands that they cover 75 percent of the code. But running lines is not testing. Check the **result**.
+
+~~~
+@IsTest
+private class ContactTriggerTest {
+    @TestSetup
+    static void data() {
+        insert new Account(Name = 'Acme', Phone = '123');
+    }
+
+    @IsTest
+    static void copiesThePhoneFor200Contacts() {
+        Account a = [SELECT Id FROM Account LIMIT 1];
+        List<Contact> many = new List<Contact>();
+        for (Integer i = 0; i < 200; i++) {
+            many.add(new Contact(LastName = 'Test ' + i, AccountId = a.Id));
+        }
+        Test.startTest();
+        insert many;
+        Test.stopTest();
+        for (Contact c : [SELECT Phone FROM Contact]) {
+            Assert.areEqual('123', c.Phone, 'The phone should be copied');
+        }
+    }
+}
+~~~
+
+@@steps
+Own data | A test does not see the real data. So it works everywhere.
+200 records | This is how many come at once. Only so do you find queries in loops.
+startTest / stopTest | Fresh limits, and background jobs are finished.
+Assert | Without this line it is not a test.
+System.runAs(user) | Does it also work for somebody with few rights?
+@@end
+
+After a test everything is taken back. Nothing stays in the database.
+--- quiz
+Why test with 200 records? ¦ Triggers get up to 200 at once ¦ It looks better ¦ It is faster ¦ With only one record, a query inside a loop is never noticed.
+--- start
+@IsTest
+static void discountIsSet() {
+    Opportunity o = new Opportunity(Name = 'Big', Amount = 200000, StageName = 'New', CloseDate = Date.today());
+    insert o;
+}
+--- task
+This checks nothing. Read the record again: <code>o = [SELECT Discount__c FROM Opportunity WHERE Id = :o.Id];</code>, and check <code>Assert.areEqual(10, o.Discount__c);</code>.
+--- solve
+@IsTest
+static void discountIsSet() {
+    Opportunity o = new Opportunity(Name = 'Big', Amount = 200000, StageName = 'New', CloseDate = Date.today());
+    insert o;
+    o = [SELECT Discount__c FROM Opportunity WHERE Id = :o.Id];
+    Assert.areEqual(10, o.Discount__c);
+}
+--- expect code
+/insert o\s*;\s*o\s*=\s*\[\s*SELECT\s+(?:Id\s*,\s*)?Discount__c\s+FROM\s+Opportunity\s+WHERE\s+Id\s*=\s*:\s*o\.Id\s*\]\s*;\s*(?:Assert\.areEqual|System\.assertEquals)\(\s*10\s*,\s*o\.Discount__c/i
+=== async-apex | Work in the background | Use Queueable, batches and calls to other systems. | a
+A save must be finished quickly, and Salesforce sets hard limits: 100 queries, 10 seconds of computing. Bigger things go into the background:
+
+@@steps
+Queueable | A job with its own data. It can start the next one. Your normal choice.
+Batch | Millions of records in portions of 200.
+Scheduled | Every night at 2.
+Platform events | "Something has happened." Others can listen, also outside of Salesforce.
+@@end
+
+~~~
+public class SendOrder implements Queueable, Database.AllowsCallouts {
+    private final Set<Id> ids;
+    public SendOrder(Set<Id> ids) { this.ids = ids; }
+
+    public void execute(QueueableContext context) {
+        HttpRequest req = new HttpRequest();
+        req.setEndpoint('callout:Shop_API/orders');
+        req.setMethod('POST');
+        req.setBody(JSON.serialize([SELECT Id, Name FROM Order WHERE Id IN :ids]));
+        HttpResponse res = new Http().send(req);
+        if (res.getStatusCode() >= 300) throw new CalloutException(res.getStatus());
+    }
+}
+
+System.enqueueJob(new SendOrder(ids));
+~~~
+
+- **Named credential** ([[callout:Shop_API]]): address and password are in the settings and never in the code.
+- A trigger must not call another system directly. Start a Queueable from it.
+- What if the other system is down? Write a record "failed", and try again later.
+- In a test the real call is not allowed. Use [[Test.setMock]].
+--- quiz
+Where does the password of the other system belong? ¦ In a named credential ¦ In the code ¦ In a custom field ¦ So it is not in Git, and it can be changed without new code.
+--- start
+HttpRequest req = new HttpRequest();
+req.setEndpoint('https://api.shop.com/orders');
+req.setHeader('Authorization', 'Bearer secret123');
+req.setMethod('GET');
+HttpResponse res = new Http().send(req);
+--- task
+Take the secret out: use the named credential <code>callout:Shop_API/orders</code> as the address, and delete the line with the header.
+--- solve
+HttpRequest req = new HttpRequest();
+req.setEndpoint('callout:Shop_API/orders');
+req.setMethod('GET');
+HttpResponse res = new Http().send(req);
+--- expect code
+/^(?![\s\S]*(?:secret123|Authorization))[\s\S]*setEndpoint\(\s*'callout:Shop_API\/orders'\s*\)/
+=== lwc-data | Lightning components with data | Load records and react to events. | a
+~~~
+// orderList.js
+import { LightningElement, api, wire } from 'lwc';
+import getOrders from '@salesforce/apex/OrderController.getOrders';
+import { refreshApex } from '@salesforce/apex';
+
+export default class OrderList extends LightningElement {
+    @api recordId;
+    @wire(getOrders, { accountId: '$recordId' }) orders;
+
+    open(event) {
+        this.dispatchEvent(new CustomEvent('select', { detail: event.target.dataset.id }));
+    }
+}
+~~~
+
+~~~
+<template lwc:if={orders.data}>
+    <template for:each={orders.data} for:item="o">
+        <p key={o.Id}><button data-id={o.Id} onclick={open}>{o.Name}</button></p>
+    </template>
+</template>
+<template lwc:elseif={orders.error}>Could not load the orders.</template>
+~~~
+
+@@talk Page, Component, Apex, Database
+Page > Component | recordId | @api: the value comes from outside.
+Component > Apex | getOrders(accountId) | $recordId: is called again when it changes.
+Apex > Database | SELECT ... WITH USER_MODE | Only what this person may see.
+Apex > Component | orders.data | The list draws itself.
+Component > Page | event "select" | Data goes down, events go up.
+@@end
+
+The Apex method needs [[@AuraEnabled(cacheable=true)]]. Then it may only read. After a change, load fresh with [[refreshApex(this.orders)]].
+
+**Deploy** with the command line and Git: [[sf project deploy start]]. Changing things by hand in the real system ends in chaos: nobody knows any more what is different and why.
+--- quiz
+What does the $ in '$recordId' mean? ¦ Load again when the value changes ¦ It costs money ¦ It is a fixed text ¦ Without $ it would be the word "recordId".
+--- start
+import { LightningElement, wire } from 'lwc';
+import getOrders from '@salesforce/apex/OrderController.getOrders';
+
+export default class OrderList extends LightningElement {
+    recordId;
+    @wire(getOrders, { accountId: 'recordId' }) orders;
+}
+--- task
+No orders come. The value must come from the page (<code>@api recordId;</code> and import <code>api</code>), and the wire needs <code>'$recordId'</code>.
+--- solve
+import { LightningElement, api, wire } from 'lwc';
+import getOrders from '@salesforce/apex/OrderController.getOrders';
+
+export default class OrderList extends LightningElement {
+    @api recordId;
+    @wire(getOrders, { accountId: '$recordId' }) orders;
+}
+--- expect code
+/import\s*\{(?=[^}]*\bapi\b)(?=[^}]*\bwire\b)[^}]*\}\s*from\s*'lwc'[\s\S]*@api\s+recordId\s*;[\s\S]*accountId:\s*'\$recordId'/
+@@@ servicenow | - | mid=business-rules
+=== servicenow-basics | How ServiceNow is built | Know tables, forms and the life of a ticket. | b | after=-
+Many big companies organise their IT with ServiceNow: "My laptop is broken", "I need access to SAP", "The mail server is down".
+
+@@steps
+Incident | Something is broken. Repair it as quickly as possible.
+Problem | The cause behind many incidents.
+Change | A planned change with approval and a way back.
+Request | An order from the catalogue: a new laptop.
+CMDB | The list of all devices and services, and what depends on what.
+@@end
+
+**Everything is a table.** [[incident]] is a child of [[task]] and inherits its fields: number, short description, assigned to, state.
+
+- Each record has a [[sys_id]], a unique value with 32 characters.
+- A **reference field** points to another table: [[caller_id]] points to [[sys_user]].
+- With the dot you go further: [[current.caller_id.department.name]].
+
+**Where does the code run?**
+
+- On the **server**: business rules, script includes. Has access to the database.
+- In the **browser**: client scripts, UI policies. For quick reactions in the form. It never protects anything, because people can get around it.
+
+You can get a free **personal developer instance** at developer.servicenow.com for practising.
+--- quiz
+Ten people report that the mail does not work. What is the cause behind it called? ¦ Problem ¦ Incident ¦ Request ¦ The ten reports are incidents.
+--- start
+var gr = new GlideRecord('incident');
+gr.query();
+while (gr.next()) {
+    gs.info(gr.number);
+}
+--- task
+Print the name of the person who reported it too: <code>gr.getDisplayValue('caller_id')</code>. And use <code>gr.getValue('number')</code> instead of <code>gr.number</code>.
+--- solve
+var gr = new GlideRecord('incident');
+gr.query();
+while (gr.next()) {
+    gs.info(gr.getValue('number') + ' ' + gr.getDisplayValue('caller_id'));
+}
+--- expect code
+/gr\.getValue\(\s*['"]number['"]\s*\)[\s\S]*gr\.getDisplayValue\(\s*['"]caller_id['"]\s*\)/
+=== client-scripts | Forms that think along | Use UI policies and client scripts. | m | after=business-rules
+If somebody chooses "Hardware", the field "Serial number" should appear. Always first choose the simplest tool:
+
+@@steps
+UI policy | Show, hide or require fields. No code.
+Client script | When you must calculate or check something.
+GlideAjax | When you need something from the server.
+@@end
+
+~~~
+function onChange(control, oldValue, newValue, isLoading) {
+    if (isLoading || newValue === '') return;
+
+    var ga = new GlideAjax('UserInfo');
+    ga.addParam('sysparm_name', 'isVip');
+    ga.addParam('sysparm_user', newValue);
+    ga.getXMLAnswer(function (answer) {
+        if (answer === 'true') g_form.showFieldMsg('caller_id', 'VIP: please call back at once', 'info');
+    });
+}
+~~~
+
+@@talk Form, Browser script, Server
+Form > Browser script | caller changed | onChange runs.
+Browser script > Server | isVip? | GlideAjax asks without freezing the page.
+Server > Browser script | true | The answer comes later, into the function.
+Browser script > Form | message under the field | The person can go on typing the whole time.
+@@end
+
+- [[isLoading]]: when opening the form, onChange also runs. Mostly you want to do nothing then.
+- Never use [[GlideRecord]] in the browser. It is slow and freezes the page.
+- [[g_form]] is the form: [[getValue, setValue, setMandatory, setDisplay]].
+- What is really forbidden must be checked on the **server** again (business rule, ACL).
+--- quiz
+Why return if isLoading? ¦ The script also runs when the form is opened ¦ To save electricity ¦ Otherwise it cannot be saved ¦ And then nobody has changed anything.
+--- start
+function onChange(control, oldValue, newValue, isLoading) {
+    g_form.setMandatory('serial_number', newValue === 'hardware');
+}
+--- task
+Do nothing while loading or if the new value is empty: <code>if (isLoading || newValue === '') return;</code>. Also show the field only for hardware with <code>g_form.setDisplay('serial_number', newValue === 'hardware');</code>.
+--- solve
+function onChange(control, oldValue, newValue, isLoading) {
+    if (isLoading || newValue === '') return;
+    g_form.setDisplay('serial_number', newValue === 'hardware');
+    g_form.setMandatory('serial_number', newValue === 'hardware');
+}
+--- expect code
+/if\s*\(\s*isLoading\s*\|\|\s*newValue\s*===?\s*(?:''|"")\s*\)\s*\{?\s*return\s*;[\s\S]*g_form\.setDisplay\(\s*['"]serial_number['"]\s*,\s*newValue\s*===?\s*['"]hardware['"]\s*\)/
+=== script-includes | Code you can reuse | Write script includes and count quickly. | m | after=client-scripts
+If the same lines are in five business rules, put them into a **script include**:
+
+~~~
+var TicketTools = Class.create();
+TicketTools.prototype = {
+    initialize: function () {},
+
+    openCount: function (groupId) {
+        var ga = new GlideAggregate('incident');
+        ga.addActiveQuery();
+        ga.addQuery('assignment_group', groupId);
+        ga.addAggregate('COUNT');
+        ga.query();
+        return ga.next() ? parseInt(ga.getAggregate('COUNT'), 10) : 0;
+    },
+
+    type: 'TicketTools'
+};
+
+var n = new TicketTools().openCount(current.assignment_group);
+~~~
+
+@@steps
+GlideRecord and counting in a loop | Loads 40,000 records to get one number. Slow!
+gr.getRowCount() | Still loads all of them.
+GlideAggregate COUNT | The database counts. Milliseconds.
+gr.setLimit(1) | If you only want to know IF there is one.
+@@end
+
+- Prefer [[getValue('field')]]. [[gr.field]] is an object and not a text. In a list all entries suddenly have the same value.
+- [[GlideRecordSecure]] respects the rights of the person who is signed in.
+- [[gr.addEncodedQuery('active=true^priority=1')]]: build the filter in the list, copy it with a right click, and use it in the code.
+- For calls from the browser: tick **client callable** and extend [[AbstractAjaxProcessor]]. Check rights in it!
+--- quiz
+How do you count 40,000 tickets quickly? ¦ GlideAggregate with COUNT ¦ A while loop ¦ getRowCount ¦ The database counts and sends only one number.
+--- start
+var gr = new GlideRecord('incident');
+gr.addActiveQuery();
+gr.query();
+var count = 0;
+while (gr.next()) {
+    count++;
+}
+gs.info(count);
+--- task
+Let the database count: use <code>GlideAggregate</code>, <code>addAggregate('COUNT')</code>, and read it with <code>ga.getAggregate('COUNT')</code> after <code>ga.next()</code>.
+--- solve
+var ga = new GlideAggregate('incident');
+ga.addActiveQuery();
+ga.addAggregate('COUNT');
+ga.query();
+if (ga.next()) {
+    gs.info(ga.getAggregate('COUNT'));
+}
+--- expect code
+/new GlideAggregate\(\s*['"]incident['"]\s*\)[\s\S]*addAggregate\(\s*['"]COUNT['"]\s*\)[\s\S]*\.query\(\)[\s\S]*\.next\(\)[\s\S]*getAggregate\(\s*['"]COUNT['"]\s*\)/
+=== integrations | Connect other systems | Call and offer REST interfaces safely. | a
+**From ServiceNow to outside** (for example open a ticket at a supplier):
+
+~~~
+var r = new sn_ws.RESTMessageV2('Supplier', 'Create ticket');
+r.setStringParameterNoEscape('text', JSON.stringify(current.getValue('short_description')));
+var response = r.executeAsync();
+~~~
+
+**From outside to ServiceNow**: the Table API is always there: [[GET /api/now/table/incident?sysparm_limit=10]]. For your own addresses there is **Scripted REST**.
+
+@@talk Monitoring, ServiceNow, Supplier
+Monitoring > ServiceNow | POST event: disk full | With its own account and few rights.
+ServiceNow > ServiceNow | is there already an open ticket? | Do not open the same one 50 times.
+ServiceNow > Supplier | create ticket | Without waiting (executeAsync), so that saving stays fast.
+Supplier > ServiceNow | their number: X-88 | Saved in correlation_id. So both sides find each other.
+@@end
+
+- **IntegrationHub** has ready connections (Teams, Jira, AD) without code. Look there first.
+- Access data belongs into **Connections & credentials**, never into the script.
+- Imports of large lists: import set and **transform map**. Set the field **coalesce**. It decides whether a row is new or updates an old one. Without it everything is there twice.
+- What happens if the other side does not answer? Save the error in the ticket, and try again later.
+--- quiz
+What is coalesce in a transform map? ¦ The key field for finding the old record ¦ A filter ¦ A password ¦ Without it, each import creates everything again.
+--- start
+var gr = new GlideRecord('incident');
+gr.initialize();
+gr.short_description = 'Disk full on srv7';
+gr.correlation_id = 'mon-srv7-disk';
+gr.insert();
+--- task
+The monitoring reports it every 5 minutes. First look for an open ticket: <code>gr.addActiveQuery();</code>, <code>gr.addQuery('correlation_id', 'mon-srv7-disk');</code>, <code>gr.query();</code>. Only if <code>!gr.next()</code>, create a new one.
+--- solve
+var gr = new GlideRecord('incident');
+gr.addActiveQuery();
+gr.addQuery('correlation_id', 'mon-srv7-disk');
+gr.query();
+if (!gr.next()) {
+    gr.initialize();
+    gr.short_description = 'Disk full on srv7';
+    gr.correlation_id = 'mon-srv7-disk';
+    gr.insert();
+}
+--- expect code
+/gr\.addActiveQuery\(\)[\s\S]*gr\.addQuery\(\s*['"]correlation_id['"]\s*,\s*['"]mon-srv7-disk['"]\s*\)[\s\S]*gr\.query\(\)[\s\S]*if\s*\(\s*!\s*gr\.next\(\)\s*\)\s*\{[\s\S]*gr\.initialize\(\)[\s\S]*gr\.insert\(\)/
+=== access-and-updates | Rights, tests and updates | Protect data and move changes safely. | a
+**ACLs** (access control lists) decide on the server who may see and change what. They are checked from the special to the general:
+
+@@steps
+incident.salary_info | Is there a rule for exactly this field? It must say yes.
+incident | And a rule for the table? It must say yes too.
+All conditions | Role, condition and script must all fit.
+No rule | What is not allowed is forbidden.
+@@end
+
+~~~
+// script in an ACL: only the person who reported it, or the team
+answer = current.getValue('caller_id') === gs.getUserID() || gs.hasRole('itil');
+~~~
+
+**Moving changes**: development → test → production. All your changes are collected in an **update set**, or better in an app of its own (**scoped app**) with Git.
+
+- **Never** change something directly in production.
+- Use **Impersonate** to see the page as a normal user. As an administrator you always see everything and miss mistakes.
+- **ATF** (Automated Test Framework): "open the form, fill in, save, check". Let it run before each upgrade. ServiceNow brings two big versions a year.
+- **Stay close to the standard.** Each change you make to something ready-made costs you time at every upgrade. First ask: can we change the way we work instead?
+
+**Flow Designer** replaces old workflows. Approval, wait, send an email: all of it can be clicked, and others can read it.
+--- quiz
+How do you check what a normal user sees? ¦ With Impersonate ¦ As an administrator ¦ By asking a colleague ¦ An administrator gets past almost all rules.
+--- start
+answer = true;
+--- task
+Everybody can see everything. Only allow it if the signed-in person reported it (<code>current.getValue('caller_id') === gs.getUserID()</code>) <strong>or</strong> has the role <code>itil</code> (<code>gs.hasRole('itil')</code>).
+--- solve
+answer = current.getValue('caller_id') === gs.getUserID() || gs.hasRole('itil');
+--- expect code
+/answer\s*=\s*\(?\s*(?:current\.(?:getValue\(\s*['"]caller_id['"]\s*\)|caller_id)\s*={2,3}\s*gs\.getUserID\(\)\s*\)?\s*\|\|\s*gs\.hasRole\(\s*['"]itil['"]\s*\)|gs\.hasRole\(\s*['"]itil['"]\s*\)\s*\|\|\s*\(?\s*current\.(?:getValue\(\s*['"]caller_id['"]\s*\)|caller_id)\s*={2,3}\s*gs\.getUserID\(\))/

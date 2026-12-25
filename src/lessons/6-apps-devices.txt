@@ -1,0 +1,1565 @@
+@@@ android | Android with Kotlin | AND | remote | kotlin | MainActivity.kt | Build Android apps with Jetpack Compose | Learn Android development: the Kotlin language, screens with Jetpack Compose, state, lists and data from the internet. Your code is checked as you go.
+=== kotlin-basics | Kotlin in ten minutes | Learn val, var, functions and null safety in Kotlin.
+**Kotlin** is the main language for Android. It is short, safe and works together with Java.
+
+~~~
+fun main() {
+    val name = "Asha"        // cannot change
+    var points = 10          // can change
+    points += 5
+    println("$name has $points points")
+}
+~~~
+
+- [[val]] for things that stay, [[var]] for things that change. Take [[val]] when you can.
+- [[$name]] puts a value into a text.
+- A function that gives a result: [[fun double(x: Int): Int = x * 2]]
+
+The best idea in Kotlin is **null safety**. A [[String]] can never be empty by accident. If a value may be missing, you must say so with a question mark: [[String?]]. Then Kotlin forces you to think about it:
+
+~~~
+val city: String? = null
+println(city?.length ?: 0)
+~~~
+
+[[?.]] means "only if it is there". [[?:]] gives a replacement.
+--- quiz
+What does String? mean in Kotlin? ¦ A text that may also be null ¦ A question to the user ¦ A very long text ¦ The question mark says the value can be missing, so you must handle that.
+--- start
+fun greet(name: String?): String {
+    return "Hello"
+}
+
+fun main() {
+    println(greet("Asha"))
+    println(greet(null))
+}
+--- task
+Return <code>"Hello Asha"</code> for a name and <code>"Hello friend"</code> for null. Use <code>name ?: "friend"</code> inside <code>${...}</code>.
+--- solve
+fun greet(name: String?): String {
+    return "Hello ${name ?: "friend"}"
+}
+
+fun main() {
+    println(greet("Asha"))
+    println(greet(null))
+}
+--- expect code
+/"Hello \$\{\s*name\s*\?:\s*"friend"\s*\}"/
+--- shows
+Hello Asha
+Hello friend
+=== first-screen | Your first screen | Draw text and buttons with Jetpack Compose.
+Today you build Android screens with **Jetpack Compose**. A screen is a Kotlin function with [[@Composable]] above it. You describe **what** should be visible, and Compose draws it.
+
+~~~
+@Composable
+fun Greeting() {
+    Column(modifier = Modifier.padding(16.dp)) {
+        Text("Good morning", fontSize = 24.sp)
+        Button(onClick = { }) {
+            Text("Start")
+        }
+    }
+}
+~~~
+
+- [[Column]] puts things below each other, [[Row]] next to each other, [[Box]] on top of each other.
+- A **Modifier** changes size, space, colour and clicks. The order matters: first padding, then background gives another picture than the other way round.
+- Sizes use [[dp]], and text uses [[sp]]. Then it looks right on every screen, and [[sp]] follows the text size the person has chosen.
+
+With [[@Preview]] you see the screen in Android Studio without starting the app.
+--- quiz
+Which one places items below each other? ¦ Column ¦ Row ¦ Box ¦ Row is side by side, Box is on top of each other.
+--- start
+@Composable
+fun Welcome() {
+    Text("LearnCodeLab")
+}
+--- task
+Put a <code>Column</code> around the text, and below the text add a <code>Button</code> with <code>onClick = { }</code> that contains <code>Text("Start")</code>.
+--- solve
+@Composable
+fun Welcome() {
+    Column {
+        Text("LearnCodeLab")
+        Button(onClick = { }) {
+            Text("Start")
+        }
+    }
+}
+--- expect code
+/Column(?:\([^)]*\))?\s*\{\s*Text\("LearnCodeLab"\)\s*Button\(\s*onClick\s*=\s*\{\s*\}\s*\)\s*\{\s*Text\("Start"\)\s*\}\s*\}/
+--- shows
+A screen with the text LearnCodeLab and a button that says Start.
+=== state | State: screens that react | Remember a value and redraw when it changes.
+Compose redraws a function when its **state** changes. This is called recomposition. A normal variable does not help: Compose does not notice it, and it is lost at every redraw.
+
+~~~
+var count by remember { mutableStateOf(0) }
+
+Button(onClick = { count++ }) {
+    Text("$count likes")
+}
+~~~
+
+- [[mutableStateOf]] makes a value that Compose watches.
+- [[remember]] keeps it between redraws.
+- [[rememberSaveable]] keeps it even when the phone is turned.
+
+For real apps, put state and logic in a **ViewModel**. It survives rotation, and you can test it without a screen. The screen only shows the state and reports clicks upwards. State goes down, events go up.
+--- quiz
+What does remember do? ¦ It keeps a value between redraws ¦ It saves the value on the internet ¦ It shows a reminder ¦ Without remember, the value starts again at every redraw.
+--- start
+@Composable
+fun Counter() {
+    var count = 0
+    Button(onClick = { count++ }) {
+        Text("$count likes")
+    }
+}
+--- task
+The number never changes on the screen. Make it real state with <code>by remember { mutableStateOf(0) }</code>.
+--- solve
+@Composable
+fun Counter() {
+    var count by remember { mutableStateOf(0) }
+    Button(onClick = { count++ }) {
+        Text("$count likes")
+    }
+}
+--- expect code
+/var count by remember(?:Saveable)?\s*\{\s*mutable(?:Int)?StateOf\(0\)\s*\}/
+--- shows
+0 likes  ->  click  ->  1 likes  ->  click  ->  2 likes
+=== lists-and-internet | Lists and data from the internet | Load data in a ViewModel and show it in a list.
+Almost every app loads a list from the internet and shows it.
+
+**Loading** takes time, and the screen must not freeze. Kotlin uses **coroutines**: a [[suspend]] function can wait without blocking.
+
+~~~
+class CourseViewModel(private val api: CourseApi) : ViewModel() {
+    var courses by mutableStateOf<List<Course>>(emptyList())
+        private set
+
+    init {
+        viewModelScope.launch {
+            courses = api.getCourses()
+        }
+    }
+}
+~~~
+
+[[viewModelScope]] stops the work by itself when the screen is gone. **Retrofit** is the usual library for the web part.
+
+**Showing**: use [[LazyColumn]]. It draws only the rows you can see, so a list of ten thousand stays smooth.
+
+~~~
+LazyColumn {
+    items(courses) { course -> Text(course.name) }
+}
+~~~
+
+Think of all states: loading, empty, error and success.
+--- quiz
+Why use LazyColumn instead of Column for a long list? ¦ It draws only the visible rows ¦ It sorts the list ¦ It loads from the internet ¦ A normal Column would draw all rows at once and become slow.
+--- start
+@Composable
+fun CourseList(courses: List<String>) {
+    Column {
+        Text("Courses")
+    }
+}
+--- task
+Replace the content: show all courses in a <code>LazyColumn</code> with <code>items(courses) { course -&gt; Text(course) }</code>.
+--- solve
+@Composable
+fun CourseList(courses: List<String>) {
+    LazyColumn {
+        items(courses) { course -> Text(course) }
+    }
+}
+--- expect code
+/LazyColumn(?:\([^)]*\))?\s*\{\s*items\(courses\)\s*\{\s*(\w+)\s*->\s*Text\(\1\)\s*\}\s*\}/
+--- shows
+Python
+SQL
+React
+(a list you can scroll)
+
+@@@ flutter | Flutter and Dart | FLU | remote | dart | main.dart | One app for Android, iPhone and the web | Learn Flutter: the Dart language, widgets, state and data from the internet. Your code is checked as you go.
+=== dart-basics | Dart in ten minutes | Learn variables, functions, lists and null safety in Dart.
+**Flutter** apps are written in **Dart**. If you know JavaScript or Java, you will feel at home.
+
+~~~
+void main() {
+  final name = 'Asha';
+  var points = 10;
+  points += 5;
+  print('$name has $points points');
+}
+~~~
+
+- [[final]] is set once. [[const]] is already known before the app starts.
+- Short functions use an arrow: [[int twice(int x) => x * 2;]]
+- Lists have handy methods: [[numbers.where((n) => n > 5)]] and [[numbers.map((n) => n * 2)]].
+- Null safety works as in Kotlin: [[String?]] may be null, [[??]] gives a replacement.
+
+Named parameters make calls easy to read, and Flutter uses them everywhere:
+
+~~~
+void greet({required String name, int times = 1}) { ... }
+greet(name: 'Asha', times: 2);
+~~~
+
+Try Dart in the browser at dartpad.dev.
+--- quiz
+What does required mean for a named parameter in Dart? ¦ You must give it a value when you call the function ¦ It must be a number ¦ It is checked on the server ¦ Without the word required, a named parameter needs a default or may be null.
+--- start
+void main() {
+  final marks = [82, 67, 91, 55];
+  print(marks);
+}
+--- task
+Print only the marks above 60, as a list: use <code>marks.where((m) =&gt; m &gt; 60).toList()</code>.
+--- solve
+void main() {
+  final marks = [82, 67, 91, 55];
+  print(marks.where((m) => m > 60).toList());
+}
+--- expect code
+/print\(\s*marks\.where\(\s*\(\s*(\w+)\s*\)\s*=>\s*\1\s*>\s*60\s*\)\.toList\(\)\s*\)/
+--- shows
+[82, 67, 91]
+=== widgets | Everything is a widget | Build a screen by putting widgets inside widgets.
+In Flutter everything is a **widget**: a text, a button, a space, even a row. You put them inside each other like boxes.
+
+~~~
+class HomePage extends StatelessWidget {
+  const HomePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Courses')),
+      body: const Column(
+        children: [
+          Text('Python'),
+          Text('SQL'),
+        ],
+      ),
+    );
+  }
+}
+~~~
+
+- [[Scaffold]] is an empty page with room for a title bar and a body.
+- [[Column]] and [[Row]] take a list of [[children]].
+- [[Padding]], [[Center]] and [[SizedBox]] make space.
+- [[build]] returns the picture of the widget.
+
+You will often see [[const]]. It tells Flutter that this part never changes, so it does not have to draw it again.
+
+**Hot reload** is the joy of Flutter: save the file and the running app changes in a second.
+--- quiz
+What does the build method return? ¦ A widget that describes the screen ¦ A picture file ¦ A list of numbers ¦ Flutter calls build whenever the widget must be drawn.
+--- start
+import 'package:flutter/material.dart';
+
+class HomePage extends StatelessWidget {
+  const HomePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      body: Column(
+        children: [
+          Text('Python'),
+        ],
+      ),
+    );
+  }
+}
+--- task
+Add two more texts to the column: <code>Text('SQL')</code> and <code>Text('React')</code>.
+--- solve
+import 'package:flutter/material.dart';
+
+class HomePage extends StatelessWidget {
+  const HomePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      body: Column(
+        children: [
+          Text('Python'),
+          Text('SQL'),
+          Text('React'),
+        ],
+      ),
+    );
+  }
+}
+--- expect code
+/children:\s*(?:const\s*)?\[\s*(?:const\s*)?Text\(['"]Python['"]\),\s*(?:const\s*)?Text\(['"]SQL['"]\),\s*(?:const\s*)?Text\(['"]React['"]\),?\s*\]/
+--- shows
+Python
+SQL
+React
+=== state | State with setState | Make a screen that changes when you tap it.
+A [[StatelessWidget]] never changes by itself. For a screen that reacts, use a **StatefulWidget**. It has a partner class that holds the values.
+
+~~~
+class _CounterState extends State<Counter> {
+  int count = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      onPressed: () {
+        setState(() {
+          count++;
+        });
+      },
+      child: Text('$count likes'),
+    );
+  }
+}
+~~~
+
+[[setState]] says: "something changed, please draw me again". If you change the value without it, the screen stays old.
+
+[[setState]] is right for one small widget. When many screens need the same data, teams use a **state management** package, for example Riverpod or BLoC. Learn [[setState]] first. The packages make sense only after you have felt the problem.
+--- quiz
+You change count but the screen shows the old number. What is missing? ¦ setState ¦ const ¦ a new Column ¦ Flutter redraws only when you tell it that the state has changed.
+--- start
+class _CounterState extends State<Counter> {
+  int count = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      onPressed: () {
+        count++;
+      },
+      child: Text('$count likes'),
+    );
+  }
+}
+--- task
+Wrap <code>count++;</code> in <code>setState(() { ... });</code> so the screen is drawn again.
+--- solve
+class _CounterState extends State<Counter> {
+  int count = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      onPressed: () {
+        setState(() {
+          count++;
+        });
+      },
+      child: Text('$count likes'),
+    );
+  }
+}
+--- expect code
+/setState\(\s*\(\)\s*(?:\{\s*(?:count\+\+|count \+= 1);\s*\}|=>\s*count\+\+)\s*\)\s*;/
+--- shows
+0 likes  ->  tap  ->  1 likes  ->  tap  ->  2 likes
+
+@@@ react-native | React Native | RN | remote | javascript | App.jsx | Phone apps with React | Learn React Native with Expo: native components, styles, lists and navigation. Your code is checked as you go.
+=== first-app | Components for phones | Use View, Text and Pressable instead of HTML tags.
+If you know React, you already know most of **React Native**. Components, props, state and hooks are the same. But there is no HTML. You use parts that become **real** Android and iPhone parts.
+
+~~~
+import { View, Text, Pressable } from "react-native";
+
+export default function App() {
+  return (
+    <View>
+      <Text>Hello</Text>
+      <Pressable onPress={() => alert("Hi")}>
+        <Text>Tap me</Text>
+      </Pressable>
+    </View>
+  );
+}
+~~~
+
+- [[View]] is the box, like a [[div]].
+- Every text must be inside [[Text]]. Text directly in a [[View]] gives an error.
+- [[Pressable]] reacts with [[onPress]], not [[onClick]].
+
+Start with **Expo**: [[npx create-expo-app@latest]]. Scan the code with your phone, and your app opens there. Every time you save, it updates.
+--- quiz
+Where must text be in React Native? ¦ Inside a Text component ¦ Directly in a View ¦ Inside a p tag ¦ React Native has no HTML tags, and loose text gives an error.
+--- start
+import { View, Text } from "react-native";
+
+export default function App() {
+  return (
+    <View>
+      LearnCodeLab
+    </View>
+  );
+}
+--- task
+This crashes. Put the text into a <code>&lt;Text&gt;</code> component.
+--- solve
+import { View, Text } from "react-native";
+
+export default function App() {
+  return (
+    <View>
+      <Text>LearnCodeLab</Text>
+    </View>
+  );
+}
+--- expect code
+/<View>\s*<Text>\s*LearnCodeLab\s*<\/Text>\s*<\/View>/
+--- shows
+The phone shows the text LearnCodeLab.
+=== styles | Styles without CSS files | Lay out a screen with StyleSheet and flexbox.
+Styles are JavaScript objects. The names are like CSS, but in camelCase and without units.
+
+~~~
+const styles = StyleSheet.create({
+  card: { padding: 16, borderRadius: 12, backgroundColor: "#fff" },
+  title: { fontSize: 20, fontWeight: "700" },
+});
+
+<View style={styles.card}>
+  <Text style={styles.title}>Python</Text>
+</View>
+~~~
+
+Layout works with **flexbox**, with one difference: the normal direction is [[column]], because a phone is tall. Write [[flexDirection: "row"]] to place things side by side.
+
+[[flex: 1]] means "take all the free space". Your outer [[View]] nearly always needs it.
+
+Phones have a camera hole and a home bar. Wrap the screen in a **SafeAreaView** from [[react-native-safe-area-context]] so nothing hides behind them.
+--- quiz
+What is the normal flex direction in React Native? ¦ column ¦ row ¦ grid ¦ In web CSS it is row. On phones things go from top to bottom.
+--- start
+import { View, Text, StyleSheet } from "react-native";
+
+export default function Row() {
+  return (
+    <View style={styles.row}>
+      <Text>Python</Text>
+      <Text>24 lessons</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: {},
+});
+--- task
+Place the two texts side by side with space between them: <code>flexDirection: "row"</code>, <code>justifyContent: "space-between"</code> and <code>padding: 16</code>.
+--- solve
+import { View, Text, StyleSheet } from "react-native";
+
+export default function Row() {
+  return (
+    <View style={styles.row}>
+      <Text>Python</Text>
+      <Text>24 lessons</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: "row", justifyContent: "space-between", padding: 16 },
+});
+--- expect code
+/row:\s*\{(?=[^}]*flexDirection:\s*["']row["'])(?=[^}]*justifyContent:\s*["']space-between["'])(?=[^}]*padding:\s*16\b)/
+--- shows
+Python                                24 lessons
+=== lists | Long lists | Show many rows smoothly with FlatList.
+For ten items [[map]] is fine. For a thousand it is not: all of them would be drawn at once, and the phone gets slow. **FlatList** draws only the rows near the screen.
+
+~~~
+<FlatList
+  data={courses}
+  keyExtractor={(item) => item.id}
+  renderItem={({ item }) => <Text>{item.name}</Text>}
+/>
+~~~
+
+- [[data]] is your array.
+- [[keyExtractor]] gives each row a unique, lasting name. Do not use the position, or rows get mixed up when the list changes.
+- [[renderItem]] draws one row. Look at the brackets: it gets an object, and you take [[item]] out of it.
+
+Useful extras: [[ListEmptyComponent]] for "nothing here yet", [[refreshing]] and [[onRefresh]] for pulling down, and [[onEndReached]] to load more.
+
+For moving between screens most Expo apps use **Expo Router**. It makes screens from files, much like Next.js.
+--- quiz
+Why is FlatList better than map for a long list? ¦ It draws only the rows near the visible part ¦ It downloads the data ¦ It needs no key ¦ Fewer rows in memory means smooth scrolling.
+--- start
+import { FlatList, Text } from "react-native";
+
+const courses = [
+  { id: "py", name: "Python" },
+  { id: "sql", name: "SQL" },
+];
+
+export default function Courses() {
+  return <FlatList data={courses} />;
+}
+--- task
+Add <code>keyExtractor</code> that returns <code>item.id</code>, and <code>renderItem</code> that shows <code>item.name</code> in a <code>&lt;Text&gt;</code>.
+--- solve
+import { FlatList, Text } from "react-native";
+
+const courses = [
+  { id: "py", name: "Python" },
+  { id: "sql", name: "SQL" },
+];
+
+export default function Courses() {
+  return (
+    <FlatList
+      data={courses}
+      keyExtractor={(item) => item.id}
+      renderItem={({ item }) => <Text>{item.name}</Text>}
+    />
+  );
+}
+--- expect code
+/^(?=[\s\S]*keyExtractor=\{\s*\(?(\w+)\)?\s*=>\s*\1\.id\s*\})(?=[\s\S]*renderItem=\{\s*\(\{\s*item\s*\}\)\s*=>\s*\(?\s*<Text[^>]*>\s*\{item\.name\}\s*<\/Text>)/
+--- shows
+Python
+SQL
+
+@@@ unity | Unity game development | UNI | remote | csharp | Player.cs | Make games with C# | Learn Unity: the game loop, movement, collisions, prefabs and clean scripts in C#. Your code is checked as you go.
+=== game-loop | The game loop | Move an object every frame at the same speed on every computer.
+A game is a loop: read the input, change the world, draw the picture, again and again, 60 times per second or more. In **Unity** you write scripts in C# and attach them to objects.
+
+~~~
+using UnityEngine;
+
+public class Mover : MonoBehaviour
+{
+    public float speed = 5f;
+
+    void Update()
+    {
+        transform.Translate(Vector3.right * speed * Time.deltaTime);
+    }
+}
+~~~
+
+- [[Start()]] runs once at the beginning.
+- [[Update()]] runs once every **frame**.
+- [[Time.deltaTime]] is the time since the last frame.
+
+Why multiply by [[Time.deltaTime]]? A quick computer draws 120 frames per second and a slow one 30. Without it, the object would be four times faster on the quick one. With it, 5 means "5 units per **second**" everywhere.
+
+[[public float speed]] appears in the editor, so a designer can change it without code.
+--- quiz
+Why do we multiply movement by Time.deltaTime? ¦ So the speed is the same on fast and slow computers ¦ To make the game slower ¦ To save the game ¦ It turns "per frame" into "per second".
+--- start
+using UnityEngine;
+
+public class Coin : MonoBehaviour
+{
+    public float speed = 90f;
+
+    void Update()
+    {
+        transform.Rotate(0, speed, 0);
+    }
+}
+--- task
+The coin spins far too fast, and differently on each computer. Multiply <code>speed</code> by <code>Time.deltaTime</code>.
+--- solve
+using UnityEngine;
+
+public class Coin : MonoBehaviour
+{
+    public float speed = 90f;
+
+    void Update()
+    {
+        transform.Rotate(0, speed * Time.deltaTime, 0);
+    }
+}
+--- expect code
+/transform\.Rotate\(\s*0f?\s*,\s*(?:speed\s*\*\s*Time\.deltaTime|Time\.deltaTime\s*\*\s*speed)\s*,\s*0f?\s*\)/
+--- shows
+The coin turns 90 degrees per second. One full turn takes 4 seconds.
+=== collisions | Collisions and points | Notice when the player touches a coin and count points.
+For games that need touching, falling and pushing, Unity has a physics engine. Two parts matter:
+
+- A **Collider** is the invisible shape around an object.
+- A **Rigidbody** makes the object follow physics: it falls, it can be pushed.
+
+If you tick **Is Trigger** on a collider, things pass through it, and you get a message. That is perfect for coins and doors.
+
+~~~
+void OnTriggerEnter(Collider other)
+{
+    if (other.CompareTag("Player"))
+    {
+        Score.points += 1;
+        Destroy(gameObject);
+    }
+}
+~~~
+
+[[CompareTag]] asks who touched us. Set the tag in the editor.
+
+If nothing happens, check three things: both objects have a collider, at least one has a Rigidbody, and the trigger box is ticked. For 2D games the names are different: [[OnTriggerEnter2D]] and [[Collider2D]].
+--- quiz
+A coin should let the player pass and then disappear. What do you need? ¦ A collider with Is Trigger ¦ Only a picture ¦ A collider without a trigger ¦ A trigger reports the touch without blocking the way.
+--- start
+using UnityEngine;
+
+public class Coin : MonoBehaviour
+{
+    void OnTriggerEnter(Collider other)
+    {
+        Destroy(gameObject);
+    }
+}
+--- task
+Right now an enemy can take the coin too. Destroy it only if <code>other.CompareTag("Player")</code>.
+--- solve
+using UnityEngine;
+
+public class Coin : MonoBehaviour
+{
+    void OnTriggerEnter(Collider other)
+    {
+        if (other.CompareTag("Player"))
+        {
+            Destroy(gameObject);
+        }
+    }
+}
+--- expect code
+/if\s*\(\s*other\.CompareTag\(\s*"Player"\s*\)\s*\)\s*\{?\s*Destroy\(\s*gameObject\s*\);/
+--- shows
+The player touches the coin: it disappears. An enemy walks through it: nothing happens.
+=== prefabs | Prefabs and spawning | Create many copies of an object while the game runs.
+You do not build a hundred enemies by hand. You build one, save it as a **prefab**, and let the game make copies. Change the prefab, and all copies change.
+
+~~~
+public GameObject enemyPrefab;
+
+void Spawn()
+{
+    Vector3 place = new Vector3(Random.Range(-5f, 5f), 0, 10);
+    Instantiate(enemyPrefab, place, Quaternion.identity);
+}
+~~~
+
+[[Quaternion.identity]] means "not turned".
+
+To call it every two seconds use a **coroutine**. It can pause without stopping the game:
+
+~~~
+IEnumerator SpawnLoop()
+{
+    while (true)
+    {
+        Spawn();
+        yield return new WaitForSeconds(2f);
+    }
+}
+~~~
+
+Making and destroying hundreds of objects costs time, and the game stutters. Then use an **object pool**: hide old bullets and use them again.
+--- quiz
+What is a prefab? ¦ A saved object that you can copy as often as you like ¦ A ready-made game ¦ A type of sound ¦ Change the prefab once, and every copy follows.
+--- start
+using System.Collections;
+using UnityEngine;
+
+public class Spawner : MonoBehaviour
+{
+    public GameObject enemyPrefab;
+
+    void Start()
+    {
+        StartCoroutine(SpawnLoop());
+    }
+
+    IEnumerator SpawnLoop()
+    {
+        while (true)
+        {
+            yield return new WaitForSeconds(2f);
+        }
+    }
+}
+--- task
+In the loop, before the wait, create an enemy at the place of the spawner: <code>Instantiate(enemyPrefab, transform.position, Quaternion.identity);</code>
+--- solve
+using System.Collections;
+using UnityEngine;
+
+public class Spawner : MonoBehaviour
+{
+    public GameObject enemyPrefab;
+
+    void Start()
+    {
+        StartCoroutine(SpawnLoop());
+    }
+
+    IEnumerator SpawnLoop()
+    {
+        while (true)
+        {
+            Instantiate(enemyPrefab, transform.position, Quaternion.identity);
+            yield return new WaitForSeconds(2f);
+        }
+    }
+}
+--- expect code
+/while\s*\(true\)\s*\{\s*Instantiate\(\s*enemyPrefab\s*,\s*transform\.position\s*,\s*Quaternion\.identity\s*\);/
+--- shows
+A new enemy appears every two seconds.
+
+@@@ unreal | Unreal Engine | UE | remote | cpp | Door.cpp | High-end games with C++ and Blueprints | Learn the first steps of Unreal Engine: actors, components, C++ with Blueprints, input and collisions. Your code is checked as you go.
+=== actors | Actors and Tick | Write an actor in C++ that turns by itself.
+In **Unreal Engine** everything in the level is an **Actor**: a lamp, a door, the player. An actor is built from **components**, for example a mesh (the shape) and a light.
+
+You can work in two ways, and good teams use both:
+
+- **Blueprints**: connect boxes with lines. Fast for trying things out.
+- **C++**: for systems and speed.
+
+~~~
+void ASpinner::Tick(float DeltaTime)
+{
+    Super::Tick(DeltaTime);
+    AddActorLocalRotation(FRotator(0.f, Speed * DeltaTime, 0.f));
+}
+~~~
+
+- [[BeginPlay()]] runs once when the game starts.
+- [[Tick(DeltaTime)]] runs every frame. DeltaTime keeps the speed equal on all computers.
+- [[Super::]] calls the code of the parent. Do not forget it.
+- [[FRotator]] is pitch, yaw, roll. **Yaw** is turning left and right.
+
+The first letter of a class tells you what it is: **A** for actors, **U** for other objects, **F** for simple data.
+--- quiz
+What does the A in ASpinner mean? ¦ The class is an actor ¦ The first version ¦ It is automatic ¦ Unreal uses letters: A for actors, U for objects, F for plain data.
+--- start
+#include "Spinner.h"
+
+void ASpinner::Tick(float DeltaTime)
+{
+    AddActorLocalRotation(FRotator(0.f, Speed, 0.f));
+}
+--- task
+Two mistakes: call <code>Super::Tick(DeltaTime);</code> first, and multiply <code>Speed</code> by <code>DeltaTime</code>.
+--- solve
+#include "Spinner.h"
+
+void ASpinner::Tick(float DeltaTime)
+{
+    Super::Tick(DeltaTime);
+    AddActorLocalRotation(FRotator(0.f, Speed * DeltaTime, 0.f));
+}
+--- expect code
+/Super::Tick\(DeltaTime\);\s*AddActorLocalRotation\(\s*FRotator\(\s*0(?:\.0?)?f?\s*,\s*(?:Speed\s*\*\s*DeltaTime|DeltaTime\s*\*\s*Speed)\s*,/
+--- shows
+The object turns smoothly at Speed degrees per second.
+=== blueprint-bridge | C++ meets Blueprints | Open your C++ values and functions to designers with UPROPERTY and UFUNCTION.
+A programmer writes the system, a designer tunes it. Two small marks build the bridge:
+
+~~~
+UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Door")
+float OpenAngle = 90.f;
+
+UFUNCTION(BlueprintCallable, Category = "Door")
+void Open();
+~~~
+
+- [[UPROPERTY]] shows the value in the editor. It also tells Unreal's memory cleaner that the object is still needed. A pointer without it may suddenly point to nothing.
+- [[UFUNCTION(BlueprintCallable)]] makes the function a box that can be used in Blueprints.
+
+A common way of working: a class in C++, and a Blueprint made from it. The C++ part holds the rules. The Blueprint holds the look, the sounds and the numbers.
+--- quiz
+Why does a pointer to an Unreal object need UPROPERTY? ¦ So the memory cleaner knows that it is still in use ¦ To make it faster ¦ To print it ¦ Objects without a known reference are removed from memory.
+--- start
+UCLASS()
+class ADoor : public AActor
+{
+    GENERATED_BODY()
+
+public:
+    float OpenAngle = 90.f;
+
+    void Open();
+};
+--- task
+Put <code>UPROPERTY(EditAnywhere, BlueprintReadWrite)</code> above <code>OpenAngle</code>, and <code>UFUNCTION(BlueprintCallable)</code> above <code>Open</code>.
+--- solve
+UCLASS()
+class ADoor : public AActor
+{
+    GENERATED_BODY()
+
+public:
+    UPROPERTY(EditAnywhere, BlueprintReadWrite)
+    float OpenAngle = 90.f;
+
+    UFUNCTION(BlueprintCallable)
+    void Open();
+};
+--- expect code
+/UPROPERTY\([^)]*EditAnywhere[^)]*BlueprintReadWrite[^)]*\)\s*float OpenAngle[\s\S]*UFUNCTION\([^)]*BlueprintCallable[^)]*\)\s*void Open\(\);/
+--- shows
+The editor shows a field "Open Angle", and "Open" can be used as a box in Blueprints.
+=== overlaps | Touching things | React when the player walks into a zone.
+Doors, coins and goals need to know when someone comes near. Use an invisible box, a **UBoxComponent**, and listen for the **overlap** event.
+
+~~~
+void ADoor::BeginPlay()
+{
+    Super::BeginPlay();
+    Zone->OnComponentBeginOverlap.AddDynamic(this, &ADoor::OnEnter);
+}
+~~~
+
+[[AddDynamic]] connects the event with your function. That function must have [[UFUNCTION()]] above it in the header. If you forget it, nothing happens, and there is no clear error. This is a classic trap.
+
+To find out who came in, use [[Cast]]:
+
+~~~
+if (AMyPlayer* Player = Cast<AMyPlayer>(OtherActor))
+{
+    Open();
+}
+~~~
+
+[[Cast]] gives you the player, or nothing if it is something else, for example a ball.
+--- quiz
+What does Cast<AMyPlayer>(OtherActor) give for a ball? ¦ Nothing (nullptr) ¦ The player ¦ An error that stops the game ¦ That is why it fits so well inside an if.
+--- start
+void ADoor::OnEnter(UPrimitiveComponent* Comp, AActor* OtherActor, UPrimitiveComponent* OtherComp,
+                    int32 Index, bool bFromSweep, const FHitResult& Hit)
+{
+    Open();
+}
+--- task
+The door opens for everything, even a rolling ball. Call <code>Open()</code> only when <code>Cast&lt;AMyPlayer&gt;(OtherActor)</code> gives a player.
+--- solve
+void ADoor::OnEnter(UPrimitiveComponent* Comp, AActor* OtherActor, UPrimitiveComponent* OtherComp,
+                    int32 Index, bool bFromSweep, const FHitResult& Hit)
+{
+    if (AMyPlayer* Player = Cast<AMyPlayer>(OtherActor))
+    {
+        Open();
+    }
+}
+--- expect code
+/if\s*\((?:\s*(?:AMyPlayer|auto)\s*\*\s*\w+\s*=)?\s*Cast<AMyPlayer>\(\s*OtherActor\s*\)(?:\s*!=\s*nullptr)?\s*\)\s*\{?\s*Open\(\);/
+--- shows
+The player comes near: the door opens. A ball rolls in: the door stays closed.
+
+@@@ solidity | Solidity and smart contracts | SOL | remote | sol | Contract.sol | Small programs on a blockchain | Learn Solidity: storage, functions, who is calling, money and the reentrancy attack. Every solution was compiled with the real compiler.
+=== first-contract | Your first contract | Store a value on the blockchain and change it with a function.
+A **smart contract** is a small program that lives on a blockchain. Everyone can call it, everyone can read its code, and nobody can secretly change it. **Solidity** is the most used language for Ethereum and similar chains.
+
+~~~
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Counter {
+    uint256 public count;
+
+    function add() public {
+        count += 1;
+    }
+}
+~~~
+
+- [[pragma]] says which compiler version is needed.
+- [[uint256]] is a whole number that is never negative.
+- [[public]] on a value makes a free reading function for it.
+
+Every change costs **gas**, a fee for the network. Reading from outside is free. So contracts store as little as possible.
+
+Learn on a **test network** or on your own computer with Hardhat. There the money has no value. A contract with real money needs a check by experts first.
+--- quiz
+What costs gas? ¦ Changing data on the blockchain ¦ Reading a public value from outside ¦ Writing comments ¦ Every computer in the network must do and store the change, so it has a price.
+--- start
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Notes {
+    string public text;
+}
+--- task
+Add a function <code>write(string calldata newText) public</code> that stores <code>newText</code> in <code>text</code>.
+--- solve
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Notes {
+    string public text;
+
+    function write(string calldata newText) public {
+        text = newText;
+    }
+}
+--- expect code
+/function write\(\s*string (?:calldata|memory) newText\s*\)\s*(?:public|external)\s*\{\s*text\s*=\s*newText;\s*\}/
+--- shows
+write("Hello")  ->  text is now "Hello"
+=== owner-and-rules | Owners and rules | Allow only the owner to call a function, and check inputs.
+Everyone on the internet can call your public functions. So a contract must check **who** is calling and **what** they send.
+
+~~~
+address public owner;
+
+constructor() {
+    owner = msg.sender;
+}
+
+modifier onlyOwner() {
+    require(msg.sender == owner, "Not the owner");
+    _;
+}
+
+function setPrice(uint256 newPrice) public onlyOwner {
+    price = newPrice;
+}
+~~~
+
+- [[msg.sender]] is the address that calls.
+- The [[constructor]] runs once, when the contract is put on the chain.
+- [[require]] stops everything and undoes all changes if the condition is false.
+- A **modifier** is a check you can put on many functions. The [[_;]] is the place where the function runs.
+
+One forgotten [[onlyOwner]] has cost projects millions. In real contracts use the tested code from **OpenZeppelin**.
+--- quiz
+What happens when a require condition is false? ¦ The call stops and all changes are undone ¦ Only a warning is written ¦ The contract is deleted ¦ It is all or nothing, so the data never stays half changed.
+--- start
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Shop {
+    address public owner;
+    uint256 public price;
+
+    constructor() {
+        owner = msg.sender;
+    }
+
+    function setPrice(uint256 newPrice) public {
+        price = newPrice;
+    }
+}
+--- task
+Anyone can change the price! As the first line of <code>setPrice</code> add <code>require(msg.sender == owner, "Not the owner");</code>
+--- solve
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Shop {
+    address public owner;
+    uint256 public price;
+
+    constructor() {
+        owner = msg.sender;
+    }
+
+    function setPrice(uint256 newPrice) public {
+        require(msg.sender == owner, "Not the owner");
+        price = newPrice;
+    }
+}
+--- expect code
+/function setPrice\([^)]*\)\s*public\s*\{\s*require\(\s*(?:msg\.sender\s*==\s*owner|owner\s*==\s*msg\.sender)\s*,\s*"Not the owner"\s*\);/
+--- shows
+The owner calls setPrice(5)     ->  ok
+Another person calls setPrice(1) ->  error: Not the owner
+=== reentrancy | The famous attack | Protect a payout with the order: checks, effects, interactions.
+In 2016 an attacker took a third of the money out of a large contract called The DAO. The trick is called **reentrancy**.
+
+Look at this payout:
+
+~~~
+(bool ok, ) = msg.sender.call{value: amount}("");   // 1. send money
+require(ok, "Payment failed");
+balance[msg.sender] = 0;                             // 2. write it down
+~~~
+
+The receiver can be another contract. When it gets the money, its own code runs, and it calls the payout **again**, before line 2. The balance is still full, so it is paid again and again.
+
+The cure is the right order:
+
+1. **Checks**: is it allowed?
+2. **Effects**: change your own numbers first.
+3. **Interactions**: talk to others last.
+
+OpenZeppelin also has a [[ReentrancyGuard]] as a second lock. Use both, and write a test that tries the attack.
+--- quiz
+What is the right order in a payout function? ¦ Checks, own changes, then payment ¦ Payment, then own changes ¦ Payment, checks, changes ¦ If your numbers are already changed, calling again gives nothing.
+--- start
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Bank {
+    mapping(address => uint256) public balance;
+
+    function deposit() public payable {
+        balance[msg.sender] += msg.value;
+    }
+
+    function withdraw() public {
+        uint256 amount = balance[msg.sender];
+        require(amount > 0, "Nothing to pay");
+        (bool ok, ) = msg.sender.call{value: amount}("");
+        require(ok, "Payment failed");
+        balance[msg.sender] = 0;
+    }
+}
+--- task
+Close the hole: move <code>balance[msg.sender] = 0;</code> <strong>above</strong> the line that sends the money.
+--- solve
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Bank {
+    mapping(address => uint256) public balance;
+
+    function deposit() public payable {
+        balance[msg.sender] += msg.value;
+    }
+
+    function withdraw() public {
+        uint256 amount = balance[msg.sender];
+        require(amount > 0, "Nothing to pay");
+        balance[msg.sender] = 0;
+        (bool ok, ) = msg.sender.call{value: amount}("");
+        require(ok, "Payment failed");
+    }
+}
+--- expect code
+/uint256 amount = balance\[msg\.sender\];[\s\S]*balance\[msg\.sender\]\s*=\s*0;[\s\S]*msg\.sender\.call\{value:\s*amount\}/
+--- shows
+The attacker calls withdraw() a second time  ->  error: Nothing to pay
+
+@@@ embedded | Embedded C | EMB | c | c | main.c | Program the small computers in things | Learn embedded programming in C: bits and registers, state machines, debouncing and timing. The programs run in your browser.
+=== bits | Bits and registers | Switch single bits on and off like a microcontroller does.
+A **microcontroller** is a small computer on one chip. It sits in washing machines, cars and toys. You control its pins by writing to **registers**: numbers in which every **bit** is a switch.
+
+Four tricks are enough for nearly everything:
+
+~~~
+reg |=  (1 << 3);    // switch bit 3 on
+reg &= ~(1 << 3);    // switch bit 3 off
+reg ^=  (1 << 3);    // change bit 3
+if (reg & (1 << 3))  // is bit 3 on?
+~~~
+
+[[1 << 3]] means: take a 1 and move it three places to the left. In bits that is [[00001000]].
+
+Why not simply write [[reg = 8]]? Because the other seven bits belong to other things, for example a motor. You must change **only your own** bit.
+
+On a real chip a register looks like [[PORTB]] on an Arduino or [[GPIOA->ODR]] on an STM32. The bit work is the same.
+--- quiz
+What does reg |= (1 << 2) do? ¦ Switches bit 2 on and leaves the others alone ¦ Sets reg to 2 ¦ Switches all bits off ¦ OR with a 1 switches a bit on. OR with a 0 changes nothing.
+--- start
+#include <stdio.h>
+
+void show(int reg) {
+    int i;
+    for (i = 7; i >= 0; i--) printf("%d", (reg >> i) & 1);
+    printf("\n");
+}
+
+int main() {
+    int port = 1;          /* bit 0 is a motor that must keep running */
+    show(port);
+
+    show(port);
+    return 0;
+}
+--- task
+Between the two <code>show</code> calls switch on the lamp at <strong>bit 5</strong> without touching the motor. The last line should be <code>00100001</code>.
+--- solve
+#include <stdio.h>
+
+void show(int reg) {
+    int i;
+    for (i = 7; i >= 0; i--) printf("%d", (reg >> i) & 1);
+    printf("\n");
+}
+
+int main() {
+    int port = 1;          /* bit 0 is a motor that must keep running */
+    show(port);
+    port |= (1 << 5);
+    show(port);
+    return 0;
+}
+--- expect out
+/00000001\s+00100001/
+=== state-machine | State machines | Control a traffic light with clear states.
+Most devices are in one **state** at a time: a washing machine fills, washes, rinses or spins. A **state machine** writes this down clearly:
+
+- a list of states
+- a rule for each state: what comes next, and when
+
+~~~
+switch (state) {
+    case RED:    state = GREEN;  break;
+    case GREEN:  state = YELLOW; break;
+    case YELLOW: state = RED;    break;
+}
+~~~
+
+Why is this better than many [[if]] lines and flags? Because the machine can never be in a mix such as "red and green". Impossible states are impossible in the code.
+
+Draw it on paper first: circles for states and arrows for changes. If the drawing is clear, the code is easy.
+--- quiz
+What is the big benefit of a state machine? ¦ The device is always in exactly one known state ¦ It needs no memory ¦ It works without a program ¦ Wrong mixtures of flags cannot happen.
+--- start
+#include <stdio.h>
+
+#define RED 0
+#define GREEN 1
+#define YELLOW 2
+
+int next(int state) {
+    switch (state) {
+        case RED: return GREEN;
+        case GREEN: return RED;
+    }
+    return RED;
+}
+
+int main() {
+    char *names[3] = {"red", "green", "yellow"};
+    int state = RED;
+    int i;
+    for (i = 0; i < 6; i++) {
+        printf("%s ", names[state]);
+        state = next(state);
+    }
+    printf("\n");
+    return 0;
+}
+--- task
+After green must come <strong>yellow</strong>, and after yellow comes red. Change <code>next</code>, so it prints <code>red green yellow red green yellow</code>.
+--- solve
+#include <stdio.h>
+
+#define RED 0
+#define GREEN 1
+#define YELLOW 2
+
+int next(int state) {
+    switch (state) {
+        case RED: return GREEN;
+        case GREEN: return YELLOW;
+        case YELLOW: return RED;
+    }
+    return RED;
+}
+
+int main() {
+    char *names[3] = {"red", "green", "yellow"};
+    int state = RED;
+    int i;
+    for (i = 0; i < 6; i++) {
+        printf("%s ", names[state]);
+        state = next(state);
+    }
+    printf("\n");
+    return 0;
+}
+--- expect out
+/red green yellow red green yellow/
+=== debounce | Buttons that bounce | Count one press only once by checking that the signal is steady.
+Press a button once and your program counts five. The metal inside **bounces**: for a few milliseconds the contact opens and closes many times. A person does not notice it. A chip does.
+
+The cure is **debouncing**: believe the button only when the signal is the same several times in a row.
+
+~~~
+if (reading == last) same++; else same = 0;
+last = reading;
+if (same == 3 && reading == 1) presses++;
+~~~
+
+The same idea helps with every noisy sensor: do not trust a single value.
+
+On a real board you read the pin every few milliseconds, best with a **timer**. Do not use long [[delay()]] calls. While the chip waits, it can do nothing else.
+--- quiz
+What is button bounce? ¦ The contact opens and closes many times in a few milliseconds ¦ The button jumps out of the box ¦ The program is too slow ¦ It is mechanical, and every cheap button has it.
+--- start
+#include <stdio.h>
+
+int main() {
+    /* one long press and one more, with bounces */
+    int pin[24] = {0,0,1,0,1,1,1,1,1,0,1,0,0,0,0,0,1,0,1,1,1,1,1,1};
+    int last = 0, presses = 0;
+    int i;
+
+    for (i = 0; i < 24; i++) {
+        if (pin[i] == 1 && last == 0) presses++;
+        last = pin[i];
+    }
+    printf("presses: %d\n", presses);
+    return 0;
+}
+--- task
+It counts 5, but there were only 2. Add a counter <code>same</code>: add one when the value equals <code>last</code>, set it to 0 otherwise. Count a press only when <code>same == 3</code> and the pin is 1.
+--- solve
+#include <stdio.h>
+
+int main() {
+    /* one long press and one more, with bounces */
+    int pin[24] = {0,0,1,0,1,1,1,1,1,0,1,0,0,0,0,0,1,0,1,1,1,1,1,1};
+    int last = 0, presses = 0, same = 0;
+    int i;
+
+    for (i = 0; i < 24; i++) {
+        if (pin[i] == last) same++;
+        else same = 0;
+        if (same == 3 && pin[i] == 1) presses++;
+        last = pin[i];
+    }
+    printf("presses: %d\n", presses);
+    return 0;
+}
+--- expect out
+/presses: 2\b/
+=== real-time | Doing several things on time | Blink a lamp and read a sensor without blocking.
+A small chip has one processor, but many jobs: blink a lamp every 500 ms, read a sensor every 200 ms, watch a button. A long [[delay()]] would block all the others.
+
+The trick: do not wait. Ask in every round "is it time yet?"
+
+~~~
+if (now - last_blink >= 500) {
+    last_blink = now;
+    toggle_lamp();
+}
+~~~
+
+On an Arduino [[now]] comes from [[millis()]].
+
+If a job must happen at an exact moment, use an **interrupt**. The hardware stops the main program for a moment and calls your function. Keep it very short: set a flag and leave.
+
+With many jobs, teams use a small **real-time operating system** such as FreeRTOS. Every job becomes a task with a priority.
+--- quiz
+Why is a long delay() a problem? ¦ The chip can do nothing else while it waits ¦ It uses too much memory ¦ It changes the clock ¦ Buttons and sensors are ignored during that time.
+--- start
+#include <stdio.h>
+
+int main() {
+    int last_blink = 0;
+    int now;
+
+    for (now = 0; now <= 1000; now += 100) {
+        if (now - last_blink >= 500) {
+            last_blink = now;
+            printf("%d blink\n", now);
+        }
+    }
+    return 0;
+}
+--- task
+Add a second job that prints <code>400 read</code> style lines every <strong>400</strong> ms. Use its own variable <code>last_read</code>, and put it after the blink job.
+--- solve
+#include <stdio.h>
+
+int main() {
+    int last_blink = 0;
+    int last_read = 0;
+    int now;
+
+    for (now = 0; now <= 1000; now += 100) {
+        if (now - last_blink >= 500) {
+            last_blink = now;
+            printf("%d blink\n", now);
+        }
+        if (now - last_read >= 400) {
+            last_read = now;
+            printf("%d read\n", now);
+        }
+    }
+    return 0;
+}
+--- expect out
+/400 read\s+500 blink\s+800 read\s+1000 blink/
+
+@@@ iot | Internet of Things | IOT | python | python | main.py | Connect devices, clouds and people | Learn IoT: MQTT messages, cleaning sensor values, saving battery and keeping devices safe. Small Python programs show every step.
+=== mqtt-topics | Messages with MQTT | Send and receive sensor values with topics.
+A sensor in a field cannot run a web server. It wakes up, sends a tiny message and sleeps again. The usual language for this is **MQTT**.
+
+In the middle is a **broker**, like a post office:
+
+- A device **publishes** a message to a **topic**, for example [[farm/field1/temp]].
+- Everybody who **subscribed** to that topic gets it.
+
+The sensor does not know who is listening, and it does not care.
+
+Two wildcards help when you subscribe:
+
+- [[+]] stands for exactly one part: [[farm/+/temp]] is the temperature of all fields.
+- [[#]] at the end stands for everything below: [[farm/#]].
+
+**QoS** says how sure you want to be: 0 is "send and forget", 1 is "at least once", 2 is "exactly once". Most sensors are fine with 0 or 1.
+
+The usual Python library is [[paho-mqtt]]. Here you build the topic matching yourself.
+--- quiz
+Which subscription gets the temperature of all rooms? ¦ home/+/temp ¦ home/temp ¦ home/all/temp ¦ The plus sign stands for exactly one part of the topic.
+--- start
+def matches(rule, topic):
+    a, b = rule.split("/"), topic.split("/")
+    for i, part in enumerate(a):
+        if part == "#":
+            return True
+        if i >= len(b) or part != b[i]:
+            return False
+    return len(a) == len(b)
+
+for rule in ["farm/#", "farm/+/temp"]:
+    for topic in ["farm/field1/temp", "farm/field1/rain"]:
+        print(rule, topic, matches(rule, topic))
+--- task
+The plus sign does not work yet. Change the second <code>if</code>, so that a <code>"+"</code> matches any one part.
+--- solve
+def matches(rule, topic):
+    a, b = rule.split("/"), topic.split("/")
+    for i, part in enumerate(a):
+        if part == "#":
+            return True
+        if i >= len(b) or (part != "+" and part != b[i]):
+            return False
+    return len(a) == len(b)
+
+for rule in ["farm/#", "farm/+/temp"]:
+    for topic in ["farm/field1/temp", "farm/field1/rain"]:
+        print(rule, topic, matches(rule, topic))
+--- expect out
+/farm\/\+\/temp farm\/field1\/temp True\s+farm\/\+\/temp farm\/field1\/rain False/
+=== clean-readings | Sensor values you can trust | Remove wrong values and smooth the rest.
+Cheap sensors lie sometimes. A temperature sensor may say 85 degrees for one moment, because the cable moved. If your program believes it, the fan starts for nothing.
+
+Three simple guards:
+
+1. **Range check**: is the value possible at all? Minus 40 to 60 is fine for weather.
+2. **Jump check**: can it change that much in one second?
+3. **Smoothing**: use the average of the last few values, or the **median**. The median is the middle value, and one crazy number does not move it.
+
+~~~
+from statistics import median
+median([24, 25, 85])      # 25
+~~~
+
+Do the cleaning on the device if you can. This is **edge computing**: less data to send, a quicker reaction, and it still works when the internet is down.
+--- quiz
+The last values are 24, 25 and 85. Which number ignores the crazy one best? ¦ The median, 25 ¦ The average, about 45 ¦ The highest, 85 ¦ The median is the middle value, so one outlier does not change it.
+--- start
+from statistics import median
+
+readings = [24, 25, 85, 24, 26, -127, 25]
+window = []
+
+for value in readings:
+    window.append(value)
+    window = window[-3:]
+    print(value, "->", value)
+--- task
+Print the <strong>median</strong> of the window instead of the raw value. The crazy values 85 and -127 should never appear on the right side.
+--- solve
+from statistics import median
+
+readings = [24, 25, 85, 24, 26, -127, 25]
+window = []
+
+for value in readings:
+    window.append(value)
+    window = window[-3:]
+    print(value, "->", median(window))
+--- expect out
+/85 -> 25\s+24 -> 25\s+26 -> 26\s+-127 -> 24\s+25 -> 25/
+=== battery-and-security | Battery and safety | Calculate how long a device lives and protect it.
+A device on a wall may have to run for years on two batteries. The secret is **sleep**. Awake and sending, a chip may need 80 mA. In deep sleep it needs a thousand times less.
+
+~~~
+average = (awake_mA * awake_s + sleep_mA * sleep_s) / total_s
+hours   = battery_mAh / average
+~~~
+
+Sending every minute instead of every second changes everything.
+
+## Safety
+
+Millions of cameras with the password "admin" have been taken over and used for attacks. Do it better:
+
+- Each device gets its **own** key or certificate, never one shared password.
+- Send only over **TLS**.
+- Plan **updates over the air** from the first day, and accept only signed files.
+- Switch off every port you do not need.
+
+A device without updates is safe only until someone finds its first bug.
+--- quiz
+Why should each device have its own key? ¦ If one is stolen, you can block it and the others stay safe ¦ It is faster ¦ It saves battery ¦ With one shared key, one stolen device opens all of them.
+--- start
+BATTERY = 2500          # mAh
+AWAKE, SLEEP = 80, 0.05 # mA
+
+def days(awake_s, every_s):
+    average = AWAKE
+    return round(BATTERY / average / 24, 1)
+
+print("every 10 s:", days(1, 10), "days")
+print("every 10 min:", days(1, 600), "days")
+--- task
+The device is not awake all the time. Set <code>average</code> to <code>(AWAKE * awake_s + SLEEP * (every_s - awake_s)) / every_s</code> and see the difference.
+--- solve
+BATTERY = 2500          # mAh
+AWAKE, SLEEP = 80, 0.05 # mA
+
+def days(awake_s, every_s):
+    average = (AWAKE * awake_s + SLEEP * (every_s - awake_s)) / every_s
+    return round(BATTERY / average / 24, 1)
+
+print("every 10 s:", days(1, 10), "days")
+print("every 10 min:", days(1, 600), "days")
+--- expect out
+/every 10 s: 12\.9 days\s+every 10 min: 568\.\d days/
+
+@@@ ethical-hacking | Ethical hacking basics | HACK | python | python | main.py | Test security with permission | Learn how professional testers work: law and scope, safe information gathering, checking your own site and writing a useful report.
+=== permission-first | Permission first | Stay inside the scope that was agreed in writing.
+An **ethical hacker** (penetration tester) uses the same ways of thinking as an attacker, with one difference: **written permission**. Without it, even a harmless scan can be a crime. In India this is covered by the Information Technology Act, and other countries have similar laws.
+
+Before a test, both sides sign:
+
+- the **scope**: which addresses and apps, and which not
+- the **time**: from when until when
+- the **limits**: no tests that stop the service, no real customer data
+- a **phone number** for emergencies
+
+If you find a system outside the scope, stop and ask.
+
+Where can you practise legally? On your own computer, with practice apps such as OWASP Juice Shop or DVWA, and on training sites such as PortSwigger Web Security Academy, TryHackMe and Hack The Box. Many companies also have a **bug bounty** page with clear rules.
+--- quiz
+You find a weak server that is not in the agreed scope. What do you do? ¦ Stop and ask the customer ¦ Test it quickly ¦ Publish it ¦ Permission covers only what is in the scope.
+--- start
+import ipaddress
+
+SCOPE = [ipaddress.ip_network("10.0.5.0/24")]
+NOT = {ipaddress.ip_address("10.0.5.10")}      # the live payment server
+
+def allowed(address):
+    return True
+
+for a in ["10.0.5.20", "10.0.5.10", "10.0.6.1"]:
+    print(a, allowed(a))
+--- task
+Finish <code>allowed</code>: an address is allowed only if it is <strong>in one of the networks</strong> of <code>SCOPE</code> and <strong>not in</strong> <code>NOT</code>.
+--- solve
+import ipaddress
+
+SCOPE = [ipaddress.ip_network("10.0.5.0/24")]
+NOT = {ipaddress.ip_address("10.0.5.10")}      # the live payment server
+
+def allowed(address):
+    ip = ipaddress.ip_address(address)
+    return any(ip in net for net in SCOPE) and ip not in NOT
+
+for a in ["10.0.5.20", "10.0.5.10", "10.0.6.1"]:
+    print(a, allowed(a))
+--- expect out
+/10\.0\.5\.20 True\s+10\.0\.5\.10 False\s+10\.0\.6\.1 False/
+=== check-your-site | Check the headers of your own site | Find missing security headers in a web response.
+A browser protects visitors much better if your server asks for it. It does so with **response headers**. Checking them is a common first step of a web test, and a nice job for a small script.
+
+- [[Strict-Transport-Security]]: always use HTTPS
+- [[Content-Security-Policy]]: which scripts may run. It is a strong brake for cross-site scripting.
+- [[X-Content-Type-Options: nosniff]]: do not guess file types
+- [[Referrer-Policy]]: how much of the address other sites may see
+
+Cookies matter too. A login cookie should have [[Secure]], [[HttpOnly]] and [[SameSite]].
+
+You can see the headers of your own site with [[curl -I https://your-site.example]] or in the network tab of the browser. A missing header is not a break-in. It is a missing seat belt.
+--- quiz
+Which header limits which scripts may run on a page? ¦ Content-Security-Policy ¦ Referrer-Policy ¦ Content-Length ¦ It is the main brake against injected scripts.
+--- start
+response = {
+    "Content-Type": "text/html",
+    "Strict-Transport-Security": "max-age=31536000",
+    "X-Content-Type-Options": "nosniff",
+}
+WANTED = ["Strict-Transport-Security", "Content-Security-Policy",
+          "X-Content-Type-Options", "Referrer-Policy"]
+
+for name in WANTED:
+    print(name)
+--- task
+Print only the headers that are <strong>missing</strong> in the response, in the form <code>missing: Referrer-Policy</code>.
+--- solve
+response = {
+    "Content-Type": "text/html",
+    "Strict-Transport-Security": "max-age=31536000",
+    "X-Content-Type-Options": "nosniff",
+}
+WANTED = ["Strict-Transport-Security", "Content-Security-Policy",
+          "X-Content-Type-Options", "Referrer-Policy"]
+
+for name in WANTED:
+    if name not in response:
+        print("missing:", name)
+--- expect out
+/^missing: Content-Security-Policy\s+missing: Referrer-Policy\s*$/
+=== report | Risk and report | Rate a finding and write it so that it gets fixed.
+Breaking in is not the product. The **report** is. A finding that nobody understands is never fixed.
+
+Every finding needs:
+
+1. **Title**: one clear sentence
+2. **Risk**: how bad and how likely
+3. **Proof**: the steps to see it, with a picture
+4. **Fix**: what exactly to change
+5. **Place**: address, page, version
+
+For the risk many teams use **CVSS**, a score from 0 to 10. A simple start is a small table: likely times damage.
+
+~~~
+score = likely * damage        # both from 1 to 3
+~~~
+
+Begin the report with half a page for managers, without technical words. Then come the details for developers. After the fix, test again. This **retest** is part of the job.
+
+Never put real passwords or customer data in a report. Hide most of the characters.
+--- quiz
+What is the most important result of a security test? ¦ A report that leads to a fix ¦ A list of broken passwords ¦ A stopped server ¦ The aim is a safer system, not a clever attack.
+--- start
+findings = [
+    {"title": "Old library on the info page", "likely": 1, "damage": 1},
+    {"title": "Orders of other customers are visible", "likely": 3, "damage": 3},
+    {"title": "Login has no limit on tries", "likely": 2, "damage": 3},
+]
+
+for f in findings:
+    print(f["title"])
+--- task
+Sort the findings by <code>likely * damage</code>, highest first, and print each as <code>9 Orders of other customers are visible</code>.
+--- solve
+findings = [
+    {"title": "Old library on the info page", "likely": 1, "damage": 1},
+    {"title": "Orders of other customers are visible", "likely": 3, "damage": 3},
+    {"title": "Login has no limit on tries", "likely": 2, "damage": 3},
+]
+
+for f in sorted(findings, key=lambda f: f["likely"] * f["damage"], reverse=True):
+    print(f["likely"] * f["damage"], f["title"])
+--- expect out
+/9 Orders of other customers are visible\s+6 Login has no limit on tries\s+1 Old library on the info page/

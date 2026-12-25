@@ -1,0 +1,344 @@
+# id | name | what it is for | official page | our course
+## Languages
+python | Python | Clear, general language for AI, data, web back ends and automation | https://docs.python.org/3/ | python
+java | Java | Large company systems, Android and big data tools | https://dev.java/learn/ | java
+javascript | JavaScript | The language of the browser, and of servers through Node.js | https://developer.mozilla.org/docs/Web/JavaScript | javascript
+typescript | TypeScript | JavaScript with types, so mistakes show up before users see them | https://www.typescriptlang.org/docs/ | typescript
+c | C | Operating systems, drivers and small devices | https://en.cppreference.com/w/c | c
+cpp | C++ | Games, engines and software that must be very fast | https://en.cppreference.com/ | cpp
+csharp | C# | .NET web services, Windows apps and Unity games | https://learn.microsoft.com/dotnet/csharp/ | csharp
+php | PHP | Websites, WordPress and Laravel | https://www.php.net/manual/en/ | php
+go | Go | Cloud tools and network services that handle many requests | https://go.dev/doc/ | go
+rust | Rust | Fast software without memory mistakes | https://doc.rust-lang.org/book/ | rust
+ruby | Ruby | Web apps with Rails, and scripts that read like English | https://www.ruby-lang.org/en/documentation/ | ruby
+kotlin | Kotlin | The main language for Android, also used on servers | https://kotlinlang.org/docs/home.html | android
+swift | Swift | Apps for iPhone, iPad and Mac | https://docs.swift.org/swift-book/ | swift
+dart | Dart | The language behind Flutter apps | https://dart.dev/guides | flutter
+sql | SQL | Asking questions of data in tables | https://www.postgresql.org/docs/current/tutorial-sql.html | sql
+bash | Bash | Controlling Linux servers and automating small jobs | https://www.gnu.org/software/bash/manual/ | bash
+powershell | PowerShell | Automating Windows and Azure | https://learn.microsoft.com/powershell/
+html | HTML | The structure of every web page | https://developer.mozilla.org/docs/Web/HTML | html
+css | CSS | The look and layout of every web page | https://developer.mozilla.org/docs/Web/CSS | css
+r | R | Statistics and research charts | https://cran.r-project.org/manuals.html | r
+scala | Scala | Large data jobs, often with Spark | https://docs.scala-lang.org/
+solidity | Solidity | Smart contracts on Ethereum and similar chains | https://docs.soliditylang.org/ | solidity
+apex | Apex | Business logic inside Salesforce | https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/ | salesforce
+dax | DAX | Calculations inside Power BI reports | https://learn.microsoft.com/dax/ | powerbi
+yaml | YAML | Settings files for pipelines, containers and clusters | https://yaml.org/
+assembly | Assembly | Reading and tuning what the processor really does | https://developer.arm.com/documentation
+lua | Lua | Small scripts inside games and tools | https://www.lua.org/manual/ | lua
+regex | Regular expressions | Finding patterns in text and logs | https://docs.python.org/3/library/re.html | regex
+glsl | HLSL and GLSL | Shaders that draw light and effects on the graphics card | https://learn.microsoft.com/windows/win32/direct3dhlsl/dx-graphics-hlsl
+vyper | Vyper | A stricter language for smart contracts | https://docs.vyperlang.org/
+plsql | PL/SQL and T-SQL | Stored programs inside Oracle and SQL Server | https://learn.microsoft.com/sql/t-sql/language-reference
+vba | VBA | Automating Excel and older office tools | https://learn.microsoft.com/office/vba/api/overview/
+xmllang | XML | Structured documents and older integrations | https://developer.mozilla.org/docs/Web/XML | xml
+objc | Objective-C | Older iPhone and Mac code that still runs | https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/ProgrammingWithObjectiveC/
+## Web front end
+react | React | User interfaces built from components | https://react.dev/learn | react
+nextjs | Next.js | React with pages, server rendering and routing | https://nextjs.org/docs | nextjs
+angular | Angular | Large, structured web apps in TypeScript | https://angular.dev/ | angular
+vue | Vue | Web apps with a gentle learning curve | https://vuejs.org/guide/ | vue
+nuxt | Nuxt | Vue with server rendering and routing | https://nuxt.com/docs
+svelte | Svelte | Light user interfaces with little code | https://svelte.dev/docs
+tailwind | Tailwind CSS | Styling with small ready classes | https://tailwindcss.com/docs | tailwind
+bootstrap | Bootstrap | Ready-made layout and components | https://getbootstrap.com/docs/ | bootstrap
+sass | Sass | CSS with variables, nesting and mixins | https://sass-lang.com/documentation/ | sass
+jquery | jQuery | Small effects on older websites | https://api.jquery.com/ | jquery
+redux | Redux Toolkit | Shared state in large React apps | https://redux-toolkit.js.org/
+zustand | Zustand | Simple shared state for React | https://zustand.docs.pmnd.rs/
+reactquery | TanStack Query | Loading, caching and refreshing server data | https://tanstack.com/query/latest
+rxjs | RxJS | Streams of events, used all over Angular | https://rxjs.dev/
+ngrx | NgRx | Shared state in large Angular apps | https://ngrx.io/
+pinia | Pinia | Shared state for Vue | https://pinia.vuejs.org/
+shadcn | shadcn/ui | Accessible React components you own and edit | https://ui.shadcn.com/docs
+mui | Material UI | Ready React components in Google style | https://mui.com/material-ui/getting-started/
+radix | Radix UI | Accessible building blocks without styling | https://www.radix-ui.com/
+framer | Motion | Smooth animations in React | https://motion.dev/docs
+d3 | D3.js | Custom charts and data graphics | https://d3js.org/
+threejs | Three.js | 3D graphics in the browser | https://threejs.org/docs/
+storybook | Storybook | Building and showing components one by one | https://storybook.js.org/docs
+vite | Vite | Very fast development server and build tool | https://vite.dev/guide/
+webpack | Webpack | Bundling files in older front-end projects | https://webpack.js.org/concepts/
+webcomponents | Web Components | Custom HTML tags that work in any framework | https://developer.mozilla.org/docs/Web/API/Web_components
+aria | WAI-ARIA | Telling screen readers what a control does | https://www.w3.org/WAI/ARIA/apg/ | accessibility
+wcag | WCAG 2.2 | The rules for accessible websites | https://www.w3.org/WAI/WCAG22/quickref/ | accessibility
+axe | axe DevTools | Finding accessibility mistakes automatically | https://www.deque.com/axe/devtools/ | accessibility
+lighthouse | Lighthouse | Measuring speed, SEO and accessibility of a page | https://developer.chrome.com/docs/lighthouse
+nvda | NVDA and VoiceOver | Screen readers for testing with real tools | https://www.nvaccess.org/ | accessibility
+figma | Figma | Designing screens and handing them to developers | https://help.figma.com/ | ux
+## Web back end
+nodejs | Node.js | Running JavaScript on the server | https://nodejs.org/docs/latest/api/ | nodejs
+express | Express | Small, popular web framework for Node.js | https://expressjs.com/ | express
+nestjs | NestJS | Structured Node.js back ends in TypeScript | https://docs.nestjs.com/
+fastify | Fastify | Fast web framework for Node.js | https://fastify.dev/docs/latest/
+django | Django | Complete Python web framework with admin and login | https://docs.djangoproject.com/ | django
+drf | Django REST Framework | APIs on top of Django | https://www.django-rest-framework.org/
+flask | Flask | Small Python web framework | https://flask.palletsprojects.com/ | flask
+fastapi | FastAPI | Fast Python APIs with automatic checks and docs | https://fastapi.tiangolo.com/ | fastapi
+pydantic | Pydantic | Checking and shaping data in Python | https://docs.pydantic.dev/ | pydantic
+sqlalchemy | SQLAlchemy | Working with databases as Python objects | https://docs.sqlalchemy.org/
+celery | Celery | Running slow jobs in the background | https://docs.celeryq.dev/
+springboot | Spring Boot | The standard Java framework for services | https://docs.spring.io/spring-boot/ | springboot
+springsecurity | Spring Security | Login and permissions in Spring apps | https://docs.spring.io/spring-security/reference/
+springcloud | Spring Cloud | Tools for many Spring services working together | https://spring.io/projects/spring-cloud
+hibernate | Hibernate and JPA | Working with databases as Java objects | https://hibernate.org/orm/documentation/
+quarkus | Quarkus | Java services that start quickly in containers | https://quarkus.io/guides/
+aspnet | ASP.NET Core | Web apps and APIs in C# | https://learn.microsoft.com/aspnet/core/ | dotnet
+efcore | Entity Framework Core | Working with databases as C# objects | https://learn.microsoft.com/ef/core/
+blazor | Blazor | Web screens in C# instead of JavaScript | https://learn.microsoft.com/aspnet/core/blazor/
+laravel | Laravel | The most used PHP framework | https://laravel.com/docs
+symfony | Symfony | Structured PHP framework for large projects | https://symfony.com/doc/current/
+wordpress | WordPress | Websites and blogs with themes and plugins | https://developer.wordpress.org/
+rails | Ruby on Rails | Complete web apps quickly in Ruby | https://guides.rubyonrails.org/
+sidekiq | Sidekiq | Background jobs for Ruby | https://github.com/sidekiq/sidekiq/wiki
+gin | Gin | Popular web framework for Go | https://gin-gonic.com/en/docs/
+gorm | GORM | Working with databases as Go structs | https://gorm.io/docs/
+axum | Axum | Web framework for Rust | https://docs.rs/axum/latest/axum/
+tokio | Tokio | Doing many things at once in Rust | https://tokio.rs/tokio/tutorial
+serde | Serde | Turning Rust data into JSON and back | https://serde.rs/
+prisma | Prisma | Type-safe database access for TypeScript | https://www.prisma.io/docs
+drizzle | Drizzle | Light, SQL-like database access for TypeScript | https://orm.drizzle.team/docs/overview
+graphql | GraphQL | One flexible question instead of many API calls | https://graphql.org/learn/ | graphql
+grpc | gRPC | Fast calls between services | https://grpc.io/docs/
+openapi | OpenAPI and Swagger | Describing an API so people and tools understand it | https://swagger.io/specification/ | rest-api
+rest | REST APIs | The usual way programs talk over the web | https://developer.mozilla.org/docs/Web/HTTP | rest-api
+websocket | WebSockets | Live updates such as chat and scores | https://developer.mozilla.org/docs/Web/API/WebSockets_API
+oauth | OAuth 2.0 and OpenID Connect | Signing in with another account, safely | https://oauth.net/2/ | auth
+jwt | JSON Web Tokens | Proof of login that travels with each request | https://jwt.io/introduction | auth
+keycloak | Keycloak | Ready login and user management server | https://www.keycloak.org/documentation
+kong | API gateways (Kong, Apigee) | One guarded front door for many APIs | https://docs.konghq.com/
+camel | Apache Camel | Connecting systems with ready patterns | https://camel.apache.org/manual/
+mulesoft | MuleSoft | Integration platform common in large companies | https://docs.mulesoft.com/
+## Databases
+postgresql | PostgreSQL | Strong all-round SQL database | https://www.postgresql.org/docs/ | postgres
+mysql | MySQL | SQL database behind many websites | https://dev.mysql.com/doc/ | mysql
+sqlite | SQLite | A small database in one file | https://www.sqlite.org/docs.html | sql
+sqlserver | SQL Server | Microsoft's SQL database for companies | https://learn.microsoft.com/sql/sql-server/
+oracle | Oracle Database | SQL database in banks and large companies | https://docs.oracle.com/en/database/
+mongodb | MongoDB | Documents instead of tables | https://www.mongodb.com/docs/ | mongodb
+redis | Redis | Very fast storage in memory for caches and queues | https://redis.io/docs/latest/ | redis
+elasticsearch | Elasticsearch | Fast text search and log search | https://www.elastic.co/docs
+cassandra | Cassandra | Huge amounts of writes across many servers | https://cassandra.apache.org/doc/latest/
+dynamodb | DynamoDB | Managed key-value database on AWS | https://docs.aws.amazon.com/dynamodb/
+cosmosdb | Azure Cosmos DB | Managed global database on Azure | https://learn.microsoft.com/azure/cosmos-db/
+firestore | Firebase and Firestore | Ready database, login and hosting for apps | https://firebase.google.com/docs | firebase
+supabase | Supabase | PostgreSQL with login and storage, ready to use | https://supabase.com/docs
+bigquery | BigQuery | Data warehouse on Google Cloud | https://cloud.google.com/bigquery/docs
+snowflake | Snowflake | Cloud data warehouse for companies | https://docs.snowflake.com/
+redshift | Amazon Redshift | Data warehouse on AWS | https://docs.aws.amazon.com/redshift/
+databricks | Databricks | Large data and AI work in one place | https://docs.databricks.com/
+duckdb | DuckDB | Fast analysis of files on your own computer | https://duckdb.org/docs/
+neo4j | Neo4j | Data that is all about connections | https://neo4j.com/docs/
+influxdb | Time-series databases (InfluxDB, TimescaleDB) | Measurements over time from sensors and servers | https://docs.influxdata.com/
+pgvector | pgvector | Search by meaning inside PostgreSQL | https://github.com/pgvector/pgvector | vector-db
+chroma | Chroma | Simple vector database for AI apps | https://docs.trychroma.com/ | vector-db
+qdrant | Qdrant | Vector database with strong filters | https://qdrant.tech/documentation/ | vector-db
+pinecone | Pinecone | Managed vector database in the cloud | https://docs.pinecone.io/ | vector-db
+weaviate | Weaviate | Vector database with word and meaning search | https://docs.weaviate.io/ | vector-db
+faiss | FAISS | Fast vector search inside your program | https://faiss.ai/ | vector-db
+milvus | Milvus | Vector database for very large collections | https://milvus.io/docs
+room | Room | Local database in Android apps | https://developer.android.com/training/data-storage/room | android
+coredata | SwiftData and Core Data | Local data in Apple apps | https://developer.apple.com/documentation/swiftdata
+flyway | Flyway and Liquibase | Changing a database step by step, safely | https://documentation.red-gate.com/fd
+delta | Delta Lake and Apache Iceberg | Reliable tables on top of cheap file storage | https://iceberg.apache.org/docs/latest/
+## Data and AI
+numpy | NumPy | Fast maths on many numbers | https://numpy.org/doc/ | data
+pandas | Pandas | Cleaning and exploring tables | https://pandas.pydata.org/docs/ | data
+polars | Polars | Fast tables for bigger data | https://docs.pola.rs/ | data
+matplotlib | Matplotlib and Seaborn | Charts in Python | https://matplotlib.org/stable/ | dataviz
+plotly | Plotly | Interactive charts | https://plotly.com/python/
+scipy | SciPy and statsmodels | Statistics and scientific maths | https://docs.scipy.org/doc/scipy/ | stats
+jupyter | Jupyter | Notes, code and charts in one page | https://docs.jupyter.org/
+sklearn | scikit-learn | Classic machine learning | https://scikit-learn.org/stable/user_guide.html | ml-sklearn
+xgboost | XGBoost and LightGBM | Winning models for tables of data | https://xgboost.readthedocs.io/
+pytorch | PyTorch | Building and training neural networks | https://docs.pytorch.org/docs/ | pytorch
+tensorflow | TensorFlow | Neural networks, also for phones and older systems | https://www.tensorflow.org/learn | tensorflow
+keras | Keras | Simple way to build neural networks | https://keras.io/guides/ | tensorflow
+transformers | Hugging Face Transformers | Using and tuning open AI models | https://huggingface.co/docs/transformers | transformers
+peft | PEFT and LoRA | Fine-tuning large models cheaply | https://huggingface.co/docs/peft | transformers
+opencv | OpenCV | Working with images and video | https://docs.opencv.org/ | opencv
+yolo | Ultralytics YOLO | Finding objects in pictures in real time | https://docs.ultralytics.com/
+spacy | spaCy | Names, words and grammar in text | https://spacy.io/usage | nlp
+nltk | NLTK | Learning the basics of language processing | https://www.nltk.org/book/ | nlp
+sentencetf | Sentence Transformers | Turning text into meaning vectors | https://sbert.net/ | rag
+llmapi | LLM APIs (OpenAI, Anthropic, Google) | Calling large language models from code | https://platform.openai.com/docs | llm-apis
+prompting | Prompt engineering | Writing clear, tested instructions for models | https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview | genai
+langchain | LangChain | Ready parts for AI apps | https://docs.langchain.com/ | rag
+langgraph | LangGraph | Agents as a map of steps | https://docs.langchain.com/oss/python/langgraph/overview | ai-agents
+llamaindex | LlamaIndex | Questions about your own documents | https://developers.llamaindex.ai/ | rag
+crewai | CrewAI | Teams of agents with roles | https://docs.crewai.com/ | ai-agents
+msagent | Microsoft Agent Framework | Agents in Python and .NET, successor of AutoGen | https://learn.microsoft.com/agent-framework/ | ai-agents
+mcp | Model Context Protocol (MCP) | One standard way to connect AI to tools and data | https://modelcontextprotocol.io/ | mcp
+rag | RAG | Answers taken from your own documents | https://docs.langchain.com/oss/python/langchain/rag | rag
+instructor | Instructor | Checked, typed answers from models | https://python.useinstructor.com/ | pydantic
+guardrails | Guardrails tools | Checking what goes into and out of a model | https://docs.nvidia.com/nemo/guardrails/ | ai-safety
+evals | Model evaluation (Ragas, DeepEval, promptfoo) | Measuring whether AI answers are good | https://docs.ragas.io/ | ai-safety
+langfuse | LLM tracing (Langfuse, LangSmith) | Seeing every step, cost and error of an AI app | https://langfuse.com/docs
+owaspllm | OWASP Top 10 for LLM apps | The main security risks of AI apps | https://genai.owasp.org/ | ai-safety
+vllm | vLLM | Serving models to many users | https://docs.vllm.ai/ | local-llms
+ollama | Ollama and llama.cpp | Running models on your own computer | https://docs.ollama.com/ | local-llms
+onnx | ONNX and TensorRT | Making models small and fast for production | https://onnxruntime.ai/docs/
+cuda | CUDA | Programs that use the NVIDIA graphics card | https://docs.nvidia.com/cuda/
+mlflow | MLflow | Tracking experiments and model versions | https://mlflow.org/docs/latest/ | mlops
+dvc | DVC | Versions for data and models | https://dvc.org/doc | mlops
+kubeflow | Kubeflow | Machine learning pipelines on Kubernetes | https://www.kubeflow.org/docs/
+feast | Feast | Sharing the same features in training and in use | https://docs.feast.dev/
+evidently | Evidently | Noticing when live data has changed | https://docs.evidentlyai.com/ | mlops
+wandb | Weights and Biases | Comparing training runs | https://docs.wandb.ai/
+airflow | Apache Airflow | Running data jobs in order, on time | https://airflow.apache.org/docs/ | data-engineering
+spark | Apache Spark | Data too large for one computer | https://spark.apache.org/docs/latest/ | data-engineering
+kafka | Apache Kafka | Streams of events between systems | https://kafka.apache.org/documentation/ | data-engineering
+dbt | dbt | Tested, versioned SQL for data teams | https://docs.getdbt.com/ | data-engineering
+flink | Apache Flink | Working on data while it arrives | https://nightlies.apache.org/flink/flink-docs-stable/
+hadoop | Hadoop and Hive | Older large-data systems still in use | https://hadoop.apache.org/docs/stable/
+fivetran | Airbyte and Fivetran | Copying data from other systems | https://docs.airbyte.com/
+powerbi | Power BI | Company dashboards | https://learn.microsoft.com/power-bi/ | powerbi
+fabric | Microsoft Fabric | Microsoft's data platform in one place | https://learn.microsoft.com/fabric/
+tableau | Tableau | Visual exploration and dashboards | https://help.tableau.com/
+looker | Looker and Looker Studio | Dashboards in the Google world | https://cloud.google.com/looker/docs
+excel | Excel | Quick analysis that everyone can open | https://support.microsoft.com/excel | excel
+ssis | SSIS and SSAS | Older Microsoft data loading and cubes | https://learn.microsoft.com/sql/integration-services/
+streamlit | Streamlit and Gradio | A simple screen for a data or AI app | https://docs.streamlit.io/ | ai-apps
+## Tools
+git | Git and GitHub | Versions of code, and working together | https://git-scm.com/doc | git
+vscode | VS Code | Free editor for almost everything | https://code.visualstudio.com/docs
+intellij | IntelliJ IDEA | The usual editor for Java and Kotlin | https://www.jetbrains.com/idea/documentation/
+pycharm | PyCharm | Editor made for Python | https://www.jetbrains.com/pycharm/documentation/
+visualstudio | Visual Studio | Full editor for C# and C++ on Windows | https://learn.microsoft.com/visualstudio/
+rider | JetBrains Rider | Editor for .NET and Unity | https://www.jetbrains.com/rider/documentation/
+androidstudio | Android Studio | Building and testing Android apps | https://developer.android.com/studio | android
+xcode | Xcode | Building and testing Apple apps | https://developer.apple.com/xcode/
+npm | npm and pnpm | Installing JavaScript packages | https://docs.npmjs.com/
+pip | pip and uv | Installing Python packages | https://docs.astral.sh/uv/
+maven | Maven and Gradle | Building Java projects | https://gradle.org/guides/
+nuget | NuGet and the dotnet CLI | Building .NET projects | https://learn.microsoft.com/dotnet/core/tools/ | dotnet
+composer | Composer | Installing PHP packages | https://getcomposer.org/doc/
+cargo | Cargo | Building Rust projects | https://doc.rust-lang.org/cargo/
+bundler | Bundler | Installing Ruby gems | https://bundler.io/docs.html
+cmake | CMake | Building C and C++ projects | https://cmake.org/documentation/
+gdb | GDB and LLDB | Stepping through C, C++ and Rust programs | https://sourceware.org/gdb/documentation/
+valgrind | Valgrind and sanitizers | Finding memory mistakes | https://valgrind.org/docs/manual/
+devtools | Chrome DevTools | Looking inside a running web page | https://developer.chrome.com/docs/devtools
+postman | Postman and Bruno | Trying out APIs by hand | https://learning.postman.com/docs/ | rest-api
+jest | Vitest and Jest | Tests for JavaScript | https://vitest.dev/guide/
+rtl | Testing Library | Tests that use a page the way people do | https://testing-library.com/docs/
+playwright | Playwright | Automatic tests in a real browser | https://playwright.dev/docs/intro | playwright
+cypress | Cypress | Browser tests with a friendly screen | https://docs.cypress.io/
+selenium | Selenium | Older, very common browser automation | https://www.selenium.dev/documentation/
+appium | Appium | Automatic tests for phone apps | https://appium.io/docs/en/latest/
+pytest | pytest | Tests for Python | https://docs.pytest.org/ | testing
+junit | JUnit and Mockito | Tests for Java | https://junit.org/
+xunit | xUnit | Tests for .NET | https://xunit.net/
+phpunit | PHPUnit and Pest | Tests for PHP | https://phpunit.de/documentation.html
+rspec | RSpec | Tests for Ruby | https://rspec.info/
+gtest | GoogleTest | Tests for C++ | https://google.github.io/googletest/
+restassured | REST Assured | API tests in Java | https://rest-assured.io/
+k6 | k6 | Load tests written in JavaScript | https://grafana.com/docs/k6/latest/ | performance-testing
+jmeter | Apache JMeter | Load tests with a visual editor | https://jmeter.apache.org/usermanual/ | performance-testing
+gatling | Gatling | Load tests as code for large systems | https://docs.gatling.io/
+testrail | TestRail and Zephyr | Organising test cases and results | https://support.testrail.com/
+jira | Jira | Planning work and tracking bugs | https://support.atlassian.com/jira-software-cloud/ | agile
+confluence | Confluence and Notion | Shared notes and documents | https://support.atlassian.com/confluence-cloud/
+aitools | AI coding assistants | Drafting, explaining and reviewing code faster | https://docs.github.com/copilot
+sonarqube | SonarQube | Finding risky code automatically | https://docs.sonarsource.com/
+wireshark | Wireshark | Looking at network traffic | https://www.wireshark.org/docs/ | networking
+diagrams | Architecture diagrams (C4, draw.io, Mermaid) | Drawing how a system fits together | https://c4model.com/ | system-design
+## Cloud and operations
+linux | Linux | The system most servers run | https://www.kernel.org/doc/html/latest/ | bash
+docker | Docker | Packing an app with everything it needs | https://docs.docker.com/ | docker
+kubernetes | Kubernetes | Running many containers reliably | https://kubernetes.io/docs/ | kubernetes
+helm | Helm | Installing apps on Kubernetes | https://helm.sh/docs/ | kubernetes
+argocd | Argo CD | Putting Git changes on a cluster automatically | https://argo-cd.readthedocs.io/ | cicd
+istio | Istio and service meshes | Secure, visible traffic between services | https://istio.io/latest/docs/
+terraform | Terraform and OpenTofu | Building cloud systems from code | https://developer.hashicorp.com/terraform/docs | terraform
+ansible | Ansible | Setting up many servers the same way | https://docs.ansible.com/
+pulumi | Pulumi | Cloud systems in normal programming languages | https://www.pulumi.com/docs/
+ghactions | GitHub Actions | Testing and releasing on every push | https://docs.github.com/actions | cicd
+gitlabci | GitLab CI/CD | Pipelines inside GitLab | https://docs.gitlab.com/ci/ | cicd
+jenkins | Jenkins | Older, very flexible pipelines | https://www.jenkins.io/doc/
+azuredevops | Azure DevOps | Pipelines and boards from Microsoft | https://learn.microsoft.com/azure/devops/
+aws | AWS | The largest cloud | https://docs.aws.amazon.com/ | aws
+azure | Microsoft Azure | Cloud for companies in the Microsoft world | https://learn.microsoft.com/azure/ | azure
+gcp | Google Cloud | Cloud with strong data and AI services | https://cloud.google.com/docs | gcp
+vercel | Vercel and Netlify | Putting web apps online with one push | https://vercel.com/docs
+render | Render, Railway and Fly.io | Simple hosting for back ends | https://render.com/docs
+cloudflare | Cloudflare | DNS, protection and fast delivery | https://developers.cloudflare.com/ | networking
+nginx | Nginx | Web server and front door for apps | https://nginx.org/en/docs/ | networking
+serverless | Serverless functions | Code that runs only when needed | https://docs.aws.amazon.com/lambda/ | aws
+prometheus | Prometheus and Grafana | Measuring systems and showing the numbers | https://prometheus.io/docs/ | sre
+otel | OpenTelemetry | Following a request through many services | https://opentelemetry.io/docs/ | sre
+datadog | Datadog and New Relic | Paid monitoring in one place | https://docs.datadoghq.com/
+sentry | Sentry | Reports of errors your users hit | https://docs.sentry.io/
+elk | Elastic Stack and Loki | Collecting and searching logs | https://www.elastic.co/docs
+pagerduty | PagerDuty and incident tools | Waking the right person when something breaks | https://support.pagerduty.com/ | sre
+vault | HashiCorp Vault and secret managers | Keeping passwords and keys safe | https://developer.hashicorp.com/vault/docs
+backstage | Backstage | A home page for all services of a company | https://backstage.io/docs/
+rabbitmq | RabbitMQ and SQS | Queues between programs | https://www.rabbitmq.com/docs
+sagemaker | Amazon SageMaker AI | Training and hosting models on AWS | https://docs.aws.amazon.com/sagemaker/ | cloud-ai
+bedrock | Amazon Bedrock | Ready AI models on AWS | https://docs.aws.amazon.com/bedrock/ | cloud-ai
+vertex | Google Vertex AI (Gemini Enterprise Agent Platform) | AI on Google Cloud | https://cloud.google.com/vertex-ai/docs | cloud-ai
+foundry | Microsoft Foundry | AI on Azure | https://learn.microsoft.com/azure/ai-foundry/ | cloud-ai
+hfspaces | Hugging Face Hub and Spaces | Sharing models and demos | https://huggingface.co/docs/hub | transformers
+playstore | Google Play Console | Publishing Android apps | https://support.google.com/googleplay/android-developer
+appstore | App Store Connect and TestFlight | Publishing Apple apps | https://developer.apple.com/app-store-connect/
+fastlane | Fastlane | Automating app releases | https://docs.fastlane.tools/
+expo | Expo | Building and releasing React Native apps | https://docs.expo.dev/ | react-native
+## Mobile and games
+compose | Jetpack Compose | Modern Android screens in Kotlin | https://developer.android.com/compose | android
+androidsdk | Android SDK | Everything an Android app can use | https://developer.android.com/ | android
+swiftui | SwiftUI | Modern Apple screens in Swift | https://developer.apple.com/swiftui/ | swift
+uikit | UIKit | Older Apple screens, still very common | https://developer.apple.com/documentation/uikit
+flutter | Flutter | One app for Android, iPhone and web | https://docs.flutter.dev/ | flutter
+bloc | Riverpod and Bloc | Shared state in Flutter | https://riverpod.dev/
+reactnative | React Native | Phone apps with React | https://reactnative.dev/docs/getting-started | react-native
+kmp | Kotlin Multiplatform | Sharing Kotlin code between Android and iPhone | https://kotlinlang.org/docs/multiplatform.html
+retrofit | Retrofit and Ktor | Calling web APIs from Android | https://square.github.io/retrofit/ | android
+unity | Unity | Games in C# for phones, PC and consoles | https://docs.unity.com/ | unity
+unreal | Unreal Engine | High-end 3D games in C++ and Blueprints | https://dev.epicgames.com/documentation/unreal-engine | unreal
+godot | Godot | Free, open game engine | https://docs.godotengine.org/
+blender | Blender | 3D models and animation | https://docs.blender.org/
+perforce | Perforce | Versions of very large game files | https://www.perforce.com/support/self-service-resources/documentation
+## Security, chain, devices and platforms
+kali | Kali Linux | A system full of security testing tools | https://www.kali.org/docs/ | ethical-hacking
+burp | Burp Suite | Testing web apps for weak points | https://portswigger.net/burp/documentation | ethical-hacking
+nmap | Nmap | Finding open doors on a network | https://nmap.org/docs.html | ethical-hacking
+metasploit | Metasploit | Checking known weaknesses, with permission | https://docs.metasploit.com/
+owasp | OWASP Top 10 and ASVS | The most common web security mistakes | https://owasp.org/www-project-top-ten/ | cybersec
+zap | OWASP ZAP | Free scanner for web apps | https://www.zaproxy.org/docs/
+semgrep | Semgrep and CodeQL | Finding security bugs in source code | https://semgrep.dev/docs/
+snyk | Snyk, Trivy and Dependabot | Finding known holes in libraries and images | https://trivy.dev/latest/docs/
+siem | SIEM (Splunk, Sentinel, Elastic) | Spotting attacks in logs | https://docs.splunk.com/
+mitre | MITRE ATT&CK | A map of how attackers work | https://attack.mitre.org/
+iam | IAM and Zero Trust | Who may do what, checked every time | https://docs.aws.amazon.com/iam/ | auth
+cisco | Cisco IOS and network gear | Routers and switches in companies | https://developer.cisco.com/docs/
+gns3 | Packet Tracer and GNS3 | Practising networks without hardware | https://docs.gns3.com/
+netmiko | Netmiko and NAPALM | Managing network gear with Python | https://github.com/ktbyers/netmiko
+hardhat | Hardhat and Foundry | Building and testing smart contracts | https://hardhat.org/docs | solidity
+openzeppelin | OpenZeppelin | Checked, ready contract parts | https://docs.openzeppelin.com/ | solidity
+ethersjs | ethers.js and viem | Talking to a blockchain from JavaScript | https://docs.ethers.org/
+slither | Slither and Echidna | Finding holes in smart contracts | https://github.com/crytic/slither
+ipfs | IPFS | Shared file storage without one owner | https://docs.ipfs.tech/
+arduino | Arduino | First steps with small devices | https://docs.arduino.cc/ | embedded
+esp32 | ESP32 and ESP-IDF | Cheap chips with Wi-Fi | https://docs.espressif.com/ | iot
+stm32 | STM32 and ARM Cortex-M | The usual chips in products | https://www.st.com/en/microcontrollers-microprocessors/stm32-32-bit-arm-cortex-mcus.html | embedded
+freertos | FreeRTOS and Zephyr | Several tasks on a small chip, on time | https://www.freertos.org/Documentation | embedded
+raspberrypi | Raspberry Pi | A small Linux computer for devices | https://www.raspberrypi.com/documentation/
+mqtt | MQTT | Light messages between devices | https://mqtt.org/ | iot
+awsiot | AWS IoT Core and Azure IoT Hub | Connecting many devices to the cloud | https://docs.aws.amazon.com/iot/ | iot
+jtag | JTAG, SWD and logic analysers | Looking inside a running chip | https://openocd.org/pages/documentation.html
+buses | I2C, SPI and UART | How chips talk to each other | https://docs.arduino.cc/learn/communication/wire/ | embedded
+misra | MISRA C | Rules for safe C in cars and medicine | https://misra.org.uk/
+edgeai | TinyML and LiteRT | Small AI models on devices | https://ai.google.dev/edge/litert
+salesforce | Salesforce Platform | Customer data and business apps | https://developer.salesforce.com/docs | salesforce
+lwc | Lightning Web Components | Screens inside Salesforce | https://developer.salesforce.com/docs/platform/lwc/guide | salesforce
+agentforce | Agentforce | AI agents inside Salesforce | https://developer.salesforce.com/docs/ai/agentforce/guide
+servicenow | ServiceNow | Company workflows and IT requests | https://www.servicenow.com/docs/ | servicenow
+nowassist | Now Assist | AI features inside ServiceNow | https://www.servicenow.com/docs/
+uipath | UiPath | Robots that do office work on screens | https://docs.uipath.com/ | rpa
+powerautomate | Power Automate | Automation in the Microsoft world | https://learn.microsoft.com/power-automate/ | rpa
+automationanywhere | Automation Anywhere | Robots for large companies | https://docs.automationanywhere.com/ | rpa
+n8n | n8n, Zapier and Make | Connecting apps with little code | https://docs.n8n.io/ | rpa
+zendesk | Zendesk and Freshdesk | Handling customer questions | https://support.zendesk.com/ | support
+remote | Remote support tools | Helping people on their own computer | https://learn.microsoft.com/windows-server/remote/remote-desktop-services/ | support
+statuspage | Status pages | Telling customers what is broken | https://support.atlassian.com/statuspage/ | support

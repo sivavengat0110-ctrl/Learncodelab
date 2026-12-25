@@ -1,0 +1,804 @@
+== python/strings
+@@trace
+word = "python"
+print(word.upper())      # PYTHON
+print(word.title())      # Python
+print(len(word))         # 6
+print(word + " rocks")   # python rocks
+print("ha" * 3)          # hahaha
+print(word.replace("p", "P"))
+---
+1 | word='python' | word gets the value 'python'.
+2 | word='python' | The screen shows: PYTHON | PYTHON
+3 | word='python' | The screen shows: Python | PYTHON / Python
+4 | word='python' | The screen shows: 6 | PYTHON / Python / 6
+5 | word='python' | The screen shows: python rocks | PYTHON / Python / 6 / python rocks
+6 | word='python' | The screen shows: hahaha | PYTHON / Python / 6 / python rocks / hahaha
+7 | word='python' | The screen shows: Python | PYTHON / Python / 6 / python rocks / hahaha / Python
+@@end
+== python/elif-and-logic
+@@trace
+marks = 72
+if marks >= 90:
+    grade = "A"
+elif marks >= 70:
+    grade = "B"
+elif marks >= 50:
+    grade = "C"
+else:
+    grade = "D"
+print(grade)
+---
+1 | marks=72 | marks gets the value 72.
+2 | marks=72 | Is marks >= 90? No, so this part is skipped.
+4 | marks=72 | Is marks >= 70? Yes, so the lines inside run.
+5 | marks=72, grade='B' | grade gets the value 'B'.
+10 | marks=72, grade='B' | The screen shows: B | B
+@@end
+== python/while-loops
+@@trace
+count = 3
+while count > 0:
+    print(count)
+    count = count - 1
+print("Go!")
+---
+1 | count=3 | count gets the value 3.
+2 | count=3 | Is count > 0? Yes: go into the loop.
+3 | count=3 | The screen shows: 3 | 3
+4 | count=2 | count changes from 3 to 2. | 3
+2 | count=2 | Is count > 0? Yes: go into the loop. | 3
+3 | count=2 | The screen shows: 2 | 3 / 2
+4 | count=1 | count changes from 2 to 1. | 3 / 2
+2 | count=1 | Is count > 0? Yes: go into the loop. | 3 / 2
+3 | count=1 | The screen shows: 1 | 3 / 2 / 1
+4 | count=0 | count changes from 1 to 0. | 3 / 2 / 1
+2 | count=0 | Is count > 0? No: the loop ends. | 3 / 2 / 1
+5 | count=0 | The screen shows: Go! | 3 / 2 / 1 / Go!
+@@end
+== python/lists
+@@trace
+fruits = ["mango", "banana", "guava"]
+print(fruits[0])       # mango
+print(fruits[-1])      # guava
+print(len(fruits))     # 3
+fruits[1] = "apple"    # change an item
+for f in fruits:
+    print(f)
+---
+1 | fruits=['mango', 'banana', 'guava'] | fruits gets the value ['mango', 'banana', 'guava'].
+2 | fruits=['mango', 'banana', 'guava'] | The screen shows: mango | mango
+3 | fruits=['mango', 'banana', 'guava'] | The screen shows: guava | mango / guava
+4 | fruits=['mango', 'banana', 'guava'] | The screen shows: 3 | mango / guava / 3
+5 | fruits=['mango', 'apple', 'guava'] | fruits changes from ['mango', 'banana', 'guava'] to ['mango', 'apple', 'guava']. | mango / guava / 3
+6 | fruits=['mango', 'apple', 'guava'], f='mango' | The loop takes the next one: f is 'mango'. | mango / guava / 3
+7 | fruits=['mango', 'apple', 'guava'], f='mango' | The screen shows: mango | mango / guava / 3 / mango
+6 | fruits=['mango', 'apple', 'guava'], f='apple' | The loop takes the next one: f is 'apple'. | mango / guava / 3 / mango
+7 | fruits=['mango', 'apple', 'guava'], f='apple' | The screen shows: apple | mango / guava / 3 / mango / apple
+6 | fruits=['mango', 'apple', 'guava'], f='guava' | The loop takes the next one: f is 'guava'. | mango / guava / 3 / mango / apple
+7 | fruits=['mango', 'apple', 'guava'], f='guava' | The screen shows: guava | mango / guava / 3 / mango / apple / guava
+6 | fruits=['mango', 'apple', 'guava'], f='guava' | Nothing is left. The loop is finished. | mango / guava / 3 / mango / apple / guava
+@@end
+== python/list-methods-and-slicing
+@@trace
+nums = [5, 2, 9]
+nums.append(1)      # add at the end -> [5, 2, 9, 1]
+nums.remove(2)      # remove the value 2
+last = nums.pop()   # remove and return the last item
+nums.sort()         # sort in place
+print(nums, last)
+---
+1 | nums=[5, 2, 9] | nums gets the value [5, 2, 9].
+2 | nums=[5, 2, 9, 1] | nums changes from [5, 2, 9] to [5, 2, 9, 1].
+3 | nums=[5, 9, 1] | nums changes from [5, 2, 9, 1] to [5, 9, 1].
+4 | nums=[5, 9], last=1 | nums changes to [5, 9]. last is 1.
+6 | nums=[5, 9], last=1 | The screen shows: [5, 9] 1 | [5, 9] 1
+@@end
+== python/tuples-and-sets
+@@trace
+visits = ["Asha", "Ravi", "Asha", "Meena", "Ravi"]
+unique = set(visits)
+print(len(unique))   # 3
+print("Asha" in unique)
+---
+1 | visits=['Asha', 'Ravi', 'Asha', 'Meena', 'Ravi'] | visits gets the value ['Asha', 'Ravi', 'Asha', 'Meena', 'Ravi'].
+2 | visits=['Asha', 'Ravi', 'Asha', 'Meena', 'Ravi'], unique={'Meena', 'Asha', 'Ravi'} | unique gets the value {'Meena', 'Asha', 'Ravi'}.
+3 | visits=['Asha', 'Ravi', 'Asha', 'Meena', 'Ravi'], unique={'Meena', 'Asha', 'Ravi'} | The screen shows: 3 | 3
+4 | visits=['Asha', 'Ravi', 'Asha', 'Meena', 'Ravi'], unique={'Meena', 'Asha', 'Ravi'} | The screen shows: True | 3 / True
+@@end
+== python/dictionaries
+@@trace
+student = {"name": "Asha", "city": "Chennai", "marks": 82}
+print(student["name"])
+student["marks"] = 90        # change
+student["age"] = 19          # add
+print(student.get("phone", "not saved"))
+for key, value in student.items():
+    print(key, "->", value)
+---
+1 | student={'name': 'Asha', 'city': 'Chennai', 'mark… | student gets the value {'name': 'Asha', 'city': 'Chennai', 'mark….
+2 | student={'name': 'Asha', 'city': 'Chennai', 'mark… | The screen shows: Asha | Asha
+5 | student={'name': 'Asha', 'city': 'Chennai', 'mark… | The screen shows: not saved | Asha / not saved
+6 | student={'name': 'Asha', 'city': 'Chennai', 'mark…, key='name', value='Asha' | The loop takes the next one: key is 'name', value is 'Asha'. | Asha / not saved
+7 | student={'name': 'Asha', 'city': 'Chennai', 'mark…, key='name', value='Asha' | The screen shows: name -> Asha | Asha / not saved / name -> Asha
+6 | student={'name': 'Asha', 'city': 'Chennai', 'mark…, key='city', value='Chennai' | The loop takes the next one: key is 'city', value is 'Chennai'. | Asha / not saved / name -> Asha
+7 | student={'name': 'Asha', 'city': 'Chennai', 'mark…, key='city', value='Chennai' | The screen shows: city -> Chennai | Asha / not saved / name -> Asha / city -> Chennai
+6 | student={'name': 'Asha', 'city': 'Chennai', 'mark…, key='marks', value=90 | The loop takes the next one: key is 'marks', value is 90. | Asha / not saved / name -> Asha / city -> Chennai
+7 | student={'name': 'Asha', 'city': 'Chennai', 'mark…, key='marks', value=90 | The screen shows: marks -> 90 | Asha / not saved / name -> Asha / city -> Chennai / marks -> 90
+6 | student={'name': 'Asha', 'city': 'Chennai', 'mark…, key='age', value=19 | The loop takes the next one: key is 'age', value is 19. | Asha / not saved / name -> Asha / city -> Chennai / marks -> 90
+7 | student={'name': 'Asha', 'city': 'Chennai', 'mark…, key='age', value=19 | The screen shows: age -> 19 | Asha / not saved / name -> Asha / city -> Chennai / marks -> 90 / age -> 19
+6 | student={'name': 'Asha', 'city': 'Chennai', 'mark…, key='age', value=19 | Nothing is left. The loop is finished. | Asha / not saved / name -> Asha / city -> Chennai / marks -> 90 / age -> 19
+@@end
+== python/function-parameters
+@@trace
+def greet(name, greeting="Hello"):
+    return f"{greeting}, {name}!"
+
+print(greet("Asha"))
+print(greet("Ravi", "Vanakkam"))
+print(greet(greeting="Hi", name="Meena"))   # keyword arguments
+---
+1 | - | Python remembers the function greet. It does not run yet.
+4 | - | Go into greet() with name = 'Asha', greeting = 'Hello'.
+2 | name='Asha', greeting='Hello' | greet() gives back 'Hello, Asha!'.
+4 | - | The screen shows: Hello, Asha! | Hello, Asha!
+5 | - | Go into greet() with name = 'Ravi', greeting = 'Vanakkam'. | Hello, Asha!
+2 | name='Ravi', greeting='Vanakkam' | greet() gives back 'Vanakkam, Ravi!'. | Hello, Asha!
+5 | - | The screen shows: Vanakkam, Ravi! | Hello, Asha! / Vanakkam, Ravi!
+6 | - | Go into greet() with name = 'Meena', greeting = 'Hi'. | Hello, Asha! / Vanakkam, Ravi!
+2 | name='Meena', greeting='Hi' | greet() gives back 'Hi, Meena!'. | Hello, Asha! / Vanakkam, Ravi!
+6 | - | The screen shows: Hi, Meena! | Hello, Asha! / Vanakkam, Ravi! / Hi, Meena!
+@@end
+== python/list-comprehensions
+@@trace
+nums = [1, 2, 3, 4, 5]
+squares = [n * n for n in nums]
+print(squares)           # [1, 4, 9, 16, 25]
+evens = [n for n in nums if n % 2 == 0]
+print(evens)             # [2, 4]
+---
+1 | nums=[1, 2, 3, 4, 5] | nums gets the value [1, 2, 3, 4, 5].
+2 | n=1 | n gets the value 1.
+2 | n=2 | n changes from 1 to 2.
+2 | n=3 | n changes from 2 to 3.
+2 | n=4 | n changes from 3 to 4.
+2 | n=5 | n changes from 4 to 5.
+2 | nums=[1, 2, 3, 4, 5], squares=[1, 4, 9, 16, 25] | nums is [1, 2, 3, 4, 5]. squares is [1, 4, 9, 16, 25].
+3 | nums=[1, 2, 3, 4, 5], squares=[1, 4, 9, 16, 25] | The screen shows: [1, 4, 9, 16, 25] | [1, 4, 9, 16, 25]
+4 | n=1 | n gets the value 1. | [1, 4, 9, 16, 25]
+4 | n=1 | And so on, in the same way, until the end. | [1, 4, 9, 16, 25]
+4 | nums=[1, 2, 3, 4, 5], squares=[1, 4, 9, 16, 25], evens=[2, 4] | nums is [1, 2, 3, 4, 5]. squares is [1, 4, 9, 16, 25]. evens is [2, 4]. | [1, 4, 9, 16, 25]
+5 | nums=[1, 2, 3, 4, 5], squares=[1, 4, 9, 16, 25], evens=[2, 4] | The screen shows: [2, 4] | [1, 4, 9, 16, 25] / [2, 4]
+@@end
+== python/modules-random-math
+@@trace
+import math
+print(math.sqrt(49))     # 7.0
+print(math.pi)
+print(math.ceil(2.1))    # 3
+---
+1 | - | Load math, so that we can use it.
+2 | - | The screen shows: 7.0 | 7.0
+3 | - | The screen shows: 3.141592653589793 | 7.0 / 3.141592653589793
+4 | - | The screen shows: 3 | 7.0 / 3.141592653589793 / 3
+@@end
+== python/sorting-and-lambda
+@@trace
+words = ["banana", "kiwi", "apple"]
+print(sorted(words, key=lambda w: len(w)))   # shortest first
+people = [("Asha", 30), ("Ravi", 25)]
+print(sorted(people, key=lambda p: p[1]))    # by age
+---
+1 | words=['banana', 'kiwi', 'apple'] | words gets the value ['banana', 'kiwi', 'apple'].
+2 | words=['banana', 'kiwi', 'apple'] | The screen shows: ['kiwi', 'apple', 'banana'] | ['kiwi', 'apple', 'banana']
+3 | words=['banana', 'kiwi', 'apple'], people=[('Asha', 30), ('Ravi', 25)] | people gets the value [('Asha', 30), ('Ravi', 25)]. | ['kiwi', 'apple', 'banana']
+4 | words=['banana', 'kiwi', 'apple'], people=[('Asha', 30), ('Ravi', 25)] | The screen shows: [('Ravi', 25), ('Asha', 30)] | ['kiwi', 'apple', 'banana'] / [('Ravi', 25), ('Asha', 30)]
+@@end
+== python/string-project
+@@trace
+text = "the cat and the dog and the bird"
+counts = {}
+for word in text.split():
+    counts[word] = counts.get(word, 0) + 1
+print(counts)
+---
+1 | text='the cat and the dog and the bird' | text gets the value 'the cat and the dog and the bird'.
+2 | text='the cat and the dog and the bird', counts={} | counts gets the value {}.
+3 | text='the cat and the dog and the bird', counts={}, word='the' | The loop takes the next one: word is 'the'.
+4 | text='the cat and the dog and the bird', counts={'the': 1}, word='the' | counts changes from {} to {'the': 1}.
+3 | text='the cat and the dog and the bird', counts={'the': 1}, word='cat' | The loop takes the next one: word is 'cat'.
+4 | text='the cat and the dog and the bird', counts={'the': 1, 'cat': 1}, word='cat' | counts changes from {'the': 1} to {'the': 1, 'cat': 1}.
+3 | text='the cat and the dog and the bird', counts={'the': 1, 'cat': 1}, word='and' | The loop takes the next one: word is 'and'.
+4 | text='the cat and the dog and the bird', counts={'the': 1, 'cat': 1, 'and': 1}, word='and' | counts changes from {'the': 1, 'cat': 1} to {'the': 1, 'cat': 1, 'and': 1}.
+3 | text='the cat and the dog and the bird', counts={'the': 1, 'cat': 1, 'and': 1}, word='the' | The loop takes the next one: word is 'the'.
+3 | text='the cat and the dog and the bird', counts={'the': 1, 'cat': 1, 'and': 1}, word='the' | And so on, in the same way, until the end.
+3 | text='the cat and the dog and the bird', counts={'the': 3, 'cat': 1, 'and': 2, 'dog': 1, …, word='bird' | Nothing is left. The loop is finished.
+5 | text='the cat and the dog and the bird', counts={'the': 3, 'cat': 1, 'and': 2, 'dog': 1, …, word='bird' | The screen shows: {'the': 3, 'cat': 1, 'and': 2, 'dog': 1, 'bird': 1} | {'the': 3, 'cat': 1, 'and': 2, 'dog': 1, 'bird': 1}
+@@end
+== python/json-data
+@@trace
+import json
+
+student = {"name": "Asha", "marks": [80, 90]}
+text = json.dumps(student)          # dictionary -> text
+print(text)
+
+back = json.loads(text)             # text -> dictionary
+print(back["marks"][1])
+---
+1 | - | Load json, so that we can use it.
+3 | student={'name': 'Asha', 'marks': [80, 90]} | student gets the value {'name': 'Asha', 'marks': [80, 90]}.
+4 | student={'name': 'Asha', 'marks': [80, 90]}, text='{"name": "Asha", "marks": [80, 90]}' | text gets the value '{"name": "Asha", "marks": [80, 90]}'.
+5 | student={'name': 'Asha', 'marks': [80, 90]}, text='{"name": "Asha", "marks": [80, 90]}' | The screen shows: {"name": "Asha", "marks": [80, 90]} | {"name": "Asha", "marks": [80, 90]}
+7 | student={'name': 'Asha', 'marks': [80, 90]}, text='{"name": "Asha", "marks": [80, 90]}', back={'name': 'Asha', 'marks': [80, 90]} | back gets the value {'name': 'Asha', 'marks': [80, 90]}. | {"name": "Asha", "marks": [80, 90]}
+8 | student={'name': 'Asha', 'marks': [80, 90]}, text='{"name": "Asha", "marks": [80, 90]}', back={'name': 'Asha', 'marks': [80, 90]} | The screen shows: 90 | {"name": "Asha", "marks": [80, 90]} / 90
+@@end
+== python/classes-and-objects
+@@trace
+class Dog:
+    def __init__(self, name):
+        self.name = name
+
+    def speak(self):
+        return f"{self.name} says woof"
+
+d = Dog("Tommy")
+print(d.speak())
+---
+1 | - | Python remembers the class Dog. There is no object yet.
+8 | - | A new object is made with name = 'Tommy'.
+8 | d=a Dog object | d gets the value a Dog object.
+9 | d=a Dog object | Go into speak().
+6 | self=a Dog object | speak() gives back 'Tommy says woof'.
+9 | d=a Dog object | The screen shows: Tommy says woof | Tommy says woof
+@@end
+== python/inheritance
+@@trace
+class Animal:
+    def __init__(self, name):
+        self.name = name
+    def sound(self):
+        return "..."
+
+class Cat(Animal):
+    def sound(self):
+        return "meow"
+
+c = Cat("Kitty")
+print(c.name, c.sound())
+---
+1 | - | Python remembers the class Animal. There is no object yet.
+7 | - | Python remembers the class Cat. There is no object yet.
+11 | - | A new object is made with name = 'Kitty'.
+11 | c=a Cat object | c gets the value a Cat object.
+12 | c=a Cat object | Go into sound().
+9 | self=a Cat object | sound() gives back 'meow'.
+12 | c=a Cat object | The screen shows: Kitty meow | Kitty meow
+@@end
+== python/dates
+@@trace
+from datetime import date, datetime, timedelta
+
+today = date.today()
+exam  = date(2026, 3, 29)
+print((exam - today).days)               # days until then
+print(today + timedelta(weeks=2))        # in two weeks
+print(exam.strftime("%d %B %Y"))         # 29 March 2026
+---
+1 | - | Load datetime, so that we can use it.
+3 | today=datetime.date(2026, 12, 25) | today gets the value datetime.date(2026, 12, 25).
+4 | today=datetime.date(2026, 12, 25), exam=datetime.date(2026, 3, 29) | exam gets the value datetime.date(2026, 3, 29).
+5 | today=datetime.date(2026, 12, 25), exam=datetime.date(2026, 3, 29) | The screen shows: -271 | -271
+6 | today=datetime.date(2026, 12, 25), exam=datetime.date(2026, 3, 29) | The screen shows: 2027-01-08 | -271 / 2027-01-08
+7 | today=datetime.date(2026, 12, 25), exam=datetime.date(2026, 3, 29) | The screen shows: 29 March 2026 | -271 / 2027-01-08 / 29 March 2026
+@@end
+== python/collections
+@@trace
+from collections import deque
+
+last = deque(maxlen=3)
+for n in range(10):
+    last.append(n)
+print(list(last))       # [7, 8, 9]
+---
+1 | - | Load collections, so that we can use it.
+3 | last=deque([], maxlen=3) | last gets the value deque([], maxlen=3).
+4 | last=deque([], maxlen=3), n=0 | The loop takes the next one: n is 0.
+5 | last=deque([0], maxlen=3), n=0 | last changes from deque([], maxlen=3) to deque([0], maxlen=3).
+4 | last=deque([0], maxlen=3), n=1 | The loop takes the next one: n is 1.
+5 | last=deque([0, 1], maxlen=3), n=1 | last changes from deque([0], maxlen=3) to deque([0, 1], maxlen=3).
+4 | last=deque([0, 1], maxlen=3), n=2 | The loop takes the next one: n is 2.
+5 | last=deque([0, 1, 2], maxlen=3), n=2 | last changes from deque([0, 1], maxlen=3) to deque([0, 1, 2], maxlen=3).
+4 | last=deque([0, 1, 2], maxlen=3), n=3 | The loop takes the next one: n is 3.
+4 | last=deque([0, 1, 2], maxlen=3), n=3 | And so on, in the same way, until the end.
+4 | last=deque([7, 8, 9], maxlen=3), n=9 | Nothing is left. The loop is finished.
+6 | last=deque([7, 8, 9], maxlen=3), n=9 | The screen shows: [7, 8, 9] | [7, 8, 9]
+@@end
+== python/recursion
+@@trace
+def factorial(n):
+    if n <= 1:          # base case
+        return 1
+    return n * factorial(n - 1)
+
+print(factorial(5))     # 120
+---
+1 | - | Python remembers the function factorial. It does not run yet.
+6 | - | Go into factorial() with n = 5.
+2 | n=5 | Is n <= 1? No, so this part is skipped.
+4 | n=5 | Go into factorial() with n = 4.
+2 | n=4 | Is n <= 1? No, so this part is skipped.
+4 | n=4 | Go into factorial() with n = 3.
+2 | n=3 | Is n <= 1? No, so this part is skipped.
+4 | n=3 | Go into factorial() with n = 2.
+2 | n=2 | Is n <= 1? No, so this part is skipped.
+2 | n=2 | And so on, in the same way, until the end.
+4 | n=2 | factorial() gives back 120.
+6 | - | The screen shows: 120 | 120
+@@end
+== python/guessing-logic
+@@trace
+def hint(secret, guess):
+    if guess < secret:
+        return "too low"
+    if guess > secret:
+        return "too high"
+    return "correct"
+
+for g in [10, 80, 42]:
+    print(g, hint(42, g))
+---
+1 | - | Python remembers the function hint. It does not run yet.
+8 | g=10 | The loop takes the next one: g is 10.
+9 | g=10 | Go into hint() with secret = 42, guess = 10.
+2 | secret=42, guess=10 | Is guess < secret? Yes, so the lines inside run.
+3 | secret=42, guess=10 | hint() gives back 'too low'.
+9 | g=10 | The screen shows: 10 too low | 10 too low
+8 | g=80 | The loop takes the next one: g is 80. | 10 too low
+9 | g=80 | Go into hint() with secret = 42, guess = 80. | 10 too low
+2 | secret=42, guess=80 | Is guess < secret? No, so this part is skipped. | 10 too low
+2 | secret=42, guess=80 | And so on, in the same way, until the end. | 10 too low
+9 | g=42 | The screen shows: 42 correct | 10 too low / 80 too high / 42 correct
+8 | g=42 | Nothing is left. The loop is finished. | 10 too low / 80 too high / 42 correct
+@@end
+== python/generators
+@@trace
+def countdown(n):
+    while n > 0:
+        yield n
+        n -= 1
+
+for x in countdown(3):
+    print(x)
+---
+1 | - | Python remembers the function countdown. It does not run yet.
+6 | - | Go into countdown() with n = 3.
+2 | n=3 | Is n > 0? Yes: go into the loop.
+3 | n=3 | countdown() gives back 3.
+6 | x=3 | x gets the value 3.
+7 | x=3 | The screen shows: 3 | 3
+6 | x=3 | Go into countdown() with n = 3. | 3
+4 | n=2 | n changes from 3 to 2. | 3
+2 | n=2 | Is n > 0? Yes: go into the loop. | 3
+2 | n=2 | And so on, in the same way, until the end. | 3
+2 | n=0 | Is n > 0? No: the loop ends. | 3 / 2 / 1
+2 | n=0 | The function is finished. | 3 / 2 / 1
+@@end
+== git/commits
+@@trace
+history = []
+
+def commit(message):
+    history.append(message)
+
+commit("first")
+for number, message in enumerate(history, 1):
+    print(f"{number}. {message}")
+---
+1 | history=[] | history gets the value [].
+3 | history=[] | Python remembers the function commit. It does not run yet.
+6 | history=[] | Go into commit() with message = 'first'.
+4 | message='first' | The function is finished.
+6 | history=['first'] | history changes from [] to ['first'].
+7 | history=['first'], number=1, message='first' | The loop takes the next one: number is 1, message is 'first'.
+8 | history=['first'], number=1, message='first' | The screen shows: 1. first | 1. first
+7 | history=['first'], number=1, message='first' | Nothing is left. The loop is finished. | 1. first
+@@end
+== git/merging
+@@trace
+main = ["init"]
+feature = ["init", "login"]
+
+def merge(target, source):
+    for c in source:
+        if c not in target:
+            target.append(c)
+
+print(main)
+---
+1 | main=['init'] | main gets the value ['init'].
+2 | main=['init'], feature=['init', 'login'] | feature gets the value ['init', 'login'].
+4 | main=['init'], feature=['init', 'login'] | Python remembers the function merge. It does not run yet.
+9 | main=['init'], feature=['init', 'login'] | The screen shows: ['init'] | ['init']
+@@end
+== git/staging-area
+@@trace
+staged = []
+def add(name):
+    staged.append(name)
+
+def commit():
+    print("committed:", ", ".join(staged))
+
+add("a.txt")
+commit()
+---
+1 | staged=[] | staged gets the value [].
+2 | staged=[] | Python remembers the function add. It does not run yet.
+5 | staged=[] | Python remembers the function commit. It does not run yet.
+8 | staged=[] | Go into add() with name = 'a.txt'.
+3 | name='a.txt' | The function is finished.
+8 | staged=['a.txt'] | staged changes from [] to ['a.txt'].
+9 | staged=['a.txt'] | Go into commit().
+6 | - | The screen shows: committed: a.txt | committed: a.txt
+6 | - | The function is finished. | committed: a.txt
+@@end
+== dsa/heap
+@@trace
+import heapq
+
+waiting = []
+heapq.heappush(waiting, (3, "headache"))
+heapq.heappush(waiting, (1, "heart"))
+print(heapq.heappop(waiting))        # (1, 'heart')
+---
+1 | - | Load heapq, so that we can use it.
+3 | waiting=[] | waiting gets the value [].
+4 | waiting=[(3, 'headache')] | waiting changes from [] to [(3, 'headache')].
+5 | waiting=[(1, 'heart'), (3, 'headache')] | waiting changes from [(3, 'headache')] to [(1, 'heart'), (3, 'headache')].
+6 | waiting=[(3, 'headache')] | waiting changes from [(1, 'heart'), (3, 'headache')] to [(3, 'headache')]. The screen shows: (1, 'heart') | (1, 'heart')
+@@end
+== data/numpy-arrays
+@@trace
+import numpy as np
+
+a = np.array([1, 2, 3, 4])
+print(a * 2)        # [2 4 6 8]
+print(a + 10)       # [11 12 13 14]
+print(a.shape)      # (4,)
+---
+1 | - | Load numpy, so that we can use it.
+3 | a=[1, 2, 3, 4] | a gets the value [1, 2, 3, 4].
+4 | a=[1, 2, 3, 4] | The screen shows: [2 4 6 8] | [2 4 6 8]
+5 | a=[1, 2, 3, 4] | The screen shows: [11 12 13 14] | [2 4 6 8] / [11 12 13 14]
+6 | a=[1, 2, 3, 4] | The screen shows: (4,) | [2 4 6 8] / [11 12 13 14] / (4,)
+@@end
+== data/numpy-stats
+@@trace
+import numpy as np
+data = np.array([4, 8, 15, 16, 23, 42])
+print(np.mean(data))     # 18.0
+print(np.median(data))   # 15.5
+print(np.std(data))      # spread of the numbers
+print(data.max(), data.min())
+---
+1 | - | Load numpy, so that we can use it.
+2 | data=[4, 8, 15, 16, 23, 42] | data gets the value [4, 8, 15, 16, 23, 42].
+3 | data=[4, 8, 15, 16, 23, 42] | The screen shows: 18.0 | 18.0
+4 | data=[4, 8, 15, 16, 23, 42] | The screen shows: 15.5 | 18.0 / 15.5
+5 | data=[4, 8, 15, 16, 23, 42] | The screen shows: 12.315302134607444 | 18.0 / 15.5 / 12.315302134607444
+6 | data=[4, 8, 15, 16, 23, 42] | The screen shows: 42 4 | 18.0 / 15.5 / 12.315302134607444 / 42 4
+@@end
+== data/pandas-dataframe
+@@trace
+import pandas as pd
+
+df = pd.DataFrame({
+    "name": ["Asha", "Ravi", "Meena"],
+    "marks": [82, 67, 91]
+})
+print(df)
+print(df["marks"].mean())
+---
+1 | - | Load pandas, so that we can use it.
+3 | df=table 3 x 2 | df gets the value table 3 x 2.
+7 | df=table 3 x 2 | The screen shows: name  marks / 0   Asha     82 / 1   Ravi     67 / 2  Meena     91 | name  marks / 0   Asha     82 / 1   Ravi     67 / 2  Meena     91
+8 | df=table 3 x 2 | The screen shows: 80.0 | name  marks / 0   Asha     82 / 1   Ravi     67 / 2  Meena     91 / 80.0
+@@end
+== ai-basics/how-llms-predict-next-word
+@@trace
+text = "i love python i love code i love python"
+words = text.split()
+follow = {}
+for a, b in zip(words, words[1:]):
+    follow.setdefault(a, []).append(b)
+print(follow["love"])    # ['python', 'code', 'python']
+---
+1 | text='i love python i love code i love python' | text gets the value 'i love python i love code i love python'.
+2 | text='i love python i love code i love python', words=['i', 'love', 'python', 'i', 'love', 'cod… | words gets the value ['i', 'love', 'python', 'i', 'love', 'cod….
+3 | text='i love python i love code i love python', words=['i', 'love', 'python', 'i', 'love', 'cod…, follow={} | follow gets the value {}.
+4 | text='i love python i love code i love python', words=['i', 'love', 'python', 'i', 'love', 'cod…, follow={}, a='i', b='love' | The loop takes the next one: a is 'i', b is 'love'.
+5 | text='i love python i love code i love python', words=['i', 'love', 'python', 'i', 'love', 'cod…, follow={'i': ['love']}, a='i', b='love' | follow changes from {} to {'i': ['love']}.
+4 | text='i love python i love code i love python', words=['i', 'love', 'python', 'i', 'love', 'cod…, follow={'i': ['love']}, a='love', b='python' | The loop takes the next one: a is 'love', b is 'python'.
+5 | text='i love python i love code i love python', words=['i', 'love', 'python', 'i', 'love', 'cod…, follow={'i': ['love'], 'love': ['python']}, a='love', b='python' | follow changes from {'i': ['love']} to {'i': ['love'], 'love': ['python']}.
+4 | text='i love python i love code i love python', words=['i', 'love', 'python', 'i', 'love', 'cod…, follow={'i': ['love'], 'love': ['python']}, a='python', b='i' | The loop takes the next one: a is 'python', b is 'i'.
+5 | text='i love python i love code i love python', words=['i', 'love', 'python', 'i', 'love', 'cod…, follow={'i': ['love'], 'love': ['python'], 'pyth…, a='python', b='i' | follow changes from {'i': ['love'], 'love': ['python']} to {'i': ['love'], 'love': ['python'], 'pyth….
+5 | text='i love python i love code i love python', words=['i', 'love', 'python', 'i', 'love', 'cod…, follow={'i': ['love'], 'love': ['python'], 'pyth…, a='python', b='i' | And so on, in the same way, until the end.
+4 | text='i love python i love code i love python', words=['i', 'love', 'python', 'i', 'love', 'cod…, follow={'i': ['love', 'love', 'love'], 'love': […, a='love', b='python' | Nothing is left. The loop is finished.
+6 | text='i love python i love code i love python', words=['i', 'love', 'python', 'i', 'love', 'cod…, follow={'i': ['love', 'love', 'love'], 'love': […, a='love', b='python' | The screen shows: ['python', 'code', 'python'] | ['python', 'code', 'python']
+@@end
+== ai-basics/mean-and-data
+@@trace
+data = [4, 8, 15, 16, 23, 42]
+mean = sum(data) / len(data)
+print(mean)                      # 18.0
+
+s = sorted(data)
+mid = len(s) // 2
+if len(s) % 2 == 0:
+    median = (s[mid - 1] + s[mid]) / 2
+else:
+    median = s[mid]
+print(median)                    # 19.5
+---
+1 | data=[4, 8, 15, 16, 23, 42] | data gets the value [4, 8, 15, 16, 23, 42].
+2 | data=[4, 8, 15, 16, 23, 42], mean=18.0 | mean gets the value 18.0.
+3 | data=[4, 8, 15, 16, 23, 42], mean=18.0 | The screen shows: 18.0 | 18.0
+5 | data=[4, 8, 15, 16, 23, 42], mean=18.0, s=[4, 8, 15, 16, 23, 42] | s gets the value [4, 8, 15, 16, 23, 42]. | 18.0
+6 | data=[4, 8, 15, 16, 23, 42], mean=18.0, s=[4, 8, 15, 16, 23, 42], mid=3 | mid gets the value 3. | 18.0
+7 | data=[4, 8, 15, 16, 23, 42], mean=18.0, s=[4, 8, 15, 16, 23, 42], mid=3 | Is len(s) % 2 == 0? Yes, so the lines inside run. | 18.0
+8 | data=[4, 8, 15, 16, 23, 42], mean=18.0, s=[4, 8, 15, 16, 23, 42], mid=3, median=15.5 | median gets the value 15.5. | 18.0
+11 | data=[4, 8, 15, 16, 23, 42], mean=18.0, s=[4, 8, 15, 16, 23, 42], mid=3, median=15.5 | The screen shows: 15.5 | 18.0 / 15.5
+@@end
+== ai-basics/neuron-perceptron
+@@trace
+def neuron(a, b, w1, w2, bias):
+    total = a * w1 + b * w2 + bias
+    return 1 if total > 0 else 0
+
+for a in (0, 1):
+    for b in (0, 1):
+        print(a, b, "->", neuron(a, b, 1, 1, 0))
+---
+1 | - | Python remembers the function neuron. It does not run yet.
+5 | a=0 | The loop takes the next one: a is 0.
+6 | a=0, b=0 | The loop takes the next one: b is 0.
+7 | a=0, b=0 | Go into neuron() with a = 0, b = 0, w1 = 1.
+2 | b=0, w1=1, w2=1, bias=0, total=0 | total gets the value 0.
+3 | b=0, w1=1, w2=1, bias=0, total=0 | neuron() gives back 0.
+7 | a=0, b=0 | The screen shows: 0 0 -> 0 | 0 0 -> 0
+6 | a=0, b=1 | The loop takes the next one: b is 1. | 0 0 -> 0
+7 | a=0, b=1 | Go into neuron() with a = 0, b = 1, w1 = 1. | 0 0 -> 0
+7 | a=0, b=1 | And so on, in the same way, until the end. | 0 0 -> 0
+6 | a=1, b=1 | Nothing is left. The loop is finished. | 0 0 -> 0 / 0 1 -> 1 / 1 0 -> 1 / 1 1 -> 1
+5 | a=1, b=1 | Nothing is left. The loop is finished. | 0 0 -> 0 / 0 1 -> 1 / 1 0 -> 1 / 1 1 -> 1
+@@end
+== ai-basics/softmax-temperature
+@@trace
+import math
+
+def softmax(scores, temperature=1.0):
+    exps = [math.exp(s / temperature) for s in scores]
+    total = sum(exps)
+    return [e / total for e in exps]
+
+p = softmax([2.0, 1.0, 0.1], temperature=1.0)
+print(f"top: {max(p):.2f}")
+---
+1 | - | Load math, so that we can use it.
+3 | - | Python remembers the function softmax. It does not run yet.
+8 | - | Go into softmax() with scores = [2.0, 1.0, 0.1], temperature = 1.0.
+4 | scores=[2.0, 1.0, 0.1], temperature=1.0, s=2.0 | s gets the value 2.0.
+4 | scores=[2.0, 1.0, 0.1], temperature=1.0, s=1.0 | s changes from 2.0 to 1.0.
+4 | scores=[2.0, 1.0, 0.1], temperature=1.0, s=0.1 | s changes from 1.0 to 0.1.
+4 | scores=[2.0, 1.0, 0.1], temperature=1.0, exps=[7.38905609893065, 2.718281828459045, 1.1… | exps gets the value [7.38905609893065, 2.718281828459045, 1.1….
+5 | scores=[2.0, 1.0, 0.1], temperature=1.0, exps=[7.38905609893065, 2.718281828459045, 1.1…, total=11.2125 | total gets the value 11.2125.
+6 | scores=[2.0, 1.0, 0.1], temperature=1.0, exps=[7.38905609893065, 2.718281828459045, 1.1…, total=11.2125, e=7.3891 | The function gives back its result.
+6 | scores=[2.0, 1.0, 0.1], temperature=1.0, exps=[7.38905609893065, 2.718281828459045, 1.1…, total=11.2125, e=7.3891 | And so on, in the same way, until the end.
+8 | p=[0.6590011388859679, 0.2424329707047139, … | p gets the value [0.6590011388859679, 0.2424329707047139, ….
+9 | p=[0.6590011388859679, 0.2424329707047139, … | The screen shows: top: 0.66 | top: 0.66
+@@end
+== ai-basics/sklearn-first-model
+@@trace
+from sklearn.linear_model import LinearRegression
+
+X = [[1], [2], [3], [4]]
+y = [2, 4, 6, 8]
+
+model = LinearRegression()
+model.fit(X, y)
+print(round(float(model.predict([[10]])[0]), 1))
+---
+1 | - | Load sklearn.linear_model, so that we can use it.
+3 | X=[[1], [2], [3], [4]] | X gets the value [[1], [2], [3], [4]].
+4 | X=[[1], [2], [3], [4]], y=[2, 4, 6, 8] | y gets the value [2, 4, 6, 8].
+6 | X=[[1], [2], [3], [4]], y=[2, 4, 6, 8], model=LinearRegression() | model gets the value LinearRegression().
+8 | X=[[1], [2], [3], [4]], y=[2, 4, 6, 8], model=LinearRegression() | The screen shows: 20.0 | 20.0
+@@end
+== ai-basics/agent-tool-loop
+@@trace
+tools = {
+    "add": lambda a, b: a + b,
+}
+plan = [("add", 2, 3)]
+
+for name, *args in plan:
+    result = tools[name](*args)
+    print(f"{name} -> {result}")
+---
+1 | tools={'add': <function <lambda> at 0x7f5657dd8… | tools gets the value {'add': <function <lambda> at 0x7f5657dd8….
+4 | tools={'add': <function <lambda> at 0x7f5657dd8…, plan=[('add', 2, 3)] | plan gets the value [('add', 2, 3)].
+6 | tools={'add': <function <lambda> at 0x7f5657dd8…, plan=[('add', 2, 3)], name='add', args=[2, 3] | The loop takes the next one: name is 'add', args is [2, 3].
+7 | tools={'add': <function <lambda> at 0x7f5657dd8…, plan=[('add', 2, 3)], name='add', args=[2, 3], result=5 | result gets the value 5.
+8 | tools={'add': <function <lambda> at 0x7f5657dd8…, plan=[('add', 2, 3)], name='add', args=[2, 3], result=5 | The screen shows: add -> 5 | add -> 5
+6 | tools={'add': <function <lambda> at 0x7f5657dd8…, plan=[('add', 2, 3)], name='add', args=[2, 3], result=5 | Nothing is left. The loop is finished. | add -> 5
+@@end
+== regex/search-digits
+@@trace
+import re
+text = "Order 4521 shipped"
+m = re.search(r"\d+", text)
+print(m.group())
+---
+1 | - | Load re, so that we can use it.
+2 | text='Order 4521 shipped' | text gets the value 'Order 4521 shipped'.
+3 | text='Order 4521 shipped', m=a Match object | m gets the value a Match object.
+4 | text='Order 4521 shipped', m=a Match object | The screen shows: 4521 | 4521
+@@end
+== regex/find-emails
+@@trace
+import re
+text = "Write to a@x.com or b@y.org today"
+emails = re.findall(r"[\w.]+@[\w.]+", text)
+print(emails)
+---
+1 | - | Load re, so that we can use it.
+2 | text='Write to a@x.com or b@y.org today' | text gets the value 'Write to a@x.com or b@y.org today'.
+3 | text='Write to a@x.com or b@y.org today', emails=['a@x.com', 'b@y.org'] | emails gets the value ['a@x.com', 'b@y.org'].
+4 | text='Write to a@x.com or b@y.org today', emails=['a@x.com', 'b@y.org'] | The screen shows: ['a@x.com', 'b@y.org'] | ['a@x.com', 'b@y.org']
+@@end
+== regex/groups-dates
+@@trace
+import re
+m = re.match(r"(\d{2})-(\d{2})-(\d{4})", "24-12-2026")
+print(m.group(1))   # 24  (day)
+print(m.group(2))   # 12  (month)
+print(m.group(3))   # 2026 (year)
+---
+1 | - | Load re, so that we can use it.
+2 | m=a Match object | m gets the value a Match object.
+3 | m=a Match object | The screen shows: 24 | 24
+4 | m=a Match object | The screen shows: 12 | 24 / 12
+5 | m=a Match object | The screen shows: 2026 | 24 / 12 / 2026
+@@end
+== stats/probability
+@@trace
+count = 0
+for a in range(1, 7):
+    for b in range(1, 7):
+        if a + b == 6:
+            count += 1
+print(f"{count}/36")
+---
+1 | count=0 | count gets the value 0.
+2 | count=0, a=1 | The loop takes the next one: a is 1.
+3 | count=0, a=1, b=1 | The loop takes the next one: b is 1.
+4 | count=0, a=1, b=1 | Is a + b == 6? No, so this part is skipped.
+3 | count=0, a=1, b=2 | The loop takes the next one: b is 2.
+4 | count=0, a=1, b=2 | Is a + b == 6? No, so this part is skipped.
+3 | count=0, a=1, b=3 | The loop takes the next one: b is 3.
+4 | count=0, a=1, b=3 | Is a + b == 6? No, so this part is skipped.
+3 | count=0, a=1, b=4 | The loop takes the next one: b is 4.
+3 | count=0, a=1, b=4 | And so on, in the same way, until the end.
+2 | count=5, a=6, b=6 | Nothing is left. The loop is finished.
+6 | count=5, a=6, b=6 | The screen shows: 5/36 | 5/36
+@@end
+== mathai/matrices
+@@trace
+import numpy as np
+M = np.array([[2, 0], [0, 3]])
+v = np.array([1, 1])
+print(M @ v)    # [2 3]
+---
+1 | - | Load numpy, so that we can use it.
+2 | M=[[2, 0], [0, 3]] | M gets the value [[2, 0], [0, 3]].
+3 | M=[[2, 0], [0, 3]], v=[1, 1] | v gets the value [1, 1].
+4 | M=[[2, 0], [0, 3]], v=[1, 1] | The screen shows: [2 3] | [2 3]
+@@end
+== mathai/probability
+@@trace
+import math
+scores = [2.0, 1.0]
+exps = [math.exp(s) for s in scores]
+total = sum(exps)
+print([round(e / total, 2) for e in exps])   # [0.73, 0.27]
+---
+1 | - | Load math, so that we can use it.
+2 | scores=[2.0, 1.0] | scores gets the value [2.0, 1.0].
+3 | s=2.0 | s gets the value 2.0.
+3 | s=1.0 | s changes from 2.0 to 1.0.
+3 | scores=[2.0, 1.0], exps=[7.38905609893065, 2.718281828459045] | scores is [2.0, 1.0]. exps is [7.38905609893065, 2.718281828459045].
+4 | scores=[2.0, 1.0], exps=[7.38905609893065, 2.718281828459045], total=10.1073 | total gets the value 10.1073.
+5 | e=7.3891 | e gets the value 7.3891.
+5 | e=2.7183 | e changes from 7.3891 to 2.7183.
+5 | scores=[2.0, 1.0], exps=[7.38905609893065, 2.718281828459045], total=10.1073 | scores is [2.0, 1.0]. exps is [7.38905609893065, 2.718281828459045]. total is 10.1073. The screen shows: [0.73, 0.27] | [0.73, 0.27]
+@@end
+== ml-sklearn/logistic-regression
+@@trace
+from sklearn.linear_model import LogisticRegression
+
+X = [[1], [2], [3], [7], [8], [9]]
+y = [0, 0, 0, 1, 1, 1]
+
+model = LogisticRegression()
+model.fit(X, y)
+print(model.predict([[2.5]]))
+---
+1 | - | Load sklearn.linear_model, so that we can use it.
+3 | X=[[1], [2], [3], [7], [8], [9]] | X gets the value [[1], [2], [3], [7], [8], [9]].
+4 | X=[[1], [2], [3], [7], [8], [9]], y=[0, 0, 0, 1, 1, 1] | y gets the value [0, 0, 0, 1, 1, 1].
+6 | X=[[1], [2], [3], [7], [8], [9]], y=[0, 0, 0, 1, 1, 1], model=LogisticRegression() | model gets the value LogisticRegression().
+8 | X=[[1], [2], [3], [7], [8], [9]], y=[0, 0, 0, 1, 1, 1], model=LogisticRegression() | The screen shows: [0] | [0]
+@@end
+== ml-sklearn/decision-tree
+@@trace
+from sklearn.tree import DecisionTreeClassifier
+
+X = [[1], [2], [3], [4], [5], [6]]     # hours studied
+y = [0, 0, 0, 1, 1, 1]                 # 1 = passed
+
+tree = DecisionTreeClassifier(max_depth=1)
+tree.fit(X, y)
+print(tree.score(X, y))
+---
+1 | - | Load sklearn.tree, so that we can use it.
+3 | X=[[1], [2], [3], [4], [5], [6]] | X gets the value [[1], [2], [3], [4], [5], [6]].
+4 | X=[[1], [2], [3], [4], [5], [6]], y=[0, 0, 0, 1, 1, 1] | y gets the value [0, 0, 0, 1, 1, 1].
+6 | X=[[1], [2], [3], [4], [5], [6]], y=[0, 0, 0, 1, 1, 1], tree=a DecisionTreeClassifier | tree gets the value a DecisionTreeClassifier.
+8 | X=[[1], [2], [3], [4], [5], [6]], y=[0, 0, 0, 1, 1, 1], tree=a DecisionTreeClassifier | The screen shows: 1.0 | 1.0
+@@end
+== ml-sklearn/accuracy-score
+@@trace
+from sklearn.metrics import accuracy_score
+
+y_true = [1, 0, 1, 1, 0, 1]
+y_pred = [1, 0, 0, 1, 0, 1]
+print(round(accuracy_score(y_true, y_pred), 2))
+---
+1 | - | Load sklearn.metrics, so that we can use it.
+3 | y_true=[1, 0, 1, 1, 0, 1] | y_true gets the value [1, 0, 1, 1, 0, 1].
+4 | y_true=[1, 0, 1, 1, 0, 1], y_pred=[1, 0, 0, 1, 0, 1] | y_pred gets the value [1, 0, 0, 1, 0, 1].
+5 | y_true=[1, 0, 1, 1, 0, 1], y_pred=[1, 0, 0, 1, 0, 1] | The screen shows: 0.83 | 0.83
+@@end
+== pydantic/models
+@@trace
+from pydantic import BaseModel
+
+class Student(BaseModel):
+    name: str
+    age: int
+
+s = Student(name="Asha", age="21")
+print(s.age + 1)      # 22, the text became a number
+---
+1 | - | Load pydantic, so that we can use it.
+3 | - | Python remembers the class Student. There is no object yet.
+7 | s=Student(name='Asha', age=21) | s gets the value Student(name='Asha', age=21).
+8 | s=Student(name='Asha', age=21) | The screen shows: 22 | 22
+@@end
+== testing/asserts
+@@trace
+def add(a, b):
+    return a + b
+
+assert add(2, 3) == 5
+assert add(0, 0) == 0
+print("all tests passed")
+---
+1 | - | Python remembers the function add. It does not run yet.
+4 | - | Go into add() with a = 2, b = 3.
+2 | a=2, b=3 | add() gives back 5.
+5 | - | Go into add() with a = 0, b = 0.
+2 | a=0, b=0 | add() gives back 0.
+6 | - | The screen shows: all tests passed | all tests passed
+@@end

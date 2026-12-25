@@ -1,0 +1,584 @@
+== javascript/variables-and-console
+@@trace
+const name = "Asha";
+let points = 10;
+points = points + 5;
+console.log(name, "has", points);
+---
+1 | name="Asha" | name gets the value "Asha".
+2 | name="Asha", points=10 | points gets the value 10.
+3 | name="Asha", points=15 | points changes from 10 to 15.
+4 | name="Asha", points=15 | The console shows: Asha has 15. | Asha has 15
+@@end
+== javascript/data-types-and-strings
+@@trace
+const city = "Chennai";
+const letters = city.length;
+const loud = city.toUpperCase();
+const isLong = letters > 5;
+console.log(loud, letters, isLong);
+---
+1 | city="Chennai" | city gets the value "Chennai".
+2 | city="Chennai", letters=7 | letters gets the value 7.
+3 | city="Chennai", letters=7, loud="CHENNAI" | loud gets the value "CHENNAI".
+4 | city="Chennai", letters=7, loud="CHENNAI", isLong=true | isLong gets the value true.
+5 | city="Chennai", letters=7, loud="CHENNAI", isLong=true | The console shows: CHENNAI 7 true. | CHENNAI 7 true
+@@end
+== javascript/numbers-and-random
+@@trace
+const price = Number("19.99");
+const three = price * 3;
+const nice = three.toFixed(1);
+const whole = Math.floor(three);
+console.log(nice, whole);
+---
+1 | price=19.99 | price gets the value 19.99.
+2 | price=19.99, three=59.97 | three gets the value 59.97.
+3 | price=19.99, three=59.97, nice="60.0" | nice gets the value "60.0".
+4 | price=19.99, three=59.97, nice="60.0", whole=59 | whole gets the value 59.
+5 | price=19.99, three=59.97, nice="60.0", whole=59 | The console shows: 60.0 59. | 60.0 59
+@@end
+== javascript/string-methods
+@@trace
+const text = "  red,green,blue ";
+const clean = text.trim();
+const list = clean.split(",");
+const joined = list.join(" + ");
+console.log(joined);
+---
+1 | text="  red,green,blue " | text gets the value "  red,green,blue ".
+2 | text="  red,green,blue ", clean="red,green,blue" | clean gets the value "red,green,blue".
+3 | text="  red,green,blue ", clean="red,green,blue", list=["red", "green", "blue"] | list gets the value ["red", "green", "blue"].
+4 | text="  red,green,blue ", clean="red,green,blue", list=["red", "green", "blue"], joined="red + green + blue" | joined gets the value "red + green + blue".
+5 | text="  red,green,blue ", clean="red,green,blue", list=["red", "green", "blue"], joined="red + green + blue" | The console shows: red + green + blue. | red + green + blue
+@@end
+== javascript/conditions
+@@trace
+const marks = 72;
+let grade = "C";
+if (marks >= 90) {
+  grade = "A";
+} else if (marks >= 70) {
+  grade = "B";
+}
+console.log(grade);
+---
+1 | marks=72 | marks gets the value 72.
+2 | marks=72, grade="C" | grade gets the value "C".
+3 | marks=72, grade="C" | Is marks >= 90? No, so this part is skipped.
+5 | marks=72, grade="C" | Is marks >= 70? Yes, so the lines inside run.
+6 | marks=72, grade="B" | grade changes from "C" to "B".
+8 | marks=72, grade="B" | The console shows: B. | B
+@@end
+== javascript/comparisons-and-switch
+@@trace
+const typed = "5";
+const loose = typed == 5;
+const strict = typed === 5;
+const right = Number(typed) === 5;
+console.log(loose, strict, right);
+---
+1 | typed="5" | typed gets the value "5".
+2 | typed="5", loose=true | loose gets the value true.
+3 | typed="5", loose=true, strict=false | strict gets the value false.
+4 | typed="5", loose=true, strict=false, right=true | right gets the value true.
+5 | typed="5", loose=true, strict=false, right=true | The console shows: true false true. | true false true
+@@end
+== javascript/loops
+@@trace
+const prices = [20, 50, 30];
+let total = 0;
+for (const p of prices) {
+  total += p;
+}
+console.log(total);
+---
+1 | prices=[20, 50, 30] | prices gets the value [20, 50, 30].
+2 | prices=[20, 50, 30], total=0 | total gets the value 0.
+3 | prices=[20, 50, 30], total=0, p=20 | The loop takes the next one: p is 20.
+4 | prices=[20, 50, 30], total=20, p=20 | total changes from 0 to 20.
+3 | prices=[20, 50, 30], total=20, p=50 | The loop takes the next one: p is 50.
+4 | prices=[20, 50, 30], total=70, p=50 | total changes from 20 to 70.
+3 | prices=[20, 50, 30], total=70, p=30 | The loop takes the next one: p is 30.
+4 | prices=[20, 50, 30], total=100, p=30 | total changes from 70 to 100.
+3 | prices=[20, 50, 30], total=100 | Nothing is left. The loop is finished.
+6 | prices=[20, 50, 30], total=100 | The console shows: 100. | 100
+@@end
+== javascript/functions
+@@trace
+function area(width, height) {
+  const result = width * height;
+  return result;
+}
+const room = area(4, 5);
+console.log(room);
+---
+1 | - | JavaScript remembers the function area. It does not run yet.
+5 | width=4, height=5 | Go into area() with width = 4, height = 5.
+2 | width=4, height=5, result=20 | result gets the value 20.
+3 | width=4, height=5, result=20 | area() gives back 20.
+5 | room=20 | room gets the value 20.
+6 | room=20 | The console shows: 20. | 20
+@@end
+== javascript/arrow-functions
+@@trace
+const withTax = (price) => {
+  return price * 1.5;
+};
+const a = withTax(100);
+const b = withTax(20);
+console.log(a, b);
+---
+4 | price=100 | Go into withTax() with price = 100.
+2 | price=100 | withTax() gives back 150.
+4 | a=150 | a gets the value 150.
+5 | price=20 | Go into withTax() with price = 20.
+2 | a=150, price=20 | withTax() gives back 30.
+5 | a=150, b=30 | b gets the value 30.
+6 | a=150, b=30 | The console shows: 150 30. | 150 30
+@@end
+== javascript/arrays
+@@trace
+const fruits = ["apple", "mango"];
+fruits.push("kiwi");
+const last = fruits.pop();
+const first = fruits[0];
+console.log(first, last, fruits.length);
+---
+1 | fruits=["apple", "mango"] | fruits gets the value ["apple", "mango"].
+2 | fruits=["apple", "mango", "kiwi"] | fruits changes from ["apple", "mango"] to ["apple", "mango", "kiwi"].
+3 | fruits=["apple", "mango"], last="kiwi" | fruits is ["apple", "mango"]. last is "kiwi".
+4 | fruits=["apple", "mango"], last="kiwi", first="apple" | first gets the value "apple".
+5 | fruits=["apple", "mango"], last="kiwi", first="apple" | The console shows: apple kiwi 2. | apple kiwi 2
+@@end
+== javascript/array-methods
+@@trace
+const nums = [1, 2, 3, 4];
+const even = nums.filter((n) => n % 2 === 0);
+const double = even.map((n) => n * 2);
+const sum = double.reduce((s, n) => s + n, 0);
+console.log(sum);
+---
+1 | nums=[1, 2, 3, 4] | nums gets the value [1, 2, 3, 4].
+2 | nums=[1, 2, 3, 4], even=[2, 4] | even gets the value [2, 4].
+3 | nums=[1, 2, 3, 4], even=[2, 4], double=[4, 8] | double gets the value [4, 8].
+4 | nums=[1, 2, 3, 4], even=[2, 4], double=[4, 8], sum=12 | sum gets the value 12.
+5 | nums=[1, 2, 3, 4], even=[2, 4], double=[4, 8], sum=12 | The console shows: 12. | 12
+@@end
+== javascript/objects
+@@trace
+const user = { name: "Ravi", age: 20 };
+user.age = 21;
+user.city = "Madurai";
+const line = user.name + " from " + user.city;
+console.log(line);
+---
+1 | user={ name: "Ravi", age: 20 } | user gets the value { name: "Ravi", age: 20 }.
+2 | user={ name: "Ravi", age: 21 } | user changes from { name: "Ravi", age: 20 } to { name: "Ravi", age: 21 }.
+3 | user={ name: "Ravi", age: 21, city: "Madurai" } | user changes from { name: "Ravi", age: 21 } to { name: "Ravi", age: 21, city: "Madurai" }.
+4 | user={ name: "Ravi", age: 21, city: "Madurai" }, line="Ravi from Madurai" | line gets the value "Ravi from Madurai".
+5 | user={ name: "Ravi", age: 21, city: "Madurai" }, line="Ravi from Madurai" | The console shows: Ravi from Madurai. | Ravi from Madurai
+@@end
+== javascript/destructuring-and-spread
+@@trace
+const user = { name: "Asha", city: "Kochi" };
+const { name, city } = user;
+const copy = { ...user, city: "Delhi" };
+console.log(name, city, copy.city);
+---
+1 | user={ name: "Asha", city: "Kochi" } | user gets the value { name: "Asha", city: "Kochi" }.
+2 | user={ name: "Asha", city: "Kochi" }, name="Asha", city="Kochi" | name is "Asha". city is "Kochi".
+3 | user={ name: "Asha", city: "Kochi" }, name="Asha", city="Kochi", copy={ name: "Asha", city: "Delhi" } | copy gets the value { name: "Asha", city: "Delhi" }.
+4 | user={ name: "Asha", city: "Kochi" }, name="Asha", city="Kochi", copy={ name: "Asha", city: "Delhi" } | The console shows: Asha Kochi Delhi. | Asha Kochi Delhi
+@@end
+== javascript/sets-and-maps
+@@trace
+const names = ["Asha", "Ravi", "Asha"];
+const once = new Set(names);
+const count = new Map();
+for (const n of names) {
+  count.set(n, (count.get(n) ?? 0) + 1);
+}
+console.log(once.size, count.get("Asha"));
+---
+1 | names=["Asha", "Ravi", "Asha"] | names gets the value ["Asha", "Ravi", "Asha"].
+2 | names=["Asha", "Ravi", "Asha"], once=Set(2) { "Asha", "Ravi" } | once gets the value Set(2) { "Asha", "Ravi" }.
+3 | names=["Asha", "Ravi", "Asha"], once=Set(2) { "Asha", "Ravi" }, count=Map(0) {} | count gets the value Map(0) {}.
+4 | names=["Asha", "Ravi", "Asha"], once=Set(2) { "Asha", "Ravi" }, count=Map(0) {}, n="Asha" | The loop takes the next one: n is "Asha".
+5 | names=["Asha", "Ravi", "Asha"], once=Set(2) { "Asha", "Ravi" }, count=Map(1) { "Asha" => 1 }, n="Asha" | count changes from Map(0) {} to Map(1) { "Asha" => 1 }.
+4 | names=["Asha", "Ravi", "Asha"], once=Set(2) { "Asha", "Ravi" }, count=Map(1) { "Asha" => 1 }, n="Ravi" | The loop takes the next one: n is "Ravi".
+5 | names=["Asha", "Ravi", "Asha"], once=Set(2) { "Asha", "Ravi" }, count=Map(2) { "Asha" => 1, "Ravi" => 1 }, n="Ravi" | count changes from Map(1) { "Asha" => 1 } to Map(2) { "Asha" => 1, "Ravi" => 1 }.
+4 | names=["Asha", "Ravi", "Asha"], once=Set(2) { "Asha", "Ravi" }, count=Map(2) { "Asha" => 1, "Ravi" => 1 }, n="Asha" | The loop takes the next one: n is "Asha".
+5 | names=["Asha", "Ravi", "Asha"], once=Set(2) { "Asha", "Ravi" }, count=Map(2) { "Asha" => 2, "Ravi" => 1 }, n="Asha" | count changes from Map(2) { "Asha" => 1, "Ravi" => 1 } to Map(2) { "Asha" => 2, "Ravi" => 1 }.
+4 | names=["Asha", "Ravi", "Asha"], once=Set(2) { "Asha", "Ravi" }, count=Map(2) { "Asha" => 2, "Ravi" => 1 } | Nothing is left. The loop is finished.
+7 | names=["Asha", "Ravi", "Asha"], once=Set(2) { "Asha", "Ravi" }, count=Map(2) { "Asha" => 2, "Ravi" => 1 } | The console shows: 2 2. | 2 2
+@@end
+== javascript/click-game
+@@trace
+let score = 0;
+function click() {
+  score += 1;
+  if (score === 3) {
+    console.log("You win!");
+  }
+}
+click();
+click();
+click();
+---
+1 | score=0 | score gets the value 0.
+2 | - | JavaScript remembers the function click. It does not run yet.
+8 | - | Go into click().
+3 | score=1 | score changes from 0 to 1.
+4 | score=1 | Is score === 3? No, so this part is skipped.
+8 | score=1 | score changes from 0 to 1.
+9 | - | Go into click().
+3 | score=2 | score changes from 1 to 2.
+4 | score=2 | Is score === 3? No, so this part is skipped.
+9 | score=2 | score changes from 1 to 2.
+9 | score=2 | And so on, in the same way, until the end.
+5 | score=3 | The console shows: You win!. | You win!
+10 | score=3 | score changes from 2 to 3. | You win!
+@@end
+== javascript/json-and-storage
+@@trace
+const settings = { theme: "dark", size: 2 };
+const text = JSON.stringify(settings);
+const back = JSON.parse(text);
+back.size = 3;
+console.log(typeof text, back.size, settings.size);
+---
+1 | settings={ theme: "dark", size: 2 } | settings gets the value { theme: "dark", size: 2 }.
+2 | settings={ theme: "dark", size: 2 }, text="{"theme":"dark","size":2}" | text gets the value "{"theme":"dark","size":2}".
+3 | settings={ theme: "dark", size: 2 }, text="{"theme":"dark","size":2}", back={ theme: "dark", size: 2 } | back gets the value { theme: "dark", size: 2 }.
+4 | settings={ theme: "dark", size: 2 }, text="{"theme":"dark","size":2}", back={ theme: "dark", size: 3 } | back changes from { theme: "dark", size: 2 } to { theme: "dark", size: 3 }.
+5 | settings={ theme: "dark", size: 2 }, text="{"theme":"dark","size":2}", back={ theme: "dark", size: 3 } | The console shows: string 3 2. | string 3 2
+@@end
+== javascript/errors
+@@trace
+function read(text) {
+  try {
+    const data = JSON.parse(text);
+    return data.name;
+  } catch (error) {
+    return "not readable";
+  }
+}
+const good = read('{"name":"Asha"}');
+const bad = read("{oops");
+---
+1 | - | JavaScript remembers the function read. It does not run yet.
+9 | text="{"name":"Asha"}" | Go into read() with text = "{"name":"Asha"}".
+3 | text="{"name":"Asha"}", data={ name: "Asha" } | data gets the value { name: "Asha" }.
+4 | text="{"name":"Asha"}", data={ name: "Asha" } | read() gives back "Asha".
+9 | good="Asha" | good gets the value "Asha".
+10 | text="{oops" | Go into read() with text = "{oops".
+5 | - | catch takes over: Expected property name or '}' in JSON at position 1 (line 1 column 2).
+6 | good="Asha", text="{oops", error=SyntaxError: Expected property name or "}" … | read() gives back "not readable".
+10 | good="Asha", bad="not readable" | bad gets the value "not readable".
+@@end
+== javascript/classes
+@@trace
+class Dog {
+  constructor(name) {
+    this.name = name;
+  }
+  speak() {
+    return this.name + " says woof";
+  }
+}
+const d = new Dog("Tommy");
+console.log(d.speak());
+---
+1 | - | The class Dog is ready. There is no object yet.
+9 | name="Tommy" | A new object is made with name = "Tommy".
+9 | d=Dog { name: "Tommy" } | d gets the value Dog { name: "Tommy" }.
+10 | - | Go into speak().
+6 | d=Dog { name: "Tommy" } | speak() gives back "Tommy says woof".
+10 | d=Dog { name: "Tommy" } | The console shows: Tommy says woof. | Tommy says woof
+@@end
+== javascript/timers
+@@trace
+console.log("tea is on");
+setTimeout(() => {
+  console.log("ding!");
+}, 100);
+console.log("reading");
+---
+1 | - | The console shows: tea is on. | tea is on
+5 | - | The console shows: reading. | tea is on / reading
+3 | - | The console shows: ding!. | tea is on / reading / ding!
+@@end
+== javascript/quiz-game
+@@trace
+const right = ["b", "a", "c"];
+const given = ["b", "c", "c"];
+let points = 0;
+for (let i = 0; i < right.length; i++) {
+  if (given[i] === right[i]) {
+    points++;
+  }
+}
+console.log(points);
+---
+1 | right=["b", "a", "c"] | right gets the value ["b", "a", "c"].
+2 | right=["b", "a", "c"], given=["b", "c", "c"] | given gets the value ["b", "c", "c"].
+3 | right=["b", "a", "c"], given=["b", "c", "c"], points=0 | points gets the value 0.
+4 | right=["b", "a", "c"], given=["b", "c", "c"], points=0, i=0 | Is i < right.length? Yes: go into the loop.
+5 | right=["b", "a", "c"], given=["b", "c", "c"], points=0, i=0 | Is given[i] === right[i]? Yes, so the lines inside run.
+6 | right=["b", "a", "c"], given=["b", "c", "c"], points=1, i=0 | points changes from 0 to 1.
+4 | right=["b", "a", "c"], given=["b", "c", "c"], points=1, i=1 | Is i < right.length? Yes: go into the loop.
+5 | right=["b", "a", "c"], given=["b", "c", "c"], points=1, i=1 | Is given[i] === right[i]? No, so this part is skipped.
+4 | right=["b", "a", "c"], given=["b", "c", "c"], points=1, i=2 | Is i < right.length? Yes: go into the loop.
+5 | right=["b", "a", "c"], given=["b", "c", "c"], points=1, i=2 | Is given[i] === right[i]? Yes, so the lines inside run.
+6 | right=["b", "a", "c"], given=["b", "c", "c"], points=2, i=2 | points changes from 1 to 2.
+4 | right=["b", "a", "c"], given=["b", "c", "c"], points=2, i=3 | Is i < right.length? No: the loop ends.
+9 | right=["b", "a", "c"], given=["b", "c", "c"], points=2 | The console shows: 2. | 2
+@@end
+== javascript/promises
+@@trace
+async function order() {
+  console.log("order sent");
+  const food = await Promise.resolve("pizza");
+  console.log("eat", food);
+}
+order();
+console.log("set the table");
+---
+1 | - | JavaScript remembers the function order. It does not run yet.
+6 | - | Go into order().
+2 | - | The console shows: order sent. | order sent
+7 | - | The console shows: set the table. | order sent / set the table
+3 | food="pizza" | food gets the value "pizza". | order sent / set the table
+4 | food="pizza" | The console shows: eat pizza. | order sent / set the table / eat pizza
+@@end
+== javascript/iterators-and-generators
+@@trace
+function* count() {
+  let n = 1;
+  while (true) {
+    yield n;
+    n++;
+  }
+}
+const c = count();
+const a = c.next().value;
+const b = c.next().value;
+console.log(a, b);
+---
+1 | - | JavaScript remembers the function count. It does not run yet.
+8 | c=a generator | c gets the value a generator.
+9 | - | Go into count().
+2 | c=a generator, n=1 | n gets the value 1.
+3 | c=a generator, n=1 | Is true? Yes: go into the loop.
+9 | c=a generator, a=1 | a gets the value 1.
+4 | c=a generator, a=1, n=1 | c is a generator. a is 1. n is 1.
+5 | c=a generator, a=1, n=2 | n changes from 1 to 2.
+3 | c=a generator, a=1, n=2 | Is true? Yes: go into the loop.
+10 | c=a generator, a=1, b=2 | c is a generator. a is 1. b is 2.
+11 | c=a generator, a=1, b=2 | The console shows: 1 2. | 1 2
+@@end
+== typescript/types-basics
+@@trace
+let price: number = 20;
+const item: string = "lamp";
+price = price * 2;
+const ok: boolean = price > 30;
+console.log(item, price, ok);
+---
+1 | price=20 | price gets the value 20.
+2 | price=20, item="lamp" | item gets the value "lamp".
+3 | price=40, item="lamp" | price changes from 20 to 40.
+4 | price=40, item="lamp", ok=true | ok gets the value true.
+5 | price=40, item="lamp", ok=true | The console shows: lamp 40 true. | lamp 40 true
+@@end
+== typescript/function-types
+@@trace
+function total(price: number, count: number = 1): number {
+  return price * count;
+}
+const a = total(20);
+const b = total(20, 3);
+console.log(a, b);
+---
+1 | - | JavaScript remembers the function total. It does not run yet.
+4 | price=20, count=1 | Go into total() with price = 20, count = 1.
+2 | price=20, count=1 | total() gives back 20.
+4 | a=20 | a gets the value 20.
+5 | price=20, count=3 | Go into total() with price = 20, count = 3.
+2 | a=20, price=20, count=3 | total() gives back 60.
+5 | a=20, b=60 | b gets the value 60.
+6 | a=20, b=60 | The console shows: 20 60. | 20 60
+@@end
+== typescript/interfaces
+@@trace
+interface User {
+  name: string;
+  age?: number;
+}
+const a: User = { name: "Asha" };
+const b: User = { name: "Ravi", age: 20 };
+console.log(a.age ?? "unknown", b.age);
+---
+1 | - | The type User is only for checking. It disappears before the code runs.
+5 | a={ name: "Asha" } | a gets the value { name: "Asha" }.
+6 | a={ name: "Asha" }, b={ name: "Ravi", age: 20 } | b gets the value { name: "Ravi", age: 20 }.
+7 | a={ name: "Asha" }, b={ name: "Ravi", age: 20 } | The console shows: unknown 20. | unknown 20
+@@end
+== typescript/unions
+@@trace
+function show(id: number | string): string {
+  if (typeof id === "string") {
+    return id.toUpperCase();
+  }
+  return "no. " + id;
+}
+const a = show("ab7");
+const b = show(42);
+---
+1 | - | JavaScript remembers the function show. It does not run yet.
+7 | id="ab7" | Go into show() with id = "ab7".
+2 | id="ab7" | Is typeof id === "string"? Yes, so the lines inside run.
+3 | id="ab7" | show() gives back "AB7".
+7 | a="AB7" | a gets the value "AB7".
+8 | id=42 | Go into show() with id = 42.
+2 | a="AB7", id=42 | Is typeof id === "string"? No, so this part is skipped.
+5 | a="AB7", id=42 | show() gives back "no. 42".
+8 | a="AB7", b="no. 42" | b gets the value "no. 42".
+@@end
+== typescript/arrays-generics
+@@trace
+function last<T>(list: T[]): T {
+  return list[list.length - 1];
+}
+const n = last([4, 8, 15]);
+const s = last(["a", "b"]);
+console.log(n, s);
+---
+1 | - | JavaScript remembers the function last. It does not run yet.
+4 | list=[4, 8, 15] | Go into last() with list = [4, 8, 15].
+2 | list=[4, 8, 15] | last() gives back 15.
+4 | n=15 | n gets the value 15.
+5 | list=["a", "b"] | Go into last() with list = ["a", "b"].
+2 | n=15, list=["a", "b"] | last() gives back "b".
+5 | n=15, s="b" | s gets the value "b".
+6 | n=15, s="b" | The console shows: 15 b. | 15 b
+@@end
+== typescript/classes
+@@trace
+class Account {
+  constructor(public owner: string, private money = 0) {}
+  add(sum: number) {
+    this.money += sum;
+    return this.money;
+  }
+}
+const a = new Account("Asha");
+const now = a.add(50);
+console.log(a.owner, now);
+---
+1 | - | The class Account is ready. There is no object yet.
+8 | owner="Asha", money=0 | A new object is made with owner = "Asha", money = 0.
+8 | a=Account { owner: "Asha", money: 0 } | a gets the value Account { owner: "Asha", money: 0 }.
+9 | sum=50 | Go into add() with sum = 50.
+4 | a=Account { owner: "Asha", money: 50 }, sum=50 | a changes from Account { owner: "Asha", money: 0 } to Account { owner: "Asha", money: 50 }.
+5 | a=Account { owner: "Asha", money: 50 }, sum=50 | add() gives back 50.
+9 | a=Account { owner: "Asha", money: 50 }, now=50 | a is Account { owner: "Asha", money: 50 }. now is 50.
+10 | a=Account { owner: "Asha", money: 50 }, now=50 | The console shows: Asha 50. | Asha 50
+@@end
+== typescript/discriminated-unions
+@@trace
+type Result = { ok: true; data: string } | { ok: false; error: string };
+function text(r: Result): string {
+  if (r.ok) {
+    return r.data;
+  }
+  return "Problem: " + r.error;
+}
+const a = text({ ok: true, data: "12 orders" });
+const b = text({ ok: false, error: "offline" });
+---
+1 | - | The type Result is only for checking. It disappears before the code runs.
+2 | - | JavaScript remembers the function text. It does not run yet.
+8 | r={ ok: true, data: "12 orders" } | Go into text() with r = { ok: true, data: "12 orders" }.
+3 | r={ ok: true, data: "12 orders" } | Is r.ok? Yes, so the lines inside run.
+4 | r={ ok: true, data: "12 orders" } | text() gives back "12 orders".
+8 | a="12 orders" | a gets the value "12 orders".
+9 | r={ ok: false, error: "offline" } | Go into text() with r = { ok: false, error: "offline" }.
+3 | a="12 orders", r={ ok: false, error: "offline" } | Is r.ok? No, so this part is skipped.
+6 | a="12 orders", r={ ok: false, error: "offline" } | text() gives back "Problem: offline".
+9 | a="12 orders", b="Problem: offline" | b gets the value "Problem: offline".
+@@end
+== typescript/unknown-and-guards
+@@trace
+function isUser(x: any): x is { name: string } {
+  return typeof x?.name === "string";
+}
+const data: unknown = JSON.parse('{"name":"Asha"}');
+if (isUser(data)) {
+  console.log(data.name.toUpperCase());
+}
+---
+1 | - | JavaScript remembers the function isUser. It does not run yet.
+4 | data={ name: "Asha" } | data gets the value { name: "Asha" }.
+4 | x={ name: "Asha" } | Go into isUser() with x = { name: "Asha" }.
+2 | data={ name: "Asha" }, x={ name: "Asha" } | isUser() gives back true.
+5 | data={ name: "Asha" } | Is isUser(data)? Yes, so the lines inside run.
+6 | data={ name: "Asha" } | The console shows: ASHA. | ASHA
+@@end
+== typescript/keyof-and-constraints
+@@trace
+function pick<T, K extends keyof T>(obj: T, key: K): T[K] {
+  return obj[key];
+}
+const user = { name: "Asha", age: 20 };
+const a = pick(user, "age");
+const b = pick(user, "name");
+console.log(a, b);
+---
+1 | - | JavaScript remembers the function pick. It does not run yet.
+4 | user={ name: "Asha", age: 20 } | user gets the value { name: "Asha", age: 20 }.
+5 | obj={ name: "Asha", age: 20 }, key="age" | Go into pick() with obj = { name: "Asha", age: 20 }, key = "age".
+2 | user={ name: "Asha", age: 20 }, obj={ name: "Asha", age: 20 }, key="age" | pick() gives back 20.
+5 | user={ name: "Asha", age: 20 }, a=20 | a gets the value 20.
+6 | obj={ name: "Asha", age: 20 }, key="name" | Go into pick() with obj = { name: "Asha", age: 20 }, key = "name".
+2 | user={ name: "Asha", age: 20 }, a=20, obj={ name: "Asha", age: 20 }, key="name" | pick() gives back "Asha".
+6 | user={ name: "Asha", age: 20 }, a=20, b="Asha" | b gets the value "Asha".
+7 | user={ name: "Asha", age: 20 }, a=20, b="Asha" | The console shows: 20 Asha. | 20 Asha
+@@end
+== nodejs/async-await
+@@trace
+async function load(id) {
+  return { id, name: "Lamp" };
+}
+const p = await load(7);
+const both = await Promise.all([load(1), load(2)]);
+console.log(p.name, both.length);
+---
+1 | - | JavaScript remembers the function load. It does not run yet.
+4 | id=7 | Go into load() with id = 7.
+2 | id=7 | load() gives back { id: 7, name: "Lamp" }.
+4 | p={ id: 7, name: "Lamp" } | p gets the value { id: 7, name: "Lamp" }.
+5 | id=1 | Go into load() with id = 1.
+2 | p={ id: 7, name: "Lamp" }, id=1 | load() gives back { id: 1, name: "Lamp" }.
+5 | id=2 | Go into load() with id = 2.
+2 | p={ id: 7, name: "Lamp" }, id=2 | load() gives back { id: 2, name: "Lamp" }.
+5 | p={ id: 7, name: "Lamp" }, both=[{ id: 1, name: "Lamp" }, { id: 2, name: "L… | both gets the value [{ id: 1, name: "Lamp" }, { id: 2, name: "L….
+6 | p={ id: 7, name: "Lamp" }, both=[{ id: 1, name: "Lamp" }, { id: 2, name: "L… | The console shows: Lamp 2. | Lamp 2
+@@end
+== rest-api/async-await
+@@trace
+async function getPrice() {
+  return 450;
+}
+console.log("ask the server");
+const price = await getPrice();
+console.log("price:", price);
+---
+1 | - | JavaScript remembers the function getPrice. It does not run yet.
+4 | - | The console shows: ask the server. | ask the server
+5 | - | Go into getPrice(). | ask the server
+2 | - | getPrice() gives back 450. | ask the server
+5 | price=450 | price gets the value 450. | ask the server
+6 | price=450 | The console shows: price: 450. | ask the server / price: 450
+@@end

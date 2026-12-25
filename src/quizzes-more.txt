@@ -1,0 +1,191 @@
+html/text-formatting ¦ Which tag marks text as important? ¦ <strong> ¦ <p> ¦ <br> ¦ <strong> says the text matters, and browsers show it in bold.
+html/links-and-images ¦ What is the alt text of an image for? ¦ It describes the image for people who cannot see it ¦ It makes the image bigger ¦ It links to another page ¦ Screen readers read it aloud, and it shows when the image cannot load.
+html/tables ¦ Which tag makes one row in a table? ¦ <tr> ¦ <td> ¦ <th> ¦ <tr> is a row. <td> is one cell in it, and <th> is a heading cell.
+html/div-span-classes ¦ You want to colour one word in a sentence. Which tag fits? ¦ <span> ¦ <div> ¦ <body> ¦ <span> stays inside the line. <div> starts a new block.
+html/semantic-layout ¦ Why use <nav> and <main> and not only <div>? ¦ They tell browsers and search engines what each part is ¦ They load faster ¦ They add colours ¦ Meaningful tags help screen readers and search engines.
+html/media ¦ What does the controls attribute do on a video? ¦ Shows play, pause and volume buttons ¦ Starts the video by itself ¦ Makes it full screen ¦ Without controls the visitor has no buttons to press.
+css/colors-and-text ¦ Which property changes the colour of the text? ¦ color ¦ background ¦ font-size ¦ color is for the text. background is for what lies behind it.
+css/grid ¦ What does grid-template-columns: 1fr 1fr 1fr make? ¦ Three equal columns ¦ Three rows ¦ One wide column ¦ 1fr means one share of the free space, so three shares are equal.
+css/hover-and-transitions ¦ What does transition do? ¦ Makes a change happen smoothly ¦ Moves to another page ¦ Hides the element ¦ Without it the change happens in one jump.
+css/animations ¦ What do @keyframes describe? ¦ How an element looks at each point of the animation ¦ The size of the screen ¦ The order of the files ¦ You give the start and the end, and the browser fills in what is between.
+css/media-queries ¦ What is a media query for? ¦ Different styles for different screen sizes ¦ Playing videos ¦ Loading images ¦ That is how one page works on phones and on big screens.
+css/css-variables ¦ How do you use the variable --brand? ¦ var(--brand) ¦ $brand ¦ get(brand) ¦ var() reads a CSS variable. Change it once and it changes everywhere.
+css/backgrounds-and-gradients ¦ What does linear-gradient(white, navy) draw? ¦ A smooth change from white to navy ¦ White text on navy ¦ Two separate boxes ¦ A gradient blends one colour into the other.
+javascript/data-types-and-strings ¦ What is typeof "5"? ¦ "string" ¦ "number" ¦ "five" ¦ The quotes make it text, even when it looks like a number.
+javascript/arrow-functions ¦ What does (x) => x * 2 return for 4? ¦ 8 ¦ undefined ¦ "x * 2" ¦ Without curly brackets an arrow function returns the result by itself.
+javascript/arrays ¦ What is the first index of an array? ¦ 0 ¦ 1 ¦ -1 ¦ JavaScript counts from zero.
+javascript/objects ¦ How do you read the name of const user = { name: "Asha" }? ¦ user.name ¦ user(name) ¦ name.user ¦ A dot and the key gives you the value.
+javascript/dom-changing ¦ What does document.querySelector("#title") give you? ¦ The element with the id title ¦ All titles ¦ A new element ¦ The # means id, as in CSS.
+javascript/click-game ¦ When does the function in button.onclick run? ¦ Each time the button is clicked ¦ Once when the page loads ¦ Every second ¦ You hand the browser a function, and it calls it on every click.
+javascript/input-events ¦ Where is the text a user typed into an input? ¦ input.value ¦ input.text ¦ input.name ¦ value always holds what is in the box now.
+javascript/timers ¦ What does setTimeout(f, 1000) do? ¦ Runs f once after one second ¦ Runs f every second ¦ Runs f 1000 times ¦ 1000 is in milliseconds. For repeating, use setInterval.
+javascript/quiz-game ¦ Why keep the questions in an array? ¦ You can add a question without changing the rest of the code ¦ Arrays look nicer ¦ JavaScript needs it ¦ Data in one place, logic in another. That keeps programs easy to grow.
+python/numbers-and-maths ¦ What is 7 // 2 in Python? ¦ 3 ¦ 3.5 ¦ 1 ¦ // divides and drops the part after the point. % would give the rest, 1.
+python/f-strings ¦ What does the f in f"Hi {name}" allow? ¦ Putting values inside curly brackets ¦ Faster printing ¦ French letters ¦ Without the f you would see the text {name} itself.
+python/elif-and-logic ¦ When does the elif part run? ¦ When the if was false and its own test is true ¦ Always ¦ Only when the if was true ¦ Python takes the first branch that fits and skips the rest.
+python/while-loops ¦ When does a while loop stop? ¦ When its condition becomes false ¦ After 10 rounds ¦ When you print ¦ If nothing inside changes the condition, it never stops.
+python/list-methods-and-slicing ¦ What is [10, 20, 30, 40][1:3]? ¦ [20, 30] ¦ [10, 20, 30] ¦ [20, 30, 40] ¦ A slice starts at the first number and stops before the second.
+python/tuples-and-sets ¦ What is special about a set? ¦ It keeps each value only once ¦ It stays in order ¦ It holds only numbers ¦ Add the same value twice and it is still there once.
+python/function-parameters ¦ In def greet(name, word="Hi"), what is word? ¦ Optional, with a default value ¦ Required ¦ An error ¦ If you leave it out, Python uses "Hi".
+python/list-comprehensions ¦ What does [x * x for x in [1, 2, 3]] give? ¦ [1, 4, 9] ¦ [1, 2, 3] ¦ 14 ¦ It runs x * x for every item and collects the results.
+python/errors-and-try-except ¦ What goes into the except part? ¦ What to do when an error happens ¦ The code that might fail ¦ The final result ¦ The risky code goes in try, the plan B in except.
+python/modules-random-math ¦ What does random.randint(1, 6) do? ¦ Gives a whole number from 1 to 6 ¦ Gives a number between 0 and 1 ¦ Sorts six numbers ¦ Both ends are included, like a dice.
+python/sorting-and-lambda ¦ What does key do in sorted(items, key=...)? ¦ Says which value to sort by ¦ Locks the list ¦ Removes duplicates ¦ The key function is called for each item, and its answer decides the order.
+python/string-project ¦ What does "a b c".split() return? ¦ ["a", "b", "c"] ¦ "abc" ¦ 3 ¦ split cuts text at the spaces and gives you a list.
+python/json-data ¦ What does json.loads do? ¦ Turns JSON text into Python data ¦ Saves a file ¦ Loads a web page ¦ loads means "load from string". dumps goes the other way.
+python/classes-and-objects ¦ What is self in a method? ¦ The object the method was called on ¦ The class name ¦ A global variable ¦ d.speak() passes d as self, so the method can use d's data.
+python/inheritance ¦ What does class Dog(Animal) mean? ¦ Dog gets everything Animal has ¦ Animal gets everything Dog has ¦ They are copies ¦ Dog can use, change and add to what it gets from Animal.
+python/guessing-logic ¦ Why does guessing the middle number each time work so well? ¦ Each guess removes half of the numbers ¦ The middle is lucky ¦ It uses more guesses ¦ From 100 numbers you need at most 7 guesses.
+sql/distinct-and-limit ¦ What does SELECT DISTINCT city do? ¦ Shows each city once ¦ Shows the biggest city ¦ Deletes repeated rows ¦ It only changes what you see. The table stays the same.
+sql/like-in-between ¦ Which names match LIKE 'A%'? ¦ Names that start with A ¦ Names that end with A ¦ Names with one letter ¦ The % stands for any text, also none.
+sql/count-and-average ¦ What does COUNT(*) return? ¦ The number of rows ¦ The sum of a column ¦ The first row ¦ It counts rows, whatever is in them.
+sql/insert-update-delete ¦ What happens if you run DELETE FROM students without WHERE? ¦ Every row is deleted ¦ Nothing ¦ Only the first row goes ¦ No WHERE means all rows. Check with SELECT first.
+java/hello-java ¦ Where does a Java program start? ¦ In the main method ¦ At the first line of the file ¦ In System.out ¦ Java looks for public static void main and starts there.
+java/variables-types ¦ What happens with int a = "hi";? ¦ A compile error ¦ a becomes 0 ¦ It works ¦ Java checks the types before the program runs.
+java/loops ¦ How often does for (int i = 0; i < 4; i++) run? ¦ 4 times ¦ 3 times ¦ 5 times ¦ i is 0, 1, 2 and 3.
+java/methods ¦ What does void mean? ¦ The method gives nothing back ¦ The method is empty ¦ The method is private ¦ A method with a result names its type instead, such as int.
+java/classes ¦ What does new Dog("Tommy") do? ¦ Creates an object from the class ¦ Renames the class ¦ Prints Tommy ¦ The class is the plan, the object is the real thing.
+react/components-jsx ¦ How must the name of a component start? ¦ With a capital letter ¦ With a dot ¦ With react- ¦ React treats lowercase names as normal HTML tags.
+react/props ¦ What are props? ¦ Values passed into a component ¦ CSS rules ¦ Saved files ¦ They work like the arguments of a function.
+react/state ¦ How do you change state? ¦ With its set function ¦ By writing count = 5 ¦ With props ¦ Only the set function tells React to draw again.
+react/lists ¦ Why does each list item need a key? ¦ So React can tell the items apart ¦ To sort the list ¦ To lock the item ¦ With keys React updates only what really changed.
+typescript/types-basics ¦ When does TypeScript find a wrong type? ¦ Before the program runs ¦ After users complain ¦ Never ¦ The editor and the compiler show the mistake while you type.
+typescript/function-types ¦ In function add(a: number): number, what is the last number? ¦ The type of the result ¦ The type of a ¦ How often it runs ¦ The type after the brackets is what comes back.
+typescript/interfaces ¦ What does city?: string mean? ¦ city may be left out ¦ city is a question ¦ city must be empty ¦ The question mark makes a property optional.
+typescript/unions ¦ What can a value of type string | number be? ¦ Text or a number ¦ Text and a number together ¦ Only text ¦ The | means "or".
+typescript/arrays-generics ¦ What does the T in first<T> stand for? ¦ Any type, decided when you use it ¦ The word True ¦ Text only ¦ The same function works for numbers, text or users, and stays safe.
+typescript/classes ¦ What does public name: string in a constructor do? ¦ Creates and fills a property ¦ Prints the name ¦ Makes the class public ¦ It is a shortcut for this.name = name.
+git/commits ¦ What is a commit? ¦ A saved snapshot with a message ¦ A deleted file ¦ A copy on GitHub ¦ You can go back to any commit later.
+git/merging ¦ What does merging do? ¦ Brings the work of one branch into another ¦ Deletes both branches ¦ Undoes a commit ¦ After the merge, main has the new work too.
+git/staging-area ¦ What does git add do? ¦ Chooses what goes into the next commit ¦ Sends code to GitHub ¦ Creates a branch ¦ You pick changes first, then commit them.
+git/command-cheatsheet ¦ Which command shows what has changed since the last commit? ¦ git status ¦ git push ¦ git clone ¦ It lists changed, added and new files. It is always safe to run.
+data/numpy-arrays ¦ What is np.array([1, 2, 3]) * 2? ¦ [2 4 6] ¦ [1 2 3 1 2 3] ¦ An error ¦ NumPy does the maths on every item. A normal list would repeat.
+data/numpy-stats ¦ Which one is less disturbed by a single huge value? ¦ The median ¦ The mean ¦ The maximum ¦ The median is the middle value, so one extreme number hardly moves it.
+data/pandas-dataframe ¦ What is a DataFrame? ¦ A table with rows and named columns ¦ A picture frame ¦ A single number ¦ Think of an Excel sheet that you control with code.
+data/pandas-filtering ¦ What does df["marks"] >= 80 give? ¦ True or False for every row ¦ The rows above 80 ¦ A single number ¦ Put it inside df[...] to keep the rows that are True.
+data/pandas-groupby ¦ What does df.groupby("city")["marks"].mean() show? ¦ The average marks of each city ¦ The city with the most marks ¦ All marks in order ¦ Group first, then take one column, then summarise.
+data/pandas-missing-data ¦ What does fillna do? ¦ Fills empty cells with a value ¦ Deletes the table ¦ Counts the rows ¦ Think about which value is fair. The mean is not always right.
+ai-basics/rule-based-bot ¦ What is the weak point of a bot made of rules? ¦ It fails on anything you did not write a rule for ¦ It is too slow ¦ It learns too much ¦ People can ask one thing in a thousand ways.
+ai-basics/counting-words ¦ Why count words in a text? ¦ To turn text into numbers ¦ To make it shorter ¦ To check spelling ¦ Computers can only learn from numbers.
+ai-basics/writing-better-prompts ¦ Which prompt is best? ¦ Explain loops to a beginner in 3 short sentences ¦ Loops ¦ Tell me something good ¦ It says the topic, the reader and the length.
+ai-basics/how-llms-predict-next-word ¦ What does a language model do again and again? ¦ Predicts the next token ¦ Searches Google ¦ Copies a book ¦ One token at a time grows into a whole answer.
+ai-basics/mean-and-data ¦ What is the mean of 2, 4 and 9? ¦ 5 ¦ 4 ¦ 15 ¦ Add them (15) and divide by how many there are (3).
+ai-basics/linear-regression ¦ What does linear regression find? ¦ The line that fits the points best ¦ The biggest point ¦ The missing points ¦ With the line you can predict values you have not seen.
+ai-basics/knn-classifier ¦ How does k-nearest neighbours decide? ¦ It asks the k closest examples to vote ¦ It picks at random ¦ It uses the newest example ¦ Similar things are probably of the same kind.
+ai-basics/neuron-perceptron ¦ What does a neuron do with its inputs? ¦ Multiplies them by weights and adds them up ¦ Sorts them ¦ Deletes small ones ¦ Learning means finding good weights.
+ai-basics/neural-network-layers ¦ What does ReLU do with -3? ¦ Turns it into 0 ¦ Turns it into 3 ¦ Leaves it as -3 ¦ Negative numbers become 0, positive numbers stay.
+ai-basics/softmax-temperature ¦ What does a low temperature do? ¦ Makes the model choose the most likely word ¦ Makes answers more surprising ¦ Slows the model down ¦ Low for facts, higher for ideas.
+ai-basics/sklearn-first-model ¦ What does model.fit(X, y) do? ¦ Trains the model on your examples ¦ Makes a prediction ¦ Draws a chart ¦ fit learns, predict uses what was learned.
+ai-basics/agent-tool-loop ¦ What makes an agent different from a chatbot? ¦ It can use tools and take several steps ¦ It has a nicer name ¦ It is always right ¦ It acts, looks at the result and decides again.
+ai-basics/llm-api-request ¦ What does your program send to a language model API? ¦ A list of messages and the model name ¦ Its whole hard disk ¦ A picture of the screen ¦ The messages hold the conversation, the name picks the model.
+genai/tokens-and-cost ¦ Which text costs more to send? ¦ The one with more tokens ¦ The one with more capital letters ¦ The newer one ¦ You pay for tokens, which are pieces of words.
+genai/mini-rag ¦ What do you add to the prompt in RAG? ¦ Text found in your own documents ¦ A longer greeting ¦ Your password ¦ The model then answers from facts and not from memory.
+genai/prompt-templates ¦ Why use a prompt template? ¦ The same tested wording works for every input ¦ It hides the prompt ¦ It makes the model bigger ¦ You change only the part in curly brackets.
+genai/evaluating-outputs ¦ How do you know that a new prompt is better? ¦ Test both on the same set of examples ¦ It feels better ¦ It is longer ¦ Without a fixed test set you are only guessing.
+c/hello-c ¦ What does \n do inside printf? ¦ Starts a new line ¦ Prints the letter n ¦ Ends the program ¦ Without it the next text continues on the same line.
+c/variables-printf ¦ Which code prints an int? ¦ %d ¦ %s ¦ %f ¦ %d is for whole numbers, %f for decimals, %s for text.
+c/loops ¦ In C, which number counts as false? ¦ 0 ¦ 1 ¦ -1 ¦ Zero is false. Every other number is true.
+c/functions ¦ Why do small C programs put functions above main? ¦ C must know a function before you call it ¦ main has to be last ¦ They run first ¦ The compiler reads from top to bottom.
+c/arrays ¦ What happens when you read nums[10] of an array with 3 items? ¦ C does not check, so you get garbage or a crash ¦ You get 0 ¦ C adds more items ¦ C trusts you. Staying inside the array is your job.
+cpp/hello-cpp ¦ What does cout do? ¦ Prints to the screen ¦ Counts letters ¦ Reads the keyboard ¦ cin reads, cout prints.
+cpp/vectors ¦ What does push_back do? ¦ Adds an item at the end ¦ Removes the last item ¦ Sorts the vector ¦ The vector grows by itself.
+cpp/references ¦ What does the & in void f(int& n) mean? ¦ f works on the original variable ¦ f gets a copy ¦ n is a big number ¦ Changes inside f are seen outside.
+cpp/classes ¦ Who can use members under private:? ¦ Only the class itself ¦ Everyone ¦ Only main ¦ private protects data from being changed by accident.
+csharp/hello-csharp ¦ What does Console.WriteLine do? ¦ Prints a line of text ¦ Reads a line ¦ Draws a line ¦ It prints the text and moves to the next line.
+csharp/variables ¦ What does the $ in $"{name}" allow? ¦ Values inside the text ¦ Money amounts ¦ Longer text ¦ It is called string interpolation.
+csharp/loops ¦ When is foreach the better choice? ¦ When you want every item and do not need its position ¦ When you count backwards ¦ When there are no items ¦ It is shorter and you cannot step outside the list.
+csharp/methods ¦ In static int Square(int n), what is the first int? ¦ The type of the result ¦ The type of n ¦ The name ¦ The result type always comes before the name.
+csharp/classes ¦ What does { get; set; } make? ¦ A property you can read and change ¦ A method ¦ A loop ¦ With only get; it could be read but not changed from outside.
+php/hello-php ¦ Where does PHP run? ¦ On the server ¦ In the visitor's browser ¦ In the database ¦ The visitor only receives the finished page.
+php/variables ¦ How do PHP variables start? ¦ With $ ¦ With # ¦ With var ¦ You also join text with a dot, not with +.
+php/arrays ¦ What does foreach ($fruits as $f) do? ¦ Runs once for each fruit ¦ Runs forever ¦ Sorts the fruits ¦ In every round $f holds the next item.
+php/functions ¦ What does return do? ¦ Gives a value back and ends the function ¦ Prints a value ¦ Starts again ¦ echo prints, return hands the value back.
+nodejs/hello-node ¦ What is missing in Node.js compared with a browser? ¦ document and window ¦ Variables ¦ console.log ¦ There is no page, so there is no document. You get files and networks instead.
+nodejs/modules ¦ What does require("path") do? ¦ Loads a module so you can use it ¦ Creates a folder ¦ Asks the user ¦ path comes with Node, so you do not have to install it.
+nodejs/async-await ¦ What does await do? ¦ Waits for the result before the next line ¦ Stops the whole computer ¦ Runs code twice ¦ Other work can go on while this function waits.
+nodejs/http-server ¦ What does res.end("Hello") do? ¦ Sends the answer and finishes ¦ Stops the server ¦ Restarts Node ¦ Without it the visitor waits forever.
+postgres/ilike-and-text ¦ What is the difference between LIKE and ILIKE? ¦ ILIKE ignores capital letters ¦ ILIKE is faster ¦ LIKE works only on numbers ¦ ILIKE 'a%' also finds Asha.
+postgres/create-table ¦ What does NOT NULL do? ¦ The column must always have a value ¦ The column must be a number ¦ The table cannot be deleted ¦ PostgreSQL refuses a row with that column empty.
+postgres/foreign-keys ¦ What does a foreign key stop? ¦ Pointing at a row that does not exist ¦ Reading the table ¦ Two people logging in ¦ It keeps your tables in agreement with each other.
+postgres/having-and-cte ¦ When do you use HAVING? ¦ To filter groups after GROUP BY ¦ To filter single rows ¦ To sort the result ¦ WHERE works before grouping, HAVING after.
+postgres/window-functions ¦ What do window functions keep that GROUP BY does not? ¦ Every single row ¦ The table name ¦ The password ¦ You get the rank or total next to each row.
+bootstrap/buttons-text ¦ What does class="btn btn-primary" give you? ¦ A styled button in the main colour ¦ A bigger page ¦ A new link ¦ btn is the shape, btn-primary the colour.
+bootstrap/grid ¦ How many columns does a Bootstrap row have? ¦ 12 ¦ 10 ¦ 4 ¦ So col-4 is one third and col-6 is a half.
+bootstrap/cards ¦ What is the job of card-body? ¦ Space around the content of the card ¦ A shadow ¦ A new row ¦ Without it the text touches the border.
+angular/component ¦ What is the selector of a component? ¦ The tag you use to show it ¦ Its colour ¦ Its file name ¦ selector: 'app-hello' means you write <app-hello></app-hello>.
+angular/data-binding ¦ What does {{ name }} show? ¦ The value of name in the class ¦ The word name ¦ Nothing ¦ It updates by itself when the value changes.
+angular/lists ¦ What is track for in @for? ¦ It helps Angular tell the items apart ¦ It counts the items ¦ It sorts the list ¦ Then only changed items are drawn again.
+jquery/select-and-text ¦ What does $("#title") select? ¦ The element with id title ¦ All titles ¦ The page title ¦ jQuery uses the same selectors as CSS.
+jquery/click-events ¦ When does the function inside .click() run? ¦ Each time the user clicks ¦ When the page loads ¦ Only once ¦ You hand it over, and jQuery calls it later.
+jquery/hide-show ¦ What does .toggle() do? ¦ Hides it if it is shown, shows it if it is hidden ¦ Deletes it ¦ Moves it ¦ Very handy for menus.
+sass/variables ¦ Why store a colour in a Sass variable? ¦ Change it once and it changes everywhere ¦ The colour gets brighter ¦ Browsers need it ¦ Sass puts the value into the CSS for you.
+sass/nesting ¦ In nested Sass, what does & stand for? ¦ The parent selector ¦ The next element ¦ An error ¦ &:hover inside a becomes a:hover.
+sass/mixins ¦ What does @include do? ¦ Puts the styles of a mixin here ¦ Loads another website ¦ Deletes styles ¦ @mixin defines, @include uses.
+xml/elements ¦ How many root elements may an XML file have? ¦ Exactly one ¦ As many as you like ¦ None ¦ Everything else sits inside the root.
+xml/attributes ¦ What must be around an attribute value? ¦ Quotes ¦ Round brackets ¦ Nothing ¦ id="7" is right, id=7 is an error in XML.
+xml/parse-xml ¦ What does getAttribute("id") return? ¦ The value of the id attribute as text ¦ The whole element ¦ The number of ids ¦ Even "5" comes back as text.
+django/urls-views ¦ What is a view in Django? ¦ A function that gets a request and returns a response ¦ A picture ¦ A database table ¦ A URL pattern decides which view runs.
+django/models ¦ What does a Django model describe? ¦ A table in the database ¦ A web page ¦ A user's face ¦ Each attribute becomes a column.
+django/templates ¦ What does {{ title }} do in a template? ¦ Shows the value of title ¦ Creates a variable ¦ Runs a loop ¦ {% %} is for commands, {{ }} is for values.
+springboot/rest-controller ¦ What does @GetMapping("/hello") do? ¦ Connects a web address to the method ¦ Prints hello ¦ Downloads a file ¦ The method runs when someone opens /hello.
+springboot/path-variables ¦ In /users/{id}, what is {id}? ¦ A value taken from the address ¦ A fixed word ¦ A comment ¦ @PathVariable hands it to your method.
+springboot/service-layer ¦ Why put logic in a service? ¦ Controllers stay small and the logic can be reused ¦ It runs faster ¦ Java requires it ¦ It is also much easier to test.
+rest-api/fetch-basics ¦ What does fetch give you at first? ¦ A promise ¦ The finished data ¦ A new page ¦ The data comes later, so you wait for the promise.
+rest-api/async-await ¦ Where may you use await? ¦ Inside an async function ¦ In CSS ¦ Only in loops ¦ async tells JavaScript that this function can wait.
+rest-api/query-params ¦ In /posts?userId=1, what does ?userId=1 do? ¦ Asks only for posts of user 1 ¦ Deletes user 1 ¦ Opens page 1 ¦ Query parameters filter or change what you get.
+rest-api/post-data ¦ Which method creates something new on a server? ¦ POST ¦ GET ¦ LOOK ¦ GET reads, POST sends new data.
+go/hello-go ¦ What does Go do with an import you do not use? ¦ It refuses to build ¦ It ignores it ¦ It prints a joke ¦ Go is strict to keep code clean.
+go/functions ¦ What does := do? ¦ Creates a variable and sets it ¦ Compares two values ¦ Ends a function ¦ Go works out the type by itself.
+go/slices ¦ Why write nums = append(nums, 4)? ¦ append returns the new slice ¦ append deletes the old one ¦ It is only a habit ¦ If you ignore the result, your slice stays as it was.
+go/channels ¦ What does msg := <-ch do? ¦ Waits for a value from the channel ¦ Sends a value ¦ Closes the channel ¦ The arrow shows the way the value travels.
+rust/hello-rust ¦ Why does println! end with an exclamation mark? ¦ It is a macro, not a normal function ¦ It prints loudly ¦ It is an error ¦ Macros write code for you at build time.
+rust/mutability ¦ What does let mut x allow? ¦ Changing x later ¦ Hiding x ¦ Sharing x ¦ Without mut, Rust does not let you change it.
+rust/borrowing ¦ What does & do in length(&s)? ¦ Lends s without giving it away ¦ Copies s ¦ Deletes s ¦ After the call you can still use s.
+rust/enums-match ¦ What does Rust check in a match? ¦ That every case is handled ¦ That there are two cases ¦ The spelling ¦ Forget one and the program does not build.
+ruby/hello-ruby ¦ What does puts do? ¦ Prints and moves to a new line ¦ Saves a file ¦ Adds numbers ¦ print does the same but stays on the line.
+ruby/variables-strings ¦ Which quotes allow #{name} inside text? ¦ Double quotes ¦ Single quotes ¦ Both ¦ In single quotes you would see #{name} itself.
+ruby/arrays-blocks ¦ What is the part between do and end? ¦ A block that runs for each item ¦ A comment ¦ A class ¦ each hands one item at a time to the block.
+ruby/methods ¦ What does a Ruby method return? ¦ The value of its last line ¦ Always nil ¦ Its name ¦ You may write return, but you do not need to.
+lua/hello-lua ¦ Do you need semicolons in Lua? ¦ No ¦ Yes, always ¦ Only in loops ¦ Lua keeps things short.
+lua/tables ¦ At which number do Lua lists start? ¦ 1 ¦ 0 ¦ -1 ¦ Most languages start at 0. Lua is an exception.
+lua/functions ¦ What closes a function in Lua? ¦ end ¦ } ¦ stop ¦ Loops and if blocks close with end too.
+r/hello-r ¦ What does x <- 5 do? ¦ Stores 5 in x ¦ Compares x with 5 ¦ Subtracts 5 ¦ The arrow shows where the value goes.
+r/vectors ¦ What does c(1, 2, 3) make? ¦ A vector with three numbers ¦ A chart ¦ A function ¦ c stands for combine.
+r/data-frames ¦ What does df$age give you? ¦ The age column ¦ The price ¦ The first row ¦ The $ picks a column by its name.
+regex/search-digits ¦ What does \d+ match? ¦ One or more digits ¦ The letter d ¦ Exactly one digit ¦ \d is a digit, + means one or more.
+regex/find-emails ¦ What does re.findall return? ¦ A list of all matches ¦ Only the first match ¦ True or False ¦ search gives the first one, findall gives all.
+regex/replace-mask ¦ What does re.sub(r"\d", "*", text) do? ¦ Replaces every digit with a star ¦ Counts the digits ¦ Removes the stars ¦ Handy for hiding phone numbers.
+regex/groups-dates ¦ What do round brackets do in a pattern? ¦ Capture that part so you can read it ¦ Make it optional ¦ Match real brackets ¦ m.group(1) gives the first captured part.
+mathai/vectors ¦ What is a vector in AI? ¦ A list of numbers that describes something ¦ An arrow on a map ¦ A type of chart ¦ A house, a word or a photo can all become a vector.
+mathai/dot-product ¦ What does a high dot product tell you? ¦ The two vectors point the same way ¦ The vectors are short ¦ There is an error ¦ That is why it is used to measure similarity.
+mathai/matrices ¦ What does M @ v do? ¦ Multiplies a matrix by a vector ¦ Sends an email ¦ Adds two numbers ¦ One layer of a neural network is exactly this.
+mathai/derivatives ¦ In which direction does gradient descent move? ¦ Against the slope, downhill ¦ Up the slope ¦ In a random direction ¦ Downhill means a smaller error.
+mathai/probability ¦ What do the results of softmax add up to? ¦ 1 ¦ 100 ¦ 0 ¦ So you can read them as chances.
+stats/variance-std ¦ What does the standard deviation measure? ¦ How spread out the values are ¦ The middle value ¦ The number of values ¦ Two groups can have the same mean and a very different spread.
+stats/correlation ¦ Ice cream sales and sunburn rise together. Does ice cream cause sunburn? ¦ No, sunny weather causes both ¦ Yes ¦ Only in summer ¦ Moving together does not prove that one causes the other.
+stats/probability ¦ What is the chance of a 6 on one fair dice? ¦ 1 out of 6 ¦ 1 out of 2 ¦ 6 out of 6 ¦ One way to win out of six equal outcomes.
+stats/outliers-iqr ¦ What should you do first with an outlier? ¦ Look at it and find out why ¦ Delete it ¦ Double it ¦ It can be a typing mistake or your most interesting row.
+ml-sklearn/train-test-split ¦ What is test_size=0.2? ¦ 20% of the data is kept for testing ¦ 20 rows are used ¦ The test takes 0.2 seconds ¦ The model never sees that part while it learns.
+ml-sklearn/logistic-regression ¦ What does logistic regression predict? ¦ A category such as yes or no ¦ A price ¦ A picture ¦ The name says regression, but it is used to classify.
+ml-sklearn/decision-tree ¦ Why do people like decision trees? ¦ You can see the questions it asks ¦ They are never wrong ¦ They need no data ¦ You can show the tree and explain each decision.
+ml-sklearn/accuracy-score ¦ 99 of 100 emails are normal. A model that always says "normal" is 99% accurate. Is it good? ¦ No, it never finds the bad one ¦ Yes, 99% is great ¦ It cannot be measured ¦ With uneven groups, look at more than accuracy.
+aws/iam-policy ¦ What does least privilege mean? ¦ Give only the permissions that are needed ¦ Give everyone everything ¦ Use no passwords ¦ If something goes wrong, the damage stays small.
+aws/s3-storage ¦ What is a bucket in S3? ¦ A container for your files ¦ A virtual computer ¦ A database table ¦ Its name must be unique in the world.
+aws/lambda ¦ When do you pay for a Lambda function? ¦ While it runs ¦ Every hour of the day ¦ Never ¦ Nothing happens, nothing to pay.
+excel/sum-average ¦ What does B2:B6 mean? ¦ All cells from B2 to B6 ¦ Only B2 and B6 ¦ B2 divided by B6 ¦ The colon makes a range.
+excel/if ¦ What does =IF(A1>10,"High","Low") show for 7? ¦ Low ¦ High ¦ 7 ¦ 7 is not above 10, so you get the second answer.
+excel/lookup ¦ What is a lookup for? ¦ Finding a value in a table by a key ¦ Making text bigger ¦ Counting pages ¦ For example a price by product name.
+powerbi/measures ¦ What makes a measure different from a normal cell? ¦ It changes with the filters on the page ¦ It never changes ¦ It holds only text ¦ Click on a country and the same measure shows that country.
+powerbi/calculate ¦ What does CALCULATE add to a calculation? ¦ A different filter ¦ A colour ¦ A new table ¦ That is how you get "sales, but only for India".
+powerbi/star-schema ¦ What sits in the middle of a star schema? ¦ The fact table with the events ¦ The calendar ¦ The logo ¦ Customers, products and dates stand around it.
+testing/asserts ¦ What does assert do when the statement is true? ¦ Nothing, the program goes on ¦ It prints True ¦ It stops the program ¦ It only speaks up when something is wrong.
+testing/test-cases ¦ Why keep test cases in a table? ¦ Adding a new case is one line ¦ Tables are prettier ¦ Python needs it ¦ The more cases, the more mistakes you catch.
+testing/edge-cases ¦ Which one is an edge case for average(numbers)? ¦ An empty list ¦ [1, 2, 3] ¦ [5, 5] ¦ Dividing by zero items crashes the function.
+testing/clean-code ¦ Which name is best? ¦ total_price ¦ x ¦ data2 ¦ A good name saves a comment.
+playwright/first-test ¦ Why is there an await in front of each step? ¦ The browser needs time to do it ¦ To slow the test down ¦ It is only style ¦ The next step should start after this one is finished.
+playwright/locators ¦ Which locator is most likely to survive a redesign? ¦ getByRole('button', { name: 'Sign in' }) ¦ div > div:nth-child(3) ¦ #x7f2 ¦ It finds what the user sees, not how the page is built.
+playwright/assertions ¦ What does expect(...).toBeVisible() do when the text is not there yet? ¦ Waits and tries again for a while ¦ Fails at once ¦ Refreshes the page ¦ That is why you rarely need fixed waiting times.
+cybersec/hashing ¦ Can you turn a hash back into the password? ¦ No, it only works one way ¦ Yes, with the right button ¦ Only on Sundays ¦ That is why sites store hashes and not passwords. Real sites use slow hashes made for passwords, such as bcrypt or Argon2.
+cybersec/password-strength ¦ What makes a password strong above all? ¦ Its length ¦ One capital letter ¦ Your birth year ¦ Each extra character multiplies the work of an attacker.
+cybersec/encoding-vs-encryption ¦ Is Base64 a way to keep a secret? ¦ No, anyone can decode it ¦ Yes ¦ Only for short text ¦ Encoding changes the form. Encryption needs a key.
+cybersec/sql-injection ¦ What protects you from SQL injection? ¦ Parameterised queries ¦ Longer table names ¦ Hiding the error text ¦ The database then treats input as data, never as commands.

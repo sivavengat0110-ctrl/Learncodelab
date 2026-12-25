@@ -1,0 +1,12 @@
+# Your keys stay on your computer. GitHub gets them from the repository's secrets (see README).
+assets/config.js
+assets/google-id.js
+.env
+.env.*
+# Made by the build, so it does not belong in Git
+site/
+node_modules/
+test-results/
+playwright-report/
+*.log
+.DS_Store

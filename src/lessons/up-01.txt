@@ -1,0 +1,1293 @@
+@@@ docker | - | mid=smaller-images
+=== volumes | Volumes: keep your data | Store data outside the container so it survives an update. | m
+Everything a container writes is gone when the container is removed. For a database that would be a disaster. A **volume** is a storage place that lives outside the container.
+
+~~~
+docker volume create shopdata
+docker run -d --name db -v shopdata:/var/lib/postgresql/data postgres:17
+~~~
+
+There are two kinds, and people often mix them up:
+
+- **Named volume** ([[shopdata:/path]]): Docker looks after the place. Use it for databases.
+- **Bind mount** ([[./src:/app/src]]): a folder of your computer appears inside the container. Use it while you develop, because each saved file is there at once.
+
+Add [[:ro]] at the end to make it read only, for example [[./nginx.conf:/etc/nginx/nginx.conf:ro]].
+
+A volume is not a backup. It protects you from a removed container, not from a broken disk or a wrong DELETE.
+--- quiz
+You remove a database container that used a named volume. Where is the data? ¦ Still in the volume ¦ Deleted with the container ¦ Inside the image ¦ The volume lives on its own until you remove it yourself.
+--- start
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+--- task
+Keep the data of this database. Give the service a <code>volumes:</code> list with <code>shopdata:/var/lib/postgresql/data</code>, and declare <code>shopdata:</code> under a top-level <code>volumes:</code>.
+--- add
+    volumes:
+      - shopdata:/var/lib/postgresql/data
+
+volumes:
+  shopdata:
+--- expect code
+/ {4}volumes:\s*\n\s*- "?shopdata:\/var\/lib\/postgresql\/data"?[\s\S]*^volumes:\s*\n\s+shopdata:/m
+--- shows
+Volume "shopdata" created. After docker compose down and up again, the rows are still there.
+=== networks | Networks: containers that talk | Connect containers by name and hide what the world should not reach. | m
+Two containers do not find each other by [[localhost]]. Inside a container, localhost is the container itself. This is the most common Docker mistake.
+
+Put them on the same **network** and use the name of the container as the address:
+
+~~~
+docker network create shop
+docker run -d --name db  --network shop postgres:17
+docker run -d --name api --network shop -p 8080:8000 shop-api
+~~~
+
+Now the API reaches the database at [[db:5432]]. Docker has a small DNS server that knows the names. With Compose you get this for free: each service can reach the others by its service name.
+
+Note what is **not** there: the database has no [[-p]]. A port is only opened to the outside with [[-p]]. Two containers on the same network do not need it.
+
+[[-p 127.0.0.1:5432:5432]] opens a port for your own computer only. That is a good choice for a database tool during development.
+--- quiz
+The api container must reach the db container on the same network. Which address is right? ¦ db:5432 ¦ localhost:5432 ¦ 127.0.0.1:5432 ¦ Inside the api container, localhost means the api container.
+--- start
+services:
+  api:
+    build: .
+    ports:
+      - "8080:8000"
+    environment:
+      DATABASE_URL: postgres://app@localhost:5432/shop
+  db:
+    image: postgres:17
+    ports:
+      - "5432:5432"
+--- task
+Repair two things: the API must reach the database by its service name <strong>db</strong>, and the database must not be open to the outside, so remove its <code>ports</code>.
+--- swap
+app@localhost:5432
+==>
+app@db:5432
+====
+    image: postgres:17
+    ports:
+      - "5432:5432"
+==>
+    image: postgres:17
+--- expect code
+/^(?=[\s\S]*@db:5432\/shop)(?![\s\S]*"5432:5432")(?=[\s\S]*"8080:8000")/
+--- shows
+api: connected to db:5432. From outside only port 8080 answers.
+=== debug-containers | Look inside a broken container | Find out why a container stops, with logs, exec and inspect. | a
+A container lives as long as its main program. If the program ends, the container ends. So "my container stops at once" nearly always means "my program crashed".
+
+Work through these steps:
+
+1. [[docker ps -a]] shows stopped containers too, with the **exit code**.
+2. [[docker logs --tail 50 api]] shows what the program said last.
+3. [[docker inspect api]] shows settings, mounts, networks and the health state.
+4. [[docker exec -it api sh]] opens a shell in a running container.
+5. If it stops too fast for exec, start the image with another command: [[docker run --rm -it --entrypoint sh shop-api]].
+
+Exit codes tell a story:
+
+- **0**: it finished normally. Perhaps you started a script and not a server.
+- **1**: an error in your program. Read the log.
+- **126 / 127**: the command cannot be run, or was not found.
+- **137**: it was killed. Often it needed more memory than allowed.
+- **143**: it was asked to stop, and it did.
+
+[[docker stats]] shows memory and CPU live. It proves or disproves the memory theory in seconds.
+--- quiz
+A container ends with exit code 137 after some minutes of heavy work. What do you check first? ¦ The memory limit ¦ The name of the image ¦ The colour of the log ¦ 137 means it was killed, very often because it used too much memory.
+--- start
+# The container "api" stops right after the start.
+docker ps
+--- task
+Write the commands to look for the reason: list all containers <strong>including stopped ones</strong>, and show the <strong>last 50 lines</strong> of the log of <code>api</code>.
+--- solve
+# The container "api" stops right after the start.
+docker ps -a
+docker logs --tail 50 api
+--- expect code
+/docker ps (?:-a|--all)[\s\S]*docker logs (?:(?:--tail[ =]50|-n 50) api|api (?:--tail[ =]50|-n 50))/
+--- shows
+api   Exited (1) 3 seconds ago
+KeyError: 'DATABASE_URL'
+=== build-cache | Fast builds and safe secrets | Use the build cache, cache mounts, build secrets and two CPU types. | a
+Each line of a Dockerfile makes a **layer**. If a line and its files did not change, Docker takes the finished layer from the **cache**. After the first changed line, everything below is built again.
+
+So put what changes rarely at the top: first the list of packages, then the install, and your code last.
+
+Modern Docker builds with **BuildKit**. It can do more:
+
+~~~
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install -r requirements.txt
+~~~
+
+A **cache mount** keeps downloaded packages between builds, without putting them into the image.
+
+Do you need a secret key only while building? Never use [[ARG]] or [[COPY]] for it: it stays readable in the history of the image. Use a **secret mount**. It is there for one command and leaves no trace:
+
+~~~
+RUN --mount=type=secret,id=npm_token \
+    NPM_TOKEN=$(cat /run/secrets/npm_token) npm ci
+~~~
+
+Your laptop may have an ARM chip and your server an Intel chip. Build for both at once: [[docker buildx build --platform linux/amd64,linux/arm64 -t shop-api .]]
+--- quiz
+Why is it wrong to pass a secret key with ARG? ¦ It can be read later in the image history ¦ ARG only takes numbers ¦ The build gets slower ¦ Anyone who has the image can run docker history and see it.
+--- start
+FROM python:3.13-slim
+WORKDIR /app
+COPY . .
+RUN pip install -r requirements.txt
+CMD ["python", "main.py"]
+--- task
+Every small change in the code installs all packages again. Copy <code>requirements.txt</code> first (<code>COPY requirements.txt .</code>), then run the install, and copy the rest (<code>COPY . .</code>) after it.
+--- solve
+FROM python:3.13-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY . .
+CMD ["python", "main.py"]
+--- expect code
+/COPY requirements\.txt \S+\s+RUN pip install[^\n]*requirements\.txt\s+COPY \. \./
+--- shows
+=> CACHED [3/5] COPY requirements.txt .
+=> CACHED [4/5] RUN pip install -r requirements.txt
+=> [5/5] COPY . .
+@@@ kubernetes | - | mid=health-and-settings
+=== ingress | Bring visitors in | Give your app a web address with an Ingress or a Gateway. | m
+A Service has an address inside the cluster. Visitors outside need a front door. The classic one is the **Ingress**: rules that say which host name and path go to which Service.
+
+~~~
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: shop
+spec:
+  rules:
+    - host: shop.example.com
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: api
+                port:
+                  number: 80
+~~~
+
+An Ingress is only a list of wishes. A program in the cluster must read it: the **ingress controller**. Without one, nothing happens and you get no error. That surprises many people.
+
+Newer clusters use the **Gateway API**. It splits the work: the platform team owns the [[Gateway]] (ports, certificates), and each app team owns its [[HTTPRoute]] (paths to services). For something new, look at the Gateway API first.
+--- quiz
+You create an Ingress, and nothing happens. What is missing most often? ¦ An ingress controller in the cluster ¦ A second Ingress ¦ A bigger node ¦ The Ingress is only a rule. A controller must be there to follow it.
+--- start
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: shop
+spec:
+  rules:
+    - host: shop.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  number: 80
+--- task
+Add a second path to the list: <code>/api</code> with <code>pathType: Prefix</code> that goes to the service <strong>api</strong> on port <strong>80</strong>.
+--- add
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: api
+                port:
+                  number: 80
+--- expect code
+/- path: \/api\s+pathType: Prefix\s+backend:\s+service:\s+name: api\s+port:\s+number: 80/
+--- shows
+shop.example.com/      -> web:80
+shop.example.com/api   -> api:80
+=== storage-and-jobs | Storage, jobs and timers | Keep data with a claim and run work once or every night. | m
+Pods come and go, and their files go with them. If data must stay, a pod asks for storage with a **PersistentVolumeClaim**: "I need 10 GB". The cluster finds or creates a disk and connects it.
+
+Databases also need a fixed name and their own disk for every copy. A **StatefulSet** gives them that: [[db-0]], [[db-1]], [[db-2]]. Many teams still take a database from their cloud provider, because looking after one is real work.
+
+Not every program runs forever. Two objects are made for work that ends:
+
+- **Job**: run until it is done, try again if it fails.
+- **CronJob**: make a Job by the clock.
+
+~~~
+schedule: "30 2 * * *"      # minute hour day month weekday
+~~~
+
+That is 2:30 at night. Say which time zone you mean with [[timeZone: "Asia/Kolkata"]]. And decide what happens when the last run is still going: [[concurrencyPolicy: Forbid]] skips the new one.
+--- quiz
+A report must be made every night. Which object fits? ¦ CronJob ¦ Deployment ¦ Service ¦ A Deployment keeps a program running all the time. A CronJob starts it by the clock.
+--- start
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: nightly-report
+spec:
+  schedule: "* * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: report
+              image: shop-report:1.4
+--- task
+This job runs every minute. Make it run every day at <strong>2:30</strong> at night, and add <code>concurrencyPolicy: Forbid</code> below the schedule.
+--- swap
+  schedule: "* * * * *"
+==>
+  schedule: "30 2 * * *"
+  concurrencyPolicy: Forbid
+--- expect code
+/schedule: "30 2 \* \* \*"\s+concurrencyPolicy: Forbid/
+--- shows
+NAME             SCHEDULE     SUSPEND   ACTIVE   LAST SCHEDULE
+nightly-report   30 2 * * *   False     0        7h
+=== autoscaling | Requests, limits and autoscaling | Say what a pod needs and let the cluster add copies. | a
+For each container you say two numbers:
+
+- **request**: what it needs. The scheduler uses this to find a node with enough room.
+- **limit**: the most it may use. Above the CPU limit it is slowed down. Above the memory limit it is killed ([[OOMKilled]]).
+
+~~~
+resources:
+  requests:
+    cpu: 200m
+    memory: 256Mi
+  limits:
+    memory: 512Mi
+~~~
+
+[[200m]] is 200 thousandths of a CPU core, so one fifth. Many teams set a memory limit but no CPU limit, because a CPU limit also slows a pod when the node has nothing else to do.
+
+A **HorizontalPodAutoscaler** changes the number of pods. It compares the use with the **request**. So without requests it cannot work. The rule is simple:
+
+~~~
+new pods = ceil(pods now * use now / use wanted)
+~~~
+
+4 pods at 90%, wanted 60%: ceil(4 * 90 / 60) = 6 pods.
+
+More pods do not help if the slow part is the database. Find the bottleneck first.
+--- quiz
+An autoscaler wants 50% CPU. Now 3 pods run at 100%. How many pods will it ask for? ¦ 6 ¦ 3 ¦ 4 ¦ 3 times 100 divided by 50 is 6.
+--- start
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: api
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: api
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 60
+--- task
+Change it: at least <strong>2</strong> pods (so one can fail), at most <strong>10</strong>.
+--- swap
+minReplicas: 1
+==>
+minReplicas: 2
+====
+maxReplicas: 3
+==>
+maxReplicas: 10
+--- expect code
+/minReplicas: 2\b[\s\S]*maxReplicas: 10\b/
+--- shows
+NAME   REFERENCE        TARGETS   MINPODS   MAXPODS   REPLICAS
+api    Deployment/api   90%/60%   2         10        6
+=== rbac-and-security | Safe pods and small rights | Run without root and give each app only the rights it needs. | a
+Somebody finds a hole in your app. What can they do next? That depends on what you allowed.
+
+**Inside the pod**, take away what the app does not need:
+
+~~~
+securityContext:
+  runAsNonRoot: true
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+~~~
+
+**In the cluster**, rights are given with **RBAC**. A [[Role]] lists what is allowed, and a [[RoleBinding]] gives it to a person or a **ServiceAccount** (the identity of a pod).
+
+~~~
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["get", "list"]
+~~~
+
+Never write a star for verbs and resources just to make an error go away. Check a right with [[kubectl auth can-i delete pods --as system:serviceaccount:shop:api]].
+
+**On the network**, every pod may talk to every other pod at first. A **NetworkPolicy** closes that: only the API may reach the database.
+
+A Kubernetes [[Secret]] is only encoded, not encrypted by itself. Limit who may read it, and ask your provider to turn on encryption.
+--- quiz
+What does a Role with verbs ["get", "list"] on configmaps allow? ¦ Reading configmaps, nothing else ¦ Changing configmaps ¦ Reading secrets ¦ Everything that is not listed stays forbidden.
+--- start
+apiVersion: v1
+kind: Pod
+metadata:
+  name: api
+spec:
+  containers:
+    - name: api
+      image: shop-api:1.4
+      securityContext:
+        runAsNonRoot: false
+--- task
+Make the pod safer: set <code>runAsNonRoot</code> to <strong>true</strong> and add <code>allowPrivilegeEscalation: false</code> and <code>readOnlyRootFilesystem: true</code>.
+--- swap
+        runAsNonRoot: false
+==>
+        runAsNonRoot: true
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+--- expect code
+/^(?=[\s\S]*runAsNonRoot: true)(?=[\s\S]*allowPrivilegeEscalation: false)(?=[\s\S]*readOnlyRootFilesystem: true)/
+--- shows
+pod/api configured. The app runs as a normal user and cannot write to its own files.
+@@@ cicd | - | mid=build-and-deploy | adv=safe-releases
+=== triggers-and-jobs | Workflows, jobs and steps | Read a workflow file and decide when it runs. | b
+A pipeline is a text file in your project. With GitHub Actions it lives in [[.github/workflows/]]. It has four levels:
+
+1. **Workflow**: the file, with a name and its triggers.
+2. **Job**: a group of steps on one fresh machine.
+3. **Step**: one command ([[run]]) or one ready-made block ([[uses]]).
+4. **Runner**: the machine that does the work.
+
+~~~
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 3 * * 1"
+~~~
+
+This one runs for every push to main, for every pull request, and on Mondays at 3 o'clock (UTC).
+
+Jobs run **at the same time**. If one must wait, say [[needs: test]]. Each job starts on an empty machine, so files do not travel by themselves from one job to the next.
+
+GitLab, Azure and Jenkins use other words and the same ideas: triggers, stages, steps.
+--- quiz
+How do you make the deploy job wait for the test job? ¦ needs: test ¦ Write it lower in the file ¦ sleep 60 ¦ Jobs run in parallel unless you say what they need.
+--- start
+name: ci
+on: push
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm test
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - run: ./deploy.sh
+--- task
+The deploy starts even when the tests fail. Add <code>needs: test</code> to the <code>deploy</code> job.
+--- swap
+  deploy:
+==>
+  deploy:
+    needs: test
+--- expect code
+/deploy:\s+(?:runs-on: ubuntu-latest\s+)?needs: (?:test|\[\s*test\s*\])/
+--- shows
+test    passed in 41 s
+deploy  started after test
+=== cache-and-matrix | Faster pipelines | Save time with caches and test many versions at once. | m
+People wait for a pipeline many times a day. Ten minutes are too long: they start something else and forget it. Try to stay under five.
+
+**Cache** the downloaded packages. Most setup steps can do it:
+
+~~~
+- uses: actions/setup-node@v4
+  with:
+    node-version: 22
+    cache: npm
+- run: npm ci
+~~~
+
+[[npm ci]] installs exactly what the lock file says. [[npm install]] may change it. In a pipeline always take [[ci]].
+
+A **matrix** runs one job for many versions at the same time:
+
+~~~
+strategy:
+  matrix:
+    node: [20, 22, 24]
+~~~
+
+Use a value with [[${{ matrix.node }}]]. Other good ideas: run quick checks first, stop an old run when a newer commit arrives ([[concurrency]]), and skip the heavy tests when only a text file changed ([[paths-ignore]]).
+--- quiz
+Why npm ci and not npm install in a pipeline? ¦ It installs exactly the versions in the lock file ¦ It has a shorter name ¦ It also deploys the app ¦ The same input must always give the same result.
+--- start
+name: ci
+on: push
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+--- task
+Test with three versions. Add a <code>strategy</code> with a <code>matrix</code> and <code>node: [20, 22, 24]</code> to the job, and use <code>${{ matrix.node }}</code> as the <code>node-version</code>.
+--- swap
+    runs-on: ubuntu-latest
+==>
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20, 22, 24]
+====
+          node-version: 22
+==>
+          node-version: ${{ matrix.node }}
+--- expect code
+/strategy:\s+matrix:\s+node: \[\s*20,\s*22,\s*24\s*\][\s\S]*node-version: \$\{\{\s*matrix\.node\s*\}\}/
+--- shows
+test (20)  passed
+test (22)  passed
+test (24)  passed
+=== pipeline-secrets | Secrets in a pipeline | Use passwords without showing them, and get rid of long-lived keys. | m
+A pipeline can publish your app. So whoever controls the pipeline controls your app.
+
+**Never write a password into the file.** Save it in the settings of the project and read it like this:
+
+~~~
+- run: ./deploy.sh
+  env:
+    API_TOKEN: ${{ secrets.API_TOKEN }}
+~~~
+
+The log hides the value with stars. But do not print it in another form, for example turned around or in Base64: then it is visible.
+
+Even better is **no stored key at all**. With **OIDC** the pipeline proves who it is, and the cloud gives it a key that is valid for some minutes. AWS, Azure and Google Cloud all support this.
+
+More good habits:
+
+- Give the built-in token small rights: [[permissions: contents: read]].
+- Code from strangers (a pull request from a fork) must never see your secrets.
+- Pin foreign actions to a full commit hash. A tag such as [[@v4]] can be moved to other code later.
+--- quiz
+Which way to reach the cloud is safest? ¦ A short key that OIDC gives for some minutes ¦ A key in the workflow file ¦ A key in a comment ¦ A key that ends after minutes is of little use to a thief.
+--- start
+name: deploy
+on:
+  push:
+    branches: [main]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./deploy.sh
+        env:
+          API_TOKEN: abc123-very-secret
+--- task
+Take the secret out of the file: use <code>${{ secrets.API_TOKEN }}</code>. Then add <code>permissions:</code> with <code>contents: read</code> above <code>jobs</code>.
+--- swap
+jobs:
+==>
+permissions:
+  contents: read
+jobs:
+====
+abc123-very-secret
+==>
+${{ secrets.API_TOKEN }}
+--- expect code
+/^(?![\s\S]*abc123)(?=[\s\S]*permissions:\s+contents: read[\s\S]*jobs:)(?=[\s\S]*API_TOKEN: \$\{\{\s*secrets\.API_TOKEN\s*\}\})/
+--- shows
+Run ./deploy.sh
+API_TOKEN: ***
+=== rollback-and-metrics | Measure and repair | Know how good your delivery is and get back in minutes. | a
+Four numbers describe how well a team delivers. They are known as the **DORA metrics**:
+
+- **Deployment frequency**: how often do you release?
+- **Lead time**: how long from commit to users?
+- **Change failure rate**: how many releases cause trouble?
+- **Time to restore**: how long until it works again?
+
+Small releases improve all four. A change of 20 lines is easy to check and easy to take back. A change of 5,000 lines is neither.
+
+So plan the way **back** before you go forward:
+
+1. Keep the last versions of your package, each with a clear tag.
+2. Roll back by deploying the old version, not by repairing in a hurry.
+3. Change the database in small steps that work with the old **and** the new code: first add the new column, then write to both, and remove the old one a release later.
+
+Do not use the numbers to compare people. If you do, the numbers get prettier and the work does not.
+--- quiz
+A release breaks the shop. What is usually fastest? ¦ Deploy the last good version again ¦ Repair the code on the server ¦ Wait for tomorrow ¦ You know the old version worked. Search for the reason after the users are happy again.
+--- start
+name: rollback
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to deploy
+        required: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - run: ./deploy.sh latest
+--- task
+This emergency button always deploys <code>latest</code>. Make it deploy the version that the person typed: <code>${{ inputs.version }}</code>. Put it in quotes.
+--- swap
+./deploy.sh latest
+==>
+./deploy.sh "${{ inputs.version }}"
+--- expect code
+/\.\/deploy\.sh "\$\{\{\s*(?:github\.event\.)?inputs\.version\s*\}\}"/
+--- shows
+Deploying version 1.8.2
+Health check passed
+=== gitops | GitOps and feature flags | Let the cluster follow Git and switch features on without a release. | a
+In a normal pipeline a job **pushes** the new version to the server. With **GitOps** it is the other way round: a program inside the cluster (Argo CD or Flux) looks at a Git repository all the time and **pulls** what it finds there.
+
+~~~
+Git says:      image shop-api:1.9
+Cluster runs:  image shop-api:1.8     -> not in sync, update it
+~~~
+
+What you gain:
+
+- Git shows who changed what and when. A rollback is a [[git revert]].
+- If someone changes the cluster by hand, the tool notices the difference (**drift**) and puts it back.
+- The pipeline needs no key for your cluster.
+
+**Feature flags** solve another problem. The code is already live, but switched off:
+
+~~~
+if flags.is_on("new-checkout", user):
+    return new_checkout(cart)
+return old_checkout(cart)
+~~~
+
+Turn it on for your team, then for 5% of the users, then for all. If something is wrong, switch it off in seconds, without a release. Remove old flags when you are done, or your code will be full of dead branches.
+--- quiz
+What is drift? ¦ The running system differs from what Git says ¦ A slow network ¦ A kind of test ¦ It often happens when somebody repairs something by hand and forgets it.
+--- start
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: shop
+spec:
+  project: default
+  source:
+    repoURL: https://example.com/shop-config.git
+    path: production
+    targetRevision: main
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: shop
+--- task
+Let the tool follow Git by itself. Add a <code>syncPolicy</code> with <code>automated</code>, and inside it <code>prune: true</code> and <code>selfHeal: true</code>.
+--- add
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+--- expect code
+/ {2}syncPolicy:\s+automated:\s+(?:prune: true\s+selfHeal: true|selfHeal: true\s+prune: true)/
+--- shows
+NAME   SYNC STATUS   HEALTH STATUS
+shop   Synced        Healthy
+@@@ terraform | - | mid=state
+=== references | Data sources and references | Use things that already exist and connect resources to each other. | b
+Resources know each other by **references**. You write the type, the name and the value you need:
+
+~~~
+resource "aws_s3_bucket" "photos" {
+  bucket = "asha-photos-2026"
+}
+
+resource "aws_s3_bucket_versioning" "photos" {
+  bucket = aws_s3_bucket.photos.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+~~~
+
+From the reference Terraform learns the order: first the bucket, then its versioning. You do not have to say it.
+
+Some things are already there, for example a network another team made. Read them with a **data source**. It only looks, it never changes:
+
+~~~
+data "aws_vpc" "main" {
+  tags = { Name = "company-main" }
+}
+~~~
+
+Then use [[data.aws_vpc.main.id]]. This is better than copying an id by hand, because an id differs in every account.
+--- quiz
+What does a data block do? ¦ Reads something that already exists ¦ Creates a database ¦ Deletes old files ¦ A resource block creates and changes. A data block only reads.
+--- start
+resource "aws_s3_bucket" "photos" {
+  bucket = "asha-photos-2026"
+}
+
+resource "aws_s3_bucket_versioning" "photos" {
+  bucket = "asha-photos-2026"
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+--- task
+The name is written twice. In the second resource use a reference: <code>aws_s3_bucket.photos.id</code>.
+--- solve
+resource "aws_s3_bucket" "photos" {
+  bucket = "asha-photos-2026"
+}
+
+resource "aws_s3_bucket_versioning" "photos" {
+  bucket = aws_s3_bucket.photos.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+--- expect code
+/"aws_s3_bucket_versioning"[^}]*bucket\s*=\s*aws_s3_bucket\.photos\.(?:id|bucket)/
+--- shows
+aws_s3_bucket.photos: Creation complete
+aws_s3_bucket_versioning.photos: Creation complete
+=== for-each | Many resources from one block | Repeat a resource with for_each and make decisions with conditions. | m
+You need three buckets that look the same. Do not copy the block three times. Give it a list:
+
+~~~
+variable "teams" {
+  type    = set(string)
+  default = ["sales", "support", "data"]
+}
+
+resource "aws_s3_bucket" "team" {
+  for_each = var.teams
+  bucket   = "shop-${each.key}-files"
+}
+~~~
+
+Now there are three resources: [[aws_s3_bucket.team["sales"]]] and so on.
+
+There is also [[count = 3]]. It numbers the copies: 0, 1, 2. If you take the first one out of the list, all others move up by one, and Terraform wants to delete and rebuild them. With [[for_each]] each copy has a name, so this does not happen.
+
+[[count]] is good for one thing: on or off.
+
+~~~
+count = var.env == "prod" ? 1 : 0
+~~~
+
+Functions help with the values: [[length(var.teams)]], [[upper("abc")]], [[join("-", ["a", "b"])]]. Try them in [[terraform console]].
+--- quiz
+Why is for_each safer than count for a list of teams? ¦ Every copy has a name, so removing one does not touch the others ¦ It is faster to type ¦ It works without a provider ¦ With count the numbers move, and Terraform would rebuild healthy resources.
+--- start
+variable "teams" {
+  type    = set(string)
+  default = ["sales", "support", "data"]
+}
+
+resource "aws_s3_bucket" "team" {
+  bucket = "shop-sales-files"
+}
+--- task
+Make one bucket for each team: add <code>for_each = var.teams</code> and use <code>${each.key}</code> in the name instead of <code>sales</code>.
+--- swap
+  bucket = "shop-sales-files"
+==>
+  for_each = var.teams
+  bucket   = "shop-${each.key}-files"
+--- expect code
+/for_each\s*=\s*var\.teams\s+bucket\s*=\s*"shop-\$\{each\.(?:key|value)\}-files"/
+--- shows
+Plan: 3 to add, 0 to change, 0 to destroy.
+=== modules | Modules | Pack resources into a building block that everybody can use. | m
+A **module** is a folder with [[.tf]] files. Variables are its inputs, outputs are its results. Like a function, you write it once and call it often:
+
+~~~
+module "web" {
+  source = "./modules/website"
+
+  name = "shop"
+  env  = "prod"
+}
+
+output "address" {
+  value = module.web.url
+}
+~~~
+
+The module can also come from a registry. Then pin the version, or tomorrow you may get other code:
+
+~~~
+module "network" {
+  source  = "terraform-aws-modules/vpc/aws"
+  version = "~> 5.0"
+}
+~~~
+
+[[~> 5.0]] means: any 5.x, but not 6.
+
+When is a module worth it? When you use the same group of resources at least twice, or when it hides something difficult. A module around a single resource that only passes everything on makes life harder, not easier.
+--- quiz
+What does version = "~> 5.0" allow? ¦ 5.1 and 5.9, but not 6.0 ¦ Only 5.0 ¦ Every version ¦ You get small updates, but no big change by surprise.
+--- start
+module "network" {
+  source = "terraform-aws-modules/vpc/aws"
+}
+
+module "web" {
+  source = "./modules/website"
+  name   = "shop"
+}
+--- task
+Pin the <strong>network</strong> module to <code>version = "~> 5.0"</code>, and pass <code>env = "prod"</code> to the <strong>web</strong> module.
+--- swap
+  source = "terraform-aws-modules/vpc/aws"
+==>
+  source  = "terraform-aws-modules/vpc/aws"
+  version = "~> 5.0"
+====
+  name   = "shop"
+==>
+  name   = "shop"
+  env    = "prod"
+--- expect code
+/module "network" \{[^}]*version\s*=\s*"~> 5\.0"[^}]*\}[\s\S]*module "web" \{[^}]*env\s*=\s*"prod"/
+--- shows
+Initializing modules...
+- network in .terraform/modules/network
+- web in modules/website
+=== safe-changes | Rename, import and protect | Change your code without losing real servers. | a
+Rename a resource from [[web]] to [[shop]], and Terraform plans "destroy 1, create 1". It thinks these are two things. For a database that would be terrible. Tell it that it is a move:
+
+~~~
+moved {
+  from = aws_instance.web
+  to   = aws_instance.shop
+}
+~~~
+
+Now the plan says: nothing to destroy.
+
+Somebody made a bucket by hand, and you want to manage it from now on:
+
+~~~
+import {
+  to = aws_s3_bucket.old
+  id = "old-photos-bucket"
+}
+~~~
+
+[[terraform plan -generate-config-out=old.tf]] even writes a first version of the code.
+
+Protect what must never disappear:
+
+~~~
+lifecycle {
+  prevent_destroy = true
+}
+~~~
+
+And read the plan. The dangerous signs are [[-/+]] (destroy and create again) and the words **forces replacement**. They show the exact line that causes it.
+--- quiz
+What does -/+ in a plan mean? ¦ The resource is destroyed and made new ¦ A small change without risk ¦ Nothing happens ¦ For a database this means the data is gone, so stop and read.
+--- start
+resource "aws_db_instance" "shop" {
+  identifier     = "shop"
+  engine         = "postgres"
+  instance_class = "db.t4g.micro"
+}
+--- task
+This resource was called <code>main</code> before. Add a <code>moved</code> block from <code>aws_db_instance.main</code> to <code>aws_db_instance.shop</code>, and a <code>lifecycle</code> block with <code>prevent_destroy = true</code> inside the resource.
+--- swap
+  instance_class = "db.t4g.micro"
+}
+==>
+  instance_class = "db.t4g.micro"
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+moved {
+  from = aws_db_instance.main
+  to   = aws_db_instance.shop
+}
+--- expect code
+/^(?=[\s\S]*lifecycle\s*\{\s*prevent_destroy\s*=\s*true\s*\})(?=[\s\S]*moved\s*\{\s*from\s*=\s*aws_db_instance\.main\s+to\s*=\s*aws_db_instance\.shop\s*\})/
+--- shows
+aws_db_instance.main has moved to aws_db_instance.shop
+Plan: 0 to add, 0 to change, 0 to destroy.
+=== test-terraform | Checks, tests and environments | Refuse wrong values and keep test and production apart. | a
+Catch mistakes before they cost money. A variable can check its own value:
+
+~~~
+variable "env" {
+  type = string
+  validation {
+    condition     = contains(["dev", "test", "prod"], var.env)
+    error_message = "env must be dev, test or prod."
+  }
+}
+~~~
+
+Then let the pipeline run, in this order:
+
+1. [[terraform fmt -check]]: is it formatted?
+2. [[terraform validate]]: does it make sense?
+3. A security scanner, for example Trivy or Checkov: is a bucket open to the world?
+4. [[terraform plan -out=plan.bin]]: what will change? A person reads this.
+5. [[terraform apply plan.bin]]: do exactly that, nothing else.
+
+[[terraform test]] runs files ending in [[.tftest.hcl]] and checks your modules.
+
+**Environments**: give dev and prod their own folder and their own state. Workspaces look handy, but one wrong workspace name and you change production. Separate states, and best separate accounts, make that mistake impossible.
+--- quiz
+Why save the plan in a file and apply that file? ¦ Exactly what was checked is applied ¦ It makes the plan prettier ¦ Terraform needs a file name ¦ Between the check and the apply the world may change. The file protects you from surprises.
+--- start
+variable "env" {
+  type = string
+}
+--- task
+Add a <code>validation</code> block. The condition is <code>contains(["dev", "prod"], var.env)</code> and the <code>error_message</code> is <strong>env must be dev or prod.</strong>
+--- solve
+variable "env" {
+  type = string
+  validation {
+    condition     = contains(["dev", "prod"], var.env)
+    error_message = "env must be dev or prod."
+  }
+}
+--- expect code
+/validation\s*\{\s*condition\s*=\s*contains\(\[\s*"dev",\s*"prod"\s*\],\s*var\.env\)\s*error_message\s*=\s*"env must be dev or prod\."\s*\}/
+--- shows
+Error: Invalid value for variable
+env must be dev or prod.
+@@@ networking | - | mid=http
+=== tcp-udp | TCP or UDP? | Learn how TCP repairs lost packets and when speed matters more. | m
+Data travels in small pieces called **packets**. A packet can get lost, or arrive in the wrong order. Two protocols deal with this in different ways:
+
+- **TCP** numbers the packets. The receiver confirms them, and lost ones are sent again. Slower to start, but complete. Used for web pages, email and databases.
+- **UDP** just sends. No connection, no repeat. Used for calls, games and DNS, where a late packet is worthless.
+
+TCP starts with a **handshake** of three messages: SYN, SYN-ACK, ACK. This costs one round trip before the first byte of your data. If the server is 120 ms away, you wait 120 ms for nothing. That is why browsers reuse a connection.
+
+**HTTP/3** runs over **QUIC**, which is built on UDP. It repairs lost packets itself, for each stream on its own. One lost packet no longer stops everything else on a bad mobile connection.
+--- quiz
+Which one fits a live video call best? ¦ UDP ¦ TCP ¦ FTP ¦ A sentence that arrives two seconds late is useless. Better skip it.
+--- start
+# Packets arrived in the wrong order, one came twice, one is missing.
+arrived = [(1, "Le"), (3, "Co"), (2, "arn"), (3, "Co"), (5, "Lab")]
+
+text = "".join(piece for number, piece in arrived)
+print("text:", text)
+--- task
+Do what TCP does. Put the pieces in a dictionary by number (this removes doubles), print <code>missing: [4]</code> for the numbers from 1 to 5 that are not there, and print <code>text:</code> with the pieces in the right order.
+--- solve
+# Packets arrived in the wrong order, one came twice, one is missing.
+arrived = [(1, "Le"), (3, "Co"), (2, "arn"), (3, "Co"), (5, "Lab")]
+
+pieces = dict(arrived)
+missing = [n for n in range(1, 6) if n not in pieces]
+print("missing:", missing)
+print("text:", "".join(pieces[n] for n in sorted(pieces)))
+--- expect out
+/missing: \[4\][\s\S]*text: LearnCoLab/
+=== routing | Routers choose the way | Pick a route with the longest matching prefix. | m
+Your packet reaches a server on the other side of the world in about 15 steps. No router knows the full way. Each one knows only the **next step**, from its **routing table**:
+
+~~~
+Destination       Next step
+10.0.0.0/8        office router
+10.20.0.0/16      data centre
+0.0.0.0/0         internet provider
+~~~
+
+[[0.0.0.0/0]] matches every address. It is the **default route**.
+
+Which line is used for [[10.20.5.9]]? All three match. The rule: **the longest prefix wins**, because it is the most exact. So here it is the data centre.
+
+This simple rule explains many riddles. "The VPN is on, but one server is not reachable" often means that a more exact route sends the packets somewhere else.
+
+See the steps with [[traceroute example.com]] (Windows: [[tracert]]). Stars in the output mean that a router does not answer. That is not always a fault.
+
+Between big networks, the **BGP** protocol tells who can reach what.
+--- quiz
+Two routes match: 10.0.0.0/8 and 10.20.0.0/16. Which one is used? ¦ 10.20.0.0/16 ¦ 10.0.0.0/8 ¦ Both, half and half ¦ The longer prefix is the more exact one, so it wins.
+--- start
+import ipaddress
+
+table = {
+    "0.0.0.0/0": "internet provider",
+    "10.0.0.0/8": "office router",
+    "10.20.0.0/16": "data centre",
+}
+
+def next_step(address):
+    a = ipaddress.ip_address(address)
+    for net, step in table.items():
+        if a in ipaddress.ip_network(net):
+            return step
+
+for a in ["8.8.8.8", "10.1.1.1", "10.20.5.9"]:
+    print(a, "->", next_step(a))
+--- task
+The function takes the first match, so everything goes to the provider. Collect all matching networks and return the step of the one with the biggest <code>prefixlen</code>.
+--- solve
+import ipaddress
+
+table = {
+    "0.0.0.0/0": "internet provider",
+    "10.0.0.0/8": "office router",
+    "10.20.0.0/16": "data centre",
+}
+
+def next_step(address):
+    a = ipaddress.ip_address(address)
+    nets = [ipaddress.ip_network(n) for n in table]
+    best = max((n for n in nets if a in n), key=lambda n: n.prefixlen)
+    return table[str(best)]
+
+for a in ["8.8.8.8", "10.1.1.1", "10.20.5.9"]:
+    print(a, "->", next_step(a))
+--- expect out
+/8\.8\.8\.8 -> internet provider\s+10\.1\.1\.1 -> office router\s+10\.20\.5\.9 -> data centre/
+=== firewalls | Firewalls and VPNs | Read a rule list like a firewall and see why the order matters. | a
+A **firewall** reads a list of rules from top to bottom. The **first** rule that fits decides. At the end stands an unwritten rule: everything else is blocked.
+
+~~~
+1  allow  tcp  443  from anywhere
+2  allow  tcp  22   from 10.0.0.0/8
+3  deny   all
+~~~
+
+A **stateful** firewall remembers connections. If you allow a request in, the answer may go out without its own rule. A **stateless** list (for example a network ACL in AWS) does not remember, so you need a rule for both directions.
+
+Rules for good rules:
+
+- Open only the ports that are needed. Port 22 or 3389 for the whole internet is found by attack robots within minutes.
+- Name a source, not "anywhere", for everything that is not public.
+- Write down why a rule exists. Nobody dares to delete a rule without a reason.
+
+A **VPN** makes an encrypted tunnel, as if you sat in the office. The newer idea is **zero trust**: no place is trusted by itself. Every request must show who it is, even from inside.
+--- quiz
+Rule 1 denies all traffic. Rule 2 allows port 443. Can visitors open your website? ¦ No, the first matching rule decides ¦ Yes, because of rule 2 ¦ Only at night ¦ Rule 1 fits everything, so rule 2 is never reached.
+--- start
+import ipaddress
+
+rules = [
+    ("deny", None, "0.0.0.0/0"),
+    ("allow", 443, "0.0.0.0/0"),
+    ("allow", 22, "10.0.0.0/8"),
+]
+
+def check(port, source):
+    for action, p, net in rules:
+        if p in (None, port) and ipaddress.ip_address(source) in ipaddress.ip_network(net):
+            return action
+    return "deny"
+
+print("web:", check(443, "203.0.113.5"))
+print("ssh from office:", check(22, "10.1.2.3"))
+print("ssh from outside:", check(22, "203.0.113.5"))
+--- task
+The website is not reachable. Move the <strong>deny</strong> rule to the end of the list.
+--- swap
+    ("deny", None, "0.0.0.0/0"),
+    ("allow", 443, "0.0.0.0/0"),
+    ("allow", 22, "10.0.0.0/8"),
+==>
+    ("allow", 443, "0.0.0.0/0"),
+    ("allow", 22, "10.0.0.0/8"),
+    ("deny", None, "0.0.0.0/0"),
+--- expect out
+/web: allow\s+ssh from office: allow\s+ssh from outside: deny/
+=== latency | Latency and bandwidth | Work out why a page is slow and what really helps. | a
+Two different things make a network slow:
+
+- **Bandwidth**: how much fits through per second. Like the width of a road.
+- **Latency**: how long one trip takes. Like the length of the road.
+
+A wider road does not make the distance shorter. Light in a glass fibre needs about 5 ms for 1,000 km. From India to the USA and back takes about 200 ms or more, and no upgrade changes that.
+
+A new secure connection costs round trips before any data arrives:
+
+~~~
+DNS          1 round trip
+TCP          1 round trip
+TLS 1.3      1 round trip
+request      1 round trip
+~~~
+
+With 200 ms that is 800 ms of waiting for a tiny file. So these things help most:
+
+1. **Come closer**: a CDN keeps copies near the visitor.
+2. **Fewer trips**: reuse connections, put requests together.
+3. **Do it at the same time**: do not wait for A before you ask for B.
+4. Only then: smaller files.
+
+Measure it with [[curl -w]] or in the Network tab of your browser.
+--- quiz
+A tiny file from a far server takes 800 ms. What helps most? ¦ A copy closer to the visitor ¦ A bandwidth of 1 Gbit ¦ A bigger screen ¦ The file is small, so the width of the road is not the problem.
+--- start
+def load_ms(round_trip, trips, kilobytes, mbit):
+    waiting = round_trip * trips
+    sending = kilobytes * 8 / mbit      # kilobits / (kilobits per ms)
+    return round(waiting + sending)
+
+print("now:", load_ms(200, 4, 100, 50), "ms")
+--- task
+Compare two ideas. Print <code>faster line:</code> with 500 instead of 50 Mbit, and <code>closer server:</code> with a round trip of <strong>20</strong> instead of 200 (and 50 Mbit). Add <code>"ms"</code> at the end.
+--- add
+print("faster line:", load_ms(200, 4, 100, 500), "ms")
+print("closer server:", load_ms(20, 4, 100, 50), "ms")
+--- expect out
+/faster line: 802 ms\s+closer server: 96 ms/
+@@@ sre | - | mid=metrics
+=== logs-metrics-traces | Logs, metrics and traces | Know which of the three answers which question. | b
+Three kinds of data tell you what happens inside a system:
+
+- **Metrics** are numbers over time: requests per second, memory. Cheap to keep, good for alarms. Question: **is something wrong?**
+- **Traces** follow one request through all services. Question: **where is it slow?**
+- **Logs** are the diary, one line per event. Question: **what exactly happened?**
+
+Usually you go through them in this order.
+
+Write logs that a machine can read. Not a sentence, but fields:
+
+~~~
+{"level": "error", "msg": "payment failed", "order": 4711, "ms": 5003, "trace": "a1b2"}
+~~~
+
+Now you can filter by order or count errors per minute. The **trace id** connects the log line with the trace.
+
+**OpenTelemetry** is the common standard for all three. You add it once and can change the tool behind it later.
+
+Never write passwords, card numbers or whole messages of customers into a log.
+--- quiz
+One request out of a hundred is slow, and it passes six services. What do you open? ¦ A trace ¦ The CPU chart ¦ The calendar ¦ The trace shows how long each service needed for this one request.
+--- start
+import json
+
+log = """{"level": "info", "msg": "paid", "order": 1, "ms": 120}
+{"level": "error", "msg": "payment failed", "order": 2, "ms": 5003}
+{"level": "info", "msg": "paid", "order": 3, "ms": 140}
+{"level": "error", "msg": "payment failed", "order": 4, "ms": 5001}"""
+
+lines = [json.loads(line) for line in log.splitlines()]
+print("lines:", len(lines))
+--- task
+Because the log has fields, you can ask questions. Print <code>failed orders:</code> followed by the list of order numbers with the level <code>"error"</code>.
+--- add
+print("failed orders:", [x["order"] for x in lines if x["level"] == "error"])
+--- expect out
+/failed orders: \[2, 4\]/
+=== percentiles | Averages lie, percentiles do not | Use p50, p95 and p99 to see what slow users feel. | m
+Nine requests take 100 ms, and one takes 5 seconds. The average is 590 ms. Nobody had 590 ms. The average describes no real user.
+
+Sort the values and look at places in the row:
+
+- **p50** (the median): half of the requests are faster.
+- **p95**: 95 of 100 are faster. This is what the unlucky ones feel.
+- **p99**: 1 of 100 is slower than this.
+
+"Only 1 percent" sounds small. But one page may ask 50 services. The chance that at least one of them is slow is then about 40 percent. So the slow end becomes normal for users.
+
+Two warnings:
+
+1. You cannot take the **average of percentiles**. The p95 of server A and server B together must be calculated from all requests, or from histograms.
+2. A percentile of 10 values says almost nothing. Wait until you have enough.
+
+Set your goals with percentiles: "95 percent of all searches answer within 300 ms".
+--- quiz
+p95 is 800 ms. What does that mean? ¦ 95 of 100 requests are faster than 800 ms ¦ The average is 800 ms ¦ 95 requests failed ¦ Five of 100 users wait longer than that.
+--- start
+times = [90, 95, 100, 100, 105, 110, 110, 120, 130, 5000]
+
+print("average:", sum(times) / len(times))
+--- task
+Write <code>percentile(values, p)</code>: sort the values and return the one at position <code>math.ceil(p / 100 * len(values)) - 1</code>. Print <code>p50:</code> and <code>p95:</code>.
+--- solve
+import math
+
+times = [90, 95, 100, 100, 105, 110, 110, 120, 130, 5000]
+
+def percentile(values, p):
+    row = sorted(values)
+    return row[math.ceil(p / 100 * len(row)) - 1]
+
+print("average:", sum(times) / len(times))
+print("p50:", percentile(times, 50))
+print("p95:", percentile(times, 95))
+--- expect out
+/p50: 105\s+p95: 5000/
+=== retries | Retries, timeouts and circuit breakers | Handle a failing service without making it worse. | m
+A service you need is slow today. What does your program do?
+
+**Timeout**: never wait forever. Without a limit, all your workers soon wait for the same dead service, and you are down too.
+
+**Retry**: try again, but carefully. If 1,000 clients all try again at the same second, they push the sick service down again. So wait longer every time (**exponential backoff**) and add some chance (**jitter**):
+
+~~~
+wait = random.uniform(0, min(cap, base * 2 ** attempt))
+~~~
+
+Only repeat what is safe to do twice. Reading is safe. "Take 500 rupees" is not, unless you send an **idempotency key**.
+
+**Circuit breaker**: after many failures in a row, stop asking for a while. Answer at once with an error or an older value. After a pause, let one request through as a test.
+
+**Fallback**: what can you still show? A shop without recommendations is fine. A shop without a basket is not.
+--- quiz
+Why add a random part to the waiting time? ¦ So that not all clients come back at the same moment ¦ To make testing harder ¦ To save memory ¦ Without it, a wave of retries hits the service again and again.
+--- start
+calls = {"n": 0}
+
+def shaky():
+    calls["n"] += 1
+    if calls["n"] < 3:
+        raise ConnectionError("no answer")
+    return "ok"
+
+print(shaky())
+--- task
+Write <code>with_retry(fn, tries=4)</code>. It calls <code>fn()</code>. On a <code>ConnectionError</code> it prints <code>wait</code> and <code>2 ** attempt</code> (1, 2, 4 ...) and tries again. On the last try the error must go through. Print <code>with_retry(shaky)</code>.
+--- solve
+calls = {"n": 0}
+
+def shaky():
+    calls["n"] += 1
+    if calls["n"] < 3:
+        raise ConnectionError("no answer")
+    return "ok"
+
+def with_retry(fn, tries=4):
+    for attempt in range(tries):
+        try:
+            return fn()
+        except ConnectionError:
+            if attempt == tries - 1:
+                raise
+            print("wait", 2 ** attempt)
+
+print(with_retry(shaky))
+--- expect out
+/wait 1\s+wait 2\s+ok/
+=== burn-rate | Alarms on the error budget | Wake people only when the goal is really in danger. | a
+Your goal is 99.9 percent. The **error budget** is 0.1 percent of all requests in 30 days. A good alarm asks: how fast are we using it up?
+
+**Burn rate** = error rate now / allowed error rate.
+
+- Burn rate 1: the budget lasts exactly 30 days.
+- Burn rate 14.4: two percent of the budget is gone in one hour. In about two days it is all gone. Wake somebody up.
+- Burn rate 3 over a day: a ticket for tomorrow is enough.
+
+~~~
+errors now   1.44 %
+allowed      0.10 %
+burn rate    14.4
+~~~
+
+Use **two windows** for each alarm: a long one (1 hour) shows that it is serious, and a short one (5 minutes) shows that it is still going on. So the alarm stops soon after the problem does.
+
+Compare this with "alarm when CPU is over 80 percent". A busy CPU may be perfectly fine, and the users notice nothing. Alarm on what users feel, and look at the CPU afterwards.
+--- quiz
+The goal is 99.9% and right now 1% of requests fail. What is the burn rate? ¦ 10 ¦ 1 ¦ 99 ¦ 1 percent divided by the allowed 0.1 percent is 10.
+--- start
+GOAL = 0.999
+
+def burn_rate(errors, requests):
+    return round((errors / requests) / (1 - GOAL), 1)
+
+print("last hour:", burn_rate(150, 10_000))
+print("last 5 min:", burn_rate(20, 1_000))
+--- task
+Write <code>decide(hour, five_min)</code>. Return <code>"wake up"</code> if both rates are at least 14.4, <code>"ticket"</code> if both are at least 3, otherwise <code>"ok"</code>. Print it for (15, 20), (15, 0.5) and (4, 5).
+--- add
+
+def decide(hour, five_min):
+    low = min(hour, five_min)
+    if low >= 14.4:
+        return "wake up"
+    if low >= 3:
+        return "ticket"
+    return "ok"
+
+print(decide(15, 20))
+print(decide(15, 0.5))
+print(decide(4, 5))
+--- expect out
+/wake up\s+ok\s+ticket/
+=== capacity-and-chaos | Capacity and practice | Plan for the next peak and break things on purpose. | a
+**Capacity**: how much can the system take before it gets slow? You find out with a load test, not with a guess.
+
+Do not plan for 100 percent. The busier a server is, the longer the queue. At 50 percent a job waits as long as it takes. At 90 percent it waits nine times as long. A simple formula shows it:
+
+~~~
+waiting time = work time * use / (1 - use)
+~~~
+
+So plan for about 60 to 70 percent at the peak, and so that one zone may fail completely.
+
+**Little's law** is useful too: requests in the system = arrivals per second * seconds each one stays. 200 per second * 0.5 seconds = 100 at the same time.
+
+**Practice failure.** Switch off one server on a quiet Tuesday morning, with everybody watching. Does the traffic move? Does the alarm arrive? Can you restore the backup? This is **chaos engineering**. Start in the test system, change one thing, and have a stop button.
+
+A backup that was never restored is only a hope.
+--- quiz
+200 requests arrive per second, and each takes 0.5 s. How many are in the system at once? ¦ 100 ¦ 400 ¦ 200 ¦ Little's law: 200 times 0.5 is 100.
+--- start
+import math
+
+peak_per_second = 1800
+one_server = 250            # measured with a load test
+
+print("servers at 100%:", math.ceil(peak_per_second / one_server))
+--- task
+Plan with room. Use each server only to <strong>65%</strong>, and add <strong>1</strong> spare server. Print <code>servers with room:</code> and the number.
+--- add
+print("servers with room:", math.ceil(peak_per_second / (one_server * 0.65)) + 1)
+--- expect out
+/servers with room: 13\b/
