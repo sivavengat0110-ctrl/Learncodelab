@@ -132,6 +132,7 @@
     signUp: function (email, password, name) {
       return call('/auth/v1/signup?redirect_to=' + encodeURIComponent(back()), { method: 'POST', body: { email: email, password: password, data: { name: name || '' } } }).then(function (j) {
         if (j && j.access_token) { saveSession(j); return sync().then(function () { return { signedIn: true }; }); }
+        var u = (j && j.user) || j; if (u && Array.isArray(u.identities) && !u.identities.length) throw new Error('User already registered');   // Supabase says nothing and sends no email when the address is known
         return { signedIn: false, needsEmail: true };
       });
     },

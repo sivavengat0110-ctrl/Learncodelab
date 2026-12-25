@@ -13,10 +13,9 @@ test('Ticking a skill is remembered, also on another job', async ({ page }) => {
 test('A goal appears on My progress', async ({ page }) => {
   await page.goto('/careers/data-analyst.html'); await page.locator('[data-goal]').click(); await page.goto('/dashboard.html'); await expect(page.locator('#goal')).toContainText('Data Analyst');
 });
-test('Study plan gives dates and a calendar file', async ({ page }) => {
-  await page.goto('/plans/index.html'); const out = page.locator('.plan-out'); await expect(out).toContainText(/Ready on/); await page.getByLabel('At what time?').fill('06:30'); await page.getByRole('button', { name: 'Put it in my calendar' }).click(); const d = page.locator('.cw'); await expect(d.locator('.cw-o')).toHaveCount(3); expect((await d.boundingBox()).width).toBeGreaterThan(480);
-  const [file] = await Promise.all([page.waitForEvent('download'), d.getByRole('button', { name: /Another calendar/ }).click()]); expect(file.suggestedFilename()).toMatch(/\.ics$/); const t = require('fs').readFileSync(await file.path(), 'utf8'); expect(t).toMatch(/DTSTART:\d{8}T063000\r\nDTEND:\d{8}T073000/); expect(t).toContain('TRIGGER:-PT10M');
-  const [g] = await Promise.all([page.waitForEvent('popup'), d.getByRole('button', { name: /Google Calendar/ }).click()]); await g.close();
+test('Study plan gives dates and opens the calendar, never a file', async ({ page }) => {
+  await page.goto('/plans/index.html'); const out = page.locator('.plan-out'); await expect(out).toContainText(/Ready on/); await page.getByLabel('At what time?').fill('06:30'); await page.getByRole('button', { name: 'Put it in my calendar' }).click(); const d = page.locator('.cw'); await expect(d.locator('.cw-o')).toHaveCount(2); expect((await d.boundingBox()).width).toBeGreaterThan(480);
+  const files = []; page.on('download', (x) => files.push(x)); await page.evaluate(() => { window.open = (u) => { window.opened = u; return null; }; }); await d.getByRole('button', { name: /Google Calendar/ }).click(); expect(await page.evaluate(() => window.opened)).toMatch(/calendar\.google\.com.*dates=\d{8}T063000%2F\d{8}T073000.*FREQ%3DWEEKLY/); await d.getByRole('button', { name: /Outlook/ }).click(); expect(await page.evaluate(() => window.opened)).toMatch(/outlook\.live\.com.*startdt=\d{4}-\d\d-\d\dT06%3A30/); expect(files).toHaveLength(0);
 });
 const connected = async (page) => { await page.addInitScript(() => { window.CN_CAL_TEST = { g: 'g-id', ms: 'ms-id' }; }); await page.goto('/plans/index.html'); await page.getByRole('button', { name: 'Put it in my calendar' }).click(); return page.locator('.cw'); };
 test('Study plan: signing in at Google writes every day, and it can be taken out again', async ({ page }) => {

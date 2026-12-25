@@ -47,7 +47,7 @@
     var m = (e && e.message) || '';
     if (/invalid login/i.test(m)) return 'The email or the password is not right. New here? Choose "Create an account".';
     if (/not confirmed/i.test(m)) return 'Please open the link in our email first, then sign in.';
-    if (/already registered|already exists/i.test(m)) return 'You already have an account. Please sign in.';
+    if (/already registered|already exists/i.test(m)) return 'You already have an account with this email. Please sign in. If you do not know the password, use "Forgot password?".';
     if (/not authorized|sending .*email|rate limit|too many/i.test(m)) return 'We cannot send an email right now. Please use Continue with Google, or try again later.';
     if (/failed to fetch|networkerror|load failed/i.test(m)) return 'No connection. Check your internet and try again.';
     return m || 'Something went wrong. Please try again.';

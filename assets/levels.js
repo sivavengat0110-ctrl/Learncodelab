@@ -34,7 +34,7 @@
   function drawMap(n) {
     if (!map) return; map.hidden = false; map.parentNode.classList.add('mapped'); var here = n ? n.lv : O.levels, now = chosen || here;
     $$('li[data-lv]', map).forEach(function (li) { var k = +li.getAttribute('data-lv'), v = level(k), b = $('button', li); li.classList.remove('done', 'now', 'locked'); li.classList.add(v.state); li.classList.toggle('here', k === here && !!n); b.setAttribute('aria-pressed', k === now ? 'true' : 'false'); b.setAttribute('aria-label', 'Level ' + k + ': ' + v.first.title + ({ done: ', finished', now: ', open', locked: ', locked' })[v.state]); });
-    $('.lm-end', map).classList.toggle('won', !n); $$('.lvl').forEach(function (s) { s.classList.toggle('show', +s.getAttribute('data-lv') === now); }); road(n ? here : O.levels + 1);
+    $('.lm-end', map).classList.toggle('won', !n); $$('.lvl').forEach(function (s) { s.classList.toggle('show', +s.getAttribute('data-lv') === now); s.classList.toggle('here', !!n && +s.getAttribute('data-lv') === here); }); road(n ? here : O.levels + 1);
   }
   function road(here) {
     var ol = $('ol', map), li = $$('li', ol), w = ol.clientWidth; if (!w) return; var cols = Math.min(w > 640 ? (li.length === 5 ? 5 : 4) : 3, li.length), far = w > 640 ? 118 : 64;
@@ -43,10 +43,19 @@
     var o = map.getBoundingClientRect(), P2 = li.map(function (e) { var t = $('.lm-t', e).getBoundingClientRect(); return [t.left - o.left + t.width / 2, t.top - o.top + t.height / 2]; });
     function line(a, z) { var d = ''; for (var i = a; i < z; i++) { var p = P2[i], q = P2[i + 1]; if (!q) break; if (!d) d = 'M' + p; var down = Math.floor((i + 1) / cols) !== Math.floor(i / cols), out = Math.floor(i / cols) % 2 ? -1 : 1; d += down ? 'C' + [p[0] + out * far, p[1] + 6, q[0] + out * far, q[1] - 6, q[0], q[1]] : 'C' + [(p[0] + q[0]) / 2, p[1], (p[0] + q[0]) / 2, q[1], q[0], q[1]]; } return d || 'M0 0'; }
     var s = $('.lm-road', map); s.setAttribute('viewBox', '0 0 ' + o.width + ' ' + o.height); $('.a', s).setAttribute('d', line(0, li.length - 1)); $('.c', s).setAttribute('d', line(0, li.length - 1)); $('.b', s).setAttribute('d', line(0, here - 1));
-    var me2 = $('.lm-me', map), at = P2[Math.min(here, li.length) - 1]; me2.style.transform = 'translate(' + (at[0] - 20) + 'px,' + (at[1] - 74) + 'px)';
+    var me2 = $('.lm-me', map), at = P2[Math.min(here, li.length) - 1]; me2.style.transform = 'translate(' + (at[0] - 30) + 'px,' + (at[1] - 110) + 'px)';
+    shape = { w: Math.round(o.width), h: Math.round(o.height), points: P2.map(function (p) { return p.map(Math.round); }), cols: cols, far: far, here: here, chosen: chosen, states: li.map(function (e) { return e.classList.contains('done') || e.classList.contains('won') ? 'done' : e.classList.contains('now') ? 'now' : 'locked'; }), colors: li.map(function (e) { return getComputedStyle($('.lm-t', e)).getPropertyValue('--c').trim(); }), labels: $$('strong, small', ol).map(function (e) { var r = e.getBoundingClientRect(); return [r.left - o.left, r.top - o.top, r.right - o.left, r.bottom - o.top].map(Math.round); }) }; if (M3) M3.set(shape);
+  }
+  /* the 3D picture: loaded when the map comes into view. Without it (old phone, no graphics) the flat map stays */
+  var M3 = null, shape = null;
+  function load3d() {
+    var c = document.createElement('canvas'), gl = null; try { gl = c.getContext('webgl2'); } catch (e) { /* no graphics */ } if (!gl) return; var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext();
+    var s = document.createElement('script'); s.src = root + 'assets/map3d.js?v=' + (window.CN_V || ''); s.onload = function () { (document.fonts && document.fonts.ready || Promise.resolve()).then(function () { M3 = window.CNMap3D && window.CNMap3D(map); if (!M3) return; map.classList.add('d3'); drawMap(next()); }); }; document.head.appendChild(s);
   }
   if (map) {
-    map.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; chosen = +b.parentNode.getAttribute('data-lv'); links(); var s = document.getElementById('lvl-' + chosen); s.classList.remove('in'); void s.offsetWidth; s.classList.add('in'); var r = s.getBoundingClientRect(); if (r.top > innerHeight - 160) s.scrollIntoView({ block: 'nearest', behavior: window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+    if ('IntersectionObserver' in window && !(navigator.connection && navigator.connection.saveData)) { var eye = new IntersectionObserver(function (e) { if (e[0].isIntersecting && innerWidth) { eye.disconnect(); load3d(); } }, { rootMargin: '200px' }); eye.observe(map); }
+    $$('li', map).forEach(function (li, i) { li.addEventListener('mouseenter', function () { if (M3) M3.hover(i); }); li.addEventListener('mouseleave', function () { if (M3) M3.hover(-1); }); });
+    map.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; chosen = +b.parentNode.getAttribute('data-lv'); links(); var s = document.getElementById('lvl-' + chosen); s.classList.remove('in'); void s.offsetWidth; s.classList.add('in'); var r = s.getBoundingClientRect(); if (r.top > innerHeight - 160 || r.bottom > innerHeight) s.scrollIntoView({ block: r.height > innerHeight - 180 ? 'start' : 'nearest', behavior: window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
     var w0 = 0; window.addEventListener('resize', function () { if (innerWidth !== w0) { w0 = innerWidth; links(); } }); window.addEventListener('load', function () { links(); }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { links(); });
   }
 

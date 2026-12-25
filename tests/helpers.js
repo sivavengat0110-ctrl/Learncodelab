@@ -29,7 +29,7 @@ async function accounts(page, o = {}) {
     const b = q.postData() ? q.postDataJSON() : {}; db.calls.push(m + ' ' + u.pathname + u.search);
     if (q.headers().apikey !== 'sb_publishable_test') return send({ message: 'No API key' }, 401);
     if (u.pathname.endsWith('/settings')) return send({ external: { google, email: true } });
-    if (u.pathname.endsWith('/signup')) { if (db.users[b.email]) return send({ msg: 'User already registered' }, 422); const n = { id: 'u' + (Object.keys(db.users).length + 1), email: b.email, password: b.password, user_metadata: b.data }; db.users[b.email] = n; return send(o.confirm ? { id: n.id, email: n.email } : session(n)); }
+    if (u.pathname.endsWith('/signup')) { if (db.users[b.email]) return o.confirm ? send({ id: 'hidden', email: b.email, identities: [] }) : send({ msg: 'User already registered' }, 422); const n = { id: 'u' + (Object.keys(db.users).length + 1), email: b.email, password: b.password, user_metadata: b.data }; db.users[b.email] = n; return send(o.confirm ? { id: n.id, email: n.email } : session(n)); }
     if (u.pathname.endsWith('/token')) {
       const kind = u.searchParams.get('grant_type');
       if (kind === 'password') { const x = db.users[b.email]; return x && x.password === b.password ? send(session(x)) : send({ msg: 'Invalid login credentials' }, 400); }
@@ -54,6 +54,7 @@ async function accounts(page, o = {}) {
     if (fn === 'college_dashboard') return db.plan.teacher ? send({ id: 'c1', role: db.plan.head ? 'head' : 'trainer', college: 'KCT', plan: 'essential', ends_on: '2030-01-01', seats: 100, code: db.plan.head ? 'KCTTEST2' : null, max_classes: 10, students: 2, active: 1, solved: 6, lessons: 4, levels: [4, 2, 0, 0], questions: [50, 49, 32, 0], none: 0, days: Array.from({ length: 14 }, (_, i) => ['2026-12-' + (10 + i), i % 4]), classes: [{ id: 'k1', name: 'CSE A', code: 'CSEASTUD', trainer_code: db.plan.head ? 'CSEATRAINR' : null, students: 2, active: 1, solved: 6, lessons: 4, trainers: [] }], heads: null }) : text('only for teachers');
     if (fn === 'college_people') return send({ total: 1, rows: [{ id: 's1', name: 'Asha', email: 'asha@example.com', class_id: 'k1', class: 'CSE A', joined: '2026-12-01', solved: 6, l1: 4, l2: 2, l3: 0, l4: 0, lessons: 4, last_day: '2026-12-20', week: 1 }] });
     if (fn === 'class_do' || fn === 'member_do') { db.mail.push(b); return r.fulfill({ status: 204, headers: CORS }); }
+    if (fn === 'owner_save_college') { db.saved = b.p; return send('c1'); }
     if (fn === 'owner_overview') return db.plan.owner ? send({ people: 5, new_people: 2, questions: 1091, settings: { doubts_on: true }, colleges: [{ id: 'c1', name: 'KCT', plan: 'essential', classes: 1, code: 'KCTTEST2', teacher_code: 'KCTTEACHER', seats: 100, used: 4, teachers: 1, ends_on: '2030-01-01', active: true }], requests: [], passes: [], trainers: [], doubts: [] }) : text('only for the owner');
     if (u.pathname.endsWith('/rpc/get_badge')) return send(db.badges[b.p_id] ? [db.badges[b.p_id]] : []);
     if (u.pathname.endsWith('/rpc/delete_me')) { if (!me) return send({ message: 'permission denied' }, 401); delete db.users[me.email]; db.rows.length = 0; db.badges = {}; return r.fulfill({ status: 204, headers: CORS }); }

@@ -203,14 +203,6 @@ function home() {
   const filters = [['popular', 'Popular', pop.length]].concat(CATEGORIES.map(([n, ids]) => [n, n, ids.filter(has).length]), [['all', 'All courses', COURSES.length]])
     .map(([k, n, x], i) => `<button type="button" aria-pressed="${i === 0}" data-filter="${esc(k)}">${esc(n)}<small>${x}</small></button>`).join('');
   const tools = COMPILERS.map((c) => `<a class="tool" href="${c.slug}.html">${esc(c.h1.replace(/^(Online|Free Online) /, ''))} ${ICON.arrow}</a>`).join('');
-  const faq = [
-    ['worry', 'Everybody codes. Am I too late?', 'No. A child does not start walking late, it just starts. Do one lesson today, about ten minutes. In a month you have thirty lessons behind you, and the others are still thinking about it.', ['stairs', ['Day 1', '', '', '', '', 'Day 30']], 'Ten minutes a day. In a month you stand up here.'],
-    ['zero', 'I do not even know what to learn first', 'Do you like to see things on the screen? Take HTML. Do you like puzzles and numbers? Take Python. Both begin at zero, and you can change your mind at any time.', 'doors', 'Love pictures? HTML. Love puzzles? Python.'],
-    ['stuck', 'My code is red everywhere. I give up!', 'Wait! The coach reads your error and says in simple words what is wrong, in English or in Tamil. First you get a small clue, then a bigger one. Red only means: almost there.', 'editor', 'The coach finds the line. Red turns green.'],
-    ['dizzy', 'AI, cloud, data... my head is spinning', 'Then do not take all of it. Choose a job, for example AI engineer, and the roadmap puts everything in the right order. You only look at the next step.', ['order', ['Python', 'SQL', 'Data', 'AI', 'Job']], 'Choose a job. The roadmap puts it in order.'],
-    ['smile', 'I have only my phone. Is that enough?', 'To begin, yes. Read, answer and try small code right on the page. Nothing has to be installed. Your finished lessons wait for you when you find a laptop.', 'phone', 'Code runs on the page. Even in the bus.'],
-    ['think', 'And who believes that I can do it?', 'Your badge. It shows your name, the date and what you learned, and it has its own web address. Put it on LinkedIn, and everybody can check that it is real.', 'badge', 'Your badge says it, and everybody can check it.']
-  ];
   const body = `
 <a class="ribbon" href="practice/index.html"><span class="rb-in">${svg('cap')}<b>College student?</b><span>Crack your coding interviews.</span><em>See how ${NUDGE()}</em></span></a>
 <section class="hero" aria-roledescription="carousel" aria-label="What you can do here">
@@ -321,8 +313,8 @@ function home() {
 </div></section>
 
 <section class="section"><div class="wrap mf-sec">
-  <div class="sec-head reveal"><h2>What is in your head right now?</h2><p>Everybody has such a thought. Look what happens to it.</p></div>
-  ${PRACTICE.mind(faq, 'Kavya')}
+  <div class="sec-head reveal"><h2>What is in your head right now?</h2></div>
+  ${PRACTICE.mind('home', '')}
 </div></section>
 
 <section class="closing">
@@ -332,7 +324,6 @@ function home() {
   const ld = [
     { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url + '/', description: SITE.tagline, potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: SITE.url + '/?q={search_term_string}' }, 'query-input': 'required name=search_term_string' } },
     { '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name, url: SITE.url + '/', logo: SITE.url + '/assets/favicon.svg' },
-    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f[1], acceptedAnswer: { '@type': 'Answer', text: f[2] } })) }
   ];
   write('index.html', layout({
     file: 'index.html', depth: 0,
@@ -360,7 +351,7 @@ function courses() {
       <li><span class="n" aria-hidden="true">${i + 1}</span><a href="${l.slug}.html" data-lesson-id="${c.id}/${l.slug}"><b>${esc(l.title)}</b><small>${esc(l.desc)}</small>${ICON.check}${ICON.lock}</a></li>`;
     const list = Array.from({ length: c.levels }, (_, n) => { const some = c.lessons.filter((l) => l.lv === n + 1), k = some.length; return `<section class="lvl" id="lvl-${n + 1}" data-lv="${n + 1}" aria-labelledby="lv-${n + 1}"><div class="lvl-h"><span class="lvl-n" aria-hidden="true"><b>${n + 1}</b>${ICON.check}${ICON.lock}</span><div><h2 id="lv-${n + 1}">Level ${n + 1}</h2><p>${LV[c.stage(n + 1)]} \u00b7 ${k} lesson${k === 1 ? '' : 's'}</p></div><span class="lvl-s"></span><button class="lvl-t" type="button" hidden aria-label="Show the lessons of level ${n + 1}">${ICON.down}</button></div><ol class="path">${some.map((l) => row(l, c.lessons.indexOf(l))).join('')}</ol></section>`; }).join('');
     // the way through the course: one stop for each level, and the badge at the end. assets/levels.js draws the road
-    const map = `<div class="lm" id="level-map" hidden><svg class="lm-road" aria-hidden="true"><path class="a"/><path class="b"/><path class="c"/></svg><ol aria-label="Levels of this course">${Array.from({ length: c.levels }, (_, n) => { const first = c.lessons.filter((l) => l.lv === n + 1)[0]; return `<li class="st${c.stage(n + 1)}" data-lv="${n + 1}"><button type="button" aria-controls="lvl-${n + 1}"><span class="lm-t"><b>${n + 1}</b>${ICON.check}${ICON.lock}</span><strong>Level ${n + 1}</strong><small>${esc(first.title)}</small></button></li>`; }).join('')}<li class="lm-end"><a href="../badges/${c.id}.html"><span class="lm-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9.500" r="6"/><path d="M8.500 14.500L7 21.500l5-2.700 5 2.700-1.500-7M9.700 9.700l1.700 1.700 3-3.500"/></svg></span><strong>Badge</strong><small>Finish line</small></a></li></ol><span class="lm-me" aria-hidden="true"><svg viewBox="0 0 40 52"><ellipse cx="20" cy="48" rx="12" ry="3.500" fill="#0f172e" opacity=".18"/><g><rect x="5" y="6" width="30" height="38" rx="15" fill="#f39a3d"/><circle cx="14.500" cy="21" r="2.600" fill="#0f172e"/><circle cx="25.500" cy="21" r="2.600" fill="#0f172e"/><path d="M14 29q6 5.500 12 0" fill="none" stroke="#0f172e" stroke-width="2.400" stroke-linecap="round"/></g></svg></span></div>`;
+    const map = `<div class="lm" id="level-map" hidden><svg class="lm-road" aria-hidden="true"><path class="a"/><path class="b"/><path class="c"/></svg><ol aria-label="Levels of this course">${Array.from({ length: c.levels }, (_, n) => { const first = c.lessons.filter((l) => l.lv === n + 1)[0]; return `<li class="st${c.stage(n + 1)}" data-lv="${n + 1}"><button type="button" aria-controls="lvl-${n + 1}"><span class="lm-t"><b>${n + 1}</b>${ICON.check}${ICON.lock}</span><strong>Level ${n + 1}</strong><small>${esc(first.title)}</small></button></li>`; }).join('')}<li class="lm-end"><a href="../badges/${c.id}.html"><span class="lm-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9.500" r="6"/><path d="M8.500 14.500L7 21.500l5-2.700 5 2.700-1.500-7M9.700 9.700l1.700 1.700 3-3.500"/></svg></span><strong>Badge</strong><small>Finish line</small></a></li></ol><span class="lm-me" aria-hidden="true"><i></i></span></div>`;
     const order = { id: c.id, name: c.name, levels: c.levels, lessons: c.lessons.map((l) => [l.slug, l.title, l.lv]) };
     const runs = { web: 'In your browser', js: 'In your browser', ts: 'In your browser', python: 'In your browser', sql: 'In your browser', pg: 'In your browser', lua: 'In your browser', ruby: 'In your browser', php: 'In your browser', scss: 'In your browser', c: 'In your browser', r: 'In your browser', mysql: 'In your browser', node: 'In your browser', mongo: 'In your browser', redis: 'In your browser' }[c.mode] || 'Your code is checked', kind = c.soft ? 'Course' : 'Tutorial';
     const body = `
@@ -371,6 +362,7 @@ function courses() {
       <div class="course-head"><span class="ch-badge" aria-hidden="true">${esc(c.badge)}</span><h1>${esc(c.name)}${c.soft ? '' : ' Tutorial'}</h1>
       <p class="lede">${esc(c.desc)}</p><a class="btn primary head-go" data-start href="${c.lessons[0].slug}.html">Start lesson 1</a></div>
       ${map}
+      <h2 class="lm-h">What you will learn in ${esc(c.name)}</h2>
       ${list}
       <div class="ad-slot" data-slot="course"></div>
     </div>

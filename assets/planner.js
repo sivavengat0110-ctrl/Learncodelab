@@ -70,18 +70,7 @@
   function connect() {
     var ev = events(), g = function (x) { return x.replace(/[-:]/g, ''); }, D = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'], days = plan.slice(0, 14).map(function (p) { return D[p.d.getDay()]; }).filter(function (x, i, a) { return a.indexOf(x) === i; }), tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { /* old browser */ }
     var end = plan[plan.length - 1].d, until = iso(new Date(end.getFullYear(), end.getMonth(), end.getDate() + 1)).replace(/-/g, '') + 'T000000Z';
-    window.CNCalendar.open({ events: ev, file: calendar, google: 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: 'Study: ' + role.n, dates: g(ev[0].from) + '/' + g(ev[0].to), recur: 'RRULE:FREQ=WEEKLY;BYDAY=' + days.join(',') + ';UNTIL=' + until, details: 'Your lessons for today: ' + location.href.split(/[?#]/)[0], ctz: tz || 'Asia/Kolkata' }) });
-  }
-  function calendar() {
-    var e = function (s) { return String(s).replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n'); }, st = new Date().toISOString().replace(/[-:]|\.\d+/g, ''), L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LearnCodeLab//Study plan//EN', 'CALSCALE:GREGORIAN'];
-    events().forEach(function (x, i) {
-      var f = function (d) { return d.replace(/[-:]/g, ''); };
-      L.push('BEGIN:VEVENT', 'UID:' + role.id + '-' + f(x.from) + '-' + i + '@learncodelab.in', 'DTSTAMP:' + st, 'DTSTART:' + f(x.from), 'DTEND:' + f(x.to), 'SUMMARY:' + e(x.title), 'DESCRIPTION:' + e(x.text), 'TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + e(x.title), 'TRIGGER:-PT10M', 'END:VALARM', 'END:VEVENT');
-    });
-    L.push('END:VCALENDAR');
-    // long lines are folded, as the calendar format asks for
-    var text = L.map(function (l) { var o = ''; while (l.length > 73) { o += l.slice(0, 73) + '\r\n '; l = l.slice(73); } return o + l; }).join('\r\n') + '\r\n';
-    var a = el('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/calendar' })); a.download = 'study-plan-' + role.id + '.ics'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+    window.CNCalendar.open({ events: ev, outlook: 'https://outlook.live.com/calendar/0/deeplink/compose?' + new URLSearchParams({ path: '/calendar/action/compose', rru: 'addevent', subject: 'Study: ' + role.n, startdt: ev[0].from, enddt: ev[0].to, body: 'Your lessons for today: ' + location.href.split(/[?#]/)[0] }), google: 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: 'Study: ' + role.n, dates: g(ev[0].from) + '/' + g(ev[0].to), recur: 'RRULE:FREQ=WEEKLY;BYDAY=' + days.join(',') + ';UNTIL=' + until, details: 'Your lessons for today: ' + location.href.split(/[?#]/)[0], ctz: tz || 'Asia/Kolkata' }) });
   }
   form.addEventListener('submit', function (e) { e.preventDefault(); }); form.addEventListener('change', make); make();
 })();

@@ -62,3 +62,7 @@ test('Signed in: courses open at once, lessons are saved online, and sign out wo
   await page.locator('.acct-menu summary').click(); await page.locator('#acct-out').click(); await expect(page.locator('.acct-in')).toBeVisible(); await expect(page.locator('#account-body form')).toBeVisible();
   expect(await page.evaluate(() => [localStorage.getItem('cn:session'), localStorage.getItem('cn:done')]), 'nothing personal stays in the browser').toEqual([null, null]); expect(db.calls.some((c) => c.includes('/logout?scope=local'))).toBe(true);
 });
+test('A second account with the same email is not promised an email that never comes', async ({ page }) => {
+  const db = await accounts(page, { confirm: true }); db.users['asha@example.com'] = { id: 'u1', email: 'asha@example.com', password: 'x', user_metadata: {} }; await page.goto('/index.html'); await page.locator('.acct-in').click(); const b = page.locator('.si'); await b.getByRole('button', { name: 'Create an account' }).click();
+  await b.locator('[name=name]').fill('Asha'); await b.locator('[name=email]').fill('asha@example.com'); await b.locator('[name=pass]').fill('Blue-Kite-77'); await b.locator('button[type=submit]').click(); await expect(b).toContainText('You already have an account with this email');
+});

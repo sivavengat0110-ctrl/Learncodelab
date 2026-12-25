@@ -1,7 +1,6 @@
-/* Puts a study plan into the calendar of the learner. Three ways:
+/* Puts a study plan into the calendar of the learner. Two ways:
    1) Google Calendar: the learner signs in at Google, and the plan is written into a new calendar "LearnCodeLab study plan".
    2) Microsoft Outlook (Teams shows the same calendar): the learner signs in at Microsoft, and the plan is written there.
-   3) Every other calendar: a file.
    Both IDs are public. NEVER put a client secret here: this site does not need one. We never see a password, and the key from Google or Microsoft lives only in this page. */
 (function () {
   var MS_ID = '';   // Microsoft: Application (client) ID of the app registration, type "Single-page application", redirect https://learncodelab.in/connect.html
@@ -51,7 +50,7 @@
       return new Promise(function (ok, no) {
         var ch = new BroadcastChannel('cn-connect'), t = setTimeout(function () { end(new Error('Nothing came back from Microsoft. Please try again.')); }, 3e5);   // Microsoft hides its window from this page, so nobody can ask if it was closed
         function end(e, v) { clearTimeout(t); ch.close(); if (e) no(e); else ok(v); }
-        ch.onmessage = function (m) { var d = m.data || {}; if (d.state !== state) return; if (d.code) end(null, d.code); else end(new Error(/admin|AADSTS650|AADSTS90094|consent_required/i.test(d.error || '') ? 'Your college or company must allow this first. Please use the file for now.' : 'Microsoft did not get your permission.')); };
+        ch.onmessage = function (m) { var d = m.data || {}; if (d.state !== state) return; if (d.code) end(null, d.code); else end(new Error(/admin|AADSTS650|AADSTS90094|consent_required/i.test(d.error || '') ? 'Your college or company must allow this first. Please use Google Calendar for now.' : 'Microsoft did not get your permission.')); };
         w.location = A + 'authorize?' + new URLSearchParams({ client_id: MS_ID, response_type: 'code', response_mode: 'query', redirect_uri: back, scope: MSS, state: state, code_challenge: b64(h), code_challenge_method: 'S256', prompt: 'select_account' });
       });
     }).then(function (code) { return fetch(A + 'token', { method: 'POST', body: new URLSearchParams({ client_id: MS_ID, grant_type: 'authorization_code', code: code, redirect_uri: back, code_verifier: proof, scope: MSS }) }); }).then(function (r) { return r.json(); }).then(function (j) { if (!j.access_token) throw new Error('Microsoft did not open the calendar. Please try again.'); return j.access_token; });
@@ -76,7 +75,7 @@
 
   /* ---------- the window ---------- */
   var ICON = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="8" width="30" height="27" rx="6" fill="#fff" stroke="COL" stroke-width="2.500"/><path d="M5 16h30" stroke="COL" stroke-width="2.500"/><path d="M13 4.500v6M27 4.500v6" stroke="COL" stroke-width="2.500" stroke-linecap="round"/><text x="20" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="COL">TXT</text></svg>';
-  function open(plan) {   // plan: { name, days: '5', events: [{title, text, from, to}], file: function }
+  function open(plan) {   // plan: { name, days: '5', events: [{title, text, from, to}], google and outlook: links that open the calendar with the study time filled in }
     var d = el('dialog', 'cw'), old = get(), ev = plan.events, say = el('p', 'msg'), bar = el('i', 'cw-bar'), list = el('div', 'cw-list'), x = el('button', 'cw-x', '\u00d7'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.addEventListener('click', function () { d.close(); }); d.addEventListener('close', function () { d.remove(); }); d.addEventListener('click', function (e) { if (e.target === d) d.close(); }); say.setAttribute('role', 'status'); bar.appendChild(el('u')); bar.hidden = true;
     d.setAttribute('aria-labelledby', 'cal-h'); var h = el('h2', '', 'Where is your calendar?'); h.id = 'cal-h'; d.appendChild(x); d.appendChild(h); d.appendChild(el('p', 'cw-p', ev.length + ' study days, each with its lessons and a reminder.')); d.appendChild(list); d.appendChild(bar); d.appendChild(say);
     function row(col, txt, name, sub, fn) { var b = el('button', 'cw-o'); b.type = 'button'; b.innerHTML = ICON.replace(/COL/g, col).replace('TXT', txt); var s = el('span'); s.appendChild(el('b', '', name)); s.appendChild(el('small', '', sub)); b.appendChild(s); b.addEventListener('click', fn); list.appendChild(b); return b; }
@@ -91,8 +90,7 @@
     if (G_ID && G_CAL) row('#2f5bd8', '31', 'Google Calendar', 'Sign in with Google. The whole plan is written for you.', function () { run(toGoogle, 'Done! Your plan is in Google Calendar.', 'https://calendar.google.com/calendar/r'); });
     else row('#2f5bd8', '31', 'Google Calendar', 'Google opens with your study time, repeated every week. Press Save there.', function () { window.open(plan.google, '_blank', 'noopener'); tell('Press Save in the Google window. Your lessons for each day are always on this page.', 'ok'); });
     if (MS_ID) row('#5b4bc4', '31', 'Microsoft Outlook and Teams', 'Sign in with Microsoft. The whole plan is written for you.', function () { run(toMs, 'Done! Your plan is in Outlook. Teams shows the same calendar.', 'https://outlook.office.com/calendar'); });
-    else row('#5b4bc4', '31', 'Microsoft Outlook and Teams', 'Two steps: your file is saved, then Outlook opens. Choose the file there.', function () { plan.file(); window.open('https://outlook.live.com/calendar/0/addcalendar', '_blank', 'noopener'); tell('In Outlook choose \u201cUpload from file\u201d and take the file from your downloads. Teams shows the same calendar.', 'ok'); });
-    row('#14794f', '31', 'Another calendar', 'Apple, Samsung and others: open the file, and the days are added.', function () { plan.file(); tell('The file is in your downloads. Open it.', 'ok'); });
+    else row('#5b4bc4', '31', 'Microsoft Outlook and Teams', 'Outlook opens with your study time. Choose Repeat, then press Save.', function () { window.open(plan.outlook, '_blank', 'noopener'); tell('In Outlook choose Repeat: every week, then press Save. Teams shows the same calendar.', 'ok'); });
     if (old) { var r = el('button', 'cw-off', 'Take my old plan out of ' + (old.by === 'ms' ? 'Outlook' : 'Google Calendar')); r.type = 'button'; r.addEventListener('click', function () { run(old.by === 'ms' ? offMs : offGoogle, 'Your old plan is out of the calendar.'); r.remove(); }); d.appendChild(r); }
     document.body.appendChild(d); d.showModal(); list.firstChild.focus();
   }

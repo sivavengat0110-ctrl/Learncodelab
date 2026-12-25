@@ -1,3 +1,11 @@
+/* The film for colleges: four steps. It moves on by itself while it is on the screen. A tap on a step stops there. */
+(function () {
+  var b = document.querySelector('.sf'); if (!b) return; var steps = [].slice.call(b.querySelectorAll('.sf-l button')), n = 0, t = 0, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, held = calm;
+  function show(i) { n = i; b.setAttribute('data-step', i); steps.forEach(function (s, k) { s.setAttribute('aria-pressed', k === i ? 'true' : 'false'); }); }
+  function go() { clearInterval(t); if (!held) t = setInterval(function () { if (!document.hidden) show((n + 1) % steps.length); }, 4200); }
+  steps.forEach(function (s, i) { s.addEventListener('click', function () { held = true; clearInterval(t); show(i); }); });
+  if ('IntersectionObserver' in window) { b.setAttribute('data-step', calm ? 0 : -1); new IntersectionObserver(function (e) { if (e[0].isIntersecting) { show(n); go(); } else clearInterval(t); }, { threshold: .25 }).observe(b); }
+})();
 /* The form "Ask for a plan". The message goes to the owner page. Without accounts it opens the mail program. */
 (function () {
   var f = document.getElementById('plan-form'), P = window.CNProgress; if (!f) return;
