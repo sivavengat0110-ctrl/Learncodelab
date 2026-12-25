@@ -46,3 +46,12 @@ test('Interviews: the free aptitude question, wrong and then right', async ({ pa
 test('Interviews: every topic with a film has pictures, and no question numbers of the database are in the pages', async ({ page }) => {
   await page.goto('/practice/solve.html?question=sample'); const n = await page.evaluate(() => window.CNIdeas.all.map((k) => window.CNIdeas.frames(k).length)); expect(Math.min(...n)).toBeGreaterThan(2); const html = await (await page.request.get('/practice/index.html')).text(); expect(html).toContain('200+'); expect(html).toContain('500+'); expect(html).toContain('1000+'); expect(html).not.toContain('K7PM');
 });
+test('Interviews: tapping a thought gives the answer, one at a time', async ({ page }) => {
+  await page.goto('/practice/index.html'); const d = page.locator('.tk details'); await expect(d.nth(0)).toHaveAttribute('open', ''); await d.nth(2).locator('summary').click(); await expect(d.nth(2).locator('p')).toContainText('Watch the film first'); await expect(d.nth(0)).not.toHaveAttribute('open', ''); await expect(page.locator('main')).not.toContainText('Are these the real questions'); await expect(page.locator('.iv-note')).toContainText('not connected with these companies');
+});
+test('Preview: the owner looks at all questions with the private file, without a database', async ({ page }) => {
+  const q = (slug, tier, topic) => ({ slug, title: 'T ' + slug, level: 1, topic, kind: 'pick', tier, pos: 0, body: { ask: 'Two and two?', options: ['3', '4', '5', '6'], answer: 1, how: 'Count.' } });
+  await page.goto('/practice/index.html'); await expect(page.locator('.pv')).toHaveCount(0); await page.goto('/practice/index.html?preview=1'); await page.locator('.pv input').setInputFiles({ name: 'q.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify([q('one', 1, 'Aptitude: numbers'), q('two', 2, 'Reasoning: series'), q('three', 3, 'English: words')])) });
+  await expect(page.locator('.iv-list li')).toHaveCount(3); await page.getByRole('button', { name: 'Basic (1)' }).click(); await expect(page.locator('.iv-list li')).toHaveCount(1); await page.locator('.iv-list a').click(); await page.locator('.pk-o').nth(1).click(); await expect(page.locator('.pk-why')).toContainText('Right!');
+  await page.getByRole('button', { name: 'End the preview' }).click(); await expect(page.locator('.pv')).toHaveCount(0); await expect(page.locator('#iv-in')).toBeHidden();
+});

@@ -141,7 +141,7 @@ ${body}
   <p class="copy"><span>&copy; ${new Date().getFullYear()} ${esc(SITE.name)}. All lessons are original. Version ${VERSION}.</span><span><a href="${root}about.html">About</a><a href="${root}privacy.html">Privacy policy</a></span></p>
 </div></footer>
 <script>${S2}</script>
-${['config.js', 'google-id.js', 'progress.js', 'levels.js', 'loops.js'].concat(scripts, 'learn.js', 'search.js', 'signin.js', badge || ['owner.html', 'college.html', 'dashboard.html'].includes(file) ? [] : 'visits.js').map((s) => `<script src="${root}assets/${stamped(s)}"></script>`).join('\n')}
+${['config.js', 'google-id.js', 'progress.js', 'levels.js', 'loops.js'].concat(scripts, 'learn.js', 'search.js', 'signin.js', badge || ['owner.html', 'college.html', 'dashboard.html', 'connect.html'].includes(file) ? [] : 'visits.js').map((s) => `<script src="${root}assets/${stamped(s)}"></script>`).join('\n')}
 </body>
 </html>`;
 }
@@ -204,13 +204,12 @@ function home() {
     .map(([k, n, x], i) => `<button type="button" aria-pressed="${i === 0}" data-filter="${esc(k)}">${esc(n)}<small>${x}</small></button>`).join('');
   const tools = COMPILERS.map((c) => `<a class="tool" href="${c.slug}.html">${esc(c.h1.replace(/^(Online|Free Online) /, ''))} ${ICON.arrow}</a>`).join('');
   const faq = [
-    ['Is it really free?', `Yes. Every lesson, every badge and every online tool on ${SITE.name} is free. Only the interview questions need a plan. Courses open with a free account, so your finished lessons are saved on every device. You can look around and use the online compilers without one.`],
-    ['Do I need to install anything?', 'No. HTML, CSS, JavaScript, Python and SQL run inside your browser. Open a lesson, edit the code and press Run.'],
-    ['I have never coded before. Where do I start?', 'Start with the HTML course to build a web page, or Python if you want a gentle first programming language. Each lesson takes about ten minutes.'],
-    ['How do the levels work?', 'Every course is cut into small levels, from the basics to advanced. Each lesson ends with a task. When your code does what the task asks, the next lesson opens. When all lessons of a level are done, the next level opens.'],
-    ['What do I get when I finish a course?', 'A badge with your name, the date and what you learned. It has its own web address, so you can share it on LinkedIn, and everybody can check that it is real.'],
-    ['How do I become an AI engineer?', 'Learn Python and SQL first, then data and a little maths, then machine learning, then generative AI, and finally how to put an app online. The AI Engineer roadmap on this site puts all of it in order.'],
-    ['What happens when I am stuck?', 'The coach helps you. When your code has an error, it says in simple words what is wrong and shows the line. For the challenge it gives you a small clue first, then a bigger one, and then the answer. You can read it in English or in Tamil.']
+    ['worry', 'Everybody codes. Am I too late?', 'No. A child does not start walking late, it just starts. Do one lesson today, about ten minutes. In a month you have thirty lessons behind you, and the others are still thinking about it.'],
+    ['zero', 'I do not even know what to learn first', 'Do you like to see things on the screen? Take HTML. Do you like puzzles and numbers? Take Python. Both begin at zero, and you can change your mind at any time.'],
+    ['stuck', 'My code is red everywhere. I give up!', 'Wait! The coach reads your error and says in simple words what is wrong, in English or in Tamil. First you get a small clue, then a bigger one. Red only means: almost there.'],
+    ['dizzy', 'AI, cloud, data... my head is spinning', 'Then do not take all of it. Choose a job, for example AI engineer, and the roadmap puts everything in the right order. You only look at the next step.'],
+    ['smile', 'I have only my phone. Is that enough?', 'To begin, yes. Read, answer and try small code right on the page. Nothing has to be installed. Your finished lessons wait for you when you find a laptop.'],
+    ['think', 'And who believes that I can do it?', 'Your badge. It shows your name, the date and what you learned, and it has its own web address. Put it on LinkedIn, and everybody can check that it is real.']
   ];
   const body = `
 <a class="ribbon" href="practice/index.html"><span class="rb-in">${svg('cap')}<b>College student?</b><span>Crack your coding interviews.</span><em>See how ${NUDGE()}</em></span></a>
@@ -313,7 +312,7 @@ function home() {
 
 <section class="section tint" id="colleges"><div class="wrap">
   <div class="sec-head reveal"><h2>For colleges and students</h2><p>Your students practise interview problems, from easy to expert. You see who is ready.</p></div>
-  ${PRACTICE.plans()}
+  ${PRACTICE.plans(true)}
 </div></section>
 
 <section class="section" id="tools"><div class="wrap">
@@ -321,9 +320,9 @@ function home() {
   <div class="tools">${tools}</div>
 </div></section>
 
-<section class="section"><div class="wrap faq-sec">
-  <div class="sec-head reveal"><h2>Questions</h2><p>The things people ask first.</p></div>
-  <div class="faq">${faq.map((f) => `<details><summary>${esc(f[0])}</summary><p>${esc(f[1])}</p></details>`).join('')}</div>
+<section class="section"><div class="wrap tk-sec">
+  <div class="sec-head reveal"><h2>What is in your head right now?</h2><p>Tap a thought.</p></div>
+  ${PRACTICE.thoughts(faq)}
 </div></section>
 
 <section class="closing">
@@ -333,7 +332,7 @@ function home() {
   const ld = [
     { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url + '/', description: SITE.tagline, potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: SITE.url + '/?q={search_term_string}' }, 'query-input': 'required name=search_term_string' } },
     { '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name, url: SITE.url + '/', logo: SITE.url + '/assets/favicon.svg' },
-    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f[0], acceptedAnswer: { '@type': 'Answer', text: f[1] } })) }
+    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f[1], acceptedAnswer: { '@type': 'Answer', text: f[2] } })) }
   ];
   write('index.html', layout({
     file: 'index.html', depth: 0,
@@ -668,7 +667,7 @@ function legal() {
 <h2>Interview practice and college plans</h2><p>When you join the plan of your college, we store which college you belong to. The head of that college and the trainer of your class can then see your name, your email address, how many questions and lessons you finished, and the last day you were active. They cannot see your code. You can leave the college at any time on the page <a href="college.html">My college</a>. When you or your college ask for a plan, we store what you write in the form (plan, name, college, email, phone, number of students, message) to answer you.</p>
 <h2>Doubts</h2><p>When you ask or answer below a lesson, other signed-in learners see your text and your first name. They never see your email. Please do not write private things there. You can delete your texts yourself, and they are deleted together with your account. Texts that three people report are hidden until we have checked them.</p>
 <h2>Badges</h2><p>When you finish a course you can make a badge. It shows the name you choose, the course and the date. Only people who have the link of your badge can open it. The link stops working when you delete your account. The buttons for LinkedIn, WhatsApp, X and Facebook only open these sites when you press them.</p>
-<h2>Third-party services</h2><p>We load fonts from Google Fonts, the Continue with Google button from Google when a sign-in window opens, and the code editor and language runtimes from the jsDelivr content network. A few lessons call a public practice API (jsonplaceholder.typicode.com) or install a Python package from PyPI when you press Run. The study planner works in your browser and sends nothing. These services may receive your IP address when your browser fetches those files.</p>
+<h2>Third-party services</h2><p>We load fonts from Google Fonts, the Continue with Google button from Google when a sign-in window opens, and the code editor and language runtimes from the jsDelivr content network. A few lessons call a public practice API (jsonplaceholder.typicode.com) or install a Python package from PyPI when you press Run. The study planner works in your browser. Only when you put your plan into Google Calendar or Microsoft Outlook, the study days are sent there. You sign in at Google or Microsoft, so we never see your password. The permission stays in the open page and is gone when you close it, and we do not read your other events. These services may receive your IP address when your browser fetches those files.</p>
 <h2>Counting visits</h2><p>We use Google Analytics to see how many people visit, which pages they read, from which country and city, and with which kind of device. For this Google sets cookies and receives your IP address. We do not send your name, your email or your code. In the European Union, the United Kingdom and Switzerland we do not use these cookies. You can block it in every browser with the <a href="https://tools.google.com/dlpage/gaoptout">Google Analytics opt-out</a>. The pages My progress, My college, the owner page and the badge pages are not counted.</p>
 <h2>Advertising</h2><p>${SITE.name} is free, and we plan to pay for it with ads. When ads are shown:</p>
 <ul><li>Third-party vendors, including Google, use cookies to show ads based on your earlier visits to this site or other sites.</li>
@@ -676,6 +675,10 @@ function legal() {
 <li>You can turn off personalised ads in <a href="https://www.google.com/settings/ads">Google Ads Settings</a>. You can also turn off personalised ads of many other companies at <a href="https://www.aboutads.info">aboutads.info</a>.</li></ul>
 <h2>Contact</h2><p>Email <a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a> with any privacy question.</p></div></div>`,
     scripts: ['app.js']
+  }));
+  write('connect.html', layout({
+    file: 'connect.html', depth: 0, title: `Calendar | ${SITE.name}`, desc: 'This window closes by itself.', noindex: true, scripts: ['connect.js'],
+    body: `<div class="wrap"><div class="page-head"><h1>Your calendar</h1><p class="lede" id="cn-say" role="status">One moment\u2026</p></div></div>`
   }));
   write('404.html', layout({
     file: '404.html', depth: 0, title: `Page not found | ${SITE.name}`, desc: 'This page could not be found.', noindex: true,

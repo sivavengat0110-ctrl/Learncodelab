@@ -285,13 +285,14 @@ module.exports = function (h) {
     }) + ';\n');
     page('plans/index.html', 1, 'Make Your Own Study Plan for Any Tech Job', 'Choose one of 92 tech jobs and your free time per day. You get a day-by-day study plan with dates, free lessons and projects, ready for your calendar.', `
 <div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> / <span>Study plans</span></nav>
-  <div class="page-head"><h1>Your plan, day by day</h1><p class="lede">Choose a job and your free time. The plan skips what you have already finished.</p></div>
+  <div class="page-head"><h1>Your plan, day by day</h1><p class="lede">Choose a job and your free time. Then put the plan into your Google, Outlook or Teams calendar.</p></div>
   <form class="planner" id="planner"><label>I want to become<select id="p-role">${GROUPS.map((g) => `<optgroup label="${esc(g)}">${ROLES.filter((r) => r.group === g).map((r) => `<option value="${r.id}"${r.id === 'full-stack-developer' ? ' selected' : ''}>${esc(r.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>
   <label>Time per day<select id="p-min"><option value="30">30 minutes</option><option value="60" selected>1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option></select></label>
   <label>Days per week<select id="p-days"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option></select></label>
+  <label>At what time?<input type="time" id="p-time" value="19:00"></label>
   <label>First day<input type="date" id="p-start"></label></form>
   <div id="plan-out" class="plan-out" aria-live="polite"><p>Loading your plan…</p></div>
-  <section class="r-sec"><h2>Or follow a ready plan</h2><p class="sub">With exercises for every day, a project each weekend and a small test on Sunday.</p><ul class="role-cards">${PLANS.map((p) => `<li><a href="${p.id}.html"><b>${esc(p.title)}</b><small>${esc(p.goal)}</small><span class="rc-foot"><span>${esc(p.long)}, 2 hours a day</span></span></a></li>`).join('')}</ul></section></div>`, [crumbsLD([['Home', ''], ['Study plans', 'plans/index.html']])], ['plan-data.js', 'planner.js']);
+  <section class="r-sec"><h2>Or follow a ready plan</h2><p class="sub">With exercises for every day, a project each weekend and a small test on Sunday.</p><ul class="role-cards">${PLANS.map((p) => `<li><a href="${p.id}.html"><b>${esc(p.title)}</b><small>${esc(p.goal)}</small><span class="rc-foot"><span>${esc(p.long)}, 2 hours a day</span></span></a></li>`).join('')}</ul></section></div>`, [crumbsLD([['Home', ''], ['Study plans', 'plans/index.html']])], ['plan-data.js', 'calendar.js', 'planner.js']);
   }
 
   /* ---------- pieces for the home page, menus and search ---------- */

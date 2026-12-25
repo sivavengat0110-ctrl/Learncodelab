@@ -7,7 +7,8 @@ It is a static website. The finished website is in the `site/` folder.
 1. Unzip into a **new** folder and open that folder in VS Code.
 2. Press **Go Live** at the bottom right of VS Code (the "Live Server" extension). The website opens. You can also right-click `site/index.html` and choose "Open with Live Server".
 3. Keep the internet on. The code editor and the languages load from a public CDN.
-4. Still seeing an old version? Press Ctrl + Shift + R.
+4. Live Server shows the folder `site/`. After an update from a zip file, build it new first: `node src/build.js` (needs Node.js, nodejs.org). Without this you see the old website. Your keys are only on GitHub, so accounts and plans do not work on your own computer.
+5. Still seeing an old version? Press Ctrl + Shift + R.
 
 ## 2. Change things
 | I want to... | Edit |
@@ -110,6 +111,15 @@ The 13 courses are text files in `src/soft/`. Every course has 5 lessons (level 
 - `college.html`: the dashboard. The **head** of a college (head code) sees all classes and students, makes classes and moves students. A **trainer** (trainer code of a class) sees only the own classes. A **student** sees the plan and the class.
 - A college gets in with a code (one code, with seats), or with its email ending. The ending works only for people who sign in **with Google**, because only Google proves the address.
 - After every change of `src/schema.template.sql`: build, then run `supabase/schema.sql` in the SQL Editor again. Nothing gets lost.
+
+### Look at all questions without the database
+Open `https://learncodelab.in/practice/?preview=1` and choose the private question file. The yellow bar shows how many questions each plan has. The file stays in your browser. Press "End the preview" when you are ready.
+
+### Study plan in a calendar
+`assets/calendar.js`: the learner signs in at Google or Microsoft and the plan is written into the calendar (Teams shows the Outlook calendar). It needs two public IDs, no secrets:
+- Google: the same Client ID as for "Continue with Google". In the Google project switch on the Google Calendar API and add the scope `calendar.app.created`, then set `G_CAL = true`.
+- Microsoft: an app registration in entra.microsoft.com, all accounts, platform "Single-page application", redirect `https://learncodelab.in/connect.html`, permission `Calendars.ReadWrite`. Put the Application (client) ID into `MS_ID`.
+- Without the IDs the page uses the simple way: Google opens with a repeated study time, Outlook takes the file.
 
 ## 12. Counting visits (Google Tag Manager and Google Analytics)
 - `assets/visits.js` holds the ID (`GTM-...`). It works only on learncodelab.in, not on your own computer, and not on My progress, My college, the owner page and badge pages.

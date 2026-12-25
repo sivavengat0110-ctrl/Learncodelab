@@ -3,7 +3,7 @@ const { test, expect } = require('./helpers');
 test('Home page opens and shows the main parts', async ({ page }) => {
   await page.goto('/index.html'); await expect(page).toHaveTitle(/LearnCodeLab/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Learn to code by running it');
-  for (const h of ['Three ways to start', 'Pick a course', 'What do you want to become?', 'Online compilers', 'Questions']) await expect(page.locator('main').getByRole('heading', { name: h })).toBeAttached();
+  for (const h of ['Three ways to start', 'Pick a course', 'What do you want to become?', 'Online compilers', 'What is in your head right now?']) await expect(page.locator('main').getByRole('heading', { name: h })).toBeAttached();
 });
 test('Courses menu shows one topic at a time and opens a course', async ({ page }) => {
   await page.goto('/index.html'); await page.locator('.mega summary').click();

@@ -53,17 +53,17 @@ module.exports = function ({ layout, write, esc, ICON, NUDGE, SITE, crumbsLD, pr
   const DATA = `<script id="iv-data" type="application/json">${jsonScript({ levels: LEVELS, sets: SETS })}</script>`;
   // the form for colleges and students: used on the home page and on the interview page. No price anywhere
   const TICK = ICON.check.replace(' aria-label="Completed"', ' aria-hidden="true"');
-  const plans = () => `<div class="tiers">${PLANS.map((p, i) => `<article class="tier${i === 1 ? ' mid' : ''}"><h3>${p.name}</h3><p>${p.who}</p><p class="tier-n"><b>${p.num}</b><span>${p.what}</span></p><p class="tier-s">Up to ${p.seats} students</p><ul>${p.plus ? `<li class="plus">${p.plus}</li>` : ''}${p.list.map((x) => `<li>${TICK}<span>${esc(x)}</span></li>`).join('')}</ul><button class="btn" type="button" data-plan="${p.id}">Ask for ${p.name}</button></article>`).join('')}
+  const plans = (short) => `<div class="tiers">${PLANS.map((p, i) => `<article class="tier${i === 1 ? ' mid' : ''}"><h3>${p.name}</h3><p>${p.who}</p><p class="tier-n"><b>${p.num}</b><span>${p.what}</span></p><p class="tier-s">Up to ${p.seats} students</p><ul>${p.plus ? `<li class="plus">${p.plus}</li>` : ''}${p.list.map((x) => `<li>${TICK}<span>${esc(x)}</span></li>`).join('')}</ul><button class="btn" type="button" data-plan="${p.id}">Ask for ${p.name}</button></article>`).join('')}
     <p class="tier-one">You study alone? One student can get a plan too, with all questions. <button type="button" data-plan="student">Ask for a student plan</button></p></div>
   <div class="pl-dash"><div><h3>Everybody sees the right dashboard</h3><dl><div><dt>Student</dt><dd>Their own solved questions, levels and badges.</dd></div><div><dt>Trainer</dt><dd>Their own classes: who practised, who needs help.</dd></div><div><dt>Head of the college</dt><dd>All classes and all students in one place.</dd></div></dl></div>
     <div class="pd" aria-hidden="true"><p><b>Solved per student</b><span>Example</span></p>${[['CSE A', .92, 46], ['CSE B', .7, 35], ['IT A', .56, 28], ['ECE A', .38, 19]].map(([n, p, v], i) => `<div><span>${n}</span><i><u style="--p:${p};--i:${i}"></u></i><em>${v}</em></div>`).join('')}</div></div>
   <div class="plans">
-    <div class="pl-steps"><h3>How it works for a college</h3>${codeFilm()}<ol>
+    <div class="pl-steps">${short ? `<h3>One code opens everything</h3><p class="cf-say">We send your college its code. Your students type it once.</p>${codeFilm()}</div>` : `<h3>How it works for a college</h3>${codeFilm()}<ol>
       <li><b>You write to us</b><span>Your college, and about how many students.</span></li>
       <li><b>You get your codes</b><span>One for the head of the college, one for the students. The head makes classes, and each class gets its own codes.</span></li>
       <li><b>Students sign in and type the code</b><span>The questions of your plan open at once, on every device.</span></li>
       <li><b>Trainers follow their class</b><span>Solved questions by level, finished lessons, and the last active day of every student.</span></li>
-    </ol></div>
+    </ol></div>`}
     <form class="pl-form" id="plan-form" novalidate><h3>Ask for a plan</h3><p>Colleges and single students can write to us. We answer by email.</p>
       <label>Plan<select name="plan"><option value="">I am not sure yet</option>${PLANS.map((p) => `<option value="${p.id}">${p.name}, up to ${p.seats} students</option>`).join('')}<option value="student">One student</option></select></label>
       <label>Your name<input name="name" autocomplete="name" maxlength="80"></label>
@@ -74,6 +74,10 @@ module.exports = function ({ layout, write, esc, ICON, NUDGE, SITE, crumbsLD, pr
       <label class="pl-trap" aria-hidden="true">Leave this empty<input name="site" tabindex="-1" autocomplete="off"></label>
       <button class="btn primary" type="submit">Send</button><p class="msg" role="status" aria-live="polite"></p>
     </form></div>`;
+  // small faces for the thoughts of the students
+  const MOOD = { worry: ['#fde7c8', '<path d="M17 21l6-3M37 21l-6-3M21 36q6-5 12 0"/><path class="fc-drop" d="M40 22q4 6 0 8q-4-2 0-8z"/>'], zero: ['#dfe8fd', '<path d="M18 18h6M30 18h6"/><circle class="f" cx="27" cy="35" r="3.500"/>'], dizzy: ['#e9defb', '<path class="fc-turn" style="transform-origin:21px 24px" d="M17 24a4 4 0 1 1 4 4a2.500 2.500 0 0 1 0-5"/><path class="fc-turn" style="transform-origin:34px 24px" d="M30 24a4 4 0 1 1 4 4a2.500 2.500 0 0 1 0-5"/><path d="M20 36q3.500-4 7 0t7 0"/>'], stuck: ['#fbdcd6', '<path d="M18 18l6 3M36 18l-6 3M21 35h12"/>'], smile: ['#d5f0e1', '<path d="M19 33q8 8 16 0"/>'], think: ['#fdf0b8', '<path d="M30 17l6-2M23 35q5 2 9-2"/>'], teacher: ['#d6eef7', '<circle cx="20.500" cy="25" r="5"/><circle cx="33.500" cy="25" r="5"/><path d="M25.500 25h3M21 35q6 4 12 0"/>'] };
+  const thoughts = (list) => `<div class="tk">${list.map((f, i) => `<details name="tk"${i ? '' : ' open'}><summary>${face(f[0])}<span>${esc(f[1])}</span></summary><div class="tk-a"><i aria-hidden="true"><u></u><u></u><u></u></i><p>${esc(f[2])}</p></div></details>`).join('')}</div>`;
+  const face = (m) => `<svg class="fc" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="25" fill="${MOOD[m][0]}"/><g fill="none" stroke="#0f172e" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round">${m === 'dizzy' ? '' : '<g class="fc-eye"><circle class="f" cx="20.500" cy="25" r="1.700"/><circle class="f" cx="33.500" cy="25" r="1.700"/></g>'}${MOOD[m][1]}</g></svg>`;
   // the film of the code: teacher gives a code, the student types it, the lock opens, the questions come
   const codeFilm = () => `<div class="cf" role="img" aria-label="The teacher sends a code. The student types it once on the phone. The questions open."><div class="cf-card"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="22" r="11"/><path d="M12 56c2-13 10-19 20-19s18 6 20 19"/></svg><b>Your teacher</b><p class="cf-key"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="4.200"/><path d="M12.200 12H21v3.500M17 12v2.800"/></svg><i></i><i></i><i></i><i></i></p></div>
     <div class="cf-way"><u></u><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="4.200"/><path d="M12.200 12H21v3.500M17 12v2.800"/></svg></span></div>
@@ -88,16 +92,20 @@ module.exports = function ({ layout, write, esc, ICON, NUDGE, SITE, crumbsLD, pr
         seen[p] = i</pre></div><div class="ivs-tests">${[1, 2, 3, 4, 5, 6].map((n) => `<span style="--i:${n}">Test ${n}${ICON.check.replace(' aria-label="Completed"', ' aria-hidden="true"')}</span>`).join('')}</div><p class="ivs-done"><b>All tests passed</b><span>Easy</span><span>Intermediate</span><span>Advanced</span><span>Expert</span></p></div>`;
 
   function run() {
+    // mood of the face, what the student thinks, our answer
     const faq = [
-      ['Are these the real questions of TCS, Wipro or Zoho?', 'No. We wrote every question ourselves. The company sets have the same kind of topics and difficulty, so you practise the right things. Real tests change, so please also read the page of the company. We are not connected with any of these companies.'],
-      ['Which languages can I use?', 'Python, JavaScript and SQL. They run in your browser, so nothing has to be installed. There are also questions where you read C and Java code. Writing C++ and Java is not possible here yet.'],
-      ['How do I get in?', 'With a plan of your college, or a plan for yourself. Write to us with the form on this page. If your college has a plan, ask your teacher for the code.'],
-      ['Are the courses still free?', 'Yes. All courses, levels and badges stay free. Only the interview questions need a plan.']
+      ['worry', 'I go blank when the interview starts', 'Many people do. Your head needs to know the feeling before the real day. Start a mock test with a clock, first a short one. After five of them, the clock is just a clock.'],
+      ['zero', 'I have never written a line of code', 'Then begin with the free Python course. Ten small lessons are enough to try the first easy questions here. Nobody starts at \u201cexpert\u201d.'],
+      ['dizzy', 'Trains, pipes, percent: aptitude makes me dizzy', 'Watch the film first, then solve. A train that really moves past a pole is easier than a formula. Two short questions a day are better than fifty on Sunday.'],
+      ['stuck', 'I look at a question for an hour. What now?', 'Take one clue. Still stuck? Take the next one. Then watch the idea, and at the end read the answer. You can also ask in Doubts, and other learners will help you.'],
+      ['smile', 'Can I practise in the bus?', 'Yes. Aptitude, reasoning and \u201cWhat does it print?\u201d work very well on a phone. For long code, a laptop is nicer. Python, JavaScript and SQL run in the browser, with nothing to install.'],
+      ['think', 'My teacher gave me a code. Where does it go?', 'Into the box at the top of this page. Type it once, and your questions open on every device. No code yet? Then use the form above: for your whole college, or only for you.'],
+      ['teacher', 'I am a trainer. How do I know who really practises?', 'Open your dashboard. You see each student of your class: solved questions by level, finished lessons and the last active day. So you can help the quiet ones early.']
     ];
     write('practice/index.html', layout({
-      file: 'practice/index.html', depth: 1, title: `Coding Interview and Aptitude Practice | ${SITE.name}`, styles: ['practice.css'], scripts: ['practice.js', 'plans.js', 'app.js'],
+      file: 'practice/index.html', depth: 1, title: `Coding Interview and Aptitude Practice | ${SITE.name}`, styles: ['practice.css'], scripts: ['preview.js', 'practice.js', 'plans.js', 'app.js'],
       desc: 'Practise for campus interviews: coding in Python, JavaScript and SQL, aptitude, reasoning, computer basics and English, with tests, clues and animated explanations.',
-      ld: [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f[0], acceptedAnswer: { '@type': 'Answer', text: f[1] } })) }, crumbsLD([['Home', ''], ['Interview practice', 'practice/index.html']])],
+      ld: [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f[1], acceptedAnswer: { '@type': 'Answer', text: f[2] } })) }, crumbsLD([['Home', ''], ['Interview practice', 'practice/index.html']])],
       body: `<section class="hero iv-hero"><div class="wrap"><div class="iv-top"><div><h1>Crack your coding interview</h1>
   <p class="lede">Coding, SQL, aptitude and reasoning, from easy to expert. Write your answer, watch the tests turn green, and see the idea as a small film.</p>
   <div class="cta"><a class="btn primary" href="solve.html?question=sample">Try one question ${NUDGE()}</a><a class="btn" href="#plan">Get a plan</a></div><p class="iv-also"><a href="solve.html?question=sample-aptitude">Or try an aptitude question</a></p></div>${show()}</div></div></section>
@@ -113,11 +121,11 @@ module.exports = function ({ layout, write, esc, ICON, NUDGE, SITE, crumbsLD, pr
   <div class="iv-sets">${SETS.map((s) => `<div class="iv-set" data-set="${s.id}"><b>${esc(s.name)}</b><span>${s.levels.map((l) => LEVELS[l - 1]).filter((x, i, a) => i === 0 || i === a.length - 1).join(' to ')}</span><small>Mock test: ${s.quick ? s.quick + ' short and ' + s.test[0].length + ' coding questions' : s.test[0].length + ' questions'}, ${s.test[1]} minutes</small></div>`).join('')}</div>
   <p class="iv-note">The names only say which style a set has. All questions are written by ${esc(SITE.name)}. We are not connected with these companies, and real tests can be different.</p></div></section>
 <section class="section tint" id="plan"><div class="wrap"><div class="sec-head"><h2>For colleges and students</h2><p>Help your students get ready for campus interviews.</p></div>${plans()}</div></section>
-<section class="section"><div class="wrap faq-sec"><div class="sec-head"><h2>Questions</h2></div><div class="faq">${faq.map((f) => `<details><summary>${esc(f[0])}</summary><p>${esc(f[1])}</p></details>`).join('')}</div></div></section>${DATA}`
+<section class="section"><div class="wrap tk-sec"><div class="sec-head"><h2>Nervous? Good, let us talk</h2><p>Tap the thought that sounds like you.</p></div>${thoughts(faq)}</div></section>${DATA}`
     }));
     write('practice/solve.html', layout({
       file: 'practice/solve.html', depth: 1, title: `Solve a question | ${SITE.name}`, desc: 'Write your answer, run the tests and watch the idea.', noindex: true, styles: ['practice.css'], ld: [],
-      scripts: ['editor.js', 'runner.js', 'judge.js', 'ideas.js', 'doubts.js', 'practice.js', 'app.js'],
+      scripts: ['editor.js', 'runner.js', 'judge.js', 'ideas.js', 'doubts.js', 'preview.js', 'practice.js', 'app.js'],
       body: `<div class="wrap sv"><div class="sv-top"><a class="btn small" href="index.html">${ICON.back}<span>All questions</span></a><div class="sv-mock" id="sv-mock" hidden></div><div class="sv-nav"><button class="btn small" id="sv-prev" type="button" aria-label="The question before" hidden>${ICON.back}</button><button class="btn small" id="sv-next" type="button" hidden><span>Next question</span>${ICON.arrow}</button></div></div>
   <div class="sv-wait" id="sv-wait" role="status">Loading the question\u2026</div>
   <div class="sv-grid" id="sv" hidden><section class="sv-left"><h1 id="sv-t"></h1><p class="sv-chips" id="sv-chips"></p>
@@ -138,5 +146,5 @@ module.exports = function ({ layout, write, esc, ICON, NUDGE, SITE, crumbsLD, pr
       body: `<div class="wrap ow"><div class="page-head"><h1>My college</h1><p class="lede" id="ow-say">Loading\u2026</p></div><div id="cl" hidden></div></div>`
     }));
   }
-  return { run, plans, show, SETS, PLANS };
+  return { run, plans, show, thoughts, SETS, PLANS };
 };

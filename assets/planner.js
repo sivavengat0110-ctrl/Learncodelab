@@ -15,7 +15,7 @@
   var today = new Date(); today.setHours(0, 0, 0, 0);
   var goal = Object.keys(window.CNProgress ? window.CNProgress.get() : {}).filter(function (k) { return k.indexOf('@goal/') === 0; })[0];
   $('p-start').value = iso(today); $('p-start').min = iso(new Date(today.getTime() - 365 * 864e5));
-  if (saved) { $('p-role').value = saved.r || $('p-role').value; $('p-min').value = saved.m || '60'; $('p-days').value = saved.d || '5'; if (saved.s && saved.s >= iso(today)) $('p-start').value = saved.s; }
+  if (saved) { $('p-role').value = saved.r || $('p-role').value; $('p-min').value = saved.m || '60'; $('p-days').value = saved.d || '5'; if (saved.t) $('p-time').value = saved.t; if (saved.s && saved.s >= iso(today)) $('p-start').value = saved.s; }
   else if (goal) $('p-role').value = goal.slice(6);
 
   function make() {
@@ -34,7 +34,7 @@
       while (i < tasks.length && (tasks[i].m <= left || !list.length)) { list.push(tasks[i]); left -= tasks[i].m; i++; if (left <= 0) break; }
       plan.push({ d: day, list: list }); day = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1);
     }
-    set('cn:plan', JSON.stringify({ r: role.id, m: mins, d: per, s: $('p-start').value })); draw(skipped, tasks);
+    set('cn:plan', JSON.stringify({ r: role.id, m: mins, d: per, s: $('p-start').value, t: $('p-time').value })); draw(skipped, tasks);
   }
   function draw(skipped, tasks) {
     out.innerHTML = '';
@@ -42,7 +42,7 @@
     var end = plan[plan.length - 1].d, weeks = Math.max(1, Math.round((end - plan[0].d) / 6048e5));
     var head = el('div', 'plan-head'), txt = el('div'); txt.appendChild(el('h2', '', 'Ready on ' + end.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })));
     txt.appendChild(el('p', 'sub', 'About ' + weeks + (weeks === 1 ? ' week, ' : ' weeks, ') + plan.length + ' study days, ' + tasks.filter(function (t) { return !t.build; }).length + ' lessons and ' + role.l.reduce(function (n, l) { return n + l.p.length; }, 0) + ' projects.' + (skipped ? ' ' + skipped + ' finished lessons are left out.' : '') + ' A lesson counts as 20 minutes, with its challenge.'));
-    var acts = el('div', 'cta'), ics = el('button', 'btn', 'Add to my calendar'), pr = el('button', 'btn', 'Print'); ics.type = pr.type = 'button'; ics.addEventListener('click', calendar); pr.addEventListener('click', function () { Array.prototype.forEach.call(out.querySelectorAll('details'), function (d) { d.open = true; }); window.print(); });
+    var acts = el('div', 'cta'), ics = el('button', 'btn primary', 'Put it in my calendar'), pr = el('button', 'btn', 'Print'); ics.type = pr.type = 'button'; ics.addEventListener('click', connect); pr.addEventListener('click', function () { Array.prototype.forEach.call(out.querySelectorAll('details'), function (d) { d.open = true; }); window.print(); });
     acts.appendChild(ics); acts.appendChild(pr); head.appendChild(txt); head.appendChild(acts); out.appendChild(head);
     var months = {}, order = [];
     plan.forEach(function (p) { var k = p.d.getFullYear() + '-' + p.d.getMonth(); if (!months[k]) { months[k] = []; order.push(k); } months[k].push(p); });
@@ -63,11 +63,20 @@
     });
     window.addEventListener('beforeprint', function () { Array.prototype.forEach.call(out.querySelectorAll('details'), function (d) { d.open = true; }); }, { once: true });
   }
+  function events() {   // every study day with a start and an end
+    var t = ($('p-time').value || '19:00').split(':'), len = +$('p-min').value;
+    return plan.map(function (p) { var a = new Date(p.d.getFullYear(), p.d.getMonth(), p.d.getDate(), +t[0], +t[1]), b = new Date(a.getTime() + len * 6e4), f = function (d) { return iso(d) + 'T' + z(d.getHours()) + ':' + z(d.getMinutes()) + ':00'; }; return { title: 'Study: ' + (p.list[0].build ? 'build ' + p.list[0].t : p.list[0].c), text: p.list.map(function (t) { return t.build ? 'Build: ' + t.t : t.t + '\n' + new URL(t.h, location.href).href; }).join('\n\n'), from: f(a), to: f(b) }; });
+  }
+  function connect() {
+    var ev = events(), g = function (x) { return x.replace(/[-:]/g, ''); }, D = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'], days = plan.slice(0, 14).map(function (p) { return D[p.d.getDay()]; }).filter(function (x, i, a) { return a.indexOf(x) === i; }), tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { /* old browser */ }
+    var end = plan[plan.length - 1].d, until = iso(new Date(end.getFullYear(), end.getMonth(), end.getDate() + 1)).replace(/-/g, '') + 'T000000Z';
+    window.CNCalendar.open({ events: ev, file: calendar, google: 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: 'Study: ' + role.n, dates: g(ev[0].from) + '/' + g(ev[0].to), recur: 'RRULE:FREQ=WEEKLY;BYDAY=' + days.join(',') + ';UNTIL=' + until, details: 'Your lessons for today: ' + location.href.split(/[?#]/)[0], ctz: tz || 'Asia/Kolkata' }) });
+  }
   function calendar() {
     var e = function (s) { return String(s).replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n'); }, st = new Date().toISOString().replace(/[-:]|\.\d+/g, ''), L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LearnCodeLab//Study plan//EN', 'CALSCALE:GREGORIAN'];
-    plan.forEach(function (p, i) {
-      var n = new Date(p.d.getFullYear(), p.d.getMonth(), p.d.getDate() + 1), f = function (d) { return iso(d).replace(/-/g, ''); };
-      L.push('BEGIN:VEVENT', 'UID:' + role.id + '-' + f(p.d) + '-' + i + '@learncodelab.in', 'DTSTAMP:' + st, 'DTSTART;VALUE=DATE:' + f(p.d), 'DTEND;VALUE=DATE:' + f(n), 'SUMMARY:' + e('Study: ' + (p.list[0].build ? 'build ' + p.list[0].t : p.list[0].c)), 'DESCRIPTION:' + e(p.list.map(function (t) { return t.build ? 'Build: ' + t.t : t.t + ' ' + new URL(t.h, location.href).href; }).join('\n')), 'TRANSP:TRANSPARENT', 'END:VEVENT');
+    events().forEach(function (x, i) {
+      var f = function (d) { return d.replace(/[-:]/g, ''); };
+      L.push('BEGIN:VEVENT', 'UID:' + role.id + '-' + f(x.from) + '-' + i + '@learncodelab.in', 'DTSTAMP:' + st, 'DTSTART:' + f(x.from), 'DTEND:' + f(x.to), 'SUMMARY:' + e(x.title), 'DESCRIPTION:' + e(x.text), 'TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + e(x.title), 'TRIGGER:-PT10M', 'END:VALARM', 'END:VEVENT');
     });
     L.push('END:VCALENDAR');
     // long lines are folded, as the calendar format asks for
