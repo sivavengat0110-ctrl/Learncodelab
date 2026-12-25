@@ -16,7 +16,7 @@ const test = base.test.extend({
 
 // Switch accounts on, with a pretend Supabase and a pretend Google. Returns what the pretend Supabase has saved.
 async function accounts(page, o = {}) {
-  const db = { users: { 'asha@example.com': { id: 'u1', email: 'asha@example.com', password: 'secret12', user_metadata: { name: 'Asha' } } }, rows: [], calls: [], badges: {} }, c = page.context();
+  const db = { users: { 'asha@example.com': { id: 'u1', email: 'asha@example.com', password: 'secret12', user_metadata: { name: 'Asha' } } }, rows: [], calls: [], badges: {}, plan: o.plan || {}, mail: [], doubts: [] }, c = page.context();
   const google = o.google !== false, session = (u) => ({ access_token: 'token-' + u.id, refresh_token: 'refresh-' + u.id, expires_in: 3600, user: { id: u.id, email: u.email, user_metadata: u.user_metadata } });
   await c.route('**/assets/config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "window.CN_CONFIG={SUPABASE_URL:'https://test.supabase.co',SUPABASE_KEY:'sb_publishable_test',RUNNER_URL:''}" }));
   await c.route('**/assets/google-id.js', (r) => r.fulfill({ contentType: 'text/javascript', body: `window.CN_GOOGLE_CLIENT_ID='${google ? 'test.apps.googleusercontent.com' : ''}'` }));
@@ -41,6 +41,16 @@ async function accounts(page, o = {}) {
     const me = Object.values(db.users).find((y) => q.headers().authorization === 'Bearer token-' + y.id);
     if (u.pathname.endsWith('/logout')) return r.fulfill({ status: 204, headers: CORS });
     if (u.pathname.endsWith('/rpc/claim_badge')) { if (!me) return send({ message: 'permission denied' }, 401); const n = db.rows.filter((x) => x.lesson_id.startsWith(b.p_course + '/')).length; if (n < 8) return send({ message: 'course is not finished' }, 400); const id = '8f3a21c4-1111-4222-8333-444455556666'; db.badges[id] = { name: b.p_name, course: b.p_course, done_on: '2026-12-24' }; return send(id); }
+    // the interview practice: one college with the code KCTTEST2, one question
+    const Q = { slug: 'double', title: 'Twice as much', level: 1, topic: 'Numbers', kind: 'code', sets: [] }, fn = u.pathname.split('/rpc/')[1], text = (s) => send({ message: s }, 400);
+    if (fn && !me && fn !== 'get_badge' && fn !== 'send_request') return send({ message: 'permission denied' }, 401);
+    if (fn === 'my_access') return send(Object.assign({ owner: false, access: false, teacher: false, college: null, college_on: false, trainer: {} }, db.plan));
+    if (fn === 'join_college') { if (b.p_code !== 'KCTTEST2') return send({ error: 'This code is not right. Please check it with your teacher.' }); db.plan = { access: true, college: 'KCT', college_on: true, ends_on: '2030-01-01' }; return send(Object.assign({ owner: false, teacher: false }, db.plan)); }
+    if (fn === 'iv_list') return db.plan.access ? send([Q]) : text('no access');
+    if (fn === 'iv_question') return !db.plan.access ? text('no access') : b.p_slug !== 'double' ? send(null) : send(Object.assign({}, Q, { ask: 'Return `n` times **two**.', args: [['n', 'int']], ret: 'int', limits: ['n is small'], hints: ['Use *'], how: 'Multiply.', big: 'O(1)', sol: 'def solve(n):\n    return n * 2', tests: [[[2], 4], [[0], 0], [[-3], -6]], show: 1, cmp: 'exact', why: [] }));
+    if (fn === 'send_request') { db.mail.push(b.p); return r.fulfill({ status: 204, headers: CORS }); }
+    if (fn === 'doubts_for') return send(db.doubts); if (fn === 'add_doubt') { if (/\d{10}/.test(b.p_body)) return send({ error: 'Please leave out links, email addresses and phone numbers. This keeps everybody safe.' }); db.doubts.push({ id: db.doubts.length + 1, parent: b.p_parent, name: 'Asha', body: b.p_body, created_at: new Date().toISOString(), mine: true, votes: 0, mark: '' }); return send(db.doubts); }
+    if (fn === 'owner_overview') return db.plan.owner ? send({ people: 5, new_people: 2, questions: 147, settings: { doubts_on: true }, colleges: [{ id: 'c1', name: 'KCT', code: 'KCTTEST2', teacher_code: 'KCTTEACHER', seats: 100, used: 4, teachers: 1, ends_on: '2030-01-01', active: true }], requests: [], passes: [], trainers: [], doubts: [] }) : text('only for the owner');
     if (u.pathname.endsWith('/rpc/get_badge')) return send(db.badges[b.p_id] ? [db.badges[b.p_id]] : []);
     if (u.pathname.endsWith('/rpc/delete_me')) { if (!me) return send({ message: 'permission denied' }, 401); delete db.users[me.email]; db.rows.length = 0; db.badges = {}; return r.fulfill({ status: 204, headers: CORS }); }
     return send({}, 404);

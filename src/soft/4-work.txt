@@ -1,0 +1,526 @@
+# adaptability | Adaptability | Ad | Stay steady when everything changes | Handle new teams, new tools and changed plans. Learn quickly, ask well, and find the chance in the change.
+== new-start | Your first days somewhere new | Watch, ask and offer small help. | Get through your first week in a new job. Finish all three rounds.
+Nobody expects you to know everything in week one. People look at three things: do you **listen**, do you **ask**, and do you **do what you said**.
+
+Write down every new word and every name. After one week it is your best book.
+@talk The first morning
+place: Office
+Mary (happy): Welcome! This is your desk. Any questions?
+? You have about a hundred.
+- No, everything is clear. >> By eleven you will sit there and not know what to do.
++ Yes, three: who can I ask when I am stuck, what is most important this week, and when do we eat? >> Good questions, and the last one makes friends.
+~ I do not even know what to ask. >> Honest and fine. Start with: who can I ask?
+Mary (calm): Ask Tom, he sits behind you. This week you just get to know everything.
+? You want to be useful quickly.
++ Good. Can I also take one small task, so I learn how you work? >> You learn best with your hands.
+- Just get to know things? I can do much more than that! >> It sounds as if you do not trust her plan.
+~ (You read the manual for five days.) >> On Friday you know much, and nobody knows you.
+end+ I like that. Take the list with the broken links. Tom will show you.
+end~ Good, then have a look around.
+end- (On Wednesday Mary asks if everything is really okay.)
+@sort Week one: good idea or not? | Good idea | Better wait
+1: Learning the names of ten people >> Nothing opens doors faster.
+2: "At my old company we did it better." >> First understand why they do it like this.
+1: Writing down words you do not know >> Ask them all together in the afternoon.
+2: Changing the folder order for the whole team >> Somebody will search for hours.
+1: Asking "How do you like to work together?" >> Some like chat, others like talking.
+@order From new to useful
+Listen and write down
+Ask the person who sits next to you
+Take one small task and finish it
+Ask how it was
+Suggest your first idea
+note: Your ideas are welcome, after people have seen that you listen.
+== plans-change | When the plan changes | Breathe, ask what is new, and plan again. | Save the week after a big change. Finish all three rounds.
+Being angry about a change is normal. Give it ten minutes. Then ask three questions:
+
+1. What is **new**?
+2. What **stays**?
+3. What is the most important thing **now**?
+@talk Monday, 9 am
+place: Office
+Anil (worried): The customer wants the site in Tamil first, not in English. By Friday.
+? You finished the English texts yesterday.
+- So I worked for nothing! >> It feels like it. But it costs you the morning.
++ Okay. What exactly must be in Tamil by Friday: all of it, or the first pages? >> You ask for the size of the change before you worry.
+~ (You say nothing and look angry.) >> Anil sees it, and does not know what you need.
+Anil (think): The start page and the contact page. The rest can follow.
+? That is much smaller.
++ Then: today the texts, tomorrow somebody checks my Tamil, Thursday online. The layout stays. >> A new plan in one sentence, with a buffer until Friday.
+~ That should work somehow. >> Probably. But he cannot see the steps.
+- They will change it again on Thursday. >> Maybe. But you will not know that today.
+end+ You are quick! I tell the customer Friday, for sure.
+end~ Okay, tell me when you need help.
+end- I better ask somebody else to help.
+@sort What can I do about it? | I can change it | I can influence it | I cannot change it
+3: The customer has a new boss. >> It happened. Use your energy for the next step.
+1: How I plan my day tomorrow >> Start there.
+2: What the team thinks about the new plan >> Talk with them, listen to them.
+3: It rains, and the train is late. >> Take a book.
+1: Whether I ask for help today or on Friday >> Today is cheaper.
+2: The date for the next version >> You can suggest one, with good reasons.
+@fix From complaining to moving
+In the team chat
+! Why do they always change everything?! => The plan has changed: Tamil first, two pages, by Friday. | This is really not okay. >> Say what is new, so that all have the same picture.
+! All my work is lost. => The English texts are ready and go online next week. | I start again from zero. >> See what stays.
+! Whatever, I do what I am told. => I take the start page. Who can check my Tamil tomorrow? | Tell me what I should do. >> Take a piece and ask for what you need.
+== learn-fast | Learn new things quickly | Small steps, use it at once, explain it to somebody. | Learn a tool until tomorrow. Finish all three rounds.
+You do not need to know everything about a tool. You need the **20 percent** that you use every day. This works well:
+
+- Do something real with it in the first hour.
+- Ask somebody who uses it: "What do you use most?"
+- Explain it to another person. Then you see what you have not understood.
+@order Learn a new tool in one day
+Say what you want to do with it tomorrow
+Watch or read a short start guide
+Do one small real thing with it
+Ask somebody for their three best tricks
+Explain it to a colleague
+note: Do first, then ask for tricks. A trick helps only when you know what it is for.
+@talk "I have never seen this tool"
+place: Office
+Sonia (calm): Can you show the numbers in this new chart tool tomorrow?
+? You have never opened it.
+- Yes, sure, I know it. >> Tomorrow all will see that it is not true.
++ I do not know it yet. I learn the basics today, and at four I show you a first chart. >> Honest, with a plan and an early check.
+- No, I do not know it. >> True. But you close a door that is open for you.
+Sonia (happy): Good. And if you get stuck?
+? It is already eleven.
++ Then I ask Tom at two. And if it does not work, we use the old chart as plan B. >> You know your help and your plan B.
+~ I will find something on the internet. >> Probably yes. But a person saves you two hours.
+- That will not happen. >> It happens to everybody.
+end+ Perfect. See you at four. I am curious!
+end~ Okay. Please tell me early if it does not work.
+end- Hm. I ask Tom to do it.
+@sort Learning or only the feeling of learning? | Real learning | Only a feeling
+2: Watching six videos in a row >> It feels easy, because the other person does it.
+1: Closing the book and writing down what you remember >> It is hard, and that is why it works.
+1: Building something small that breaks >> Repairing it teaches you most.
+2: Marking the whole page in yellow >> Now the page is yellow.
+1: Looking at it again after three days >> That is when it moves to the long memory.
+2: Collecting 200 links "for later" >> Later rarely comes.
+== mistakes-and-setbacks | Get up after a mistake | Look at it calmly, repair it, learn one thing and go on. | Handle a mistake that everybody saw. Finish all three rounds.
+Mistakes happen to everybody who does something. What people remember is **what you did next**:
+
+- Tell it quickly, before others find it.
+- Repair first, explain later.
+- Take one lesson from it. Not ten.
+- Talk to yourself like to a good friend.
+@talk Wrong mail to 3,000 people
+place: Office
+Paul (upset): Everybody got the mail with "Dear FIRSTNAME"! What happened?
+? You pressed send too early.
+- The tool is stupid. >> He knows the tool. And he knows who pressed send.
++ That was me. I sent it without a test. I am writing a short correction now, you see it in ten minutes. >> Short, clear, and already on the way.
+~ Oh no, oh no, I will lose my job! >> The fear is real. But first the correction.
+Paul (calm): Okay. Short and with a smile, please. And next time?
+? He is calmer already.
++ From now on a test mail goes to you and me first. I write it on the checklist. >> One lesson that stays, for the whole team.
+~ Next time I look more carefully. >> We all do, for two weeks.
+- Next time somebody else should send it. >> Then somebody else makes the same mistake.
+end+ The correction got more answers than the mail itself. Well done!
+end~ Okay. Things like that happen.
+end- I send the mails myself from now on.
+@sort What do you say to yourself? | A good friend | A hard judge
+2: "Typical me. I can do nothing right." >> One mail is not your whole life.
+1: "That was silly. And I repaired it in ten minutes." >> Both are true.
+2: "They will never forget it." >> On Friday they talk about something else.
+1: "What do I do differently next time?" >> A question that leads forward.
+1: "Others made this mistake too, and they are still here." >> Ask them. They have the best stories.
+@write The correction
+ask: You sent the wrong date to all course members: Monday instead of Tuesday. Write the correction. Short, clear, friendly.
+rule At least 12 words :: min 12
+rule Not longer than 50 words :: max 50
+rule The right day :: \btuesday\b
+rule You say that the first mail was wrong :: \b(wrong|mistake|correct\w*|not (on )?monday|sorry)\b
+rule No long excuses (because of the system, unfortunately, due to) :: ^(?![\s\S]*\b(due to|unfortunately|because of the)\b)
+sample: Hello everybody, my last mail had the wrong day. The course starts on Tuesday at 10 am, not on Monday. The room stays the same. Sorry for the mix-up, and see you on Tuesday! Asha
+== see-it-coming | Be ready before the change comes | Look ahead, try new things early, and grow with your job. | Prepare for a job that changes. Finish all three rounds.
+Jobs change all the time. You cannot know what comes, but you can be **ready**:
+
+- Once a month ask: what is new in my field?
+- Learn one thing next to your job, small and regularly.
+- Know people outside your team.
+- Ask: which part of my work can a machine do, and which part needs me?
+@talk "Will a machine take my job?"
+place: Canteen
+Usha (worried): The new program writes the reports in one minute. I needed a day. What will I do now?
+? She has done this work for eight years.
+- Nothing. You should look for something else. >> Hard, and wrong too.
++ What did you do in this day that the program cannot do? >> She starts to see what is hers.
+~ It will not be so bad. >> She does not believe it, and she is right to ask.
+Usha (think): I saw when a number could not be right. And I called people.
+? That is worth a lot.
++ Exactly. You check what the machine writes, and you have time for the calls. Let us suggest this to Mary. >> From fear to a new role, with a next step.
+~ See, they still need you. >> Kind. But what does she do tomorrow?
+- The program will learn that too. >> Even if it does, she needs a plan for today.
+end+ Then I write down tonight what I checked last month. There is a lot!
+end~ Maybe. I will think about it.
+end- (She does not sleep well for weeks.)
+@sort Ready for tomorrow? | Makes you ready | Makes you stuck
+1: One hour per week for something new >> 50 hours a year. That is a whole course.
+2: "I have always done it like that." >> The most expensive sentence.
+1: Visiting another team for half a day >> You see your work from outside.
+2: Keeping your knowledge secret, so they need you >> Then you can never move on either.
+1: Trying a new tool on a task that is not important >> Safe place, real learning.
+2: Waiting until your boss sends you to a training >> It is your future, not his.
+@build Your plan for the next three months
+Look: On the first Monday of the month I read what is new in my field. | I stay informed about everything. >> A date and a frame that you can keep.
+Learn: Until March I learn SQL, three evenings a week. | I learn many new things. >> One thing, with a date.
+Meet: Every month I have lunch with somebody from another team. | I will network more. >> Small and nice, so you really do it.
+Show: In April I show my team what I learned, in ten minutes. | I hope that somebody notices it. >> If you show it, others remember you when a new job opens.
+
+# interview | Interview skills | Iv | Show who you are and what you can do | Prepare, tell your story, answer hard questions and ask good ones. From the first hello to the letter after it.
+== prepare | Prepare well | Know the company, the job and three stories about you. | Get ready the evening before. Finish all three rounds.
+Good interviews are won **before** the day. You need:
+
+- Three things about the company that you like or wonder about
+- Three short stories: something you built, a problem you solved, a time when you worked with others
+- Two questions that you want to ask
+- The way there, and a plan if the bus or the internet does not work
+@order The evening before
+Read the job text once more and mark three words
+Choose one story for each of the three words
+Say your stories aloud, one minute each
+Put out your clothes, your CV and the address
+Sleep
+note: Read first, then choose the stories. And sleep really belongs to the plan.
+@sort Before an online interview | Do it | Do not do it
+1: Test camera and microphone with a friend >> Ten minutes that save you a lot of stress.
+2: Sit with a bright window behind you >> They only see a dark shape.
+1: Have the phone ready if the internet fails >> And their number on paper.
+2: Read all answers from a second screen >> They see your eyes move.
+1: Put a glass of water next to you >> A dry mouth is normal.
+2: Be there on the minute >> Five minutes earlier is better.
+@talk Your friend plays the interviewer
+place: Hostel room
+Deepak (calm): So. Why do you want to work with us?
+? You read the website of the company today.
+- Because I need a job. >> Honest. But that fits every company.
++ You build software for small shops. My uncle has one, and I saw how much time he loses with paper. >> Something about them and something about you. That stays in the head.
+~ You are a big and well-known company. >> Friendly, but the next ten people say the same.
+Deepak (think): Good. And what do you know about the job?
+? You marked three words: Python, support, team.
++ That I write small tools in Python and also talk to customers. I like both. I taught my cousins programming. >> You show that you read it, and you give a proof.
+~ It is something with Python. >> Half. The other half is more interesting.
+- You will tell me that, won't you? >> They will tell it to somebody who asked before.
+end+ If I were the boss, I would take you. Now sleep!
+end~ Not bad. Once more, a little shorter.
+end- Let us practise that again tomorrow.
+== introduce-yourself | "Tell me about yourself" | Now, before, next: your story in one minute. | Build your one-minute story. Finish all three rounds.
+They do not want your whole life. Use three parts:
+
+1. **Now**: who you are and what you do
+2. **Before**: one or two things that show what you can do
+3. **Next**: why you want this job
+
+About one minute. Then stop and smile.
+@build Your minute
+Now: I am in my last year of computer science in Salem, and I love building small web tools. | My name is Karthik, I was born in Salem, my father is ... >> Begin with what matters for the job.
+Before: Last year I built a timetable page for my college. 900 students use it every week. | I know C, C++, Java, Python, HTML, CSS and many more. >> One thing with a result is stronger than ten words.
+Next: I want to learn how a real team builds software, and your shop system interests me. | I want to grow with a reputed organisation. >> Say something that fits only this company.
+End: (You smile and wait.) | So yes, that is all, I do not know what else to say. >> A calm end looks sure.
+@fix Make these sentences stronger
+My profile
+! I am a hard worker. => I repaired our college site in one night, before the exam results came out. | I always give 100 percent. >> Show it, do not say it.
+! I have good team spirit. => In a group of five I made the plan, and we were ready two days early. | I can work in teams and also alone. >> A little story is a proof.
+! I have knowledge of Python. => I wrote a Python tool that sorts 400 forms in a minute. | I am a Python expert. >> What did you do with it?
+@write Write your minute
+ask: Write your own answer to "Tell me about yourself". Use now, before and next.
+rule At least 40 words :: min 40
+rule Not longer than 130 words :: max 130
+rule Now: I am, I study, I work :: \bi (am|study|work)\b
+rule Before: something that you did (built, made, helped, learned) :: \b(built|made|wrote|helped|learned|created|organi[sz]ed|worked|taught|designed|finished|won)\b
+rule A number :: (\d|\b(one|two|three|four|five|six|seven|eight|nine|ten)\b)
+rule Next: what you want :: \b(want|would like|look forward|interested|interests me|next)\b
+sample: I am in my third year of commerce in Madurai, and I like working with numbers. Last year I organised the accounts of our college festival. We had 120 bills, and I built a small table that showed every evening how much money was left. In the end we had 4,000 rupees over. I want to learn how a real finance team works, and your training for beginners interests me most.
+== tell-stories | Answer with stories | Situation, task, action, result. | Turn an experience into a strong answer. Finish all three rounds.
+When you hear "Tell me about a time when ...", use four steps:
+
+- **Situation**: where was it? One sentence.
+- **Task**: what was your job?
+- **Action**: what did **you** do? This is the longest part.
+- **Result**: what came out, with a number, and what did you learn?
+@order Put the story in order
+Our college festival had 40 volunteers and no plan.
+I was responsible for the food.
+I asked every group what they need, and made one list for all.
+We fed 600 people, and nothing was thrown away.
+I learned to ask first and buy later.
+note: Situation, task, action, result, and then what you learned.
+@talk "Tell me about a mistake"
+place: Interview room
+Ms. Paul (calm): Tell me about a mistake that you made.
+? You feel your heart.
+- I do not make big mistakes. >> Nobody believes that. She hears: he does not see them.
++ I once deleted the photos of our whole club, because I had not checked the backup. >> A real mistake, small enough, told clearly.
+~ I work too much. >> She has heard this one a hundred times.
+Ms. Paul (think): Oh. And then?
+? Now the most important part.
++ I told everybody on the same evening, and got 80 percent back from the phones of the members. Since then I test every backup. >> You owned it, repaired it and learned from it.
+- Luckily nobody found out that it was me. >> She will remember exactly this.
+~ It was very unpleasant. >> Sure. But what did you do?
+end+ Thank you for the honest answer. I like that you test it now.
+end~ I see. Let us go on.
+end- Hm. Thank you, we will write to you.
+@sort Which part of the story is it? | Situation | My action | Result
+2: I called all twelve suppliers and asked for a lower price. >> What you did yourself.
+1: We had two weeks left and half of the money. >> It shows where you were.
+3: We saved 18,000 rupees, and the shop still works with them. >> A number and a lasting effect.
+1: Our group had five people from three classes. >> The frame of the story.
+2: I drew the plan on one page and hung it next to the door. >> Small, clear, yours.
+3: The teacher uses the plan for the new classes now. >> Others go on with it: the best result.
+== difficult-questions | Hard questions | Weakness, gaps, salary: stay honest and calm. | Get through the hard part. Finish all three rounds.
+Hard questions are not traps. They want to see how you think when it is uncomfortable.
+
+- **Weakness**: a real one, and what you do about it
+- **Gap in the CV**: say it in one sentence, then what you learned in that time
+- **Salary**: find out before what is usual, and name a range
+- **You do not know it**: say how you would find out
+@talk The hard five minutes
+place: Interview room
+Mr. Singh (calm): What is your biggest weakness?
+? Many people are afraid of this one.
+- I have none. >> Nobody has none.
++ Speaking in front of many people makes me nervous. That is why I present something in our club every month. >> Real, not dangerous for the job, and you work on it.
+~ I am a perfectionist. >> He smiles politely. He heard it three times today.
+Mr. Singh (think): There is a year missing in your CV. What did you do?
+? You looked after your grandmother.
++ I looked after my grandmother for a year. In the evenings I did an online course in SQL. I am ready to start now. >> One sentence, no excuse, and a look forward.
+- That is private. >> You may say so. But he will only guess then.
+~ It was a difficult time ... (You tell it for ten minutes.) >> He feels with you, but there is no time for the job.
+Mr. Singh (calm): And what salary do you have in mind?
+? You looked up what is usual: 4 to 5 lakh.
+- Whatever you think is right. >> Then he thinks of the lowest number.
++ I looked at similar jobs in Chennai. I think of 4.5 to 5 lakh. How does that fit your range? >> A reason, a range and a question back.
+~ As much as possible! >> A small laugh, but no number.
+end+ That fits. You are well prepared. Do you have questions for me?
+end~ Okay. We will see what is possible.
+end- We will write to you.
+@sort A good answer to "your weakness"? | Good | Not good
+1: "I forget things, so I write everything down at once." >> A weakness and a way.
+2: "I am too honest." >> A strength that is only dressed up.
+2: "I come late quite often." >> True maybe, but a big problem for every job.
+1: "My English is slow. I read one article aloud every day." >> They will hear that you work on it.
+2: "I cannot work with others." >> Then every team says no.
+1: "I say yes too quickly. Now I look at my list first." >> Small, real, and already better.
+@write A question you cannot answer
+ask: They ask you something technical, and you do not know it. Write what you say.
+rule At least 15 words :: min 15
+rule Not longer than 70 words :: max 70
+rule You say it honestly :: \b(do not know|don't know|not sure|have not|haven't|never used)\b
+rule What you know that is near it :: \b(but|i know|i have used|similar|i understand)\b
+rule How you would find it out :: \b(would|will)\b[^.]*\b(read|look|try|test|ask|check|start|search)\b
+sample: I do not know this command, I have not used it yet. But I know a similar one in Python. I would read the documentation first and then try it with a small example.
+== your-questions | Your questions, and the days after | Ask good questions, say thank you and stay calm while you wait. | End the interview well. Finish all three rounds.
+At the end they ask: "Do you have questions?" **Always yes.** You also choose them, not only they you.
+
+After it: a short thank you mail on the same day. If you hear nothing after the date that they named, ask once, friendly. And a no is not the end: ask what you can do better.
+@sort Ask it in the first interview? | A good question | Better later or never
+1: What will the first three months look like? >> It shows that you already think about the work.
+2: What does your company do? >> You must know that before.
+1: How will you see that I do a good job? >> A strong question. The answer tells you a lot.
+2: How many days off do I get? >> Important, but ask it when they want you.
+1: What do you like about working here? >> People love to talk about that. Look at the face while they answer.
+2: Can I leave early on Fridays? >> Not on the first day.
+@talk The last five minutes
+place: Interview room
+Ms. Roy (happy): We are nearly done. Do you have any questions?
+? You have two on your paper.
+- No, you explained everything. >> Polite. But it sounds as if you do not care.
++ Yes. What would I work on in the first month? >> You both already see you at the desk.
+~ When do I hear from you? >> Good, but keep it for the end.
+Ms. Roy (calm): On the help pages, together with Tom. Later on the shop.
+? Show that you listened.
++ Nice. For the college page I collected the questions of 50 students first. Could I do something like that here too? >> You connect it with your story.
+~ Sounds good. >> Friendly. But it could be more.
+- And when do I come to the shop? >> It sounds as if the help pages are not good enough for you.
+Ms. Roy (happy): That would be great. Anything else?
+? Now the last one.
++ When will you decide, and may I write to you if a question comes up? >> You know the next step.
+- What is the salary? >> At the end of the first talk only if they ask.
+~ No, thank you. >> It is fine. But now you do not know when you hear from them.
+end+ By Friday next week. It was a pleasure to meet you!
+end~ Thank you for coming. You will hear from us.
+end- Thank you. Bye.
+@write The thank you mail
+ask: Write a short mail to Ms. Roy on the same evening.
+rule At least 25 words :: min 25
+rule Not longer than 90 words :: max 90
+rule Her name :: \bms\.? roy\b
+rule Thank you :: \bthank(s| you)\b
+rule Something from the talk (help pages, shop, Tom, team) :: \b(help pages?|shop|tom|team|project|first month)\b
+rule That you want the job :: \b(would (like|love)|look forward|looking forward|happy to|i want)\b
+sample: Dear Ms. Roy, thank you for the talk today. I liked hearing about the help pages, and I already have an idea how to collect the questions of the customers. I would love to work with you and Tom. If you need anything else from me, please write to me. Best regards, Karthik
+
+# workplace | Workplace behaviour | Wb | Be a person others like to work with | Manners, trust, meetings, fairness and difficult situations: what nobody explains, and everybody expects.
+== first-impression | Small things that count | Be on time, greet people, keep your word. | Get through a normal day without small mistakes. Finish all three rounds.
+Trust is built from small things: be there on time, say hello to **everybody** (also to the security guard and the cleaner), answer messages on the same day, and leave the kitchen as you want to find it.
+
+If you will be late, write **before** the time, not after it.
+@sort Fine or not fine? | Fine | Not fine
+2: Phone calls on loudspeaker in the big room >> Twenty people now know about your cousin.
+1: "I am ten minutes late, the bus broke down. Please start." (Sent before nine.) >> Nobody has to wait or wonder.
+2: Eating the lunch of a colleague, because it had no name on it >> It was not yours. You knew that.
+1: Greeting the cleaner by name >> A place becomes good by that.
+2: Standing behind somebody and reading the screen >> Very uncomfortable. Say hello from the side.
+1: Taking the empty paper out and putting new paper in >> Small things, seen by all.
+@talk Three minutes past nine
+place: Meeting room
+Everybody (calm): (The meeting has started. All look at you.)
+? You are late.
+- Sorry sorry, the traffic, you will not believe it, first the bus ... >> Now all are three more minutes late.
++ (Quietly:) Sorry. (You sit down and listen.) >> Short and quiet. You explain later if somebody asks.
+~ (You sit down without a word.) >> Quiet, that is good. A small sorry would be nice.
+Meena (calm): (After the meeting.) Was everything okay this morning?
+? She asks kindly.
++ Yes. I left too late. Tomorrow I take the bus before. >> Honest and already solved.
+- Others are late too! >> She did not ask about others.
+~ The bus was full. >> Maybe true. And tomorrow?
+end+ Good. I sent you the notes of the first minutes.
+end~ Okay. Please try to be there at nine.
+end- (She writes something into her book.)
+@order When you will be late
+Write as soon as you know it
+Say how late you will be
+Say if they should start without you
+Come in quietly
+Read later what you missed
+note: The message before the time is worth ten excuses after it.
+== meetings | Behave well in meetings | Prepare, speak up, let others speak, and write down what was decided. | Take part in a meeting so that it goes better. Finish all three rounds.
+You are in a meeting because somebody needs your head, not only your chair. Come with one question or one point. Speak at least once. If somebody was interrupted, help: "Lina was not finished."
+
+And no phone. People see it, even under the table.
+@talk The loud one and the quiet one
+place: Meeting room
+Lina (think): I think we could also ...
+? Kishore speaks over her: "We take my plan!"
+- (You look at your phone.) >> Lina's idea is gone, and so is her courage.
++ One moment, Kishore. Lina, you had an idea? >> One short sentence gives her the word back.
+~ (After the meeting:) I am sorry that he interrupted you. >> Kind. But the idea was not heard.
+Kishore (upset): I only want us to finish!
+? He is not a bad person, only fast.
++ We all want that. Two minutes for Lina, then two for your plan, then we decide. >> A clear frame helps fast people too.
+- You always do that! >> "Always" starts a fight.
+~ Yes, me too. >> Agreed. And now who speaks?
+Lina (happy): We could test it with the evening class first. It is only 12 people.
+? Everybody nods.
++ Good. I write it down: Lina asks the evening class by Thursday, Kishore prepares the plan. Right? >> Decision, name, date: now it was a real meeting.
+~ Great idea! >> True. Who does it, until when?
+- And who asks the 12 people? Not me. >> Nobody asked you to.
+end+ (Kishore:) Good idea, Lina. I should listen more often.
+end~ Okay, so roughly like that.
+end- (A week later nobody knows what was decided.)
+@sort Useful in a meeting or not? | Useful | Not useful
+1: "What do we want to know at the end of this meeting?" >> The best first question.
+2: Repeating what the last person said, only longer >> A nod would be enough.
+1: "I see it differently. May I say why?" >> Different views are the reason to meet.
+2: Whispering with the person next to you >> Say it to all, or later.
+1: "Do you still need me for the next point?" >> Your time is worth something too.
+2: Answering mails on the laptop >> You are not here and not there.
+@build Notes that people read
+Title: Evening class: test starts on Monday | Meeting notes, page 1 of 6 >> The result in the title.
+Decided: We test the new plan with 12 people for one week. | There was a long discussion about several plans. >> The decision, not the discussion.
+Who does what: Lina asks the class by Thursday. Kishore prepares the plan by Friday. | The team takes care of the next steps. >> Name, task, date.
+Open: Who pays for the room? Meena asks. | Some points are still open. >> Also open questions need a name.
+== trust | Secrets, gossip and honesty | Protect information, do not talk badly about others, and tell the truth. | Decide what you may say. Finish all three rounds.
+Some information is not yours: customer data, salaries, plans that are not public, private things that somebody told you. The test: **would I say it if the person stood next to me?**
+
+Never give your password to anybody, not even to a nice colleague or "the IT department" on the phone.
+@sort May I tell it? | Yes | Only inside the team | No
+3: The phone number of a customer, to a friend who sells insurance >> It is against the law and against trust.
+2: The new product starts in May. It is not public yet. >> Your team needs it. Your family does not.
+1: We are looking for two new colleagues. It is on the website. >> Please tell everybody!
+3: What Farida told you about her family >> It is her story.
+2: There was a mistake on the website, and we are working on it. >> Until the company tells it officially.
+1: The opening hours >> Of course.
+@talk In the tea corner
+place: Tea corner
+Ganesh (happy): Did you hear? Mohan was with the boss for an hour. I bet he must go!
+? You also saw it.
+- Really? Tell me more! >> Tomorrow it is a "fact", and half of it came from you.
++ I do not know, and I do not want to guess. How was your weekend? >> Friendly and clear. The talk moves on.
+~ Hm. (You drink your tea.) >> You do not join in. But he thinks that you agree.
+Ganesh (think): Come on, you are friends with him. What does he say?
+? Mohan told you something. It is private.
+- Well, but you must not tell anybody ... >> That is what you promised Mohan too.
++ If you want to know, ask him yourself. I do not talk about him when he is not here. >> Now Ganesh knows: you would not talk about him either.
+~ I am not allowed to say it. >> Now he knows that there is something.
+end+ You are right. (He looks a little ashamed.) The weekend was nice, we were at the lake.
+end~ Okay, okay. I ask somebody else.
+end- (At four o'clock Mohan stands in front of you. He looks sad.)
+@order You see a wrong number in your own report, after it was sent
+Check quickly if you are right
+Tell your manager at once
+Send the corrected report with one sentence about it
+Look how it could happen
+Build a small check for next time
+note: Tell it before you search for the reason. Every hour somebody else works with the wrong number.
+== respect | Respect and fairness | See people as people, and speak up when something is not right. | Help when a joke goes too far. Finish all three rounds.
+In a team there are people of all ages, religions, languages and backgrounds. Respect means: nobody has to explain why he prays, does not eat something or speaks with an accent.
+
+If a joke hurts somebody, "it was only a joke" does not help. What counts is **how it arrived**.
+
+Touching somebody, following somebody or messages about the body are never okay. In India every company with ten or more people must have an internal committee for complaints about sexual harassment. You can go there, also for a colleague who asks you to come with her.
+@talk The joke about the accent
+place: Canteen
+Vijay (happy): Say "development" again, Bala! So funny! (Some people laugh.)
+? Bala smiles, but his eyes do not.
+- (You laugh too.) >> Now he is alone against the whole table.
++ I like listening to Bala. He was just explaining the new test. How does it go on, Bala? >> You bring the talk back to what matters, without a fight.
+~ (Later, alone with Bala:) That was not okay from him. >> It does him good. But Vijay will do it again tomorrow.
+Vijay (worried): Hey, it was only a joke!
+? The table is quiet.
++ I know that you did not mean it badly. But it is the third time this week. Just leave it. >> Calm, clear, with a way back for him.
+- You are such a bad person. >> Now it is about Vijay and no longer about the joke.
+~ Okay, okay, let us eat. >> The point is lost in the rice.
+end+ (Vijay to Bala:) You are right. Sorry, Bala. Tell us about the test.
+end~ (They go on eating. Bala does not say much.)
+end- (From tomorrow Bala eats alone.)
+@sort Okay or not okay? | Okay | Not okay
+2: "You are a woman, you can surely make the coffee." >> A task belongs to the role, not to the gender.
+1: "You are fasting? Then let us move the lunch talk to the afternoon." >> Seeing it and helping: that is respect.
+2: Asking in an interview if she wants children soon >> It has nothing to do with the job.
+1: "How do I say your name correctly?" >> People love this question.
+2: A hand on the shoulder that somebody does not want >> No is no, also without words.
+1: "I speak slowly, so that all can follow." >> Good for everybody, not only for new people.
+@order A colleague tells you that somebody harasses her
+Listen and believe her
+Ask what she needs from you
+Offer to go with her to the internal committee
+Help her to write down what happened and when
+Keep it to yourself, and ask again how she is
+note: She decides, not you. If she is in danger right now, get help at once: 112 is the emergency number in India.
+== own-your-growth | Grow in your job | Ask for feedback, show your work and plan the next step with your manager. | Talk about your next step. Finish all three rounds.
+Good work does not always speak for itself. Once a week write down one thing that you finished and what it changed. Before the talk with your manager you will have 50 lines.
+
+Do not ask "When do I get promoted?" Ask: "**What must I show** to take the next step?"
+@fix From "I worked a lot" to a result
+My list for the talk
+! I did a lot of support. => I answered 40 customers a week, and 9 of 10 were happy with it. | I was always busy with support. >> How much, and with what result?
+! I helped Tom. => I taught Tom the report. He does it alone since May. | Tom needed much help. >> What can he do now?
+! I improved many things. => The Monday report takes 10 minutes instead of 2 hours. | I am better than last year. >> Before and after: everybody understands that.
+@talk The talk with your manager
+place: Office
+Mrs. Bose (happy): A good year! Is there something that you want to talk about?
+? You want to lead a small project.
+- No, everything is fine. >> She cannot know what you do not say.
++ Yes. I would like to lead a small project next year. What must I show for that? >> A clear wish, and you ask for the way.
+~ I would like to do a bit more. >> She thinks of more support. You mean something else.
+Mrs. Bose (think): Your work is good. But you write to people very late when something slips.
+? It stings a little.
+- That is because of the others. >> The door closes a little.
++ Yes, that happened twice. From now on I tell you on the same day. Can we look at it again in March? >> You take it, and make a date out of it.
+~ Okay. >> Heard. But what will change?
+end+ Deal. If that works, you lead the summer project.
+end~ Good. Let us talk again next year.
+end- Then we go on as we are.
+@write Your next step
+ask: Write to your manager: what you want to do next year, one result from this year, and what you ask for.
+rule At least 25 words :: min 25
+rule Not longer than 100 words :: max 100
+rule What you want :: \bi (would like|want|wish)\b
+rule A result with a number :: \d
+rule What you ask for (a question) :: \?
+rule No comparing with others :: ^(?![\s\S]*\b(better than|unlike|others get|he gets|she gets)\b)
+sample: Hello Mrs. Bose, this year the Monday report went from 2 hours to 10 minutes, and Tom can do it alone now. Next year I would like to lead a small project, for example the help pages. What should I show you until March to be ready for it? Can we talk for 20 minutes next week?

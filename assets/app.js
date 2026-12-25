@@ -144,13 +144,13 @@
     if (!P || !P.enabled) { slot.innerHTML = ''; return; }
     var s = P.session();
     if (!s) { slot.innerHTML = '<a class="acct-in" href="' + root + 'dashboard.html#account">Sign in</a>'; return; }
-    var name = s.name || (s.email || 'You').split('@')[0];
+    var name = s.name || (s.email || 'You').split('@')[0], pl = P.plan();
     slot.innerHTML = '<details class="acct-menu"><summary aria-label="Account menu for ' + esc3(name) + '"><span class="avatar" aria-hidden="true">' + esc3(name.charAt(0).toUpperCase()) + '</span><span class="acct-name">' + esc3(name) + '</span></summary>' +
-      '<div class="acct-pop"><p><strong>' + esc3(name) + '</strong><br><small>' + esc3(s.email || '') + '</small></p><a href="' + root + 'dashboard.html">My progress</a><button type="button" id="acct-out">Sign out</button></div></details>';
+      '<div class="acct-pop"><p><strong>' + esc3(name) + '</strong><br><small>' + esc3(s.email || '') + '</small></p><a href="' + root + 'dashboard.html">My progress</a>' + (pl && pl.owner ? '<a href="' + root + 'owner.html">Owner page</a>' : '') + (pl && pl.college ? '<a href="' + root + 'college.html">' + esc3(pl.college) + '</a>' : '') + '<button type="button" id="acct-out">Sign out</button></div></details>';
     document.getElementById('acct-out').addEventListener('click', function () { P.signOut(); });
   }
   draw();
-  document.addEventListener('cn:progress', draw);
+  document.addEventListener('cn:progress', draw); document.addEventListener('cn:plan', draw);
   document.addEventListener('click', function (e) { var m = slot.querySelector('details[open]'); if (m && !m.contains(e.target)) m.removeAttribute('open'); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var m = slot.querySelector('details[open]'); if (m) { m.removeAttribute('open'); m.querySelector('summary').focus(); } } });
 })();

@@ -76,7 +76,7 @@ for ch in src + ';':
 
 let bad = 0, checked = 0, total = 0;
 const ONLY = process.env.ONLY && process.env.ONLY.split(',');   // ONLY=git,docker checks just these courses
-for (const co of COURSES) {
+for (const co of COURSES.filter((c) => !c.soft)) {
   if (ONLY && !ONLY.includes(co.id)) continue;
   for (const l of co.lessons) {
     const c = l.mode ? Object.assign({}, co, { mode: l.mode }) : co;

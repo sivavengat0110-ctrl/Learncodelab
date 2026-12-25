@@ -13,7 +13,7 @@ test('Courses menu shows one topic at a time and opens a course', async ({ page 
 test('Topic buttons change the course list', async ({ page }) => {
   await page.goto('/index.html'); const shown = page.locator('.course-list > li:visible'); await expect(shown).toHaveCount(12);
   await page.locator('[data-filter="AI"]').click(); await expect(shown).toHaveCount(18); await expect(page.locator('[data-filter="AI"]')).toHaveAttribute('aria-pressed', 'true');
-  await page.locator('[data-filter="all"]').click(); await expect(shown).toHaveCount(103);
+  await page.locator('[data-filter="all"]').click(); await expect(shown).toHaveCount(116);
 });
 test('Bottom of the page opens one topic at a time', async ({ page }) => {
   await page.goto('/index.html'); for (const t of ['Data', 'Cloud and DevOps', 'Online compilers']) { await page.locator('.ft-cat', { hasText: new RegExp('^' + t + '$') }).click(); await expect(page.locator('.ft-list:visible')).toHaveCount(1); expect(await page.locator('.ft-list:visible a').count()).toBeGreaterThan(5); }

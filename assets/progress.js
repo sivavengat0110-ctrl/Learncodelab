@@ -35,7 +35,7 @@
     return s;
   }
   // everything personal in this browser: finished lessons, code, name on the badge
-  function wipe() { try { for (var i = localStorage.length - 1; i >= 0; i--) { var k = localStorage.key(i); if (/^cn:(done|last|owner|badge-name|code:)/.test(k)) localStorage.removeItem(k); } } catch (e) { /* storage blocked */ } }
+  function wipe() { try { for (var i = localStorage.length - 1; i >= 0; i--) { var k = localStorage.key(i); if (/^cn:(done|last|owner|badge-name|plan|mock|code:)/.test(k)) localStorage.removeItem(k); } } catch (e) { /* storage blocked */ } }
 
   function token() {
     var s = getSession();
@@ -69,6 +69,15 @@
       });
     });
   }
+  // What this account may open: { owner, access, teacher, college, ... }. Asked again after ten minutes. The database decides, this copy only draws the page.
+  var planAsk = null, planFail = false;
+  function plan() { var s = getSession(), p = null; if (!enabled || !s) return null; try { p = JSON.parse(lsGet('cn:plan') || 'null'); } catch (e) { /* ignore */ } return p && p.user === s.user_id ? p : null; }
+  function setPlan(j, s) { j = j || {}; j.user = s.user_id; j.at = Date.now(); lsSet('cn:plan', JSON.stringify(j)); try { document.dispatchEvent(new CustomEvent('cn:plan', { detail: j })); } catch (e) { /* ignore */ } return j; }
+  function askPlan(now) {
+    var old = plan(); if (!enabled || !getSession()) return Promise.resolve(null); if (!now && old && Date.now() - old.at < 6e5) return Promise.resolve(old); if (planAsk) return planAsk; if (planFail && !now) return Promise.resolve(old);
+    planAsk = token().then(function (s) { return s ? rpc('my_access', {}, s.access_token).then(function (j) { return setPlan(j, s); }) : null; }).catch(function () { planFail = true; return old; }).then(function (r) { planAsk = null; return r; });
+    return planAsk;
+  }
   function rpc(name, body, t) { return call('/rest/v1/rpc/' + name, { method: 'POST', body: body || {} }, t); }
 
   function back() { var e = document.getElementById('acct-slot'); return new URL((e && e.getAttribute('data-root')) || './', location.href).href.split('#')[0]; }
@@ -84,10 +93,15 @@
     return link;
   }
 
+  // With accounts, a visitor who is not signed in sees no progress at all: no numbers, no bars, no "My progress".
+  function shown() { return enabled && !getSession() ? {} : getDone(); }
+  function out() { document.documentElement.classList.toggle('signed-out', enabled && !getSession()); }
+  out(); document.addEventListener('cn:progress', out);
+
   window.CNProgress = {
     enabled: enabled,
-    get: getDone,
-    isDone: function (id) { return !!getDone()[id]; },
+    get: shown,
+    isDone: function (id) { return !!shown()[id]; },
     markDone: function (id) {
       var d = getDone(); if (!id || d[id]) return;
       var course = id.split('/')[0], info = (window.CN_COURSES || {})[course];
@@ -99,11 +113,15 @@
       pushIds([id]);
     },
     unmark: function (id) {
+      if (enabled && !getSession()) return;
       var d = getDone(); delete d[id]; setDone(d); changed();
       if (enabled) token().then(function (s) { if (s) call('/rest/v1/progress?lesson_id=eq.' + encodeURIComponent(id), { method: 'DELETE' }, s.access_token); }).catch(function () {});
     },
     // ticks that are not lessons (skills, projects, plans): saved and synced the same way, without a message
     mark: function (id, on) {
+      if (enabled && !getSession()) {   // a tick needs an account. The choice of a path is only remembered in this browser
+        if (!/^@sepath/.test(id)) { if (window.CNSign) window.CNSign.open({ title: 'Sign in to save this', text: 'It is free and takes a few seconds. Then your ticks are saved on every device.' }); changed(); } return;
+      }
       if (!on) return window.CNProgress.unmark(id);
       var d = getDone(); if (d[id]) return; d[id] = Date.now(); setDone(d); changed(); pushIds([id]);
     },
@@ -139,7 +157,12 @@
     claimBadge: function (course, name) { return load().then(token).then(function (s) { return rpc('claim_badge', { p_course: course, p_name: name }, s && s.access_token); }).then(function (j) { return typeof j === 'string' ? j : (j && j.id) || ''; }); },
     badge: enabled ? function (id) { return rpc('get_badge', { p_id: id }).then(function (r) { return Array.isArray(r) ? r[0] || null : r; }); } : null,
     deleteAccount: function () { return token().then(function (s) { if (!s) throw new Error('Please sign in again first.'); return rpc('delete_me', {}, s.access_token); }).then(function () { lsDel(SKEY); wipe(); changed(); }); },
+    // questions to the database. guest: true for the few that work without an account
+    ask: function (name, body, guest) { if (!enabled) return Promise.reject(new Error('Accounts are not switched on yet.')); return token().then(function (s) { if (!s && !guest) throw new Error('Please sign in first.'); return rpc(name, body, s && s.access_token); }); },
+    plan: plan, askPlan: askPlan,
+    joinCollege: function (code) { return token().then(function (s) { if (!s) throw new Error('Please sign in first.'); return rpc('join_college', { p_code: code }, s.access_token).then(function (j) { if (j && j.error) throw new Error(j.error); return setPlan(j, s); }); }); },
     sync: sync
   };
-  window.CNProgress.ready = sync();
+  window.CNProgress.ready = sync(); askPlan();
+  document.addEventListener('cn:progress', function () { if (getSession() && !plan()) askPlan(); });
 })();

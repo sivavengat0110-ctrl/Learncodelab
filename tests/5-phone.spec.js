@@ -11,3 +11,7 @@ test('Phone: sign-in window comes from the bottom and Google opens the course', 
 test('Phone: the card in the middle of the page does not cover the whole screen', async ({ page }) => {
   await accounts(page); await page.goto('/index.html'); await page.evaluate(() => scrollTo(0, document.body.scrollHeight * 0.55)); const c = page.locator('.si-card'); await expect(c).toBeVisible(); await page.waitForTimeout(500); const b = await c.boundingBox(); expect(b.height).toBeLessThan(page.viewportSize().height * 0.45);
 });
+test('The coach fits on a phone', async ({ page }) => {
+  test.slow(); await page.goto('/online-html-editor.html'); await expect(page.locator('#status')).toHaveText(/Ready|Done/, { timeout: 45000 }); await page.evaluate(() => { const m = window.monaco && monaco.editor.getEditors()[0]; if (m) m.setValue('<h1>Hi</h2>'); else document.querySelector('.fallback-editor').value = '<h1>Hi</h2>'; });
+  await page.locator('#run').click(); await expect(page.locator('#coach')).toContainText('but closed with'); await noSideScroll(page);
+});

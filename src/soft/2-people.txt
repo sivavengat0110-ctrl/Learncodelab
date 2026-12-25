@@ -1,0 +1,537 @@
+# teamwork | Teamwork | Tw | Reach more together | Share work, share knowledge and trust each other. You join a project team and decide how it works.
+== know-your-team | Find out who can do what | Good teams know the strengths of every person. | Start a project with people you do not know. Finish all three rounds.
+A team is more than people in one room. A team has **one goal**, clear **roles**, and people who help each other.
+
+On the first day ask everyone: What are you good at? What do you want to learn? When can you work?
+@talk First meeting of the project group
+place: Library
+Kavya (calm): So, we have four weeks for the app. Who does what?
+? Nobody knows the others yet.
+- I take the design, the rest is for you. >> You took the best part before anybody else could speak.
++ Let everybody say in one minute what they like doing and when they have time. >> Now the work can fit the people.
+~ Let us just start and see. >> After one week two people have built the same thing.
+Arun (worried): I never made an app before. Maybe I am not useful here.
+? He looks at the floor.
++ You said you like asking people. Can you talk to ten students about what they need? >> He gets a real task that fits him.
+- Then you can bring the tea. >> A joke at his cost. He will not come back.
+~ Do not worry, we will manage it. >> Kind, but he still has no task.
+end+ Good start! I finally feel that this is a team.
+end~ Okay. Let us talk again next week.
+end- I think I will ask the teacher for another group.
+@sort Team or only a group? | A team | Only a group
+1: Everybody knows the goal and the date. >> One goal is what makes a team.
+2: Four people write four parts and put them together on the last night. >> The parts will not fit.
+1: Kavya finished early and helps Arun. >> They want the whole thing to work.
+2: Only one person does everything, and four names are on the cover. >> It is unfair, and nobody learns.
+1: They tell each other when something goes wrong. >> Trust saves time.
+2: "My part is ready. Your part is your problem." >> The app fails for all of them.
+@order Start a project well
+Agree on the goal in one sentence
+Find out what everybody can do and wants to learn
+Cut the work into small tasks
+Put a name and a date on every task
+Meet for ten minutes every second day
+note: Tasks come after you know the people. Then the right task finds the right person.
+== share-work | Share the work fairly | Small tasks, clear names, and a list that all can see. | Fix a team where one person does everything. Finish all three rounds.
+Fair does not mean that everybody does the same. It means that everybody **knows** who does what, and nobody drowns.
+
+A good task fits on one line: **what**, **who**, **until when**. "Arun: ask ten students, Wednesday."
+@fix Make the task list clear
+Project list, week 2
+! Somebody should do the login. => Kavya: login page works with email, Wednesday | Login: urgent! >> A name and a date, or nobody does it.
+! Design stuff => Arun: three screens on paper, Tuesday | Design: more work needed >> Say what will be there at the end.
+! Test everything => Nila: five people try the app, note all problems, Friday | Test very carefully >> "Everything" has no end. Five people is a clear task.
+@talk Kavya does it all
+place: Library
+Kavya (upset): I worked until two at night. And the others? Nothing!
+? She has done more than half of the project.
+~ You are the best, Kavya! >> Nice, but tomorrow she works until two again.
++ That is too much for one person. Show me the list. What can I take today? >> You see her, and you take real work away.
+- Nobody asked you to do that. >> Now she is tired and hurt.
+Kavya (think): But if I give it away, I must explain everything. I am faster alone.
+? She is right, for today.
++ Today yes. But explain it once to Arun, then two people can do it next week. >> You accept her point and look further.
+- Then do it alone. >> The team stays weak, and she gets sick one day.
+~ We just split it in the middle. >> Half of a login page helps nobody.
+end+ Okay. Arun, sit next to me. And I go home at six today!
+end~ Fine, take the small things for now.
+end- I do not want to be in this team any more.
+@sort Give it away or keep it? | Give it away | Keep it
+1: A task that somebody else wants to learn >> Good for both.
+2: The talk with your customer about her private worry >> She trusted you, not the team.
+1: The weekly list that takes you two hours >> Explain it once, save it every week.
+2: Your own final decision in your role >> You are responsible for it.
+1: Drawing the icons. Arun loves drawing. >> He will be faster and happier.
+== share-knowledge | Ask for help and give help | Nobody knows everything. Ask early, and explain without showing off. | Get unstuck and help somebody else. Finish all three rounds.
+Many people wait for hours before they ask. A good rule: try for **30 minutes**, then ask.
+
+A good question has three parts: what I want, what I tried, what happened. Then the other person can help in two minutes.
+@build A question that gets help
+Goal: I want to send an email when somebody signs up. | My code is not working!!! >> First say what should happen.
+What I tried: I followed the guide, and the test mail works. | I tried everything. >> "Everything" tells the helper nothing.
+What happens: With real addresses I get the error 550. | It shows some error. >> The exact message is half of the answer.
+Question: Where can I see why it is refused? | Can somebody do it for me? >> A small question gets a quick answer.
+@talk The new colleague
+place: Office
+Imran (worried): Sorry, I have a stupid question. How do I start the test server?
+? He started on Monday. The answer is in the guide.
+- It is in the guide. Did you not read it? >> He will never ask you again, and he will lose hours.
++ Not stupid at all. Come, we do it together, and then you know it. >> He learns it, and he will ask early next time.
+~ (You take his keyboard and do it for him.) >> It works now, but tomorrow he needs you again.
+Imran (happy): It runs! But one step was different from the guide.
+? He found a mistake in the guide.
++ Great find! Can you correct the guide? The next person will thank you. >> On day three he already gives something to the team.
+~ Yes, I know, it is old. >> Everybody knows it, and nobody changes it.
+- Do not change anything, please. >> The next new person has the same problem.
+end+ Done! It feels good to help already.
+end~ Okay, I know it for next time.
+end- Next time I will look for it alone.
+@order Stuck? Do this
+Read the error message slowly
+Try for thirty minutes and write down what you tried
+Ask with goal, try and result
+Say thank you and say what helped
+Write the answer where others can find it
+note: The last step is the one that people forget. It turns your problem into help for all.
+== remote-team | Work well with people far away | Clear messages, fair times, and trust without seeing each other. | Lead a week with people in three cities. Finish all three rounds.
+When you do not sit together, nobody **sees** that you work, need help or have gone for lunch. So write it down:
+
+- What I finished, what I do next, what blocks me: once a day
+- Decisions go where all can read them
+- Find a time that is fair for everybody
+@talk The silent meeting
+place: Video call
+Sara (calm): Hello? I think we are all here. Eight people, seven black pictures.
+? You lead this call.
+~ Please switch on your cameras. >> Some cannot. It becomes a talk about cameras.
++ Hello! One word from each of you: how is your morning? Dev, you start. >> Everybody speaks in the first two minutes. After that it is easier to speak again.
+- Good, then I just read out my list. >> Seven people start reading their mail.
+Dev (think): In my city there is no power every day at this time. I miss half of the meeting.
+? What do you suggest?
+- Buy a battery. >> Maybe he cannot. And you did not ask.
++ Let us move the call to 11, and I write down the decisions after every call. >> It helps Dev and all the others too.
+~ Okay, then just join when you can. >> He is always the one who knows less.
+end+ Best call in weeks. And only 15 minutes!
+end~ Okay. See you next week.
+end- (Three people left the call without a word.)
+@sort Where does it belong? | Team chat | Shared document | Private message
+2: The decision about the new price >> In a chat it is gone after two days.
+1: "I am away for two hours, doctor." >> Quick, and all may know it.
+3: "Your part had three mistakes. Shall we look at it together?" >> Mistakes of one person are not for the whole group.
+2: How to set up the project on a new computer >> Everybody needs it one day.
+3: "You looked sad today. Is everything okay?" >> Only for two people.
+1: "The server is slow, I am looking at it." >> Now nobody else starts looking too.
+@write Your daily update
+ask: Write your update for the team chat: what you finished, what you do next, and what blocks you.
+rule At least 15 words :: min 15
+rule Not longer than 60 words :: max 60
+rule What is finished :: \b(finished|done|completed|ready|works|fixed)\b
+rule What comes next :: \b(next|today|tomorrow|now)\b
+rule What blocks you, or that nothing does :: \b(block|blocked|need|waiting|stuck|problem|nothing)\w*\b
+sample: Finished: the login page works on phones. Next: I test it with five people today. Blocked: I need the new logo from Sara before I can finish the first screen.
+== strong-team | Make the team stronger | Trust, honest talk after a project, and room for quiet people. | Lead the talk after a project that went half well. Finish all three rounds.
+The best teams talk about **how** they work, not only about the work. After a project ask three questions:
+
+1. What was good? Keep it.
+2. What was hard? No names, no blame.
+3. What do we try next time? One or two things only.
+@talk The talk after the project
+place: Meeting room
+You all (calm): (Six people. The app is online, but two weeks late.)
+? How do you open the talk?
+- Who was responsible for the delay? >> Now everybody protects himself, and nobody learns.
++ We are online, and 300 people use it. Everybody writes one good thing and one hard thing on a card, please. >> It starts well, and quiet people speak too.
+~ So, how was it? >> The same two people talk, as always.
+Rohit (upset): The design came late. That is why!
+? Meera made the design. She turns red.
++ So we started building before the design was ready. What could we do about that next time? >> You change "who" into "what", and keep the point.
+- Yes, Meera, why? >> You put her in front of a court.
+~ Let us not fight. >> The point was important, and now it is under the carpet.
+Meera (think): I did not get an answer to my questions for four days.
+? There it is.
+~ Next time ask louder. >> The load lies only on her.
++ That is an important point. Next time: every open question gets an answer in one day. Do we all agree? >> One clear rule out of one real problem.
+- We were all busy. >> True, and next time it happens again.
+end+ Good talk. I would do the next project with you at once.
+end~ Okay, let us see if it changes something.
+end- (Meera asks to change the team.)
+@sort Builds trust or breaks it? | Builds trust | Breaks trust
+1: "I made a mistake. Here is what I changed." >> When one starts, others follow.
+2: Talking about a colleague who is not in the room >> Everybody asks: what do they say about me?
+1: Giving the praise to the person who did the work >> It costs nothing.
+2: Showing the idea of another person as yours >> People remember it for years.
+1: Asking the quiet person first >> Good ideas are often quiet.
+2: Saying yes and then not doing it >> Small broken promises add up.
+@write Say thank you properly
+ask: Your colleague Dev helped you all evening before the demo. Write a thank you message that he will remember.
+rule At least 15 words :: min 15
+rule His name :: \bdev\b
+rule What exactly he did :: \b(because|when you|for|your|you (found|stayed|fixed|tested|helped))\b
+rule What it changed :: \b(so|without|now|that is why|thanks to|customer|demo|result)\b
+sample: Dev, thank you for staying until nine yesterday. You found the mistake in the payment test, and without you the demo today would have stopped after two minutes. The customer said yes!
+
+# leadership | Leadership and mentoring | Ld | Help other people do great work | Lead without shouting: set goals, give tasks, coach people and decide. You lead a small team through a real year.
+== lead-yourself | Lead yourself first | People follow what you do, not what you say. | Show that people can count on you. Finish all three rounds.
+You do not need a title to lead. You lead when others can **count on you**: you keep your word, you own your mistakes, and you do the hard thing first.
+
+A small promise that you keep is worth more than a big plan.
+@sort Leader or only a boss? | Leader | Only a boss
+1: "I made this mistake. This is how we repair it." >> Others dare to be honest too.
+2: "Because I say so." >> People do it, and stop thinking.
+1: Coming to the meeting prepared and on time >> People copy you.
+2: Taking the praise, giving away the blame >> The team sees it every time.
+1: "What do you need from me to finish it?" >> A leader clears the way.
+2: Checking every small step of the others >> Nobody grows like this.
+@talk You forgot something
+place: Office
+Tara (worried): Did you send the list to the printer? They close at six. It is ten past six.
+? You forgot it completely.
+- The printer closes too early. >> The printer is not the problem.
++ I forgot it. I drive there at eight tomorrow morning and call you when it is done. >> You own it and repair it.
+~ Oh no! I am so stupid, I always do this! >> Now she must comfort you, and the list is still not printed.
+Tara (calm): Okay. The event starts at ten. That can work.
+? What do you do for the next time?
++ I put a reminder one day before every date. And tomorrow I send you a photo of the prints. >> A small change that she can see.
+~ It will not happen again. >> She hopes so. But why should it change?
+- Next time please remind me. >> Now it is her job to think for you.
+end+ Thank you. That is why I like working with you.
+end~ Okay, see you tomorrow at eight.
+end- Next time I do it myself.
+@write Your own promise
+ask: Write one promise to your team for this week. It must be small, clear, and you must be able to keep it.
+rule At least 8 words :: min 8
+rule Not longer than 40 words :: max 40
+rule I will :: \bi (will|promise)\b
+rule A day or a time :: \b(today|tomorrow|monday|tuesday|wednesday|thursday|friday|every (day|morning|evening)|by|before|at) ?
+rule No maybe, no try :: ^(?![\s\S]*\b(maybe|try|hopefully|perhaps)\b)
+sample: I will answer every open question in our list by Thursday at 5 pm.
+== give-a-task | Give a task so that it works | Say the goal, the limits and the help, and leave the way open. | Give a task to a new colleague. Finish all three rounds.
+Tell people the **goal** and the **limits**, not every single step. Then check: "Tell me how you will start." So you see at once if the picture is the same.
+
+Also say how much they may decide alone.
+@build Hand over a task
+Goal: Visitors should find the timetable in five seconds. | Move the menu to the left and make it blue. >> Say what it is for. She may find a better way than yours.
+Limits: It must work on phones, until Friday noon. | Do it quickly, please. >> Clear limits give freedom inside.
+Freedom: You decide the layout. Ask me only if it costs money. | Show me everything before you do something. >> Now she knows what she may decide alone.
+Check: How would you start? | Did you understand? >> Everybody says yes to "Did you understand?"
+@talk Two days later
+place: Office
+Leela (happy): It is ready! I made it completely different from what you said.
+? It is not your way, but it works in four seconds.
+- That is not what I wanted. >> The goal is reached. She learns: do not think, only follow.
++ Four seconds, great! Tell me why you chose this way. >> You learn something, and she grows.
+~ Hm. Okay, if it works. >> She hears that you do not like it.
+Leela (think): But on old phones the letters are too small.
+? She told you herself.
++ Good that you saw it. What would you do now? >> She has the answer already. Let her find it.
+~ Then make them 18 pixels. >> Quick today. But tomorrow she waits for your orders.
+- You should have tested that before. >> Next time she will not tell you.
+end+ I have an idea already. It is ready by two!
+end~ Okay, I change it to 18.
+end- Maybe you should do it yourself.
+@sort Who should decide? | She alone | We together | You alone
+1: The colour of a small icon >> If it is wrong, you change it in one minute.
+2: A change that the other team will notice >> Talk first, then change.
+3: Who gets the open position in your team >> Your role, your responsibility.
+1: In which order she does her work >> She knows it best.
+2: Moving the date for the customer >> It touches more than one person.
+== coach-people | Mentor and coach | Ask more, tell less, and let people grow. | Help a younger colleague who wants to give up. Finish all three rounds.
+A **teacher** gives answers. A **coach** asks questions, so people find their own answer. Four questions go a long way:
+
+1. What do you want to reach?
+2. Where are you now?
+3. What could you do?
+4. What will you do first, and when?
+@talk Nikhil wants to give up
+place: Tea shop near the office
+Nikhil (upset): I am not made for programming. The others are all faster.
+? He joined three months ago.
+~ Come on, you are great! >> Kind, but he does not believe it.
++ What happened today? >> One open question. Now you will hear the real reason.
+- Maybe testing is easier for you. >> You take the dream away after one bad day.
+Nikhil (worried): I needed two days for a task that Rahul does in two hours.
+? He compares himself with somebody who has six years more.
++ How long would you have needed three months ago? >> He looks at his own way and not at Rahul.
+- Rahul is simply very good. >> And he hears: I am not.
+~ With time it comes. >> True, but he cannot do anything with it today.
+Nikhil (think): Three months ago ... I could not have done it at all.
+? He starts to see it.
+~ See! So go on. >> Good, but the step is still open.
++ What do you want to be able to do in three months, and what is the first step this week? >> Now he has a goal of his own.
+- Good, then I show you now how I do it. >> Your way, your speed. It was about his.
+end+ I want to write tests alone. I start tomorrow with one. Thank you!
+end~ Okay. I will try it for one more month.
+end- I will think about the testing job.
+@sort Coach or not? | Good coaching | Not coaching
+1: "What did you try already?" >> You begin where he stands.
+2: "In my time we did it like this." >> His time is now.
+1: Being quiet for ten seconds after a question >> Thinking needs silence.
+2: Solving it for him because it is faster >> Faster today, slower every day after.
+1: "On a scale from 1 to 10, how sure are you?" >> A number makes it easy to talk.
+2: "You should be more confident." >> Nobody becomes confident by order.
+@order A good talk with your mentee
+Ask what he wants to reach
+Ask where he stands now
+Let him find two or three ways
+Let him choose one first step with a date
+Meet again and look at it together
+note: He chooses the step, not you. What we choose ourselves, we do.
+== decide | Decide when it is not clear | Collect enough facts, choose, explain, and stay ready to change. | Make a hard decision for the team. Finish all three rounds.
+You will never know everything. Ask: **can we undo it?**
+
+- If yes: decide quickly and learn.
+- If no: take more time, and ask people who will disagree.
+
+Then explain the reason. People can live with a decision that they do not like when they understand it.
+@sort Quick or slow decision? | Decide today | Take your time
+1: Which picture goes on the first page >> You can change it tomorrow.
+2: Moving the data of all customers to another system >> Very hard to undo.
+1: Trying a shorter meeting for two weeks >> It is a test.
+2: Letting somebody go >> It changes a life. Think, ask, check.
+1: Which of two similar tools to test first >> You learn more by starting.
+2: Signing a contract for five years >> Read it twice, and let somebody else read it.
+@talk The team is split
+place: Meeting room
+Anu (calm): Three of us want to start again from zero. Three want to repair the old app.
+? You must decide by Friday.
+- We start again. End of the talk. >> Three people feel that nobody heard them.
++ Before I decide: what is the strongest reason against your own idea? Each side, please. >> Both sides look at the risks, and you hear the truth.
+~ Let us vote. >> Three against three. And a vote knows no facts.
+Vikram (think): Honestly: starting from zero takes six months, and customers get nothing in that time.
+? That was the most important sentence.
++ Then we repair the old one, and we build one new part to test the new way. I look at it again in eight weeks. >> A decision with a reason and a date to check it.
+- Then nobody can start again, ever. >> You close a door that you may need.
+~ So we do both, fully. >> Six people cannot do two big things.
+Anu (worried): I wanted the new start. I am a little sad now.
+? How do you answer?
+- You will get over it. >> Next time she will not say what she thinks.
++ I understand. Your points were good, and I want you to lead the new part. >> She is heard, and she can prove her idea.
+~ It was not my fault. >> It was your decision. Stand by it.
+end+ Okay! Not my first choice, but I am in.
+end~ Fine. We will see in eight weeks.
+end- (Two people start to look for another team.)
+@write Explain your decision
+ask: You cancelled the trip of the team because the money is needed for new laptops. Tell the team in 3 or 4 sentences.
+rule At least 25 words :: min 25
+rule Not longer than 90 words :: max 90
+rule The decision is clear (cancel, not going, no trip) :: \b(cancel\w*|not go\w*|no trip|will not)\b
+rule The reason :: \b(because|laptops?|money)\b
+rule You see how they feel :: \b(know|understand|sorry|sad|disappoint\w*|looking forward)\b
+rule What comes instead :: \b(instead|but|next|will)\b
+sample: I have cancelled our trip in June. Four laptops are broken, and we need the money for new ones, because without them half of us cannot work. I know that many of you were looking forward to it, and so was I. Instead we go out for dinner together next Friday, and the trip is on the list for December.
+== lead-change | Lead people through change | Explain why, listen to the fear, and show first results. | Bring a new way of working to a tired team. Finish all three rounds.
+People are not against change. They are against **losing** something: time, safety, what they are good at. So ask: what do you lose, and how can we protect it?
+
+Say why. Start small. Show the first success. Then grow.
+@talk The new system
+place: Office
+Mrs. Pillai (upset): Another new system? I have used my lists for 15 years, and they never failed!
+? She is the most experienced person in the team.
+- The new system comes on Monday, like it or not. >> She will follow the rule and wait for it to fail.
++ Your lists never failed, that is true. What do they do that the new system must also do? >> You honour what she has built, and you get the best list of requirements.
+~ It is much more modern. >> That was not her question.
+Mrs. Pillai (think): I see at one look who is ill and who can take over. Does your system show that?
+? You know that it does not.
+~ I think so. >> She will find out on the first day.
++ Not yet. I will ask for it before we start. Will you test it with me next week? >> Honest, and she becomes part of it.
+- Then we live without it. >> She was right to be against it.
+Mrs. Pillai (calm): And if the test goes wrong?
+? Take away the fear.
++ Then your list stays until it works. We run both for one month. >> She loses nothing by trying.
+- It will not go wrong. >> Nobody can promise that.
+~ Then we look further. >> A plan would be better than a hope.
+end+ Good. On Tuesday I have time. Bring tea.
+end~ I will look at it. But I keep my list.
+end- (She writes a long mail to the director.)
+@order Bring in something new
+Explain why, with a real example
+Ask what people are afraid to lose
+Start with two or three people who want to try
+Show the first result to all
+Teach the others, best by the first users
+note: The first users teach better than any manager. Colleagues believe colleagues.
+@build The first message to the team
+Why: Last month 14 calls got lost between two shifts. | The company has decided to go digital. >> A real reason that all have felt.
+What: From 1 July all calls go into one shared list. | Many things will change soon. >> Clear and small. Rumours need fog.
+What stays: Shifts, teams and phone numbers stay the same. | Please do not worry. >> Say what does not change. It calms people.
+Help: Mrs. Pillai and I sit with each of you for 30 minutes. | There is a manual with 80 pages. >> People first, paper second.
+
+# conflict | Conflict and negotiation | Cf | Solve problems without making enemies | Calm down angry moments, find out what people really need, and reach a deal that both can live with.
+== stay-calm | Stay calm when it gets hot | Take a breath, listen, and answer the point, not the tone. | Get through an angry moment. Finish all three rounds.
+When somebody shouts, your body wants to fight or run away. Do this instead:
+
+1. Breathe out once, slowly.
+2. Speak **lower and slower** than the other person.
+3. Say what you hear: "You are angry because the parcel is late."
+4. Only then talk about the solution.
+@talk The angry neighbour team
+place: Office
+Harish (upset): Your team broke our page AGAIN! Do you ever test anything?!
+? Your heart beats fast.
+- Do not shout at me! >> Now two people shout.
++ Your page is broken, and that is bad right before your launch. Tell me what you see. >> You name the problem and his worry, and you get facts.
+~ It was not me. >> Maybe true. But he needs his page.
+Harish (upset): The whole menu is gone! And our launch is at three!
+? He is a little slower now.
++ Two hours. I put the old version back now, then we search for the reason together. >> First stop the fire, then look for the cause.
+- First show me that it was us. >> Every minute counts for him.
+~ Write a ticket, please. >> Correct on a normal day. Not two hours before the launch.
+end+ Uff. Thank you. And sorry that I shouted.
+end~ Okay. But hurry, please.
+end- I will talk to the director about your team!
+@sort Cools down or heats up? | Cools down | Heats up
+2: "Calm down!" >> It never calmed anybody down.
+1: "I want to understand it. What happened first?" >> Telling a story makes people calmer.
+2: "You always ..." and "You never ..." >> They will search for the one time when it was not so.
+1: "Let us take ten minutes and then go on." >> A break is not weak.
+2: Answering an angry mail at once >> Write it, wait, then decide.
+1: Speaking slowly and a little more quietly >> The other voice often follows.
+@order When somebody is angry with you
+Breathe out slowly
+Let the person speak to the end
+Say back what you heard
+Stop the damage first
+Find the reason together, later
+note: The reason comes last. A person whose house is burning does not want a talk about matches.
+== i-messages | Say what bothers you | Talk about what you saw and felt, not about what the other person is. | Talk to a colleague who is always late. Finish all three rounds.
+"You are lazy" is an attack. "I waited 20 minutes, and the customer asked for you" is a fact. Use this pattern:
+
+**When** (what I saw) ... **I feel or I have** (what it does to me) ... **I would like** (my wish).
+@fix Turn attacks into clear messages
+Hi Sameer, can we talk for five minutes?
+! You are never on time! => This week you came after nine on three days. | You have no respect for others. >> Something you both can count.
+! You do not care about the team. => I had to start the call alone, and I did not know your numbers. | Everybody is angry with you. >> Say what it does to you.
+! Change your behaviour! => Can you be there at nine on call days, or write to me the evening before? | Please improve yourself. >> A wish that he can say yes to.
+Thank you for listening.
+@talk The five minutes
+place: Tea corner
+Sameer (worried): I know, I was late. Is it so bad?
+? You prepared your sentences.
+~ No, no, it is okay. >> It is not okay. Next week you are angry again.
++ On call days yes. On Tuesday I stood there alone and did not have your numbers. >> A fact and what it did to you.
+- Yes. Everybody talks about it. >> Now he feels alone against all.
+Sameer (think): My mother is ill. I bring her to the hospital in the morning.
+? You did not know that.
+- You should have told us. >> Maybe. But now it is not the moment.
++ I am sorry to hear that. Shall we move the call to ten until she is better? >> You see the person and solve the problem.
+~ Oh. I am sorry. >> Warm. And how does it go on with the call?
+end+ That would help me so much. And I send you my numbers the evening before.
+end~ Thank you. I will try to be there.
+end- I wish I had said nothing.
+@sort What I saw or what I think of you? | What I saw | What I think of you
+1: The report came on Thursday, not on Tuesday. >> You can check it.
+2: You are not reliable. >> A label for the whole person.
+1: You spoke while I was speaking, three times. >> He can remember it.
+2: You are so arrogant. >> Now he must defend himself.
+1: In the mail to the customer there was a wrong price. >> A fact that can be repaired.
+2: You did it on purpose. >> You cannot see that.
+== needs-behind | Find out what people really need | Behind every demand there is a reason. Ask for it. | Solve a fight about one room. Finish all three rounds.
+Two people want the last orange. They cut it in two halves. Then one eats the fruit and throws away the peel, and the other uses the peel for a cake. If they had **asked why**, both would have got everything.
+
+A demand is **what** somebody wants. A need is **why**. Deals are possible between needs.
+@sort Demand or need? | Demand | Need
+1: I want the big room! >> And why?
+2: I need a door that I can close for calls with patients. >> Now many solutions are possible.
+1: The date must move to May. >> Ask what is not ready before May.
+2: My team has exams in April and cannot test. >> Maybe somebody else can test.
+1: Give me 10 percent less. >> Maybe it is not about the price.
+2: I can only sign up to 50,000 without asking my boss. >> Then make two contracts, or a smaller first step.
+@talk Two teams, one room
+place: Hallway
+Divya (upset): We need the room every morning! We booked it first.
+? Your team also wants it every morning.
+- We have more people, so we need it more. >> Two demands stand against each other.
++ What do you use it for in the morning? >> You ask for the need.
+~ Then we take it in the afternoon. >> You gave in before you knew if you had to.
+Divya (calm): We have a call at nine with Singapore. 30 minutes. It is loud at our desks.
+? Interesting. You need the big screen, from ten on.
++ Then it is easy: you from nine to half past nine, we from ten. And between, somebody can air the room. >> Both get what they need, every day.
+- Only 30 minutes? Then why do you book the whole morning? >> You are right, and you lose the good mood.
+~ Okay, one week you, one week we. >> Fair, but every second week somebody has a problem that nobody needs to have.
+end+ Perfect! Why did we fight about this for a month?
+end~ Hm, okay, we can try it.
+end- I write to the office manager. She can decide.
+@order Solve it together
+Say that you want a solution for both
+Ask why they want it
+Say what you need and why
+Collect ideas without judging them
+Choose one that works for both and write it down
+note: Collect first, judge later. The best idea is often the third or fourth one.
+== negotiate | Negotiate fairly | Know your limit, ask first, and trade instead of only giving. | Talk about a price and about your own salary. Finish all three rounds.
+Before you negotiate, write down three things: your **goal**, your **limit**, and your **plan B** if there is no deal. A good plan B makes you calm.
+
+During the talk: do not only give, **trade**. "If you pay in advance, I can give you 5 percent."
+@talk The price talk
+place: Meeting room
+Mr. Shah (think): Your work is good. But 60,000 is too much. I thought of 45,000.
+? Your limit is 52,000.
+- Okay, 45,000. >> You lost 15,000 in one second.
++ What part is most important for you? Then we can see what fits into your budget. >> You learn what he needs before you talk about numbers.
+~ 60,000 is a fair price. >> Good to stand by it. But the talk stops here.
+Mr. Shah (calm): The website by June. The photos can wait.
+? Now you have something to trade.
++ Then: website by June for 52,000, and the photos later for 8,000. >> The price goes down because the work goes down.
+- Then I make everything for 52,000. >> You gave 8,000 away for nothing.
+~ Without photos it does not look good. >> True. But he told you what he wants.
+Mr. Shah (happy): 50,000 and we sign today.
+? Two thousand below your limit.
+- (You sigh.) Okay ... >> You wrote down a limit. Keep it.
++ If you pay half today, I can do 52,000 and give you one more round of changes. >> You keep the price and give something that costs you little.
+~ No, 52,000. >> Clear, but a small gift makes the yes easier.
+end+ Deal! I like people who know what their work is worth.
+end~ Let me sleep on it.
+end- (He signs. And at home you ask yourself why you are not happy.)
+@build Ask for more salary
+Start: Thank you for the offer. I would like to join your team. | Is this your final offer? >> First show that you want the job.
+Reason: I already ran two projects like yours, and one saved 200 hours. | My rent is very high. >> Reasons from your work, not from your life.
+Number: Because of that I thought of 7.2 lakh. | Can you give me a little more? >> Say a number. "A little" becomes very little.
+Open door: If that is not possible, can we look again after six months? | Otherwise I will go somewhere else. >> A second way keeps the talk friendly.
+@sort Good trade or bad deal? | Good trade | Bad deal
+1: 5 percent less, and they pay in seven days >> Both win something.
+2: Working on weekends "for the good relationship" >> It has no end and no price.
+1: A lower price for a contract over two years >> Less per month, but safe work.
+2: Saying yes because the silence is uncomfortable >> Let the silence work. Count to ten.
+1: A smaller first project to get to know each other >> Low risk for both.
+== mediate | Help two others to make peace | Stay neutral, let both speak, and let them find the way. | Bring two colleagues back to one table. Finish all three rounds.
+When two people in your team fight, you are **not the judge**. You hold the talk together:
+
+- Both speak, nobody interrupts.
+- Each one says back what the other one said.
+- You ask: "What do you need from now on?"
+- They write down what they agree on.
+@talk Two people who do not talk any more
+place: Small meeting room
+Geeta (upset): He took my idea and showed it as his own!
+? Manoj sits next to her and shakes his head.
+- Manoj, that was not okay. >> You heard one side and gave the verdict.
++ Thank you, Geeta. Manoj, before you answer: what did you hear Geeta say? >> He must listen first, and she feels heard.
+~ I am sure it was only a misunderstanding. >> Maybe. For her it feels as if it does not count.
+Manoj (think): She says I stole her idea. But we made it together in the canteen!
+? Now both remember it differently.
++ So you both worked on it. Geeta, what hurt you most in the meeting? >> From the past to what really matters.
+- So who said it first? >> Nobody can prove it. They will fight about it for an hour.
+~ Let us forget it and look forward. >> Too early. She has not been heard yet.
+Geeta (worried): That my name was not on the slide. That was all.
+? This is the moment.
++ Manoj, what could you do about that? >> The solution comes from him, so it will last.
+- Manoj, you write her name on it and say sorry, now. >> A sorry by order is worth little.
+~ Good, then everything is clear. >> For you. Has he understood it?
+end+ I am sorry, Geeta. I send the slide again with both names today. (Geeta smiles.)
+end~ Okay. We will see how it goes.
+end- (Both leave the room without a word.)
+@order Lead a peace talk
+Talk to each person alone first
+Agree on the rules: nobody interrupts
+Both tell their view, the other says it back
+Ask what each one needs from now on
+Write down what they agree on
+Ask again after two weeks
+note: The last step is often forgotten. Peace needs a second look.
+@sort Neutral or on one side? | Neutral | On one side
+1: "What would help you both?" >> Open for both.
+2: "Be honest, you started it." >> You are a judge now.
+1: Giving both the same time to speak >> People count the minutes.
+2: Nodding when only one of them speaks >> Your face speaks too.
+1: "I hear two different memories of the same day." >> You do not say who is right.
+2: Having lunch with one of them just before >> It looks as if you made a deal.

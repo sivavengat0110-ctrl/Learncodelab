@@ -29,7 +29,9 @@
         el.appendChild(ta);
         resolve({
           get: function () { return ta.value; },
-          set: function (v) { ta.value = v; }
+          set: function (v) { ta.value = v; },
+          go: function (n) { var l = ta.value.split('\n'), a = l.slice(0, n - 1).join('\n').length + (n > 1 ? 1 : 0); ta.focus(); ta.setSelectionRange(a, a + (l[n - 1] || '').length); },
+          mark: function () {}
         });
       }
 
@@ -61,9 +63,14 @@
               tabSize: /^(python|java|c|cpp|csharp|rust|php|swift|go)$/.test(lang) ? 4 : 2, padding: { top: 14 }, fontFamily: '"Geist Mono", "JetBrains Mono", Menlo, Consolas, monospace', renderLineHighlight: 'line', overviewRulerLanes: 0, scrollbar: { verticalScrollbarSize: 8, horizontalScrollbarSize: 8 }, wordWrap: 'on'
             });
             ed.addCommand(window.monaco.KeyMod.CtrlCmd | window.monaco.KeyCode.Enter, onRun);
+            var marks = ed.createDecorationsCollection ? ed.createDecorationsCollection([]) : null;
             resolve({
               get: function () { return ed.getValue(); },
-              set: function (v) { ed.setValue(v); }
+              set: function (v) { ed.setValue(v); },
+              go: function (n) { ed.revealLineInCenterIfOutsideViewport(n); ed.setPosition({ lineNumber: n, column: ed.getModel().getLineMaxColumn(n) }); ed.focus(); },
+              mark: function (n) {   // colours the line that the coach talks about; 0 takes the colour away
+                if (!marks) return; if (!n) return marks.clear(); marks.set([{ range: new window.monaco.Range(n, 1, n, 1), options: { isWholeLine: true, className: 'coach-mark', linesDecorationsClassName: 'coach-mark-side' } }]); ed.revealLineInCenterIfOutsideViewport(n);
+              }
             });
           }, function () { clearTimeout(timer); fallback(); });
         } catch (e) { clearTimeout(timer); fallback(); }

@@ -1,0 +1,524 @@
+# communication | Communication | Cm | Say it so people understand | Learn to listen, explain and ask in clear words. You play real situations from college and office, and see how each answer changes the other person.
+== listen-first | Listen before you answer | Hear the whole message, then check that you understood it. | Help Meena without guessing. Finish all three rounds.
+Most problems at work start with a message that was **half heard**. Good listeners do three things:
+
+- They let the other person finish.
+- They say it back in their own words: "So you need the list by Friday, right?"
+- They ask one short question when something is missing.
+@talk The list for Friday
+place: Office
+Meena (calm): I need the student list for the trainer. He comes on Friday, and last time it was wrong.
+? What do you say first?
+- Okay, I will send it. >> You do not know which list, or what went wrong last time. The same mistake can happen again.
++ What was wrong last time, so I can avoid it? >> One short question saves a lot of work. Meena feels heard.
+~ Is it urgent? >> She already said Friday. It shows that you missed a part.
+Meena (think): Two names were spelled wrong, and the phone numbers were missing.
+? How do you close the talk?
+~ Got it. >> It sounds fine, but Meena cannot see what you understood.
++ So: names checked, with phone numbers, and with you by Thursday evening. Right? >> You said it back in your own words. Now both of you have the same picture.
+- Someone else made that list, not me. >> She did not ask who did it. She wants a good list now.
+end+ Yes, exactly. Thank you, that is a relief!
+end~ Hm, okay. Please check it well this time.
+end- I think I will ask somebody else.
+@sort Good listening or not? | Good listening | Not listening
+1: Nodding and saying "go on" >> It shows that you follow.
+2: Preparing your answer while the other one talks >> Then you miss the second half.
+1: "Did I understand you right, you want ...?" >> Saying it back is the best check.
+2: Looking at your phone "just for a second" >> People stop talking when they see that.
+2: Finishing the sentence for the other person >> Often your ending is not theirs.
+1: Writing down the date and the number >> Details are what we forget first.
+@order Take a task from somebody
+Let the person finish
+Say the task back in your own words
+Ask about what is missing
+Agree on the date
+Write it down
+note: First understand, then agree, then write. If you write first, you may write the wrong thing.
+== clear-and-short | Say it in one minute | Start with the main point, then give only the details that help. | Turn a long story into a short update. Finish all three rounds.
+Busy people want the **point first**. Use this order:
+
+1. What happened or what you need
+2. Why it matters
+3. What comes next
+
+"The report is ready. It has one open number. I will have it by 4 pm." That is a complete update in three sentences.
+@build A short update for your manager
+Point: The payment page is fixed. | So yesterday I came in and first I opened my laptop. >> Begin with the result. The story can wait.
+Why it matters: Customers can pay again since 10 am. | It was a very hard bug, I tried many things. >> Say what it means for others, not how much you suffered.
+Open point: One bank is still slow. We are watching it. | Everything is perfect. >> Say the open point yourself. It builds trust.
+Next step: I will write to you again at 3 pm. | Let me know if anything. >> A clear time is better than an open end.
+@fix Make this message shorter
+Hi Ravi,
+! I hope you are doing well and I just wanted to quickly reach out to you regarding the thing we spoke about. => The training room for Monday is not booked yet. | I am writing to you about an important thing. >> Say the topic at once.
+! It would be really great if you could maybe possibly have a look at it at some point. => Can you book room 4 for 10 am today? | Please do the needful. >> Ask one clear question, with a time.
+Thank you,
+Asha
+@talk The lift talk
+place: Office lift
+Mr. Rao (calm): Good morning! How is the new website coming along?
+? You have 20 seconds until the third floor.
+- Good, sir. >> Friendly, but he learns nothing.
+~ We had problems with the server and then the designer was sick and then ... >> True, but the doors open before you reach the point.
++ It goes live on Monday. Orders already work, and we are testing payments now. >> Result, status, next step. Perfect for 20 seconds.
+Mr. Rao (happy): Oh, Monday already?
+? He sounds a little surprised.
++ Yes. If a payment test fails, I will tell you by Friday. >> Honest and calm. He knows when he hears from you.
+- Yes, one hundred percent sure! >> You are still testing. Do not promise what you cannot know.
+~ I hope so. >> It makes him worry, and he does not know why.
+end+ Great. Looking forward to it!
+end~ All right. Keep me informed.
+end- Hm. Please send me the details in writing.
+== explain-to-anyone | Explain hard things in easy words | Use pictures from daily life when the other person does not know your field. | Explain a technical problem to a customer. Finish all three rounds.
+If the other person looks lost, the **words** are wrong, not the person. Try this:
+
+- Leave out short forms like API or DNS, or explain them in one line.
+- Compare with something from daily life.
+- Ask: "Shall I explain this part again?" Do not ask: "Did you not understand?"
+@sort Which picture explains it? | Password | Backup | Server | Update
+1: The key of your house. Do not give it to a stranger. >> A key opens the door for whoever holds it.
+2: A photocopy of your marksheet that you keep in another place >> If the first one is lost, you still have the copy.
+3: The kitchen of a restaurant. You do not see it, but your food comes from there. >> The server prepares the page and sends it to you.
+4: Changing an old lock because somebody found out how to open it >> Many updates close holes.
+2: The spare key that you leave with your aunt >> It helps when the first one is gone.
+1: The PIN of your ATM card >> Only you should know it.
+@talk A worried customer
+place: Phone call
+Mrs. Devi (worried): Your message says DNS propagation. Did somebody steal my website?
+? She is afraid. What do you say first?
++ No, nothing is stolen. Your website is safe. It is only moving to a new address. >> First take the fear away, then explain.
+~ DNS propagation takes up to 48 hours. >> It is correct, but the same hard word again does not help her.
+- That is normal, madam, please read the message fully. >> It sounds as if it was her fault.
+Mrs. Devi (think): A new address? But the name is the same.
+? How do you explain it?
+- The A record now has another IP. >> Two new hard words in one sentence.
++ Think of a shop that moved to another street. The name is the same, but all the maps need a day to show the new street. >> A picture that everybody knows.
+~ It is complicated. Just wait until tomorrow. >> It may be true, but she still does not know what is happening.
+end+ Ah, now I understand! Thank you, I will wait until tomorrow.
+end~ Okay ... I hope it works tomorrow.
+end- I want to talk to your manager, please.
+@write Explain it yourself
+ask: Your grandmother asks: "What is an app?" Write two or three short sentences. No technical words.
+rule At least 12 words :: min 12
+rule Not longer than 50 words :: max 50
+rule A comparison from daily life (like, similar to, as if) :: \b(like|similar to|as if|think of|imagine)\b
+rule No hard words (software, program, API, install) :: ^(?![\s\S]*\b(software|programs?|api|install|application|interface)\b)
+sample: An app is like a small shop inside your phone. One shop sells train tickets, another one shows you the weather. You touch the picture, and the shop opens.
+== hard-news | Give bad news early and well | Say it early, say it clearly, and bring a next step. | Tell your manager that you will be late with your work. Finish all three rounds.
+Bad news does not get better when it waits. A good message has four parts:
+
+1. **What** is wrong, in one sentence
+2. **What it means** for the other person
+3. **What you suggest**
+4. **When** you will report again
+
+No long excuses, and no blaming of others.
+@talk The date will not work
+place: Video call
+Farhan (happy): Hi! All good for the demo on Thursday?
+? You already know that you need two more days.
+- Yes, all good! >> On Thursday it will be much worse, and he will ask why you did not tell him.
+~ Um, more or less. >> He hears a yes. You know that it is a no.
++ No, I need two more days. The export is not ready, and I want to talk about it today. >> Clear, early, and you give the reason.
+Farhan (worried): Oh. The customer has invited five people.
+? What do you suggest?
++ We can show everything except the export on Thursday, or the full version on Monday. Which one is better for the customer? >> Two real ways, and he can choose.
+- There is nothing I can do. >> You leave him alone with the problem.
+~ I can work all night and try. >> Brave, but you may both be tired and not finished on Thursday.
+Farhan (think): Thursday without the export. But how do I know that Monday is safe?
+? How do you give him safety?
+~ Trust me. >> Trust grows from small promises that you keep.
++ I will send you a short status every evening, and I ask Kavya today to test with me. >> He can see the progress and you get help.
+- I will try my best. >> It says nothing about what will happen.
+end+ Good that you told me today. We can plan with that.
+end~ Okay. But please tell me earlier next time.
+end- I am honestly disappointed. We talk about it tomorrow.
+@fix Repair this message
+Hi team,
+! Unfortunately due to some unforeseen circumstances there might be a small delay. => The new login will be ready on Monday, not on Thursday. | There is a little issue with the login. >> Say what is late, and the new date.
+! It is because the design team sent everything late again. => The last screens came yesterday, and testing needs two days. | Somebody did not do the job. >> Facts, not blame.
+! Sorry sorry, I feel very bad about it! => Until then the old login works as before. | I hope you are not angry. >> Tell people what it means for them.
+I will write again tomorrow at 5 pm.
+@order The best order for bad news
+Say what is wrong
+Say what it means
+Suggest what to do now
+Agree on the next step and the time
+Afterwards, look for the cause together
+note: The cause is important, but not first. First people need to know what happens now.
+== difficult-questions | Answer when you do not know | Stay calm under hard questions, and be honest about what you know. | Get through a meeting with hard questions. Finish all three rounds.
+You will not always have the answer. Then say three things: what you **know**, what you **do not know yet**, and **when** you will know it.
+
+"I know that sales went down 8 percent. I do not know yet why. I will check the regions and tell you tomorrow." Nobody expects you to know everything. People expect that they can trust what you say.
+@talk The big meeting
+place: Meeting room
+Priya (calm): Your chart says that 30 percent of the learners stop after lesson 3. Why?
+? You have a guess, but no proof.
+- Because lesson 3 is too hard. >> It may be wrong, and people will act on it.
++ I know where they stop, but not why yet. My guess is that lesson 3 is too long. I will ask ten learners this week. >> You separate the fact, the guess and the plan.
+~ I do not know. >> Honest, but it sounds as if you stop here.
+Arjun (upset): With respect, this should have been checked before the meeting!
+? He is sharp, and everybody looks at you.
+~ Sorry, sorry, you are right, my mistake. >> One calm sentence is enough. Too many sorries make you small.
+- I had only two days. Do you want to do it yourself? >> Now it is a fight, and nobody talks about the learners.
++ That is a fair point. I showed the number early so that we can still change lesson 3 this month. >> You accept the point and explain the use.
+Priya (think): So what do you need from us?
+? Use the chance.
++ Ten names of learners who stopped, by tomorrow. Then you have the answer on Friday. >> One small, clear request with a date.
+- Nothing, I can do it alone. >> Help was offered. Take it.
+~ Maybe some support would be nice. >> Nobody knows what to do now.
+end+ Good. You get the names today. I like how you handled that.
+end~ Fine. Let us see on Friday.
+end- Let us stop here and talk when you are better prepared.
+@sort Fact, guess or feeling? | Fact | Guess | Feeling
+1: 42 people opened the page yesterday. >> You can count it.
+2: They probably did not see the button. >> "Probably" is the sign of a guess.
+3: This design looks boring. >> Somebody else may love it.
+1: The page needs 6 seconds to load on my phone. >> You can measure it again.
+2: If we make it blue, more people will click. >> Test it, then you know.
+3: I am proud of this version. >> A good feeling, and not a measurement.
+@write Your honest answer
+ask: In an interview you hear: "How does Kubernetes work inside?" You have only used it a little. Write an honest and strong answer in 2 to 4 sentences.
+rule At least 25 words :: min 25
+rule Not longer than 90 words :: max 90
+rule You say what you know :: \b(i know|i have used|i used|i understand|i have worked)\b
+rule You say honestly what you do not know :: \b(do not know|don't know|have not|haven't|not yet|not sure)\b
+rule You say how you would find out :: \b(would|will)\b[^.]*\b(read|learn|check|ask|try|look|test|build|start)\b
+sample: I have used Kubernetes to start a small app with three copies, so I know pods and services. I do not know the inside of the scheduler well yet. I would read the official documentation and try it on a small test cluster to understand it.
+
+# business-email | Emails and chat at work | Em | Write messages that get answers | From your first formal email to hard messages with a big group. You repair real messages and write your own, and the coach checks every part.
+== first-email | Your first good email | Subject, greeting, one reason, one question, thanks. | Build an email that a busy person can answer in one minute. Finish all three rounds.
+An email that gets an answer has five parts: a **subject** that says the topic, a **greeting**, the **reason** in the first line, **one clear question**, and **thanks with your name**.
+
+"Leave request for 12 and 13 March" is a good subject. "Hi" or "Urgent!!" is not.
+@build An email to your professor
+Subject: Question about the project date, group 4 | hello mam >> The subject is what she sees first in a long list.
+Greeting: Dear Professor Lakshmi, | Hey! >> With people you do not know well, start a little more formal.
+Reason: We are group 4 of the database course. Our server was down for two days. | I hope this mail finds you in good health and spirits. >> The reason belongs in the first line.
+Question: Can we hand in the project on Monday instead of Friday? | Kindly do the needful. >> She can answer this with one word.
+End: Thank you, Karthik (group 4) | Sent from my phone >> Your name and group save her a search.
+@sort Good subject line or bad? | Good | Bad
+1: Interview on 4 June: can we start at 11? >> Topic and question in one line.
+2: URGENT!!! >> Urgent what?
+2: (no subject) >> Many people delete these.
+1: Invoice 2041, wrong address >> You can find it again after one year.
+2: Hi >> It says nothing.
+1: Photos for the college website, by Friday >> What, for what, and when.
+@fix Repair this leave request
+Dear Anita,
+! I am suffering from my sister marriage. => My sister gets married on 12 March. | I have some personal work. >> Say the reason simply.
+! So I want leave. => Can I take leave on 11, 12 and 13 March? | Give me leave of 3 days only. >> Ask with exact dates.
+! Please grant it and oblige. => Vikram will answer my tickets on these days. | I will be highly thankful to you always. >> Tell her that your work is covered. That is what she needs to know.
+Thank you,
+Deepa
+== tone | Friendly, clear and not rude | Say what you need without sounding angry or like a servant. | Find the right tone for different people. Finish all three rounds.
+In writing nobody hears your voice, so short words can sound **angry**. "Send the file." feels like an order. "Can you send me the file by 3 pm? I need it for the meeting." is clear and friendly.
+
+You do not need old words like "respected sir", "kindly revert" or "do the needful". Simple English is polite.
+@sort How does it sound? | Friendly and clear | Too hard | Too weak
+1: Can you check page 2 today? I send it to the customer at 5. >> A request, a reason and a time.
+2: Why is this still not done? >> It sounds like an attack.
+3: Sorry to disturb you again, I know you are very busy, maybe if you have time ... >> You may ask for things that belong to the work.
+1: Thank you for the quick answer. One point is still open. >> Thanks first, then the open point.
+2: As I already told you, >> The reader hears: you did not listen.
+3: I am not sure if this is a stupid question. >> Just ask the question.
+@fix Take the anger out
+Hi Suresh,
+! You sent me the wrong file AGAIN. => This is the list from May. I need the one from June. | Your file is wrong, check it properly. >> Say which file you need, not what is wrong with him.
+! I need it NOW!!! => Can you send it before 2 pm? The meeting starts at 3. | It is very very urgent. >> A time and a reason work better than capital letters.
+Thanks!
+Nila
+@talk The answer in the team chat
+place: Team chat
+Kabir (upset): Who changed the price list?? Everything is wrong now!
+? It was you, and there was a reason. Everybody reads the chat.
++ That was me. The new prices start today. I call you in two minutes and we check it together. >> You own it, and you take the heat out of the group.
+- Read your emails, it was announced. >> Even if it is true, he loses face in front of all.
+~ Sorry. >> Polite, but he still does not know what to do.
+Kabir (think): Okay, call me. But 12 customers already have the old prices.
+? What now?
+- That is not my problem. >> It is your change, and your customers too.
++ Send me the 12 names. I write to them today, and I tell the whole team next time before I change it. >> You solve it now and for the next time.
+~ They will understand it. >> Maybe. But nobody has told them yet.
+end+ Perfect, thanks. Sorry for the loud message.
+end~ Okay. I hope no customer complains.
+end- Unbelievable. I take this to Meena.
+== ask-and-follow-up | Remind people without annoying them | Make it easy to answer, and follow up at the right time. | Get an answer after a week of silence. Finish all three rounds.
+No answer usually does not mean no. It means: the mail was long, or it came at a bad time. A good reminder
+
+- is **short**,
+- has the **old question** inside, so nobody must search,
+- is **easy to answer**: "Is Tuesday or Thursday better?"
+
+Wait two or three working days before you remind somebody.
+@order A good reminder plan
+Write a clear mail with one question
+Wait two or three working days
+Send a short reminder with the question again
+Try another way: a call or the chat
+Tell your manager what is blocked, with the facts
+note: Going to the manager comes last. And you report what is blocked, not who is bad.
+@fix A reminder that works
+Hi Mr. Iyer,
+! Gentle reminder!!! Please check my trailing mail. => Can you send us the logo of your college? | I am still waiting for your reply. >> Put the question into the reminder, so he does not need to scroll.
+! Waiting for your positive response at the earliest. => If we get it by Thursday, your page goes live on Friday. | Please treat this as most urgent. >> Show what he gets when he answers.
+Best regards,
+Asha
+@write Write the reminder
+ask: Rahul promised you the test results on Monday. It is Wednesday. You need them for a customer call on Thursday at 11. Write a short, friendly reminder.
+rule At least 15 words :: min 15
+rule Not longer than 60 words :: max 60
+rule A greeting with the name :: \b(hi|hello|dear|good morning)\b[^.\n]*rahul
+rule What you need (results) :: \bresults?\b
+rule Until when (today, tomorrow, or a time) :: \b(today|tomorrow|tonight|thursday|wednesday|by \d|before \d|\d ?(am|pm))\b
+rule A question or please :: (\?|\bplease\b)
+rule No blame (you did not, you forgot, again) :: ^(?![\s\S]*\b(you did not|you didn't|you forgot|again|still waiting)\b)
+sample: Hi Rahul, can you send me the test results today? I need them for the customer call tomorrow at 11. If something is missing, a short note is fine too. Thank you! Asha
+== email-or-call | Email, chat, call or meeting? | Choose the right way, and write so that a group can decide. | Choose the right channel and end an endless mail chain. Finish all three rounds.
+Ask yourself: is it **urgent**, is it **difficult**, and must somebody **find it later**?
+
+- Urgent: call.
+- Small and quick: chat.
+- Must be found later: email or document.
+- Difficult, with feelings or many opinions: talk, then write down the result.
+@sort Which way is best? | Chat | Email | Call | Meeting
+3: The website is down and customers are waiting. >> Every minute counts.
+1: "What is the wifi password for guests?" >> Quick question, quick answer.
+2: The final price that you agreed with a customer >> You both need it in writing.
+4: Six people must agree on the plan for the next three months. >> A mail chain with six opinions never ends.
+3: A colleague is hurt by your comment. >> Feelings need a voice, not letters.
+2: The rules for travel money, for the whole team >> People will look for it again next year.
+@talk The mail with 23 answers
+place: Office
+Lakshmi (upset): This mail chain has 23 answers, and still nobody has decided on the colour!
+? You are in this chain too. What do you do?
+- I write answer number 24. >> The chain gets longer.
++ I invite the three people who must decide to a 15 minute call today. >> Fewer people, a short time, one goal.
+~ I wait. It will end one day. >> It will, but maybe after the start date.
+Lakshmi (think): And the other nine people in the chain?
+? How do you treat them fairly?
++ After the call I write one mail to all: the decision, the reason and the date. >> Everybody knows it, and the chain is closed.
+~ They can ask me if they want to know. >> Then you get nine single questions.
+- They talked too much anyway. >> They will remember this sentence.
+end+ Brilliant. Decided in 15 minutes after two weeks!
+end~ Okay, at least something moves.
+end- Now there is a second chain about the first chain.
+@build The mail that closes the topic
+Subject: Decided: the button is blue | Re: Re: Fwd: Re: colour >> The result is already in the subject.
+Decision: We take blue (#2f5bd8). It is live from Monday. | As discussed in the call, many points were raised. >> First the decision.
+Reason: In our test 18 of 20 people found the blue button first. | Lakshmi wanted it. >> A reason that people can check ends the discussion.
+What to do: Priya changes the website, Kabir changes the slides, both by Friday. | Everybody please take care. >> Name, task and date. "Everybody" means nobody.
+== hard-messages | The hard messages | Say no, complain and apologise in writing, and stay respectful. | Answer an angry customer and say no to a big wish. Finish all three rounds.
+Never send an angry mail at once. Write it, wait, read it again, then send it. Before you press send, ask: **would I be fine if this mail was read out in front of everybody?**
+
+For a real apology you need three parts: what went wrong, what you do now, and how you stop it next time.
+@fix Answer an angry customer
+Dear Mr. Thomas,
+! We regret the inconvenience caused, if any. => You paid on Monday and still could not open the course. That was our mistake. | Sorry for the trouble. >> Say exactly what went wrong. "If any" makes angry people more angry.
+! Our technical team is looking into the matter. => The course is open for you since 10 am today, and I tested it myself. | We are trying our level best. >> He wants to know if it works now.
+! It will not happen again. => We added a check that tells us within five minutes when a payment does not open a course. | We promise you full support always. >> Show what you changed. A promise alone is weak.
+If anything is open, answer this mail. It comes directly to me.
+Asha
+@talk A no that keeps the customer
+place: Phone call
+Mr. Khan (happy): We are happy with the site! Can you also build an app until Friday? It is small.
+? It is not small. It needs six weeks.
+- Yes, sure, no problem! >> On Friday you lose a happy customer.
+- No, that is impossible. >> True, but the door is closed now.
++ I like the idea. An app like this needs about six weeks. What do you need most on Friday? >> You are honest about the time, and you look for the real wish.
+Mr. Khan (think): Our people should see the timetable on their phones on Friday.
+? Now you know what he really needs.
++ That works without an app. I make the timetable page fit for phones by Thursday, and we plan the app after that. >> He gets what he needs, and you win time.
+~ Then they can zoom in on the website. >> It works, but it does not feel like help.
+- But then you do not need an app at all. >> Maybe true. But he did not ask for this judgement.
+end+ Wonderful! Thursday is even better. Send me an offer for the app.
+end~ Hm, okay. Let us talk next week.
+end- Then we ask another company, thank you.
+@write Say no in a mail
+ask: A colleague asks you to take over her presentation tomorrow. You have your own customer meeting at that time. Write a friendly no with another way to help.
+rule At least 25 words :: min 25
+rule Not longer than 90 words :: max 90
+rule A clear no (cannot, can't, not able) :: \b(cannot|can't|can not|not able to|not possible)\b
+rule The reason (meeting, customer) :: \b(meeting|customer|same time)\b
+rule Another way to help :: \b(but i can|i can|instead|what about|maybe .* can|happy to)\b
+rule Not more than one sorry :: ^(?!([\s\S]*\bsorry\b){2})
+sample: Hi Nila, thank you for asking me. I cannot take the presentation tomorrow, because I have a customer meeting at the same time. But I can go through the slides with you today at 4 pm, and I will ask Kabir if he can present. Does that help? Asha
+
+# presentation | Presentations | Pr | Stand up, speak and be remembered | Plan a talk, make clear slides, handle nerves and answer questions. Practise with an audience that reacts to what you do.
+== one-message | One talk, one message | Decide what people should remember before you open the slides. | Find the message and build the start. Finish all three rounds.
+Ask one question first: **what should people remember tomorrow?** Write it in one sentence. Everything that does not help this sentence goes out.
+
+"Our app has 14 features" is not a message. "Our app saves nurses one hour every day" is one.
+@sort Message or only a topic? | Message | Only a topic
+2: The history of our college >> What about it? What should I remember?
+1: Bring your own bottle and save 200 rupees a month >> One clear thought that I can repeat.
+2: Machine learning >> A whole library fits under this title.
+1: Test early, because a bug costs ten times more later >> I can agree or disagree. That is a message.
+2: Our results in the second quarter >> Good or bad? Say it.
+1: Three small habits make you pass the exam >> I know what I will get.
+@build The first 30 seconds
+Start: Last week 40 students waited two hours for a bus that never came. | Good morning everybody, my name is Ravi and my topic is transport. >> A small true story wakes people up.
+Problem: Nobody could see where the bus was. | Transport is very important in today's world. >> Say the problem in one line that everybody knows.
+Message: With one phone in every bus, nobody waits for nothing again. | I will talk about GPS, servers, maps and a database. >> The message, not the list of parts.
+What comes: In five minutes I show you how, and what it costs. | Please listen carefully till the end. >> People relax when they know how long it takes.
+@order Prepare a talk
+Think who will sit there
+Write your message in one sentence
+Choose three points that support it
+Make the slides
+Practise aloud with a clock
+note: Slides come fourth, not first. If you start with slides, you collect facts and lose the message.
+== clear-slides | Slides that help you | Few words, one idea per slide, and pictures that explain. | Clean up a full slide. Finish all three rounds.
+People can **read or listen**, not both. When a slide is full of text, they read and stop listening to you.
+
+- One idea on one slide
+- Big letters, so the last row can read them
+- The title says the result: "Sales grew 20 percent", not "Sales"
+@sort On the slide or in your mouth? | On the slide | Say it | Leave it out
+1: One big number: 1 of 3 learners stops in week one >> A number that people should remember.
+2: The story of Anu, who stopped in week one >> Stories live from your voice.
+3: The full text of the law, 12 lines >> Nobody reads it. Give it as a handout if needed.
+1: A chart with two bars, before and after >> A picture is faster than words.
+2: How you did the test, step by step >> Say it in two sentences.
+3: The logo of every tool that you used >> It does not help the message.
+@fix Better titles
+Slide 1
+! Introduction => One in three learners stops in the first week | About the topic of our project today >> The title tells the result.
+Slide 2
+! Survey data analysis => They stop because lesson 3 takes 40 minutes | Data from 200 people in a table >> Say what the data says.
+Slide 3
+! Conclusion and future scope => Cut lesson 3 into four parts, starting Monday | Thank you >> The last slide says what to do now.
+@talk Slides go wrong
+place: Seminar hall
+Dr. Nair (calm): Your turn, please. You have ten minutes.
+? The projector does not start.
++ While we fix the picture, let me tell you what happened to Anu in her first week. >> You know your story, so you can start without slides.
+- I cannot start without my slides. >> Two hundred people now watch you press buttons.
+~ Sorry, sorry, one minute, sorry ... >> The minute feels like ten. Say something useful.
+Dr. Nair (happy): Good story. The projector works now. You have six minutes left.
+? You planned ten minutes.
+- I speak very fast. >> Nobody can follow, and you get nervous.
+~ I show all slides and stop when the time is over. >> The best part, the end, gets lost.
++ I show only the three main slides and the last one. >> You know your message, so you know what to cut.
+end+ Well done. That was better than many talks with a working projector!
+end~ Thank you. A little fast at the end.
+end- We must stop here, sorry. Next one, please.
+== voice-and-nerves | Voice, body and nerves | Use pauses, look at people, and turn fear into energy. | Calm down before a talk and keep the audience awake. Finish all three rounds.
+Almost everybody is nervous. Your heart beats fast because your body gives you **energy**. This helps:
+
+- Breathe out slowly, three times.
+- Know your **first two sentences** by heart.
+- Look at one friendly face for one full sentence, then at the next.
+- Make a **pause** after an important sentence. Two seconds feel long only to you.
+@order The ten minutes before
+Go to the room and test the computer
+Drink some water
+Breathe out slowly, three times
+Say your first two sentences once
+Stand still, look at the people, then begin
+note: Do the technical things first, and the calm things last. So nothing surprises you at the start.
+@talk The audience looks tired
+place: Seminar hall
+Audience (calm): (It is two o'clock, after lunch. Thirty people look at you.)
+? Your first sentence.
+~ Good afternoon. I am a bit nervous, so please forgive me. >> Honest, but now everybody looks for mistakes.
++ Who of you waited for a bus this week? Hands up, please. >> A question to the group. Now they do something, and you can breathe.
+- (You turn to the wall and read the first slide.) >> They see your back and hear only half.
+Audience (think): (Some hands go up. A phone rings.)
+? What do you do about the phone?
++ (You wait, smile, and go on.) >> Calm people look strong.
+- Please switch off your phones, this is very rude! >> The mood is gone.
+~ (You speak louder, over the phone.) >> It works a little, but you fight against the noise.
+Audience (worried): (You just said the most important number. It is quiet.)
+? And now?
+- (You are afraid of the silence and go on quickly.) >> The number is lost.
++ (You count to two in your head and look at the people.) >> The pause makes the number big.
+~ (You say the number three times.) >> Once with a pause is stronger.
+end+ (Long applause. Two people come to you and ask for the slides.)
+end~ (Friendly applause.)
+end- (Some people look at the clock. Next time will be better.)
+@sort Helps or hurts? | Helps | Hurts
+1: Practising aloud, standing, with a clock >> Practise the way you will speak.
+2: Learning the whole text by heart >> One lost word, and everything is lost.
+1: A card with five words >> Enough to find your way back.
+2: Coffee, three cups, just before >> Your hands shake even more.
+2: Speaking to the ceiling >> People feel left out.
+1: Moving one step when a new part begins >> Your body shows the structure.
+== questions-and-answers | Questions from the audience | Repeat the question, answer briefly, and stay honest. | Handle friendly, long and nasty questions. Finish all three rounds.
+Use four steps for every question: **listen** to the end, **repeat** it in short words so all can hear it, **answer** in two or three sentences, and **check**: "Does that answer it?"
+
+If you do not know the answer, say when and how you will send it.
+@talk Three questions
+place: Conference room
+Student (think): So I wanted to ask, because at our place we also have buses, and once there was rain, and then the GPS, and also the price ...
+? It is a very long question.
++ Let me take one part: you ask what happens to the GPS when it rains. It works, but it can be 20 metres wrong. >> You picked one clear question and answered it.
+~ Can you repeat that? >> You get the same long story once more.
+- That is too long. Next question. >> He will not ask again, and the others neither.
+Expert (upset): I have done this for 20 years. This will never work in a village!
+? An attack in front of everybody.
+- Did you even listen to my talk? >> You win one second and lose the room.
++ You know villages better than I do. What is the biggest problem there: the network or the cost? >> You respect the experience and turn the attack into a useful question.
+~ Well, it works in our test. >> True, but now you both only repeat yourselves.
+Dean (calm): And what does it cost for 50 buses?
+? You did not calculate that.
+~ Not much. >> She needs a number for her decision.
+- About two lakh. (You just invent it.) >> When it turns out wrong, nobody trusts the rest.
++ I only know the price for one bus: 400 rupees a month. I send you the number for 50 by tomorrow noon. >> What you know, what you do not know, and when.
+end+ Excellent answers. Please come to my office next week.
+end~ Thank you. Please send the open numbers.
+end- I think there are still many open points here.
+@order One question, four steps
+Listen until the end
+Repeat it in short words
+Answer in two or three sentences
+Ask if that answers it
+note: Repeating gives you five seconds to think, and the last row hears the question too.
+@write The question you fear
+ask: After your talk somebody asks: "Why should we pay for this, when WhatsApp groups are free?" Write a calm answer in 2 to 4 sentences.
+rule At least 25 words :: min 25
+rule Not longer than 80 words :: max 80
+rule You accept the point first :: \b(good question|fair|right|true|understand|good point|works well|is free)\b
+rule Then a but or a difference :: \b(but|however|difference|only|instead)\b
+rule An example or a number :: (\d|\bfor example\b|\bimagine\b|\bwhen\b)
+sample: That is a fair question, and for ten people a WhatsApp group works well. But with 2,000 students the message about the late bus is lost between 100 other messages. Our map shows every bus in one second, and nobody has to write anything.
+== persuade | Win people for your idea | Show the problem, the way and the next step. | Present an idea to a careful manager. Finish all three rounds.
+People do not buy an idea, they buy a **better tomorrow**. Four parts work well:
+
+1. Today: what hurts
+2. Tomorrow: how it could be
+3. The way: what it needs, with an honest risk
+4. The first small step, easy to agree to
+
+Ask for a **small yes**: a test with one team for two weeks, not "the whole company at once".
+@build Present the idea
+Today: Our support team answers the same 12 questions 300 times a month. | Our support is very bad at the moment. >> A number that hurts, but nobody is blamed.
+Tomorrow: With one help page, half of these mails never come. | We will be the number one in the world. >> A picture that people can believe.
+Honest risk: The page must be updated every month, that is two hours of work. | There is no risk at all. >> When you name the risk yourself, people trust you.
+Small step: Let us test it with the five most common questions for two weeks. | Please approve the full budget today. >> A small yes comes easily.
+@talk The careful manager
+place: Office
+Mr. Menon (think): Nice idea. But we tried a help page in 2021. Nobody used it.
+? He has a bad memory.
+- But this time it is different! >> He has heard that before.
++ Good to know. Do you remember why nobody used it? >> The old mistake is the best information that you can get.
+~ 2021 was a long time ago. >> True, but his worry is still here.
+Mr. Menon (calm): It was hidden. You needed four clicks to find it.
+? Use it.
++ Then we put the link into every answer mail, and we count the clicks from day one. >> You solve exactly his problem, and you can prove it.
+~ Then people must learn to find it. >> People do not learn that. They write a mail.
+- So the old team did a bad job. >> Maybe he was the old team.
+Mr. Menon (think): And if it does not work?
+? Make the yes easy.
+~ It will work, believe me. >> He asked for a plan, not for belief.
+- Then I do not know. >> It sounds as if you have not thought about it.
++ Then we stop after two weeks. We lose ten hours of work, not more. >> Now the risk is small, and he can say yes.
+end+ All right. Two weeks. Show me the numbers on the 15th.
+end~ Let me think about it. Remind me next month.
+end- Not now. We have more important things.
+@sort Strong argument or weak? | Strong | Weak
+1: The test with 20 people took 8 minutes instead of 30. >> You measured it.
+2: Everybody does it like this now. >> Who is everybody?
+2: It is modern. >> Modern does not solve a problem.
+1: Two customers left this month, and both named this reason. >> Real people, real reason.
+1: We can stop at any time and lose only one week. >> It takes the fear away.
+2: I worked on it for so long. >> The work does not make the idea right.

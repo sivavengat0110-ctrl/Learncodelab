@@ -8,7 +8,8 @@
   var $ = function (id) { return document.getElementById(id); };
   var runBtn = $('run'), resetBtn = $('reset'), statusEl = $('status');
   var frame = $('preview'), consoleEl = $('console'), resultEl = $('result');
-  var editor = null, running = false, outText = '';
+  var editor = null, running = false, outText = '', errText = '';
+  var HERE = (document.currentScript && document.currentScript.src || '').replace(/workbench\.js.*$/, '');
   var tries = 0;
   var mine = null;   // the learner's own code, kept safe while an example is open
   var textMode = ['web', 'js', 'ts'].indexOf(cfg.mode) < 0;
@@ -28,6 +29,7 @@
       outText += '[chart]\n'; consoleEl.appendChild(im); return;
     }
     outText += text + (text.slice(-1) === '\n' ? '' : '\n');
+    if (kind === 'err' || kind === 'error') errText += (kind === 'error' ? 'Error: ' : '') + text + (text.slice(-1) === '\n' ? '' : '\n');
     if (consoleEl.childNodes.length > 1500) { if (!consoleEl.dataset.full) { consoleEl.dataset.full = '1'; consoleEl.appendChild(document.createTextNode('\u2026 there is more, but only the first 1500 lines are shown.\n')); } return; }
     var span = document.createElement('span');
     if (kind === 'err' || kind === 'error' || kind === 'warn') span.className = 'err';
@@ -45,14 +47,14 @@
   }
 
   var exCode = '', exPass = false;   // the example that is open, and whether it would pass by itself
-  function evaluate() {
-    if (!cfg.expect || !resultEl || (window.CNLevels && window.CNLevels.mode() !== 'open')) return;   // a locked lesson cannot be finished
+  function evaluate() {   // gives 'ok', 'no', 'example' or '' (nothing to check)
+    if (!cfg.expect || !resultEl || (window.CNLevels && window.CNLevels.mode() !== 'open')) return '';   // a locked lesson cannot be finished
     var target = cfg.expect.in === 'code' ? editor.get() : outText;
     var ok = new RegExp(cfg.expect.re, cfg.expect.flags || '').test(target);
     if (mine !== null) {   // an example is open: it is not marked. But if somebody writes the answer right here, it counts
-      if (editor.get() === exCode) { exPass = ok; return; }
+      if (editor.get() === exCode) { exPass = ok; return 'example'; }
       var ex = document.getElementById('ex-note');
-      if (!ok || exPass) { ex.firstChild.textContent = 'This is still the example. For the challenge, go back to your own code.'; return; }
+      if (!ok || exPass) { ex.firstChild.textContent = 'This is still the example. For the challenge, go back to your own code.'; return 'example'; }
       mine = null; ex.hidden = true;
     }
     resultEl.hidden = false;
@@ -65,8 +67,48 @@
       burst();
     } else {
       tries++;
-      resultEl.textContent = tries < 3 ? 'Not quite yet. Read the challenge again, change the code and press Run.' : 'Not quite yet. Open the solution above, read it line by line, close it, and then write it yourself.';
+      if (tries > 2) openAnswer();
+      resultEl.textContent = tries < 3 || !answer ? 'Not quite yet. Read the challenge again, or take a clue. Then press Run.' : 'Not quite yet. You can open the answer above: read it line by line, close it, and then write it yourself.';
     }
+    return ok ? 'ok' : 'no';
+  }
+
+  /* ---- the coach (assets/coach.js): explains errors, and gives clues for the challenge. It loads when it is needed ---- */
+  var coachEl = $('coach'), clueEl = $('clue'), clueBtn = $('clue-btn'), answer = document.querySelector('.hint'), coachReady = null, step = 0, clueFor = null;
+  function coach(then) {
+    if (!coachReady) coachReady = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = HERE + 'coach.js'; s.onload = function () { ok(window.CNCoach); }; s.onerror = function () { coachReady = null; no(); }; document.head.appendChild(s); });
+    coachReady.then(then, function () { /* no coach: the page works without it */ });
+  }
+  function quiet() { if (window.CNCoach && coachEl) window.CNCoach.clear(coachEl); if (coachEl) coachEl.parentNode.classList.remove('coached'); if (editor && editor.mark) editor.mark(0); }
+  function goLine(n) { editor.go(n); editor.mark(n); var r = $('editor').getBoundingClientRect(); if (r.top < 60 || r.top > window.innerHeight * 0.7) $('editor').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  function help(state) {
+    var code = editor.get(), odd = /^(php|c)$/.test(cfg.mode) && /error|warning|not defined|can't read/i.test(outText), tried = state === 'no' && code !== cfg.starter;
+    if (!coachEl || state === 'ok' || !(errText || odd || tried || (cfg.mode === 'web' && !cfg.expect))) return;
+    coach(function (C) {
+      if (editor.get() !== code || running) return;
+      var o = { code: code, err: errText, out: outText, mode: cfg.mode, expect: cfg.expect }, r = C.explain(o) || C.look(o) || (tried ? C.nearly(o) : null); if (!r) return;
+      C.card(coachEl, r, { code: code, go: goLine }); coachEl.parentNode.classList.add('coached'); coachEl.parentNode.scrollTop = 0; if (r.line) editor.mark(r.line);
+    });
+  }
+  function openAnswer() { if (answer) answer.classList.add('free'); }
+  function clue() {
+    if (!editor) return; clueBtn.disabled = true;
+    coach(function (C) {
+      clueBtn.disabled = false; var code = mine !== null ? mine : editor.get();
+      if (code !== clueFor) { step = 0; clueFor = code; }
+      var first = C.look({ code: code, mode: cfg.mode }), plan = C.clues({ code: code, starter: cfg.starter, solution: answer ? answer.querySelector('code').textContent : '' }), steps = (first ? [first] : []).concat(plan ? plan.steps : []);
+      if (step >= steps.length) { openAnswer(); clueBtn.hidden = true; if (answer) { answer.open = true; answer.querySelector('summary').focus(); } return; }
+      var now = steps[step++], last = step >= steps.length;
+      C.card(clueEl, now, { code: code, go: function (n) { if (mine !== null) back(); goLine(n); } });
+      word(C, last);
+    });
+  }
+  function word(C, last) { clueBtn.querySelector('span').textContent = C.t(last ? 'sol' : step ? 'next' : 'first'); clueBtn.setAttribute('data-last', last ? '1' : ''); }
+  if (clueBtn) {
+    clueBtn.addEventListener('click', clue);
+    document.addEventListener('cn:coach-lang', function () { if (window.CNCoach) word(window.CNCoach, !!clueBtn.getAttribute('data-last')); });
+    var asGuest = function () { var m = window.CNLevels ? window.CNLevels.mode() : 'open', d = window.CNProgress && window.CNProgress.get()[cfg.id]; clueBtn.parentNode.hidden = m !== 'open'; if (m !== 'open' || d) openAnswer(); };
+    asGuest(); document.addEventListener('cn:progress', asGuest);
   }
 
   function burst() {
@@ -91,14 +133,14 @@
     runBtn.disabled = false;
     if (/could not be loaded/.test(outText)) { statusEl.textContent = 'Could not load'; return; }
     statusEl.textContent = 'Done';
-    evaluate();
+    help(evaluate());
   }
 
   function run() {
     if (!editor || running) return;
     running = true;
     runBtn.disabled = true;
-    outText = '';
+    outText = errText = ''; quiet();
     consoleEl.textContent = ''; delete consoleEl.dataset.full;
     consoleEl.hidden = !textMode;
     if (resultEl) resultEl.hidden = true;
@@ -134,7 +176,7 @@
         $('editor').parentNode.insertBefore(note, $('editor'));
         note.querySelector('button').addEventListener('click', back);
       }
-      note.hidden = false; note.firstChild.textContent = 'You are running an example. Change it and press Run.';
+      quiet(); note.hidden = false; note.firstChild.textContent = 'You are running an example. Change it and press Run.';
       if (resultEl) resultEl.hidden = true;
       editor.set(code); exCode = editor.get(); exPass = false;
       var box = $('editor').parentNode, r = box.getBoundingClientRect();
@@ -146,7 +188,7 @@
     if (mine === null) return;
     editor.set(mine); mine = null;
     document.getElementById('ex-note').hidden = true;
-    statusEl.textContent = 'Your code is back';
+    quiet(); statusEl.textContent = 'Your code is back';
     if (textMode) { consoleEl.textContent = ''; } else run();
   }
 
@@ -154,7 +196,7 @@
   resetBtn.addEventListener('click', function () {
     if (!editor) return;
     if (mine !== null) back();
-    editor.set(cfg.starter);
+    quiet(); editor.set(cfg.starter);
     store(false, 'cn:code:' + cfg.key, cfg.starter);
     if (resultEl) resultEl.hidden = true;
     statusEl.textContent = 'Code reset';

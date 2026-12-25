@@ -1,0 +1,34 @@
+const { test, expect, accounts, signedIn, noSideScroll } = require('./helpers');
+const ready = (page) => expect(page.locator('#sv-status')).toHaveText('Ready', { timeout: 45000 }), write = (page, code) => page.evaluate((c) => { const t = document.querySelector('.fallback-editor'); if (t) t.value = c; else monaco.editor.getEditors()[0].setValue(c); }, code);
+
+test('Interviews: a visitor sees the page and the plan, but no question', async ({ page }) => {
+  await accounts(page); await page.goto('/practice/index.html'); await expect(page.getByRole('heading', { level: 1 })).toHaveText('Crack your coding interview'); await expect(page.locator('#iv-in')).toBeHidden(); await expect(page.locator('#plan-form')).toBeVisible(); await expect(page.locator('body')).not.toContainText(/\u20b9|rupees per|Rs\.? ?\d/);
+  await page.goto('/practice/solve.html?question=double'); await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sign in to open this question');
+});
+test('Interviews: the free question runs in JavaScript, wrong and right', async ({ page }) => {
+  test.slow(); await page.goto('/practice/solve.html?question=sample'); await ready(page); await page.getByRole('button', { name: 'JavaScript' }).click();
+  await write(page, 'function solve(prices, target) { return [0, 1]; }'); await page.locator('#sv-send').click(); await expect(page.locator('.sv-case')).toContainText('Your answer'); await expect(page.locator('.sv-tiles .no').first()).toBeVisible();
+  await write(page, 'function solve(prices, target) { for (let i = 0; i < prices.length; i++) for (let j = i + 1; j < prices.length; j++) if (prices[i] + prices[j] === target) return [i, j]; }'); await page.locator('#sv-send').click(); await expect(page.locator('.sv-win')).toContainText('All 6 tests are green');
+  await page.getByRole('tab', { name: 'Watch the idea' }).click(); await page.getByRole('button', { name: 'One step forward' }).click(); await expect(page.locator('.id-num')).toContainText('2 /'); await expect(page.locator('.id-cell.hot')).toHaveCount(1);
+});
+test('Interviews: the college code opens the questions, a wrong one does not', async ({ page }) => {
+  test.slow(); const db = await accounts(page); await signedIn(page); await page.goto('/practice/index.html'); await page.locator('#c-code').fill('abcd 2345'); await page.locator('#code-form button').click(); await expect(page.locator('#code-form .msg')).toContainText('not right');
+  await page.locator('#c-code').fill('kct-test2'); await page.locator('#code-form button').click(); await expect(page.locator('.iv-list li')).toHaveCount(1); await page.locator('.iv-list a').click(); await ready(page); await expect(page.locator('#sv-t')).toHaveText('Twice as much');
+  await page.getByRole('button', { name: 'JavaScript' }).click(); await write(page, 'const solve = (n) => n * 2;'); await page.locator('#sv-send').click(); await expect(page.locator('.sv-win')).toBeVisible(); await expect.poll(() => db.rows.some((x) => x.lesson_id === '@iv/double')).toBe(true);
+});
+test('Interviews: without an account the code waits until after signing in', async ({ page }) => {
+  await accounts(page); await page.goto('/practice/index.html'); await page.locator('#c-code').fill('KCTTEST2'); await page.locator('#code-form button').click(); const d = page.locator('.si[open]'); await d.locator('[name=email]').fill('asha@example.com'); await d.locator('[name=pass]').fill('secret12'); await d.getByRole('button', { name: 'Sign in', exact: true }).click(); await expect(page.locator('.iv-list li')).toHaveCount(1, { timeout: 15000 });
+});
+test('Ask for a plan: checks the fields and sends the message', async ({ page }) => {
+  const db = await accounts(page); await page.goto('/index.html'); const f = page.locator('#plan-form'); await f.getByRole('button', { name: 'Send' }).click(); await expect(f.locator('.msg')).toContainText('your name'); await f.locator('[name=name]').fill('Dean Rao'); await f.locator('[name=college]').fill('PSG'); await f.locator('[name=email]').fill('dean@psg.in'); await f.getByRole('button', { name: 'Send' }).click(); await expect(f.locator('.msg')).toContainText('Thank you, Dean'); expect(db.mail[0].college).toBe('PSG');
+});
+test('Owner page: only for the owner, and every lesson is open for the owner', async ({ page }) => {
+  const db = await accounts(page); await signedIn(page); await page.goto('/owner.html'); await expect(page.locator('#ow-say')).toContainText('only for the owner'); await expect(page.locator('#ow')).toBeHidden();
+  db.plan = { owner: true, access: true }; await page.goto('/owner.html'); await expect(page.locator('.ow-col')).toContainText('KCTT EST2'); await page.locator('.acct-menu summary').click(); await expect(page.locator('.acct-pop')).toContainText('Owner page'); await page.goto('/docker/index.html'); await expect(page.locator('.path a.locked')).toHaveCount(0);
+});
+test('Doubts below a lesson: ask, and a phone number is refused', async ({ page }) => {
+  await accounts(page); await signedIn(page); await page.goto('/communication/listen-first.html'); const d = page.locator('.doubts'); await d.scrollIntoViewIfNeeded(); await d.locator('textarea').fill('call me 9876543210'); await d.getByRole('button', { name: 'Ask', exact: true }).click(); await expect(d.locator('.msg')).toContainText('phone numbers'); await d.locator('textarea').fill('Why must I say it back?'); await d.getByRole('button', { name: 'Ask', exact: true }).click(); await expect(d.locator('.db-post')).toContainText('Why must I say it back?');
+});
+test('Interviews fit on a phone', async ({ page }) => {
+  await accounts(page); await page.setViewportSize({ width: 360, height: 740 }); for (const u of ['practice/index.html', 'practice/solve.html?question=sample', 'college.html', 'owner.html']) { await page.goto('/' + u); await page.waitForTimeout(300); await noSideScroll(page); }
+});

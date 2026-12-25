@@ -96,6 +96,15 @@
     };
   }
 
+  function loadSql(onStatus) {
+    if (!sqlReady) {
+      onStatus('Loading SQL. The first run takes a few seconds\u2026');
+      sqlReady = loadScript(SQLJS + 'sql-wasm.js').then(function () { return window.initSqlJs({ locateFile: function (f) { return SQLJS + f; } }); });
+      sqlReady.catch(function () { sqlReady = null; });
+    }
+    return sqlReady;
+  }
+
   window.CNRunner = {
     node: lab('node'), mongo: lab('mongo'), redis: lab('redis'),
     web: function (code, mode, frame, onOut) {
@@ -115,13 +124,12 @@
       }
       frame.srcdoc = doc;
     },
+    // one query on its own small database: gives { columns, values } or throws the message of the database
+    sqlRows: function (ddl, code, onStatus) {
+      return loadSql(onStatus).then(function (SQL) { var db = new SQL.Database(); try { db.run(ddl); var r = db.exec(code); return r.length ? r[r.length - 1] : { columns: [], values: [] }; } finally { db.close(); } });
+    },
     sql: function (code, onOut, onStatus, cfg, setup) {
-      if (!sqlReady) {
-        onStatus('Loading SQL. The first run takes a few seconds…');
-        sqlReady = loadScript(SQLJS + 'sql-wasm.js').then(function () { return window.initSqlJs({ locateFile: function (f) { return SQLJS + f; } }); });
-        sqlReady.catch(function () { sqlReady = null; });
-      }
-      return sqlReady.then(function (SQL) {
+      return loadSql(onStatus).then(function (SQL) {
         onStatus('Running…');
         var db = new SQL.Database();
         if (setup) setup(db);

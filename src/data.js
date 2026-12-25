@@ -740,6 +740,8 @@ COURSES.forEach((c) => {
   c.levels = lv;
   c.stage = (n) => { const x = at(n).map((l) => l.level || 1), k = (v) => x.filter((y) => y === v).length, u = [...new Set(x)].sort((a, b) => k(b) - k(a) || (n === 1 ? a - b : b - a)); return u[0]; };   // 1 basics, 2 intermediate, 3 advanced
 });
+// Soft skills: one lesson for each of the five levels
+const SOFT = require('./soft')(); SOFT.forEach((c) => { c.levels = 5; c.stage = (n) => [1, 1, 2, 3, 3][n - 1]; COURSES.push(c); COURSE_ORDER.push(c.id); });
 COURSES.sort((a, b) => COURSE_ORDER.indexOf(a.id) - COURSE_ORDER.indexOf(b.id));
 
 
@@ -892,6 +894,7 @@ const AI_ROAD = [
 const SHORT = { dsa: 'Data structures', data: 'NumPy and Pandas', dataviz: 'Charts in Python', stats: 'Statistics', mathai: 'Maths for AI', 'ai-basics': 'Machine learning basics', 'ml-sklearn': 'scikit-learn', tensorflow: 'TensorFlow', transformers: 'Transformers', opencv: 'OpenCV', genai: 'Generative AI', 'llm-apis': 'LLM APIs', pydantic: 'Pydantic', rag: 'RAG', 'ai-agents': 'AI agents', 'vector-db': 'Vector databases', 'ai-apps': 'Streamlit and Gradio', 'local-llms': 'Run LLMs yourself', 'cloud-ai': 'Cloud AI', testing: 'Testing', playwright: 'Playwright', cybersec: 'Cyber security', aws: 'AWS', excel: 'Excel', powerbi: 'Power BI', regex: 'Regex', bash: 'Bash', bootstrap: 'Bootstrap',
   tailwind: 'Tailwind', accessibility: 'Accessibility', ux: 'UX design', dotnet: '.NET', auth: 'Login and auth', networking: 'Networking', cicd: 'CI/CD', azure: 'Azure', gcp: 'Google Cloud', sre: 'Reliability', oop: 'OOP', 'design-patterns': 'Design patterns', 'system-design': 'System design', agile: 'Agile', 'performance-testing': 'Load testing', support: 'Tech support', 'data-engineering': 'Data engineering', mlops: 'MLOps', nlp: 'NLP', mcp: 'MCP', 'ai-safety': 'AI safety', android: 'Android', flutter: 'Flutter', unity: 'Unity', unreal: 'Unreal', solidity: 'Solidity', embedded: 'Embedded C', iot: 'IoT', 'ethical-hacking': 'Ethical hacking', salesforce: 'Salesforce', servicenow: 'ServiceNow', rpa: 'RPA' };
 COURSES.forEach((c) => { c.short = SHORT[c.id] || c.name; });
+if (SOFT.length) CATEGORIES.push(['Soft skills', SOFT.map((c) => c.id)]);
 const CATEGORY_OF = {};
 CATEGORIES.forEach(([n, ids]) => ids.forEach((id) => { CATEGORY_OF[id] = n; }));
 module.exports = { COURSES, COMPILERS, PATHS, CATEGORIES, CATEGORY_OF, POPULAR, AI_ROAD };

@@ -29,6 +29,7 @@ const jsonScript = (obj) => JSON.stringify(obj).replace(/</g, '\\u003c').replace
 const urls = [];
 
 const ICON = {
+  bulb: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 18h5M10.500 21h3M8.300 14.800a6 6 0 1 1 7.400 0c-.7.500-1.200 1.200-1.200 2v1.200h-5v-1.200c0-.8-.5-1.500-1.200-2z"/></svg>',
   play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>',
   arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
@@ -56,18 +57,18 @@ const STRIP = (root, active) => {
 };
 // The bottom of every page: choose a group, then its links open
 const FOOT = (root) => {
-  const link = (h, n) => `<li><a href="${root}${h}">${esc(n)}</a></li>`;
+  const link = (h, n) => `<li${h === 'dashboard.html' ? ' class="own"' : ''}><a href="${root}${h}">${esc(n)}</a></li>`;
   const g = CATEGORIES.map(([n, ids]) => [n, CAT[n][0], CAT[n][1], ids.filter(has).map((id) => link(`${id}/index.html`, byId(id).short))])
-    .concat([['Online compilers', 'code', 'blue', COMPILERS.map((c) => link(`${c.slug}.html`, c.h1.replace(/^(Online|Free Online) /, '')))], ['Careers and guides', 'compass', 'violet', [['careers/index.html', 'All careers'], ['plans/index.html', 'Study plans'], ['compare/index.html', 'Comparisons'], ['guides/index.html', 'Guides'], ['guides/job-checklist.html', 'Job checklist'], ['ai-engineer.html', 'AI Engineer roadmap'], ['learn-ai.html', 'Learn AI'], ['dashboard.html', 'My progress']].map((x) => link(x[0], x[1]))]]);
+    .concat([['Online compilers', 'code', 'blue', COMPILERS.map((c) => link(`${c.slug}.html`, c.h1.replace(/^(Online|Free Online) /, '')))], ['Careers and guides', 'compass', 'violet', [['careers/index.html', 'All careers'], ['practice/index.html', 'Interview practice'], ['plans/index.html', 'Study plans'], ['compare/index.html', 'Comparisons'], ['guides/index.html', 'Guides'], ['guides/job-checklist.html', 'Job checklist'], ['ai-engineer.html', 'AI Engineer roadmap'], ['learn-ai.html', 'Learn AI'], ['dashboard.html', 'My progress']].map((x) => link(x[0], x[1]))]]);
   return `<div class="ft-groups">${g.map(([n, ic, t, links], i) => `<section><h2><button type="button" class="ft-cat" aria-expanded="${i === 0}" aria-controls="ft-${i}"><span class="ico">${svg(ic)}</span>${esc(n)}</button></h2><div class="ft-list" id="ft-${i}"${i ? ' hidden' : ''}><ul>${links.join('')}</ul></div></section>`).join('')}</div>`;
 };
 // The menu shows one group at a time: groups on the left, the courses of the chosen group on the right.
 const MEGA = (root, active) => {
   const open = CATEGORY_OF[active] || CATEGORIES[0][0];
-  const quick = [['careers/index.html', 'Careers', 'compass'], ['plans/index.html', 'Study plans', 'flag'], ['guides/index.html', 'Guides', 'book'], ['compare/index.html', 'Comparisons', 'blocks'], ['index.html#tools', 'Compilers', 'code'], ['dashboard.html', 'My progress', 'chart']];
+  const quick = [['careers/index.html', 'Careers', 'compass'], ['plans/index.html', 'Study plans', 'flag'], ['guides/index.html', 'Guides', 'book'], ['compare/index.html', 'Comparisons', 'blocks'], ['practice/index.html', 'Interviews', 'cap'], ['index.html#tools', 'Compilers', 'code'], ['dashboard.html', 'My progress', 'chart']];
   return `<div class="mm">${CATEGORIES.map(([n, ids], i) => `<section><button type="button" class="mm-cat" aria-expanded="${n === open}" aria-controls="mm-${i}"><span class="ico">${svg(CAT[n][0])}</span><span>${esc(n)}</span><small>${ids.filter(has).length}</small></button>
     <div class="mm-list" id="mm-${i}"${n === open ? '' : ' hidden'}><h2>${esc(n)}</h2><ul>${ids.filter(has).map((id) => `<li><a href="${root}${id}/index.html"${id === active ? ' aria-current="page"' : ''}>${esc(byId(id).short)}</a></li>`).join('')}</ul></div></section>`).join('')}</div>
-  <div class="mm-quick">${quick.map(([h, n, ic]) => `<a href="${root}${h}">${ICON[ic] || svg(ic)}${n}</a>`).join('')}</div>`;
+  <div class="mm-quick">${quick.map(([h, n, ic]) => `<a${h === 'dashboard.html' ? ' class="own"' : ''} href="${root}${h}">${ICON[ic] || svg(ic)}${n}</a>`).join('')}</div>`;
 };
 // Rules for the browser. Pages without an editor may only run our own scripts and Google's sign-in button.
 // Editor pages stay a little more open, because a learner's page may load a library from another address.
@@ -120,7 +121,7 @@ ${ldTags}
   <a class="brand" href="${root}index.html" aria-label="${esc(SITE.name)} home">${ICON.logo}<span>${esc(SITE.name)}</span></a>
   <nav aria-label="Main">
     <details class="mega"><summary${active ? ' class="here"' : ''}><i class="nv" aria-hidden="true"><svg class="burger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 7.5h14M5 12h14M5 16.500h9"/></svg></i><span class="w">Courses</span><span class="n">Menu</span> ${ICON.down}</summary><div class="mega-panel"><div class="mega-in">${MEGA(root, active)}</div></div></details>
-    ${[['careers/', 'Careers'], ['plans/', 'Study plans'], ['guides/', 'Guides'], ['dashboard.html', 'My progress']].map(([h, n]) => { const on = file.startsWith(h) || (h === 'guides/' && file.startsWith('compare/')), to = h.endsWith('/') ? h + 'index.html' : h; return `<a class="nav-a wide${on ? ' here' : ''}" href="${root}${to}"${file === to ? ' aria-current="page"' : ''}>${n}</a>`; }).join('\n    ')}
+    ${[['careers/', 'Careers'], ['plans/', 'Study plans'], ['guides/', 'Guides'], ['practice/', 'Interviews'], ['dashboard.html', 'My progress']].map(([h, n]) => { const on = file.startsWith(h) || (h === 'guides/' && file.startsWith('compare/')), to = h.endsWith('/') ? h + 'index.html' : h; return `<a class="nav-a wide${on ? ' here' : ''}${h === 'dashboard.html' ? ' own' : ''}" href="${root}${to}"${file === to ? ' aria-current="page"' : ''}>${n}</a>`; }).join('\n    ')}
     <div class="nav-end">
       <button class="search-btn" id="search-open" type="button" aria-label="Search courses and lessons">${ICON.search}<span>Search</span><kbd>Ctrl K</kbd></button>
       <span id="acct-slot" data-root="${root}"></span>
@@ -170,11 +171,19 @@ function workbench(mode, titleLabel) {
   <div id="editor" class="editor" role="group" aria-label="Code editor"></div>
   <div class="wb-out">
     <div class="out-head"><span>Result</span><span id="status" role="status" aria-live="polite">Loading editor…</span></div>
+    <div id="coach" class="coach" aria-live="polite" hidden></div>
     <iframe id="preview" title="Preview of your code" sandbox="allow-scripts allow-modals"></iframe>
     <pre id="console" class="console" aria-live="polite" hidden></pre>
   </div>
 </section>`;
 }
+
+// Soft skills: the box where the learner plays the situation (assets/scene.js)
+const SCENE = `<section class="workbench scene" id="scene" data-mode="scene" aria-label="Play the situation">
+  <div class="sc-top"><ol class="sc-dots" aria-label="Rounds"></ol></div>
+  <div class="sc-main"><div class="sc-stage"></div><div class="sc-body"></div></div>
+  <p class="sc-live" aria-live="polite"></p>
+</section>`;
 
 // ---------- Home ----------
 const HQ = require('./home-questions');
@@ -192,14 +201,16 @@ function home() {
     .map(([k, n, x], i) => `<button type="button" aria-pressed="${i === 0}" data-filter="${esc(k)}">${esc(n)}<small>${x}</small></button>`).join('');
   const tools = COMPILERS.map((c) => `<a class="tool" href="${c.slug}.html">${esc(c.h1.replace(/^(Online|Free Online) /, ''))} ${ICON.arrow}</a>`).join('');
   const faq = [
-    ['Is it really free?', `Yes. Every lesson and every online tool on ${SITE.name} is free. Courses open with a free account, so your finished lessons are saved on every device. You can look around and use the online compilers without one.`],
+    ['Is it really free?', `Yes. Every lesson, every badge and every online tool on ${SITE.name} is free. Only the interview questions need a plan. Courses open with a free account, so your finished lessons are saved on every device. You can look around and use the online compilers without one.`],
     ['Do I need to install anything?', 'No. HTML, CSS, JavaScript, Python and SQL run inside your browser. Open a lesson, edit the code and press Run.'],
     ['I have never coded before. Where do I start?', 'Start with the HTML course to build a web page, or Python if you want a gentle first programming language. Each lesson takes about ten minutes.'],
     ['How do the levels work?', 'Every course is cut into small levels, from the basics to advanced. Each lesson ends with a task. When your code does what the task asks, the next lesson opens. When all lessons of a level are done, the next level opens.'],
     ['What do I get when I finish a course?', 'A badge with your name, the date and what you learned. It has its own web address, so you can share it on LinkedIn, and everybody can check that it is real.'],
-    ['How do I become an AI engineer?', 'Learn Python and SQL first, then data and a little maths, then machine learning, then generative AI, and finally how to put an app online. The AI Engineer roadmap on this site puts all of it in order.']
+    ['How do I become an AI engineer?', 'Learn Python and SQL first, then data and a little maths, then machine learning, then generative AI, and finally how to put an app online. The AI Engineer roadmap on this site puts all of it in order.'],
+    ['What happens when I am stuck?', 'The coach helps you. When your code has an error, it says in simple words what is wrong and shows the line. For the challenge it gives you a small clue first, then a bigger one, and then the answer. You can read it in English or in Tamil.']
   ];
   const body = `
+<a class="ribbon" href="practice/index.html"><span class="rb-in">${svg('cap')}<b>College student?</b><span>Crack your coding interviews.</span><em>See how ${NUDGE()}</em></span></a>
 <section class="hero" aria-roledescription="carousel" aria-label="What you can do here">
   <div class="wrap bn">
     <div class="bn-stack">
@@ -233,11 +244,17 @@ function home() {
     <div class="bn-slide" role="tabpanel" id="bn-3" aria-labelledby="bt-3" inert>
       <div class="bn-text"><h2>Finish the course. Earn your badge</h2>
       <p class="lede">With your name, the date and what you learned. Share it on LinkedIn with one click, and everybody can check that it is real.</p>
-      <div class="cta"><a class="btn primary" href="badges/python.html">See the Python badge ${NUDGE()}</a><a class="btn" href="dashboard.html">My progress</a></div></div>
+      <div class="cta"><a class="btn primary" href="badges/python.html">See the Python badge ${NUDGE()}</a><a class="btn own" href="dashboard.html">My progress</a></div></div>
       <div class="hero-stage"><div class="bn-badge"><img src="assets/badge-sample.jpg" width="1200" height="630" alt="A badge with your name, the course, what you learned and the date" loading="lazy"></div></div>
     </div>
+    <div class="bn-slide" role="tabpanel" id="bn-4" aria-labelledby="bt-4" inert>
+      <div class="bn-text"><h2>College students, crack your interviews</h2>
+      <p class="lede">${PRACTICE.COUNT.total} coding questions from easy to expert, in the style of big companies. Plans for colleges and students.</p>
+      <div class="cta"><a class="btn primary" href="practice/index.html">See the questions ${NUDGE()}</a><a class="btn" href="#colleges">For colleges</a></div></div>
+      <div class="hero-stage">${PRACTICE.show()}</div>
     </div>
-    <div class="bn-bar"><div class="bn-tabs" role="tablist" aria-label="Choose a picture">${['Run real code', 'Go level by level', 'Choose a career', 'Earn a badge'].map((t, i) => `<button type="button" role="tab" id="bt-${i}" aria-controls="bn-${i}" aria-selected="${!i}"${i ? ' tabindex="-1"' : ''}><i aria-hidden="true"><u></u></i>${t}</button>`).join('')}</div><button class="bn-pause" type="button" aria-label="Pause the banner" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="pa" d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/><path class="pl" d="M8 5l11 7-11 7z"/></svg></button></div>
+    </div>
+    <div class="bn-bar"><div class="bn-tabs" role="tablist" aria-label="Choose a picture">${['Run real code', 'Go level by level', 'Choose a career', 'Earn a badge', 'Crack interviews'].map((t, i) => `<button type="button" role="tab" id="bt-${i}" aria-controls="bn-${i}" aria-selected="${!i}"${i ? ' tabindex="-1"' : ''}><i aria-hidden="true"><u></u></i>${t}</button>`).join('')}</div><button class="bn-pause" type="button" aria-label="Pause the banner" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="pa" d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/><path class="pl" d="M8 5l11 7-11 7z"/></svg></button></div>
   </div>
 </section>
 
@@ -260,7 +277,7 @@ function home() {
 </div></div></section>
 
 <section class="section" id="courses"><div class="wrap">
-  <div class="sec-head reveal"><h2>Pick a course</h2><p>Choose a topic to see its courses. Finished lessons turn green.</p></div>
+  <div class="sec-head reveal"><h2>Pick a course</h2><p>Choose a topic to see its courses.</p></div>
   <div class="filters topics" role="group" aria-label="Choose a topic">${filters}</div>
   <ul class="course-list">${rows}</ul>
 </div></section>
@@ -291,6 +308,11 @@ function home() {
   <div class="ad-slot" data-slot="home"></div>
 </div></section>
 
+<section class="section tint" id="colleges"><div class="wrap">
+  <div class="sec-head reveal"><h2>For colleges and students</h2><p>Your students practise interview problems, from easy to expert. You see who is ready.</p></div>
+  ${PRACTICE.plans()}
+</div></section>
+
 <section class="section" id="tools"><div class="wrap">
   <div class="sec-head reveal"><h2>Online compilers</h2><p>Just want to run some code? Open one and type.</p></div>
   <div class="tools">${tools}</div>
@@ -314,7 +336,7 @@ function home() {
     file: 'index.html', depth: 0,
     title: `${SITE.name}: Free Coding Lessons and Online Compilers`,
     desc: `Learn HTML, CSS, JavaScript, Python, SQL and AI with ${totalLessons} free interactive lessons. Run code in your browser with built-in online compilers.`,
-    body, ld, scripts: ['home.js', 'anim.js', 'app.js'], styles: ['career.css']
+    body, ld, scripts: ['home.js', 'anim.js', 'plans.js', 'app.js'], styles: ['career.css', 'practice.css']
   }));
 }
 
@@ -336,13 +358,13 @@ function courses() {
       <li><span class="n" aria-hidden="true">${i + 1}</span><a href="${l.slug}.html" data-lesson-id="${c.id}/${l.slug}"><b>${esc(l.title)}</b><small>${esc(l.desc)}</small>${ICON.check}${ICON.lock}</a></li>`;
     const list = Array.from({ length: c.levels }, (_, n) => { const some = c.lessons.filter((l) => l.lv === n + 1), k = some.length; return `<section class="lvl" data-lv="${n + 1}" aria-labelledby="lv-${n + 1}"><div class="lvl-h"><span class="lvl-n" aria-hidden="true"><b>${n + 1}</b>${ICON.check}${ICON.lock}</span><div><h2 id="lv-${n + 1}">Level ${n + 1}</h2><p>${LV[c.stage(n + 1)]} \u00b7 ${k} lesson${k === 1 ? '' : 's'}</p></div><span class="lvl-s"></span><button class="lvl-t" type="button" hidden aria-label="Show the lessons of level ${n + 1}">${ICON.down}</button></div><ol class="path">${some.map((l) => row(l, c.lessons.indexOf(l))).join('')}</ol></section>`; }).join('');
     const order = { id: c.id, name: c.name, levels: c.levels, lessons: c.lessons.map((l) => [l.slug, l.title, l.lv]) };
-    const runs = { web: 'In your browser', js: 'In your browser', ts: 'In your browser', python: 'In your browser', sql: 'In your browser', pg: 'In your browser', lua: 'In your browser', ruby: 'In your browser', php: 'In your browser', scss: 'In your browser', c: 'In your browser', r: 'In your browser', mysql: 'In your browser', node: 'In your browser', mongo: 'In your browser', redis: 'In your browser' }[c.mode] || 'Your code is checked';
+    const runs = { web: 'In your browser', js: 'In your browser', ts: 'In your browser', python: 'In your browser', sql: 'In your browser', pg: 'In your browser', lua: 'In your browser', ruby: 'In your browser', php: 'In your browser', scss: 'In your browser', c: 'In your browser', r: 'In your browser', mysql: 'In your browser', node: 'In your browser', mongo: 'In your browser', redis: 'In your browser' }[c.mode] || 'Your code is checked', kind = c.soft ? 'Course' : 'Tutorial';
     const body = `
 <div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> / <span>${esc(c.name)}</span></nav>
   <div class="course-page">
     <div>
-      <div class="course-head"><span class="ch-badge" aria-hidden="true">${esc(c.badge)}</span><h1>${esc(c.name)} Tutorial</h1>
+      <div class="course-head"><span class="ch-badge" aria-hidden="true">${esc(c.badge)}</span><h1>${esc(c.name)}${c.soft ? '' : ' Tutorial'}</h1>
       <p class="lede">${esc(c.desc)}</p><a class="btn primary head-go" data-start href="${c.lessons[0].slug}.html">Start lesson 1</a></div>
       ${list}
       <div class="ad-slot" data-slot="course"></div>
@@ -350,7 +372,7 @@ function courses() {
     <aside class="course-side" aria-label="Your progress">
       <div class="top"><div class="ring zero" data-ring="${c.id}" data-total="${c.lessons.length}" role="img" aria-label="Your progress in this course"><svg viewBox="0 0 104 104" aria-hidden="true"><circle class="bg" cx="52" cy="52" r="46"/><circle class="fg" cx="52" cy="52" r="46"/></svg><b>0/${c.lessons.length}</b></div>
       <p class="course-banner" data-banner="${c.id}" data-total="${c.lessons.length}" role="status">Not started yet.</p></div>
-      <dl><div><dt>Lessons</dt><dd>${c.lessons.length}</dd></div><div><dt>Levels</dt><dd>${c.levels}, basics to advanced</dd></div><div><dt>Time</dt><dd>About ${c.lessons.length * 10 >= 90 ? Math.round(c.lessons.length / 6) + ' hours' : c.lessons.length * 10 + ' minutes'}</dd></div><div><dt>Code runs</dt><dd>${runs}</dd></div></dl>
+      <dl><div><dt>Lessons</dt><dd>${c.lessons.length}</dd></div><div><dt>Levels</dt><dd>${c.levels}, basics to advanced</dd></div><div><dt>Time</dt><dd>About ${c.lessons.length * 10 >= 90 ? Math.round(c.lessons.length / 6) + ' hours' : c.lessons.length * 10 + ' minutes'}</dd></div>${c.soft ? '<div><dt>You play</dt><dd>15 rounds with real situations</dd></div>' : `<div><dt>Code runs</dt><dd>${runs}</dd></div>`}</dl>
       <a class="btn primary" data-start href="${c.lessons[0].slug}.html">Start lesson 1</a>
       <a class="side-badge" href="../badges/${c.id}.html"><img src="../assets/badges/${c.id}.jpg" width="1200" height="630" alt="" loading="lazy"><span data-badge-text>Finish all ${c.levels} levels to earn this badge</span></a>
     </aside>
@@ -358,13 +380,13 @@ function courses() {
   <script id="order" type="application/json">${jsonScript(order)}</script>
 </div>`;
     const ld = [
-      { '@context': 'https://schema.org', '@type': 'Course', name: `${c.name} Tutorial`, description: c.desc, provider, isAccessibleForFree: true, inLanguage: 'en', educationalLevel: 'Beginner to advanced' },
+      { '@context': 'https://schema.org', '@type': 'Course', name: `${c.name} ${kind}`, description: c.desc, provider, isAccessibleForFree: true, inLanguage: 'en', educationalLevel: 'Beginner to advanced' },
       crumbsLD([['Home', ''], [c.name, `${c.id}/index.html`]])
     ];
     write(`${c.id}/index.html`, layout({
       file: `${c.id}/index.html`, depth: 1,
-      title: `${c.name} Tutorial: Basics to Advanced, Free | ${SITE.name}`,
-      desc: `${c.desc.replace(/\s+$/, '')} ${c.lessons.length} lessons in ${c.levels} levels, with a live editor and a badge at the end.`, body, ld, scripts: ['app.js'], active: c.id
+      title: `${c.name} ${kind}: Basics to Advanced, Free | ${SITE.name}`,
+      desc: `${c.desc.replace(/\s+$/, '')} ${c.lessons.length} lessons in ${c.levels} levels, with ${c.soft ? 'situations to play' : 'a live editor'} and a badge at the end.`, body, ld, scripts: ['app.js'], active: c.id
     }));
 
     c.lessons.forEach((l, i) => {
@@ -373,7 +395,7 @@ function courses() {
       const cfg = {
         id: `${c.id}/${l.slug}`, key: `${c.id}/${l.slug}`, mode: l.mode || c.mode, lang: l.lang || c.lang, runtime: l.runtime || c.runtime, file: c.file, starter: l.starter, shows: l.shows || SHOWS[c.id + '/' + l.slug] || undefined,
         expect: l.expect ? { in: l.expect.in, re: l.expect.re.source, flags: l.expect.re.flags } : null,
-        nextHref: next ? nextHref : null
+        nextHref: next ? nextHref : null, rounds: l.rounds
       };
       const mates = c.lessons.filter((x) => x.lv === l.lv), at = mates.indexOf(l) + 1, stepDots = mates.map((x) => [x, c.lessons.indexOf(x)]).map(([x, j]) => `<li><a href="${x.slug}.html" data-lesson-id="${c.id}/${x.slug}" title="${esc(x.title)}"${j === i ? ' aria-current="page"' : ''}><span>Lesson ${j + 1}: ${esc(x.title)}</span></a></li>`).join('');
       const bodyHtml = `
@@ -389,18 +411,21 @@ function courses() {
       ${withRunButtons(c, l)}
       ${QUIZ[c.id + '/' + l.slug] ? `<section class="quiz" aria-label="Check your understanding" data-quiz="${esc(JSON.stringify(QUIZ[c.id + '/' + l.slug]))}"></section>` : ''}
       <section class="task" aria-labelledby="task-h"><h2 id="task-h">Your challenge</h2><p>${l.task}</p></section>
-      ${l.solution ? `<details class="hint"><summary>Stuck? Show a possible solution</summary><pre><code>${esc(l.solution)}</code></pre></details>` : ''}
+      ${l.solution ? `<p class="clue-row"><button id="clue-btn" class="btn small" type="button">${ICON.bulb}<span>Give me a clue</span></button></p>
+      <div id="clue" class="coach" aria-live="polite" hidden></div>
+      <details class="hint"><summary>Show a possible answer</summary><pre><code>${esc(l.solution)}</code></pre></details>` : ''}
       <div id="result" class="result" role="status" aria-live="polite" hidden></div>
       <div class="ad-slot" data-slot="lesson"></div>
       <nav class="pager" aria-label="Lesson navigation">
         ${prev ? `<a class="btn" href="${prev.slug}.html">${ICON.back} Previous</a>` : `<a class="btn" href="index.html">${ICON.back} All lessons</a>`}
         ${next ? `<a class="btn primary" data-go href="${next.slug}.html">${ICON.lock}<span>${next.lv > l.lv ? 'Go to level ' + next.lv : 'Next lesson'}</span> ${NUDGE()}</a>` : `<a class="btn primary" data-go href="../badges/${c.id}.html">${ICON.lock}<span>See my badge</span> ${NUDGE()}</a>`}
       </nav>
+      <section class="doubts" data-lesson="${c.id}/${l.slug}" hidden></section>
       <section class="more"><h2>All ${esc(c.name)} lessons</h2><ol>
         ${c.lessons.map((x, j) => `<li>${j === i ? `<a href="${x.slug}.html" data-lesson-id="${c.id}/${x.slug}" aria-current="page">${esc(x.title)}</a>` : `<a href="${x.slug}.html" data-lesson-id="${c.id}/${x.slug}">${esc(x.title)}</a>`}</li>`).join('')}
       </ol></section>
     </article>
-    <div class="wb-side">${workbench(l.mode || c.mode, ({ python: 'Python editor', sql: 'SQL editor', pg: 'PostgreSQL editor', ts: 'TypeScript editor', js: 'JavaScript editor' })[l.mode || c.mode] || (c.mode === 'web' && ['html', 'css', 'javascript'].includes(c.id) ? 'HTML, CSS and JavaScript editor' : c.name + ' editor'))}</div>
+    <div class="wb-side">${c.soft ? SCENE : workbench(l.mode || c.mode, ({ python: 'Python editor', sql: 'SQL editor', pg: 'PostgreSQL editor', ts: 'TypeScript editor', js: 'JavaScript editor' })[l.mode || c.mode] || (c.mode === 'web' && ['html', 'css', 'javascript'].includes(c.id) ? 'HTML, CSS and JavaScript editor' : c.name + ' editor'))}</div>
   </div>
   <script id="wb-data" type="application/json">${jsonScript(cfg)}</script>
   <script id="order" type="application/json">${jsonScript(order)}</script>
@@ -409,15 +434,15 @@ function courses() {
         {
           '@context': 'https://schema.org', '@type': 'LearningResource', name: l.title, description: l.desc, inLanguage: 'en',
           educationalLevel: LVE[l.level || 0], learningResourceType: 'Interactive lesson', isAccessibleForFree: true,
-          teaches: `${c.name}: ${l.title}`, isPartOf: { '@type': 'Course', name: `${c.name} Tutorial`, provider },
+          teaches: `${c.name}: ${l.title}`, isPartOf: { '@type': 'Course', name: `${c.name} ${kind}`, provider },
           dateModified: TODAY, publisher: provider
         },
         crumbsLD([['Home', ''], [c.name, `${c.id}/index.html`], [l.title, `${c.id}/${l.slug}.html`]])
       ];
       write(`${c.id}/${l.slug}.html`, layout({
         file: `${c.id}/${l.slug}.html`, depth: 1,
-        title: `${l.title}: ${c.name} Tutorial | ${SITE.name}`,
-        desc: l.desc, body: bodyHtml, ld, scripts: ['editor.js', 'runner.js', 'workbench.js', 'anim.js', 'app.js'], active: c.id
+        title: `${l.title}: ${c.name} ${kind} | ${SITE.name}`,
+        desc: l.desc, body: bodyHtml, ld, scripts: c.soft ? ['scene.js', 'doubts.js', 'app.js'] : ['editor.js', 'runner.js', 'workbench.js', 'anim.js', 'doubts.js', 'app.js'], styles: (c.soft ? ['scene.css'] : []).concat('practice.css'), active: c.id
       }));
     });
   });
@@ -437,7 +462,7 @@ function badges() {
     const covered = Array.from({ length: c.levels }, (_, n) => { const some = c.lessons.filter((l) => l.lv === n + 1); return `<li><b>Level ${n + 1} <small>${LV[c.stage(n + 1)]}</small></b><span>${some.map((l) => esc(l.title)).join(', ')}</span></li>`; }).join('');
     write(`badges/${c.id}.html`, layout({
       file: `badges/${c.id}.html`, depth: 1, title: `${c.name} badge | ${SITE.name}`, noindex: true, badge: true, image: `assets/badges/${c.id}.jpg`,
-      desc: `All ${c.levels} levels and ${c.lessons.length} lessons of ${c.name}, from the basics to advanced, finished on ${SITE.name}. Every lesson ends with a coding task that has to work.`,
+      desc: `All ${c.levels} levels and ${c.lessons.length} lessons of ${c.name}, from the basics to advanced, finished on ${SITE.name}. Every lesson ends with ${c.soft ? 'situations that have to be solved' : 'a coding task that has to work'}.`,
       body: `<div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> / <a href="../${c.id}/index.html">${esc(c.name)}</a> / <span>Badge</span></nav>
   <div class="bd"><div class="bd-stage"><div class="bd-card" id="badge"><canvas width="1200" height="630" role="img" aria-label="The ${esc(c.name)} badge"></canvas></div></div><div class="bd-side" id="badge-side"><h1>${esc(c.name)} badge</h1></div></div>
@@ -571,6 +596,7 @@ function searchIndex() {
   COURSES.forEach((c) => rows.push([c.name, 0, `${c.id}/index.html`, c.short + ' ' + CATEGORY_OF[c.id] + (KEYS[c.id] ? ' ' + KEYS[c.id] : ''), c.tagline, 0, c.badge]));
   CAREER.search.forEach((r) => rows.push(r));
   rows.push(['AI Engineer roadmap', 4, 'ai-engineer.html', 'plan', 'Every AI course in five stages', 'plum', 'AI'], ['Learn AI', 4, 'learn-ai.html', 'machine learning', 'From your first line of Python to generative AI', 'plum', 'AI']);
+  rows.push(['Interview practice', 4, 'practice/index.html', 'leetcode dsa coding questions tcs infosys wipro cognizant accenture capgemini zoho amazon placement campus interview crack', PRACTICE.COUNT.total + ' coding questions, easy to expert', 'plum', 'IV']);
   COMPILERS.forEach((t) => rows.push([t.h1, 3, `${t.slug}.html`, t.name + ' compiler editor', 'Write and run code in your browser', 'blue', '>_']));
   COURSES.forEach((c) => c.lessons.forEach((l) => rows.push([l.title, 1, `${c.id}/${l.slug}.html`, c.name, cut(l.desc), l.lv, c.badge].concat(LKEYS[`${c.id}/${l.slug}`] ? [LKEYS[`${c.id}/${l.slug}`]] : []))));
   rows.push(['Software Engineer: build your own path', 2, 'careers/software-engineer.html', 'full stack developer programmer backend frontend roadmap', 'Choose your language, database and tools', 'blue', 'SE']);
@@ -602,18 +628,18 @@ function dashboard() {
   const body = `
 <div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <span>My progress</span></nav>
-  <div class="page-head"><h1>My progress</h1><p class="lede">Every lesson you finish turns green and counts here.</p></div>
-  <a class="goal" id="goal" hidden href="careers/index.html"><span><small>Your goal</small><b></b></span><span class="progress"><i></i></span><em></em></a>
-  <div class="sum" id="dash-summary">
+  <div class="page-head"><h1>My progress</h1><p class="lede own">Every lesson you finish turns green and counts here.</p><p class="lede only-out">Sign in to see your finished lessons, your levels and your badges.</p></div>
+  <a class="goal own" id="goal" hidden href="careers/index.html"><span><small>Your goal</small><b></b></span><span class="progress"><i></i></span><em></em></a>
+  <div class="sum own" id="dash-summary">
     <div><b data-sum="lessons">0</b><span>lessons done</span></div>
     <div><b data-sum="courses">0</b><span>courses finished</span></div>
     <div><b data-sum="percent">0%</b><span>of everything</span></div>
   </div>
-  <div class="charts"><figure class="chart" aria-labelledby="c1"><figcaption id="c1">Overall progress</figcaption><div id="donut"></div></figure><figure class="chart" aria-labelledby="c2"><figcaption id="c2">Lessons finished, last 7 days <span id="streak"></span></figcaption><div id="week"></div></figure></div>
+  <div class="charts own"><figure class="chart" aria-labelledby="c1"><figcaption id="c1">Overall progress</figcaption><div id="donut"></div></figure><figure class="chart" aria-labelledby="c2"><figcaption id="c2">Lessons finished, last 7 days <span id="streak"></span></figcaption><div id="week"></div></figure></div>
   <section id="account" class="account" aria-labelledby="acc-h"><h2 id="acc-h">Your account</h2><div id="account-body"></div></section>
-  <section id="badges" hidden aria-labelledby="bg-h"><h2 class="sec-title" id="bg-h">Your badges</h2><ul class="my-badges"></ul></section>
-  <h2 class="sec-title">Your courses</h2>
-  <ul class="course-list">${rows}</ul>
+  <section id="badges" class="own" hidden aria-labelledby="bg-h"><h2 class="sec-title" id="bg-h">Your badges</h2><ul class="my-badges"></ul></section>
+  <h2 class="sec-title own">Your courses</h2>
+  <ul class="course-list own">${rows}</ul>
   <script id="course-map" type="application/json">${jsonScript(map)}</script>
   <script id="goal-map" type="application/json">${jsonScript(Object.assign({ 'software-engineer': ['Software Engineer', CAREER.seCourses()] }, Object.fromEntries(CAREER.ROLES.map((r) => [r.id, [r.name, [...new Set(Object.values(r.levels).flatMap((l) => l.courses))]]]))))}</script>
 </div>`;
@@ -636,6 +662,8 @@ function legal() {
 <p><em>Last updated: 25 December 2026</em></p>
 <h2>Your code</h2><p>Code you type in the editors runs in your browser. We do not receive it. A copy of your latest code and your lesson progress is saved in your browser's local storage so you can come back later. You can clear it any time in your browser settings.</p>
 <h2>Accounts</h2><p>You can look around, read guides and use the online compilers without an account. Opening a course asks for a free account. With an account we store your name, your email address, the lessons you have finished and the skills and goals you ticked, with our database provider Supabase. If you choose Continue with Google, Google gives us your name, your email address and the address of your profile picture. We do not get your Google password or access to your mail, files or contacts. Email passwords are handled by Supabase and we never see them. We do not sell or share your data. You can delete your account yourself at any time on the page <a href="dashboard.html#account">My progress</a>. Your name, email, progress and badges are then deleted at once. When you sign out, your progress is removed from the browser you used.</p>
+<h2>Interview practice and college plans</h2><p>When you join the plan of your college, we store which college you belong to. The teachers of that college can then see your name, your email address, how many questions and lessons you finished, and the last day you were active. They cannot see your code. You can leave the college at any time on the page <a href="college.html">My college</a>. When you or your college ask for a plan, we store what you write in the form (name, college, email, phone, number of students, message) to answer you.</p>
+<h2>Doubts</h2><p>When you ask or answer below a lesson, other signed-in learners see your text and your first name. They never see your email. Please do not write private things there. You can delete your texts yourself, and they are deleted together with your account. Texts that three people report are hidden until we have checked them.</p>
 <h2>Badges</h2><p>When you finish a course you can make a badge. It shows the name you choose, the course and the date. Only people who have the link of your badge can open it. The link stops working when you delete your account. The buttons for LinkedIn, WhatsApp, X and Facebook only open these sites when you press them.</p>
 <h2>Third-party services</h2><p>We load fonts from Google Fonts, the Continue with Google button from Google when a sign-in window opens, and the code editor and language runtimes from the jsDelivr content network. A few lessons call a public practice API (jsonplaceholder.typicode.com) or install a Python package from PyPI when you press Run. The study planner works in your browser and sends nothing. These services may receive your IP address when your browser fetches those files.</p>
 <h2>Advertising</h2><p>${SITE.name} is free, and we plan to pay for it with ads. When ads are shown:</p>
@@ -653,6 +681,9 @@ function legal() {
 
 // ---------- Careers, comparisons, guides, plans ----------
 const CAREER = require('./career/pages')({ layout, write, esc, ICON, NUDGE, byId, SITE, crumbsLD, provider, TODAY, COURSES, jsonScript });
+
+// ---------- Interview practice, owner page, college page ----------
+const PRACTICE = require('./practice')({ layout, write, esc, ICON, NUDGE, SITE, crumbsLD, provider, jsonScript });
 
 // ---------- Run ----------
 // Your keys live in assets/config.js and assets/google-id.js. Git ignores both files (see .gitignore), so they are never pushed.
@@ -675,7 +706,7 @@ fs.mkdirSync(OUT, { recursive: true });
 fs.cpSync(path.join(ROOT, 'assets'), path.join(OUT, 'assets'), { recursive: true, filter: (f) => !f.endsWith('.example.js') });
 if (KEYS.SUPABASE_URL && KEYS.SUPABASE_KEY) fs.writeFileSync(path.join(OUT, 'assets', 'config.js'), `window.CN_CONFIG = {\n  SUPABASE_URL: '${KEYS.SUPABASE_URL}',\n  SUPABASE_KEY: '${KEYS.SUPABASE_KEY}',\n  RUNNER_URL: '${KEYS.RUNNER_URL}'\n};\n`);
 if (KEYS.GOOGLE_CLIENT_ID) fs.writeFileSync(path.join(OUT, 'assets', 'google-id.js'), `window.CN_GOOGLE_CLIENT_ID = '${KEYS.GOOGLE_CLIENT_ID}';\n`);
-home(); courses(); badges(); compilers(); learnAi(); aiEngineer(); CAREER.run(); dashboard(); legal(); searchIndex();
+home(); courses(); badges(); compilers(); learnAi(); aiEngineer(); CAREER.run(); PRACTICE.run(); dashboard(); legal(); searchIndex();
 
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
   urls.map((u) => `  <url><loc>${u.loc}</loc><lastmod>${TODAY}</lastmod><priority>${u.pri}</priority></url>`).join('\n') + `\n</urlset>\n`);

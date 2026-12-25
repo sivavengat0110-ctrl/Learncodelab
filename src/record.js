@@ -19,7 +19,7 @@ const RUN = {
 const PYTHON_OK = new Set(['data/polars', 'rag/langchain', 'vector-db/qdrant', 'tensorflow/first-model', 'tensorflow/compile-and-fit', 'tensorflow/overfitting', 'tensorflow/save-and-serve']);
 const ONLY = process.env.ONLY && process.env.ONLY.split(',');
 if (ONLY) Object.assign(out, require('./outputs.json'));
-for (const c of COURSES) for (const l of c.lessons) {
+for (const c of COURSES.filter((c) => !c.soft)) for (const l of c.lessons) {
   if (ONLY && !ONLY.includes(c.id)) continue;
   const tag = c.id + '/' + l.slug, mode = l.mode || c.mode;
   let kind = null, file = c.file || 'main.txt';

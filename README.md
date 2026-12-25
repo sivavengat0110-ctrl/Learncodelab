@@ -87,10 +87,28 @@ The tests use a pretend Supabase and a pretend Google, so they never touch your 
 
 GitHub Pages is for public repositories on a free account. Cloudflare Pages, Netlify and Vercel work too: build command `node src/build.js`, output folder `site`, and the same three values as environment variables.
 
-## 8. Google AdSense
+## 8. The coach
+The coach explains errors in simple words and gives clues for the challenge, in English and Tamil. It is not an AI: it follows the rules in `assets/coach.js`, runs in the learner's browser, costs nothing and sends nothing anywhere. The clues are made from the solution of each lesson, so a new lesson gets its clues by itself. To add a rule, copy one line in `assets/coach.js`: first the error message to look for, then the two English and the two Tamil sentences.
+
+## 9. Google AdSense
 - Use your own domain. Put a real email in `SITE.email`. Have the privacy page checked for your country.
 - To connect the site: put your `ca-pub-...` id in `SITE.adsense` at the top of `src/build.js`, push, then press Verify and Request review in AdSense. The build makes the meta tag and `ads.txt`.
 - After approval paste the same id at the top of `assets/app.js` and push. Only then ads are shown.
 - Read your lessons and improve them in your own words. Google looks for useful, original pages.
 
 Nobody can promise the first place on Google. Good lessons, links from other sites and a few months of patience help most.
+
+## 10. Soft skills
+The 13 courses are text files in `src/soft/`. Every course has 5 lessons (level 1 to 5), and every lesson has three or more rounds: talk, sort, order, fix, build, write. The build stops and says what is wrong when a file is not complete. The people and rooms are drawn by `assets/scene.js`.
+
+## 11. Interview practice, colleges and the owner page
+- `practice/` shows the questions. Only the owner, people with a plan, and members of a college with an active plan can open them. The database decides, not the page.
+- **The questions are not in this project**, because this repository is public. They are in the file `interview-questions.json`. Keep it private. Load it on the owner page.
+- Make yourself the owner: sign in on the website once, then run this line in Supabase > SQL Editor, with your own email: `select public.make_owner('you@example.com');`
+- `owner.html`: add a college (name, students, last day), copy its codes, switch it on or off, see its students, read the messages, give one person access, load questions, approve trainers, check doubts.
+- `college.html`: students see their plan here. Teachers see the list of students.
+- A college gets in with a code (one code, with seats), or with its email ending. The ending works only for people who sign in **with Google**, because only Google proves the address.
+- After every change of `src/schema.template.sql`: build, then run `supabase/schema.sql` in the SQL Editor again. Nothing gets lost.
+
+## 12. Doubts
+Signed-in learners ask and answer below every lesson. Only first names are shown. Links, email addresses, phone numbers and private chat names are refused. Three reports hide a text. There are no private messages on purpose, because school students use the site. You can switch all doubts off on the owner page.

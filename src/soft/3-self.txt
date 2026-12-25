@@ -1,0 +1,710 @@
+# emotional-intelligence | Emotional intelligence | Ei | Understand feelings, yours and others | Notice what you feel, read other people, take feedback well and keep your balance.
+== name-feelings | Notice what you feel | When you can name a feeling, it gets smaller. | Find the right word for what happens inside. Finish all three rounds.
+"I feel bad" can mean tired, hurt, afraid or angry. Each one needs something else. When you **name** the feeling, you can do something about it.
+
+Ask yourself: What happened just before? Where do I feel it? What do I need now?
+@sort Which feeling is it? | Afraid | Hurt | Angry | Tired
+1: The exam is tomorrow and your stomach feels tight. >> Fear looks at what may come.
+2: They made a joke about your English, and all laughed. >> Hurt needs a kind word or an honest talk.
+3: Somebody deleted your work for the third time. >> Anger says: a border was crossed.
+4: Small things make you cry after a 14 hour day. >> First sleep, then decide.
+1: You must call a customer and wait since one hour to do it. >> Call now. Waiting feeds the fear.
+2: Your best friend did not invite you. >> Say it: "I was sad about that."
+@talk A bad evening
+place: Hostel room
+Neha (worried): You threw your bag into the corner. What is wrong with you?
+? You got a bad mark today, and you worked hard for it.
+- Nothing! >> She sees that it is not true, and now she is worried and shut out.
++ I am disappointed. I learned for two weeks and got 41. >> You named it. Now she can be there for you.
+~ This teacher is so unfair! >> Anger is easier than sadness. But is it the real feeling?
+Neha (calm): Oh no. Two weeks! What do you need now?
+? A good question.
+~ I do not know. >> That is honest. Take a minute and listen to yourself.
++ First ten minutes to be sad. Then let us look at my mistakes together. >> You know what you need, and you say it.
+- I need a new brain. >> It is a joke, but you hurt yourself with it.
+end+ Ten minutes, and I make tea. Then we look at it.
+end~ Come, first we eat something.
+end- Okay ... then I leave you alone.
+@order When a feeling is too big
+Stop and breathe out slowly
+Name it: "I am angry" or "I am afraid"
+Ask what happened just before
+Ask what you need now
+Then speak or act
+note: Speak at the end. Words from the first second are often the ones that we want back.
+== read-others | See how others feel | Look at the face, the voice and the words together. | Notice what your colleague does not say. Finish all three rounds.
+People often say "It is fine" and mean the opposite. Look at three things: the **words**, the **voice** and the **body**. If they do not fit, ask kindly. Do not play detective: "You seem quiet today. Do you want to talk?"
+@sort What might it mean? | Everything is fine | Better ask
+2: He says "no problem" and looks at the floor. >> Words and body do not fit.
+1: She laughs, looks at you and asks questions. >> Words, voice and body say the same.
+2: He always writes long answers, and today only "ok". >> A change is a sign.
+2: She does not eat with the others any more. >> Ask her alone, not in front of all.
+1: He is quiet, as always, and does his work well. >> Some people are simply quiet.
+2: She says sorry five times in one hour. >> Something makes her afraid.
+@talk "I am fine"
+place: Office
+Joseph (worried): No, no, it is fine. I will manage it.
+? His voice is thin. He has taken the third extra task this week.
+- Great, thank you! >> He asked for help without words, and nobody heard it.
++ You say it is fine, but you look tired. How much is on your table right now? >> You say what you see and ask something that he can answer.
+~ Are you sure? >> Most people say yes again.
+Joseph (think): Honestly ... it is too much. But I did not want to disappoint anybody.
+? He trusted you.
++ Thank you for telling me. Let us look at the list and take two things away. >> He sees that honesty helps.
+- You must learn to say no! >> True, but now it is one more thing that he does wrong.
+~ I know that feeling. Last year I had even more ... >> Now it is about you.
+end+ (He breathes out.) Thank you. I slept badly for a week.
+end~ Okay. Maybe we can look at it tomorrow.
+end- Forget it. I will manage it.
+@write A kind message
+ask: Your classmate Farida has not come to class for three days. She does not answer in the group. Write to her.
+rule At least 12 words :: min 12
+rule Not longer than 60 words :: max 60
+rule Her name :: \bfarida\b
+rule Something that you noticed :: \b(have not seen|haven't seen|missed|noticed|three days|not been|were not)\b
+rule An offer or a kind question :: (\?|\bif you\b)
+rule No pressure (why do you not answer, you must) :: ^(?![\s\S]*\b(why (do|did) you not|why didn't|why don't|you must)\b)
+sample: Hi Farida, I have not seen you for three days and I miss you in class. Are you okay? You do not need to explain anything. If you want, I can bring you my notes or just come for tea.
+== take-feedback | Take feedback without falling down | Listen, ask, thank, and choose what you use. | Hear something unpleasant and learn from it. Finish all three rounds.
+Feedback is **information**, not a verdict about you. When it hurts:
+
+1. Breathe, and do not defend yourself at once.
+2. Ask for an **example**.
+3. Say thank you.
+4. Decide later what you take from it. You do not need to agree with everything.
+@talk The review
+place: Office
+Shalini (calm): Your work is good. But in meetings you often interrupt others.
+? It surprises you.
+- That is not true! The others talk too slowly. >> You just interrupted her.
++ I did not notice that. Can you give me an example? >> You show that you want to understand.
+~ Okay, sorry. >> Polite. But you still do not know when it happens.
+Shalini (think): Yesterday Ravi wanted to explain his idea, and you finished it for him. Twice.
+? You remember it now.
+- I only wanted to help! >> The wish was good. The effect was not.
++ Yes, I remember it. I wanted to help, but he could not finish. Thank you for telling me. >> You see the effect and not only your good reason.
+~ I will never say anything again in meetings. >> That is not what she asked for.
+Shalini (happy): So what could you do?
+? Make it small and real.
++ I write my idea down and wait until the other one has finished. Will you tell me next Friday if it is better? >> One habit, one date, one helper.
+~ I will be more careful. >> She cannot see "more careful".
+- Tell Ravi to speak faster. >> You are back at the start.
+end+ I will. I wish everybody took feedback like that.
+end~ Good. Let us talk again next month.
+end- Hm. Let us stop here for today.
+@sort Useful feedback or not? | Use it | Ask for more | Let it go
+1: "The second page has three spelling mistakes." >> Clear. Repair it.
+2: "It is somehow not professional." >> Ask: which part, and what would be better?
+3: "People from your town cannot do this." >> That is not feedback, it is an insult. Report it if it goes on.
+1: "I could not hear you in the last row." >> A fact that helps you next time.
+2: "Good job!" >> Nice. Ask what exactly was good, so you can do it again.
+3: "You are too young for this." >> You cannot change your age. Show your work.
+@fix Answer feedback better
+Shalini wrote: "The report was hard to read." You answer:
+! I had no time, and nobody helped me. => Thank you. Which part was hard to read? | Sorry for my bad work. >> Ask first. Reasons can come later, if she wants to know.
+! Others also write like this. => I will put the result at the top and cut it to two pages. | I will do my best next time. >> Show the change that you will make.
+! Hope it is okay now. => Can you look at the new version for five minutes on Monday? | Please check. >> A clear date closes the circle.
+== give-feedback | Give feedback that helps | Say what you saw, what it did, and what would help. | Tell a friend something hard. Finish all three rounds.
+Praise in front of others. Say hard things **alone, soon and kindly**. Use three steps:
+
+1. **What I saw**: "In the demo you spoke very fast."
+2. **What it did**: "The customer asked three times."
+3. **What would help**: "Try a pause after each slide."
+
+And ask first: "Can I tell you something that I noticed?"
+@build Feedback for Aman
+Door opener: Can I tell you something about the demo? | We need to talk. >> "We need to talk" makes everybody afraid.
+What I saw: You showed 25 slides in ten minutes. | You were totally chaotic. >> A fact, not a label.
+What it did: The customer asked twice what the product does. | Everybody was bored. >> You only know what you saw and heard.
+What would help: Next time five slides, and I practise with you. | You must become better. >> A step that he can take tomorrow.
+@talk Aman hears it
+place: Terrace
+Aman (upset): So it was bad. I knew it. I am bad at this.
+? He makes it bigger than it was.
+~ No, no, it was great! >> He knows that it is not true, and he learns nothing.
++ Not you, and not all of it. Your story at the start was strong. Only the number of slides was too much. >> You bring it back to the right size.
+- Yes, honestly it was not good. >> He already lies on the floor.
+Aman (think): Really? The story was good?
+? He looks up.
++ Yes. The customer put his phone away when you told it. Start the next one with a story too. >> A true detail shows that you mean it.
+- As I said. >> A short door, when he just wanted to come in.
+~ Very good, super, top! >> Too much sounds not true.
+end+ Okay! Then five slides and one story. Practise with me on Thursday?
+end~ Okay. I will use fewer slides.
+end- I will ask not to do demos any more.
+@sort Alone or in front of others? | In front of others | Alone
+1: "Thanks to Leela we found the mistake before the customer did." >> Praise grows when others hear it.
+2: "There was a wrong number in your report." >> Nobody wants to lose face.
+2: "You smell of smoke when you meet customers." >> Very private. Short, kind, alone.
+1: "This idea came from Dev." >> Give the praise to the right person, loudly.
+2: "You were late again." >> Alone, soon, with a fact.
+== balance | Pressure, sleep and saying no | See the signs early, set limits, and ask for help. | Protect your energy in a hard month. Finish all three rounds.
+Nobody can run at full speed for months. Signs that it is too much: you sleep badly, small things make you angry, you do not enjoy what you liked before.
+
+Limits are not selfish. A phone also needs charging. If it stays dark for more than two weeks, talk to a person you trust, or to a doctor or a counsellor. That is strong, not weak.
+@sort Fills the battery or empties it? | Fills it | Empties it
+1: A walk without a phone >> Twenty minutes are enough to feel it.
+2: Reading work chats in bed >> Your head stays in the office.
+1: Talking with a friend about something else >> People are the best charger.
+2: Saying yes to everything >> Every yes is a no to something else.
+2: "I sleep on the weekend." >> Sleep cannot be saved up like money.
+1: Finishing one small thing and stopping >> A finished thing gives power.
+@talk The fourth extra task
+place: Office, Friday 5 pm
+Prakash (happy): You are my best person! Can you also do the statistics until Monday?
+? You promised your family this weekend.
+- Yes, okay. >> Your family hears no because you said yes here.
++ I cannot this weekend. I can start on Monday at nine, and you have it on Tuesday. >> A clear no, and a real offer.
+~ Hmm, this weekend is a bit difficult ... >> He hears: maybe yes.
+Prakash (think): But the director wants it on Monday.
+? He pushes a little.
+- Fine, then I do it. >> Now he knows that your no means yes.
++ What does she need on Monday? If it is only the total, I can give it to you now. >> You look for the need, and keep your weekend.
+~ That is not my problem. >> Your limit is right, but the door slams.
+end+ The total is enough, yes! Have a good weekend, you deserve it.
+end~ Okay, Tuesday. I will tell her.
+end- Super, thank you! And maybe next weekend too?
+@write Your limit
+ask: Your team writes messages until eleven at night. Write to the group how you will do it from now on. Friendly and clear.
+rule At least 18 words :: min 18
+rule Not longer than 70 words :: max 70
+rule A clear time :: (\b\d{1,2} ?(am|pm|o'clock)\b|\bafter (seven|eight|nine|six)\b|\bin the evening\b)
+rule What you do from now on :: \bi (will|read|answer|switch|turn|do not|don't)\b
+rule What people do when it is urgent :: \b(urgent|emergency|call me|call)\b
+sample: Hi all, from today I read messages until 7 pm and then again from 8 am. So I am rested and quick in the morning. If something is really urgent, please call me. You also do not need to answer me in the evening. Good night!
+
+# time-management | Time and priorities | Tm | Do the important things first | Plan your day, choose what matters, stop delaying, and keep big projects on track.
+== what-matters | Urgent or important? | Not everything that is loud is important. | Sort a full day. Finish all three rounds.
+**Important** things bring you closer to your goal. **Urgent** things only shout. Four boxes help:
+
+1. Important and urgent: do it now
+2. Important, not urgent: plan a time for it
+3. Urgent, not important: do it quickly or give it away
+4. Neither: leave it
+
+Your future is made in box 2: learning, health, preparing.
+@sort Four boxes | Do it now | Plan a time | Quick or give away | Leave it
+1: The project must be handed in today at 5. >> Important and urgent.
+2: Learning Python for your job in one year >> Nobody shouts for it. So plan it, or it never happens.
+3: Somebody wants the phone number of the canteen, now. >> Urgent for him, small for you.
+4: The third video about other people's morning routine >> It will not change your life.
+1: The server is down, and customers cannot pay. >> Everything else waits.
+2: A health check that you have moved for months >> Give it a date.
+3: Printing 20 sheets for a meeting in one hour >> Maybe somebody else is at the printer anyway.
+@talk Everything at once
+place: Hostel
+Ritu (worried): Exam in three days, birthday cake for Anu, 80 new messages, and my laptop is slow. I do not know where to start!
+? Help her.
+- Just start with something! >> She will start with the messages.
++ Which of these makes the biggest difference in one week? >> The question sorts the list by itself.
+~ Make a list. >> She has one, in her head. She needs an order.
+Ritu (think): The exam. Definitely.
+? And the rest?
++ Then two hours for the exam now, with the phone outside. Then the cake order in five minutes. The rest waits. >> First the big thing, while you are fresh.
+~ First quickly do all small things, then the exam. >> The small things eat the whole day.
+- Forget the birthday. >> Friends matter too. Five minutes are enough.
+end+ Phone outside, starting now. See you at six!
+end~ Okay, I start ... after I read my messages.
+end- (In the evening she has a fast laptop and no page learned.)
+@order Plan your day in five minutes
+Write down everything that is in your head
+Mark the one thing that matters most
+Put it into the first good hour of your day
+Add two or three smaller things
+Leave some time empty
+note: Something always comes up. A day that is planned to the last minute breaks before lunch.
+== beat-delay | Stop putting things off | Make the first step so small that you cannot say no. | Start something that you have moved for weeks. Finish all three rounds.
+We do not delay because we are lazy. We delay because the task feels **big, unclear or scary**. So make it small:
+
+- "Write my CV" becomes "open the file and write my name".
+- Work for only **ten minutes**, then you may stop. Mostly you go on.
+- Put the phone into another room.
+@fix Make the first step small
+My plan for this week
+! Find a job => Today 5 pm: write down three companies | Work harder on my career >> You can finish it in ten minutes.
+! Get fit => Tomorrow 7 am: walk once around the lake | Do sports regularly >> A time and a place make it real.
+! Finish my project => Tonight: write the headings of chapter 1 | Work on the project all weekend >> Small enough to start tonight.
+@sort Why do I not start? | Too big | Not clear | Afraid
+1: Write a book >> Cut it: one page.
+2: "Do something with marketing" >> Ask: what should be there at the end?
+3: Call a customer who was angry >> Write down your first sentence, then call at once.
+1: Clean the whole house >> One table.
+2: "Prepare the thing for Monday" >> Which thing, for whom?
+3: Show my drawing to somebody >> Begin with one kind person.
+@talk Talking with yourself
+place: Your desk, 4 pm
+Your head (calm): I will start at five. Five is a good round number.
+? You know this game.
+- Good, then one more video. >> At five it will say: six.
++ Ten minutes now. After that I may stop. >> Your head agrees to ten minutes.
+~ I must be more disciplined! >> Shouting at yourself does not open the file.
+Your head (worried): But I do not know how the text should start.
+? The next trick.
++ Then I write a bad first sentence. I can change it later. >> A bad page can become good. An empty one cannot.
+- Then I read ten more articles first. >> Reading feels like work, and hides the fear.
+~ Then I wait for a good idea. >> Ideas come while you work.
+end+ Oh. It is half past five, and one page is ready!
+end~ Well, one line is better than nothing.
+end- It is eleven at night. Tomorrow for sure ...
+== focus | Work without getting pulled away | Protect one hour, and handle interruptions kindly. | Finish something in a noisy office. Finish all three rounds.
+After an interruption your head needs many minutes to come back. So protect your best hour:
+
+- One thing, one window, phone away
+- Tell others **when** you are free again
+- Collect small questions and answer them together, twice a day
+@talk "Do you have a minute?"
+place: Office
+Karan (happy): Hey! Do you have a minute?
+? You are in the middle of a difficult calculation.
+- (You sigh.) Yes, what is it? >> The minute takes twenty, and your calculation is gone.
++ I am in the middle of something. Can I come to you at eleven? >> Friendly, with a time. He knows where he stands.
+~ Not now! >> Clear, but he will think twice before he asks again.
+Karan (think): Sure, eleven is fine. It is only about the holiday list.
+? At eleven.
++ (You go to him at eleven, as you said.) >> Because you keep your word, people accept your quiet hour.
+- (You forget it.) >> Next time he will not wait.
+~ (You write him at one: "Sorry, now?") >> Better than nothing. A reminder in your phone helps.
+end+ Here you are, eleven sharp! Two minutes, and we were done.
+end~ Ah, you are here. I already asked somebody else.
+end- I ask Meena. She has time for people.
+@sort Good for focus or not? | Good | Not good
+1: A sign or a status: "Back at 11" >> People see it without asking.
+2: Mail program open all day, with sound >> Every sound costs you minutes.
+1: Writing down a thought and going on >> It is safe on paper, and your head is free.
+2: Doing two calls and a report at the same time >> Three half things.
+1: A break of five minutes after 45 minutes >> Fresh eyes find the mistake.
+2: "I just quickly look something up" on the phone >> Thirty minutes later you know all about penguins.
+@build Tell your team about your quiet hour
+What: From nine to ten thirty I do not read messages. | I am not reachable. >> Say from when to when.
+Why: I finish the reports faster, and you get them earlier. | I need peace from all of you. >> Say what they get from it.
+Urgent: If something burns, come to my desk. | Please do not disturb me. >> A door for real emergencies.
+Back: At 10:30 I answer everything. | I will answer at some point. >> Now they can wait without worry.
+== estimate | How long will it take? | Cut it into parts, add a buffer, and speak up early. | Plan a project and save it when it slips. Finish all three rounds.
+Almost everybody guesses too short. We think of the best case. Better:
+
+- Cut the work into parts of **half a day** or less.
+- Ask: how long did it take last time?
+- Add **a third** for surprises.
+- Look every week: are we where we wanted to be?
+@order From a big wish to a plan
+Say what must be there at the end
+Cut it into small parts
+Guess each part, and look at old projects
+Add a third for surprises
+Work backwards from the date, and see if it fits
+note: If it does not fit, say it now. On the first day everybody can still choose.
+@talk "How long do you need?"
+place: Meeting room
+Reena (calm): We need the new shop. How long will it take?
+? You have never built a shop with this system.
+- Two weeks! >> It sounds good today and hurts in two weeks.
++ I do not know yet. Give me until tomorrow. I cut it into parts and give you a number that I can keep. >> One day for a good answer saves weeks.
+~ That is hard to say. >> True, and she still has nothing.
+Reena (think): Okay. (Next day.) So?
+? Your parts add up to 15 days.
+~ 15 days. >> Without a buffer. The first ill child breaks the plan.
++ 20 days: 15 days of work and 5 for surprises. The payment part is the biggest risk, so I start with it. >> She sees how you got the number, and where the danger is.
+- 40 days, to be safe. >> She will not believe your next number either.
+Reena (worried): (One week later.) Are we on time?
+? The payment part is two days behind.
++ Two days behind. The buffer covers it. If the test on Friday fails, we must talk. >> Honest, calm, and she knows when to worry.
+- Yes, all fine. >> She will find out on the last day.
+~ More or less. >> More, or less?
+end+ With you I always know where we are. Thank you.
+end~ Okay. Please keep an eye on it.
+end- From now on I want a report every day.
+@sort Early signs of a late project | A warning sign | Normal
+1: "Almost ready" for the third time >> Ask what exactly is still missing.
+2: One task took a day longer, another one a day less >> That is what a buffer is for.
+1: Nobody has tried the most difficult part yet >> Do the scary part first.
+1: New wishes come every day, and the date stays the same >> Say: "Yes, and then this moves out."
+2: A question comes up in week one >> Good. Week one is the best time for it.
+== big-goals | Reach big goals | From a goal for the year to a habit for today. | Turn a dream into this week's plan. Finish all three rounds.
+"I want to become a developer" is a **dream**. "I finish one lesson every evening after dinner" is a **system**. Dreams give the direction, systems bring you there.
+
+Tie the new habit to something you already do: after dinner, on the bus, before the shower.
+@fix From dream to system
+My year
+! I want to learn a lot. => I finish the Python course by 30 June. | I will be very good in IT. >> You will know if you have reached it.
+! I will study whenever I have time. => Every evening after dinner I do one lesson at my desk. | I study as much as possible. >> When, what and where. No thinking needed.
+! I hope I stay motivated. => If I miss a day, I do the next one, and never miss two. | I must not miss any day. >> A plan for bad days is the strongest part.
+@talk Week five
+place: Bus
+Your friend (happy): How is your course going? You wanted to do one lesson every day!
+? You missed three days this week.
+- I stopped. I am just not that kind of person. >> Three days are not the end. "That kind of person" is a story you tell yourself.
++ I missed three days, exams. I did one lesson this morning. >> You started again. That is the whole secret.
+~ I must do six lessons on Sunday. >> Too much. On Monday you hate it.
+Your friend (think): And how do you make sure that it goes on?
+? A good friend.
+~ With more discipline! >> Discipline gets tired in the evening.
++ I do it on the bus now. And I send you a picture of every finished lesson. >> A fixed place, and somebody who sees it.
+- Let us see. >> Then it will be the next exam, and the next wedding.
+end+ Deal! And I send you a picture of my running shoes.
+end~ Okay, good luck!
+end- (In December you say: next year.)
+@order Build a habit that lasts
+Choose one small thing, not five
+Tie it to something you do every day
+Make it very easy to start
+Mark every day on paper or in the app
+After four weeks, make it a little bigger
+note: Bigger comes last. Most people do it on the second day, and stop in the second week.
+
+# problem-solving | Problem solving | Ps | From "it does not work" to a solution | Understand the problem, find the real cause, collect ideas, test them and decide.
+== understand-first | What exactly is the problem? | A problem that is clearly said is half solved. | Turn a complaint into a clear problem. Finish all three rounds.
+"The app is bad" is a complaint, not a problem. Ask: **What** happens? **When** and **where**? **Who** has it? **Since when**? And what **should** happen?
+
+Then say it in one sentence: "Since Monday, users with old phones cannot see the pay button."
+@talk "It does not work!"
+place: Phone call
+Mr. Das (upset): Your website does not work!
+? You see that it works on your computer.
+- For me it works. >> For him it does not. And now he is alone with it.
++ I am sorry about that. What do you see on the screen right now? >> One simple question that everybody can answer.
+~ Please clear your cache. >> Maybe. But you do not know the problem yet.
+Mr. Das (calm): A white page. My son has the same phone, and there it works.
+? A very good hint.
++ Interesting! What is different: the internet, the account, or the version of the browser? >> You look for the difference between "works" and "does not work".
+- Then it is your phone. >> Even if it is, he still needs help.
+~ Did you try to restart it? >> It may help today, and the problem comes back tomorrow.
+Mr. Das (think): He uses wifi. I use mobile data.
+? Now say the problem.
++ So: with mobile data you see a white page, with wifi it works. I test exactly that now and call you in 20 minutes. >> One clear sentence, and a promise with a time.
+~ Ah, then use wifi. >> A way around it, not a solution. But he can work.
+- Then ask your mobile company. >> Pushed away.
+end+ Finally somebody who listens. Thank you!
+end~ Okay, then I go to the wifi for now.
+end- I want my money back.
+@fix Complaints into problems
+Meeting notes
+! The new form is terrible. => 6 of 10 people stop at the field "Tax ID". | People do not like the form. >> Where exactly do they stop?
+! It is always slow. => Between 9 and 10 the page needs 12 seconds. | It takes too long to load. >> When, and how slow?
+! Customers are unhappy. => Since May we get 30 mails a week about late parcels. | There are many complaints. >> How many, about what, since when?
+@sort Good question or bad question? | Opens the problem | Closes it
+1: What did you expect to happen? >> Often this shows the whole misunderstanding.
+2: You did not press the wrong button, did you? >> Nobody says yes to that.
+1: When did it work the last time? >> What changed after that?
+2: Is it broken? >> Yes. And now?
+1: Can you show it to me? >> Seeing is faster than hearing.
+== root-cause | Find the real cause | Ask why until you reach something that you can change. | Find out why the parcels are late. Finish all three rounds.
+If you only repair what you see, it comes back. Ask **why** again and again, often about five times, until you reach something that you can change.
+
+And be careful: two things that happen together are not always cause and effect. Ice cream does not cause sunburn. The sun causes both.
+@order Why are the parcels late?
+Customers get their parcel two days late
+Because the driver leaves only at 5 pm
+Because the packing is finished late
+Because the labels are printed only at 2 pm
+Because the order list comes by email, once a day
+note: At the bottom is something small that you can change: send the list every hour. More drivers would not have helped.
+@talk More drivers?
+place: Warehouse
+Mr. Gill (upset): Everything comes late! We need two more drivers!
+? Drivers cost a lot of money.
+- Good idea, I order them today. >> They will also wait until 5 pm.
++ When does the driver leave now, and why at that time? >> You look at the step before.
+~ That is too expensive. >> Maybe. But the problem is still there.
+Mr. Gill (think): At five. Before that the parcels are not packed.
+? Go one step further.
++ And why not? What do the packers wait for? >> You come closer to the root.
+- Then the packers are too slow. >> You blame people before you know.
+~ Then we need more packers. >> Same mistake, one step earlier.
+Mr. Gill (calm): For the labels. The list only comes at two.
+? There it is.
++ If the list came every hour, could the driver leave at noon? >> You test your idea with the person who knows it.
+- So the office is guilty. >> Now two teams fight, and the list still comes at two.
+~ Interesting. >> Now do something with it!
+end+ At eleven already! And it costs nothing. Why did nobody ask this before?
+end~ Maybe, yes. We would need to try it.
+end- (Next month: two more drivers, and parcels that are still late.)
+@sort Cause or only at the same time? | Real cause | Only at the same time
+2: Since the new logo, sales went up. It is also December. >> In December sales always go up.
+1: When the cable is out, the light is off. Every time. >> Put it in, take it out: you can test it.
+2: Successful people get up at five. >> Many tired people do too.
+1: With 100 users the page is fast, with 1,000 slow, and with 100 fast again. >> You changed one thing and saw the effect.
+2: After the training we had fewer mistakes. We also had fewer orders. >> Fewer orders, fewer mistakes.
+== many-ideas | Find more than one solution | Collect first, judge later, and look at it from outside. | Find ideas when everybody says there are none. Finish all three rounds.
+The first idea is rarely the best. Give yourself ten minutes and a goal: **ten ideas**, also silly ones. Do not judge while you collect.
+
+Helpful questions: What would a child do? What if we had no money? How do others solve it, a hospital or a railway station?
+@talk No money for advertising
+place: Canteen
+Swati (worried): Nobody knows our book club. And we have zero money. It is hopeless.
+? You have ten minutes together.
+- Yes, without money it does not work. >> Two people agree, and it is over.
++ Let us collect ten ideas in ten minutes. Also stupid ones! I start: we read aloud in the lift. >> The first silly idea gives permission for all the others.
+~ We could make a poster. >> One idea is a start. Do not stop.
+Swati (happy): Ha! Or we leave books on the bus seats, with a note inside!
+? You think: the books could get lost.
+- They will be stolen. >> Swati will not say the next idea.
++ Nice! And the note says where we meet. What else? >> "Yes, and" makes ideas grow. You judge later.
+~ Hmm. >> Your face judged it.
+Swati (think): Now we have eleven. Which one do we take?
+? Now it is time to judge.
++ Let us mark: what is easy, and what reaches many? Then we test the best one this week. >> Two simple questions, then a small test.
+- All of them! >> In one week nothing is done properly.
+~ Your favourite. >> A nice gesture. But will it reach people?
+end+ Books on bus 12, tomorrow at eight! I bring the notes.
+end~ Let us think about it over the weekend.
+end- Let us just forget it.
+@sort "Yes, and" or idea killer? | Helps ideas | Kills ideas
+2: "We always did it another way." >> And that is why we look for new ideas.
+1: "What would we need to make that work?" >> It takes the idea seriously.
+2: "That is too expensive." >> Maybe later. While you collect, everything is free.
+1: "Interesting. Tell me more." >> Half ideas need a second minute.
+2: "Did you calculate that?" >> Calculating comes afterwards.
+1: "Let us mix it with the idea of Swati." >> Two half ideas make a whole one.
+@order From problem to idea
+Say the problem in one sentence
+Everybody writes ideas alone for five minutes
+Collect all of them without judging
+Mix and improve them
+Choose with two clear questions
+note: Alone first, then together. Otherwise the loudest person fills the whole wall.
+== test-small | Test small before you build big | Find out what must be true, and check it cheaply. | Test an idea with little money. Finish all three rounds.
+Every idea stands on a **guess**: "Students will pay for this." Test the most dangerous guess first, as cheaply as you can. A paper sketch, ten talks, or a page with one button is often enough.
+
+Say **before** the test what would make you stop.
+@build A small test
+Guess: Students want lunch brought to the hostel. | Our app will be a success. >> One guess that can be right or wrong.
+Test: For one week we take orders on WhatsApp and carry the food ourselves. | First we build the app, then we see. >> One week instead of three months.
+Number: If 30 people order, we go on. | If many people like it, we go on. >> Say the number before, or you will cheat yourself.
+Stop: With fewer than 10 orders we try another idea. | We never give up. >> Stopping early is a success. It saved three months.
+@talk The result
+place: Hostel gate
+Zoya (think): 18 orders. We said 30. But everybody said that the idea is great!
+? What counts more?
+- If all say it is great, we build the app. >> Kind words cost nothing. Orders cost money.
++ 18 of how many who saw it? And what did the others eat instead? >> You look behind the number.
+~ 18 is almost 30. >> Now you change the rules after the game.
+Zoya (calm): Around 60 saw it. Most of the others said that lunch at one is too late for them.
+? A present!
++ Then the next test is lunch at twelve, same rule: 30 orders. >> One change, same number. You learn step by step.
+- Then those people are not our customers. >> Two thirds told you what they need.
+~ Then lunch at twelve and dinner and breakfast and snacks! >> If it works, you will not know why.
+end+ 34 orders on the first day! Now we can talk about an app.
+end~ Okay, let us try one more week.
+end- (Three months later the app is ready, and 18 people use it.)
+@sort What tells you the truth? | Strong sign | Weak sign
+1: People pay in advance. >> Money is a clear yes.
+2: "I would surely use that!" >> Would is not will.
+1: They come back in the second week without being asked. >> The best sign of all.
+2: 200 likes >> A like takes half a second.
+1: They already solve it today, with a notebook and much work. >> The problem is real.
+2: Your mother loves it. >> She loves you.
+== hard-choices | Choose between good and good | Compare fairly, and check for what you do not see. | Decide with the head and check with the heart. Finish all three rounds.
+When two ways are good, write down what matters to you **before** you compare. Give points from 1 to 5 and multiply what is more important.
+
+Then the coin test: throw a coin. In the second when it is in the air, you often know what you hope for.
+@order Choose between two job offers
+Write down what matters to you, before you look at the offers
+Say which points count double
+Give points to both offers
+Ask somebody who will disagree with you
+Sleep one night, then decide
+note: What matters comes first. Otherwise you choose the reasons that fit your favourite.
+@talk Two offers
+place: Home
+Your sister (calm): Company A pays more. Company B teaches you more. What now?
+? You are 22, and it is your first job.
+- A. More is more. >> Maybe. But you have looked at one point only.
++ What do I want to be able to do in three years? I check which one brings me there. >> You look at the way, not only at the first month.
+~ B, because learning is always better. >> A nice rule. Does it fit your life right now?
+Your sister (think): You also said that you must help father with the loan.
+? She is right.
++ True. Then I calculate: is B enough to live and to pay the loan? If yes, B. >> A limit first, then the wish.
+- Then I do not have a choice. >> You have. First calculate.
+~ Father will manage somehow. >> Did you ask him?
+Your sister (worried): And what if B is a mistake?
+? The last fear.
+~ It will not be a mistake. >> Nobody knows that.
++ Then I have learned a lot and look for a new job after one year. I can undo it. >> You have thought about the way back.
+- Then I better take none. >> Not deciding is also a decision, and mostly a bad one.
+end+ That sounds like a good plan. I am proud of you.
+end~ Sleep one night, and then decide.
+end- You still sound very unsure.
+@sort Reason or excuse? | Real reason | Excuse
+1: From there I need three hours a day on the bus. >> It changes every day of your life.
+2: The website of the company is ugly. >> You will not live on it.
+1: I talked to two people who work there, and both would go again. >> First-hand information.
+2: Everybody goes to company A. >> Everybody is not you.
+1: I would do the work that I like for 80 percent of the day. >> That counts double.
+2: It is a bad time of the year to change. >> It always is.
+
+# critical-thinking | Critical thinking | Ct | Do not believe everything, check it | Tell facts from opinions, find weak arguments, read numbers with care, and spot fake news and scams.
+== fact-or-opinion | Fact, opinion or advertising? | First ask what kind of sentence you have in front of you. | Look behind sentences. Finish all three rounds.
+A **fact** can be checked. An **opinion** can be shared or not. **Advertising** wants something from you.
+
+Three questions for everything you read: Who says it? How do they know? What do they get if I believe it?
+@sort What is it? | Fact | Opinion | Advertising
+1: The train leaves at 7:40 from platform 2. >> You can check it.
+2: Trains are the nicest way to travel. >> Many people love the bus.
+3: The best phone of the year! Only today! >> "Only today" wants to stop your thinking.
+1: The course has 42 lessons. >> Count them.
+2: Python is easier than Java. >> For many it is. Not for everybody.
+3: 9 of 10 experts recommend it. >> Which experts? Who paid them?
+@talk The miracle course
+place: Phone call
+Agent (happy): Our students earn 12 lakh after three months! 100 percent job guarantee!
+? Your cousin wants to sign up.
+- Wow, where can I sign? >> That is what the big numbers are for.
++ How many students did you have last year, and can I talk to three of them? >> A good course is happy about this question.
+~ That sounds too good. >> A healthy feeling. Now ask for proof.
+Agent (worried): That is confidential. But today there is 50 percent discount, only until six!
+? The clock ticks.
++ Then not today. Please send me the contract. I read it with my family. >> Who does not let you sleep one night has a reason for it.
+- Fifty percent? Then quickly! >> Pressure is the oldest trick.
+~ Can you make it 60 percent? >> A bad thing does not become good by being cheaper.
+end+ (He never calls again. Your cousin keeps 40,000 rupees.)
+end~ (He calls again tomorrow. Stay strong.)
+end- (The money is gone, and nobody answers the phone.)
+@order Check a claim
+Stop, do not share it yet
+Look who says it
+Look for the first source
+Look if others report the same
+Then decide if you believe it
+note: Stop is the most important step. False news lives from quick thumbs.
+== weak-arguments | Find the weak point | Learn the most common tricks in a discussion. | Answer weak arguments calmly. Finish all three rounds.
+Some arguments sound strong and are empty:
+
+- **Against the person**: "What do you know, you are only a student."
+- **Everybody does it**
+- **Only two ways**: "Either you are with us, or you want the company to fail."
+- **One example** as proof: "My uncle smoked and became 95."
+@sort Which trick is it? | Against the person | Everybody does it | Only two ways | One example
+1: "You are new here, so you cannot know that." >> New people can be right.
+2: "All companies use this tool." >> All? And is it good for us?
+3: "Either we buy it today, or we are finished." >> What about next month? Or something else?
+4: "My friend never learned and passed." >> One lucky person. What about the others?
+2: "Ten million people cannot be wrong." >> They can.
+3: "If you do not like the plan, you do not like the team." >> You can like the team and doubt the plan.
+4: "It rained today, so there is no dry season any more." >> One day says little.
+@talk The loud colleague
+place: Meeting room
+Balu (upset): Either we stop testing, or we will never be ready! Do you want us to fail?
+? He gives you only two ways.
+- No, of course not. Then we stop testing. >> The trick worked.
++ Nobody wants that. I see a third way: we test only the payment and the login. >> You step out of the box that he made.
+~ That is not true! >> Right, but now it is only yes against no.
+Balu (think): At my last company we never tested, and it was fine.
+? One example.
++ Good for you! How many customers did you have there? Here one wrong payment hits 2,000 people. >> You take it seriously and show the difference.
+- And that is why you are not there any more. >> Now you do it yourself: against the person.
+~ Every company is different. >> True, but it does not convince anybody.
+end+ Okay, okay. Payment and login. That is fair.
+end~ We should ask Meena.
+end- (He tells everybody that you slow down the project.)
+@fix Make your own argument strong
+My mail to the team
+! Everybody knows that short meetings are better. => In May we tried 15 minute meetings and finished two days earlier. | It is obvious. >> Show what you saw.
+! If we do not change this, it will be a disaster. => If we do not change it, we lose about four hours a week. | It will have very bad results. >> A real number is stronger than a big word.
+! You are all too slow to understand it. => I may be wrong. What speaks against it? | Please think about it. >> A person who asks for the other side looks strong.
+== numbers-can-lie | Read numbers with care | Averages, charts and percent can hide the truth. | Find out what the chart does not show. Finish all three rounds.
+Numbers are not wrong, but they can be **chosen**. Always ask:
+
+- Percent **of what**? From 1 to 2 customers is plus 100 percent.
+- Where does the chart **start**? If it starts at 98, a small step looks like a mountain.
+- **Average** or typical? If one person earns 10 crore, the average in the room is high, and nobody is richer.
+@sort Can you trust it? | Fine as it is | Ask more
+2: Our sales grew by 200 percent! >> From how much to how much?
+1: 412 of 1,000 people said yes. We asked every tenth customer. >> You see how many, and how they were chosen.
+2: The average salary here is 15 lakh. >> What does the person in the middle earn?
+2: People who use our app are healthier. >> Maybe healthy people like the app.
+1: Yesterday 86 parcels came, 4 were late. >> Clear numbers, clear day.
+2: 95 percent are happy. (We asked in our fan group.) >> Fans are fans.
+@talk The beautiful chart
+place: Meeting room
+Tanvi (happy): Look, our app is exploding! The line goes straight up!
+? The scale at the side goes from 980 to 1,000.
+- Wow, fantastic! >> Everybody claps, and the truth stays in the corner.
++ Nice colours! The scale starts at 980. So it is 20 new users in a month, right? >> Friendly and exact.
+~ I think the chart is wrong. >> It is not wrong. It shows a small thing very big.
+Tanvi (worried): Well, yes. But it is still growing!
+? She is right about that.
++ Yes. What did the month before look like? Then we see if it is getting faster. >> You take the point and look further.
+- Two percent is nothing. >> It hurts her, and you do not know it yet.
+~ And how many left? >> A good question too. Ask it a little more gently.
+end+ Good point. I put both months next to each other, starting at zero.
+end~ Okay, I check it again.
+end- (Next time she shows her charts to somebody else.)
+@build A fair chart
+Title: Users in May: 980 to 1,000 | Explosion! >> The title says what happened.
+Scale: From 0 to 1,200 | From 980 to 1,000 >> From zero, everybody sees the real size.
+Compare: Next to April: 940 to 980 | Without other months >> Alone, a number says nothing.
+Note: 60 came, 40 left | 60 new users! >> Say also what does not shine.
+== fake-and-scam | Fake news and scams | See the signs, check in one minute, and protect others. | Save a friend from a trap. Finish all three rounds.
+Scams work with **fear**, **greed** and **hurry**. "Your account will be closed today!" "You won!" "Do not tell anybody!"
+
+Golden rules: Your bank never asks for your PIN or OTP. No real website asks you to press Windows and R and paste a command. For a real job you never pay first.
+@sort Real or a trap? | Probably real | A trap
+2: "Pay 2,000 rupees for the laptop, then the job is yours." >> Real companies pay you.
+2: "Press Windows + R and paste this to show that you are human." >> It starts a virus on your computer.
+1: The bank writes: "Come to the branch and bring your ID." >> No link, no hurry, no code.
+2: A video call from the "police": stay online and send money. >> No police works like that. Hang up.
+1: A message says that your parcel comes tomorrow, without any link. >> Nothing to click, nothing to pay.
+2: "Mum, my phone is broken, this is my new number. Send money." >> Call the old number.
+@talk Uncle calls
+place: Phone call
+Uncle (worried): The bank called! My account will be closed. They want the OTP number that just came!
+? The other phone is still in his hand.
+- Maybe it is true, ask them again. >> The person on the phone is a professional. Every minute is dangerous.
++ Hang up now, Uncle. Do not say the number to anybody. The bank never asks for it. >> Short, clear, at once.
+~ How much money is in it? >> Later. First stop the call.
+Uncle (think): I hung up. But the man was so friendly! And he knew my name.
+? He is ashamed.
+- How can you believe such things? >> Next time he will not call you.
++ They do that every day, and they are good at it. You did the right thing and called me. >> He keeps his face, and he will call again.
+~ Everybody knows your name. >> True. But he needs a kind word now.
+Uncle (calm): And what do I do now?
+? The next steps.
++ Call the bank with the number on your card. If money is gone, also call 1930 at once, the cyber crime number. >> The number on the card is real. And quick reporting can still stop the money.
+- Nothing. It is over. >> Maybe he already said something. Better check.
+~ Write a letter to the bank. >> Too slow.
+end+ Done. The money is safe. I tell it to all my friends in the tea shop!
+end~ Okay. I go to the branch tomorrow.
+end- (On the next day the phone rings again.)
+@order Before you share a message
+Feel: does it make me angry or afraid?
+Stop for one minute
+Look for the date and the source
+Search the main sentence in a newspaper
+Share it only if it is true and useful
+note: Messages that make us angry travel fastest. That is why feeling comes first.
+== think-for-yourself | Check your own thinking | Your head also plays tricks. Learn to notice them. | Find your own blind spot. Finish all three rounds.
+We all look for proof that we are **right**, and we do not see the rest. Three habits help:
+
+- Ask: what would I have to see to **change my mind**?
+- Look for one good reason against your own idea.
+- Say it often: "I was wrong about that." It gets easier each time.
+@sort What does your head do? | Looks only for proof | Sticks to old costs | First number wins
+1: You think Ravi is lazy, and you notice only the days when he is late. >> And the days when he stays longer?
+2: The film is bad, but you stay, because you paid for it. >> The money is gone anyway. Save the evening.
+3: The shirt costs 800, "before 3,000". It feels cheap. >> The 3,000 is there only to move your head.
+2: "We have worked on it for two years. We cannot stop now." >> Ask: would I start it today?
+1: You read only articles that agree with you. >> Read one from the other side per week.
+3: Somebody says "Maybe 100?", and all guesses land around 100. >> Write your own guess first.
+@talk Were you wrong?
+place: Office
+Lina (calm): You said that nobody would use the night mode. Now 40 percent use it.
+? It is true.
+- Yes, but only because it is new. >> You save your idea, not the truth.
++ Then I was wrong. What do they like about it? >> One short sentence, and you already learn.
+~ Nobody could know that. >> Lina knew it.
+Lina (happy): They read in bed. We could also make the letters bigger there.
+? You do not like the idea at first.
+~ If you think so. >> She hears your no.
++ My first feeling is no. But last time I was wrong, so let us test it for a week. >> You know your head, and you give the idea a fair chance.
+- No. People do not read long texts in bed. >> The same trap, one minute later.
+end+ I love working with you. You really listen to numbers.
+end~ Okay, we will see.
+end- (Lina keeps her next idea for herself.)
+@write The other side
+ask: Write down something that you believe, and then the best reason against it.
+rule At least 20 words :: min 20
+rule Not longer than 90 words :: max 90
+rule What you believe :: \bi (think|believe|am sure|like)\b
+rule A but or on the other hand :: \b(but|however|on the other hand|although)\b
+rule The reason :: \b(because|since|for example|when|if|need|cannot)\b
+sample: I think everybody should learn programming in school. But on the other hand, the day has only so many hours, and for some children more time for reading or sport would be better, because they need that first.

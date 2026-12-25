@@ -15,8 +15,9 @@
   var ALL = O.lessons.map(function (x, i) { return { id: O.id + '/' + x[0], href: x[0] + '.html', title: x[1], lv: x[2], i: i }; });
   function find(id) { return ALL.filter(function (l) { return l.id === id; })[0]; }
   function next() { var d = P.get(); return ALL.filter(function (l) { return !d[l.id]; })[0] || null; }
-  function isOpen(id) { var n = next(); return !!P.get()[id] || !!(n && n.id === id); }
-  function level(n) { var d = P.get(), some = ALL.filter(function (l) { return l.lv === n; }), k = some.filter(function (l) { return d[l.id]; }).length, nx = next(); return { n: n, total: some.length, done: k, first: some[0], state: k === some.length ? 'done' : (!nx || nx.lv >= n ? 'now' : 'locked') }; }
+  function boss() { var p = P.plan && P.plan(); return !!(p && p.owner); }   // the owner of the site may look at every lesson
+  function isOpen(id) { if (boss()) return true; var n = next(); return !!P.get()[id] || !!(n && n.id === id); }
+  function level(n) { var d = P.get(), some = ALL.filter(function (l) { return l.lv === n; }), k = some.filter(function (l) { return d[l.id]; }).length, nx = next(); return { n: n, total: some.length, done: k, first: some[0], state: k === some.length ? 'done' : (!nx || nx.lv >= n || boss() ? 'now' : 'locked') }; }
   function stones() { var h = ''; for (var i = 1; i <= O.levels; i++) { var v = level(i); h += '<li class="' + v.state + '"><span><b>' + i + '</b>' + TICK + LOCK + '</span><i>Level ' + i + ({ done: ', finished', now: ', open', locked: ', locked' })[v.state] + '</i></li>'; } return '<ol class="stones" aria-label="Levels of this course">' + h + '</ol>'; }
 
   /* ---- which kind of visitor is this? ---- */
@@ -62,16 +63,16 @@
       '<p class="row"><a class="btn primary" href="' + n.href + '">Go to my lesson: ' + esc(n.title) + '</a><a class="btn" href="index.html">See all levels</a></p>';
     shell.hidden = true; if (top) top.hidden = true;
   }
-  var go = $('.pager [data-go]'), run = document.getElementById('run');
+  var scene = !!document.getElementById('scene'), go = $('.pager [data-go]'), run = document.getElementById('run');
   function page() {
     links(); if (!me) return;
     var m = mode(); document.documentElement.setAttribute('data-lesson', m);
     if (m === 'locked') lockPage(!waited); else if (panel) { panel.remove(); panel = null; shell.hidden = false; if (top) top.hidden = false; window.dispatchEvent(new Event('resize')); }
-    var d = !!P.get()[me.id]; if (go) { go.classList.toggle('locked', !d); go.setAttribute('aria-disabled', d ? 'false' : 'true'); }
+    var d = !!P.get()[me.id]; if (go) { d = d || boss(); go.classList.toggle('locked', !d); go.setAttribute('aria-disabled', d ? 'false' : 'true'); }
     var g = $('.guest-note');
     if (m === 'guest' && !g) {
       g = document.createElement('div'); g.className = 'guest-note';
-      g.innerHTML = '<span>' + LOCK + '</span><p>' + (P.enabled ? '<b>You can read this lesson.</b> Sign in to run the code, finish the challenge and earn the badge.' : '<b>You can read this lesson.</b> The course starts with level 1. Begin there to run the code and earn the badge.') + '</p>' + (P.enabled ? '<button class="btn small primary" type="button">Sign in</button>' : '<a class="btn small primary" href="' + ALL[0].href + '">Start level 1</a>');
+      g.innerHTML = '<span>' + LOCK + '</span><p>' + '<b>You can read this lesson' + (scene ? ' and play the first round' : '') + '.</b> ' + (P.enabled ? 'Sign in to ' + (scene ? 'play all rounds' : 'run the code, finish the challenge') + ' and earn the badge.' : 'The course starts with level 1. Begin there to ' + (scene ? 'play all rounds' : 'run the code') + ' and earn the badge.') + '</p>' + (P.enabled ? '<button class="btn small primary" type="button">Sign in</button>' : '<a class="btn small primary" href="' + ALL[0].href + '">Start level 1</a>');
       var wb = $('.workbench'); wb.parentNode.insertBefore(g, wb);
       var b = $('button', g); if (b) b.addEventListener('click', ask);
     } else if (g && m !== 'guest') g.hidden = true; else if (g) g.hidden = false;
@@ -99,7 +100,7 @@
 
   window.CNLevels = { order: O, all: ALL, next: next, isOpen: isOpen, level: level, mode: mode, stones: stones,
     // called by the editor before it runs the learner's code
-    allow: function () { var m = mode(); if (m === 'guest') { if (P.enabled) ask(); else toast('This course starts with level 1. Begin there to run the code.'); return false; } return m === 'open'; } };
-  page(); document.addEventListener('cn:progress', page);
+    allow: function () { var m = mode(); if (m === 'guest') { if (P.enabled) ask(); else toast('This course starts with level 1. Begin there.'); return false; } return m === 'open'; } };
+  page(); document.addEventListener('cn:progress', page); document.addEventListener('cn:plan', page);
   if (!waited) { var end = function () { if (!waited) { waited = true; page(); } }; P.ready.then(end, end); setTimeout(end, 6000); }
 })();

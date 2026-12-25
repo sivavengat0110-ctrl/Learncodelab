@@ -54,7 +54,7 @@
 
     // Read > Quick check > Try the code > Challenge
     var hasQuiz = !!$('.quiz', article);
-    var names = [['read', 'Read']].concat(hasQuiz ? [['quiz', 'Quick check']] : [], [['try', 'Run some code'], ['done', 'Challenge']]);
+    var names = [['read', 'Read']].concat(hasQuiz ? [['quiz', 'Quick check']] : [], cfg.rounds ? [['try', 'Play the situation'], ['done', '70 percent']] : [['try', 'Run some code'], ['done', 'Challenge']]);
     var state = {}, ul = el('ol', 'loop-steps'); ul.setAttribute('aria-label', 'Steps in this lesson');
     names.forEach(function (n) { var li = el('li', '', n[1]); li.setAttribute('data-k', n[0]); ul.appendChild(li); });
     h1.insertAdjacentElement('afterend', ul);
