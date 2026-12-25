@@ -73,13 +73,15 @@ const MEGA = (root, active) => {
 // Editor pages stay a little more open, because a learner's page may load a library from another address.
 const crypto = require('crypto');
 const ADS = /ADSENSE_CLIENT = '[^']+'/.test(fs.readFileSync(path.join(ROOT, 'assets', 'app.js'), 'utf8'));   // ads need scripts from many addresses
-const S1 = "document.documentElement.classList.add('js');if(self!==top)document.documentElement.style.display='none'";
+// Clean addresses: learncodelab.in/python/lists, without index.html or .html. On your own computer (localhost) the full names stay, so Live Server keeps working.
+const clean = (u) => u.replace(/(^|\/)index\.html(?=$|[?#])/, '$1').replace(/\.html(?=$|[?#])/, '');
+const S1 = "document.documentElement.classList.add('js');if(self!==top)document.documentElement.style.display='none';(function(l){var p=l.pathname,c=p.replace(/\\/index\\.html$/,'/').replace(/\\.html$/,'');if(c!==p&&/^http/.test(l.protocol)&&!/^(localhost|127\\.|192\\.168\\.)/.test(l.hostname))try{history.replaceState(history.state,'',c+l.search+l.hash)}catch(e){}})(location)";
 const S2 = `window.CN_COURSES=${jsonScript(Object.fromEntries(COURSES.map((c) => [c.id, { n: c.name, t: c.lessons.length }])))}`;
 const sha = (t) => `'sha256-${crypto.createHash('sha256').update(t).digest('base64')}'`;
 const csp = (open) => `${open || ADS ? '' : `script-src 'self' ${sha(S1)} ${sha(S2)} https://accounts.google.com; `}object-src 'none'; base-uri 'self'; form-action 'self'`;
 function layout({ file, depth, title, desc, body, ld = [], scripts = [], styles = [], noindex = false, active = '', image = 'assets/og.jpg', badge = false }) {
   const root = '../'.repeat(depth);
-  const canonical = SITE.url + '/' + (file === 'index.html' ? '' : file);
+  const canonical = SITE.url + '/' + clean(file);
   if (!noindex) urls.push({ loc: canonical, pri: file === 'index.html' ? '1.0' : depth === 0 ? '0.8' : '0.7' });
   const ldTags = ld.map((o) => `<script type="application/ld+json">${jsonScript(o)}</script>`).join('\n');
   return `<!doctype html>
@@ -143,8 +145,10 @@ ${['config.js', 'google-id.js', 'progress.js', 'levels.js', 'loops.js'].concat(s
 function write(rel, content) {
   const p = path.join(OUT, rel);
   fs.mkdirSync(path.dirname(p), { recursive: true });
-  fs.writeFileSync(p, content);
+  // full addresses (for Google, for sharing) are always the clean ones
+  fs.writeFileSync(p, /\.html$/.test(rel) ? content.replace(FULL, (m, u) => SITE.url + '/' + clean(u)) : content);
 }
+const FULL = new RegExp(SITE.url.replace(/[.]/g, '\\.') + '/([\\w./-]*\\.html)', 'g');
 
 function crumbsLD(items) {
   return {
@@ -675,6 +679,15 @@ home(); courses(); badges(); compilers(); learnAi(); aiEngineer(); CAREER.run();
 
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
   urls.map((u) => `  <url><loc>${u.loc}</loc><lastmod>${TODAY}</lastmod><priority>${u.pri}</priority></url>`).join('\n') + `\n</urlset>\n`);
+// When GitHub publishes the site, the links inside the pages are the clean ones too
+if (process.env.GITHUB_ACTIONS || process.env.CLEAN_LINKS) {
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) => {
+    const f = path.join(d, e.name); if (e.isDirectory()) return e.name === 'assets' ? 0 : walk(f); if (!/\.html$/.test(e.name)) return;
+    const t = fs.readFileSync(f, 'utf8'), n = t.replace(/(<a\b[^>]*? href=")([^":?#]*\.html)([?#][^"]*)?"/g, (m, a, u, z) => fs.existsSync(path.join(d, u)) ? a + (clean(u) || './') + (z || '') + '"' : m);
+    if (n !== t) fs.writeFileSync(f, n);
+  });
+  walk(OUT);
+}
 write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
 // ads.txt is made from SITE.adsense. If you use more ad companies, put all the lines in a file called ads.txt next to README.md: then that file is used.
 write('ads.txt', fs.existsSync(path.join(ROOT, 'ads.txt')) ? fs.readFileSync(path.join(ROOT, 'ads.txt'), 'utf8') : SITE.adsense ? `google.com, ${SITE.adsense.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n` : '# No ads yet\n');

@@ -16,7 +16,7 @@
   var base = new URL(root || './', location.href).pathname.replace(/[^/]*$/, '');
   function course(href) {
     var u; try { u = new URL(href, location.href); } catch (e) { return null; }
-    if (u.origin !== location.origin || u.pathname.indexOf(base) !== 0 || u.pathname === location.pathname) return null;
+    if (u.origin !== location.origin || u.pathname.indexOf(base) !== 0 || u.pathname.replace(/\.html$/, '') === location.pathname.replace(/\.html$/, '')) return null;
     var p = u.pathname.slice(base.length).split('/'); return p.length === 2 && Object.prototype.hasOwnProperty.call(COURSES, p[0]) ? COURSES[p[0]] : null;
   }
 
@@ -136,7 +136,7 @@
   });
 
   /* ---- a small card after someone has read half of the page, once a day ---- */
-  var card = null, wants = !/(dashboard|privacy|about|404)\.html$/.test(location.pathname);
+  var card = null, wants = !/(dashboard|privacy|about|404)(\.html)?$/.test(location.pathname);
   function hideCard(later) { if (later) set('cn:si-later', String(Date.now())); if (card) { var c = card; card = null; c.classList.remove('show'); setTimeout(function () { c.remove(); }, 300); } }
   function showCard() {
     if (card || dlg || P.session() || document.querySelector('.search,.congrats') || Date.now() - (+get('cn:si-later') || 0) < DAY) return;

@@ -11,14 +11,14 @@ test('A small sign-in card comes in the middle of the page, and stays away after
 });
 test('Touching a course asks to sign in first, then Google opens that course', async ({ page }) => {
   const db = await accounts(page); await page.goto('/index.html'); await page.locator('.course-row[href^="python/"]').click();
-  await expect(page.locator(box + ' h2')).toHaveText('Sign in to open Python'); await expect(page).toHaveURL(/index\.html$/);
-  await page.locator(box).getByRole('button', { name: 'Continue with Google' }).click(); await expect(page).toHaveURL(/python\/index\.html/); await expect(page.locator('.acct-name')).toHaveText('Ravi Kumar');
+  await expect(page.locator(box + ' h2')).toHaveText('Sign in to open Python'); await expect(page).toHaveURL(/\/(index\.html)?$/);
+  await page.locator(box).getByRole('button', { name: 'Continue with Google' }).click(); await expect(page).toHaveURL(/python\/(index\.html)?$/); await expect(page.locator('.acct-name')).toHaveText('Ravi Kumar');
   expect(db.calls.some((c) => c.includes('grant_type=id_token'))).toBe(true); await page.locator('.path a, .lesson-list a, main a[href$=".html"]').filter({ hasText: 'Print and variables' }).first().click(); await expect(page).toHaveURL(/print-and-variables/); await expect(page.locator('.si')).toHaveCount(0);
 });
 test('Email and password: wrong password, then the right one opens the course', async ({ page }) => {
   await accounts(page, { google: false }); await page.goto('/index.html'); await page.locator('.strip-scroll a', { hasText: /^HTML$/ }).click(); const d = page.locator(box);
   await expect(d.getByText('Continue with Google')).toHaveCount(0); await d.getByLabel('Email').fill('asha@example.com'); await d.getByLabel('Password').fill('wrong-one'); await d.locator('[type=submit]').click(); await expect(d.locator('.msg')).toContainText('not right');
-  await d.getByLabel('Password').fill('secret12'); await d.locator('[type=submit]').click(); await expect(page).toHaveURL(/html\/index\.html/); await expect(page.locator('.acct-name')).toHaveText('Asha');
+  await d.getByLabel('Password').fill('secret12'); await d.locator('[type=submit]').click(); await expect(page).toHaveURL(/html\/(index\.html)?$/); await expect(page.locator('.acct-name')).toHaveText('Asha');
 });
 test('New account with name, email and password', async ({ page }) => {
   await accounts(page); await page.goto('/index.html'); await page.locator('.acct-in').click(); const d = page.locator(box); await d.getByRole('button', { name: 'Create an account' }).click();
@@ -27,7 +27,7 @@ test('New account with name, email and password', async ({ page }) => {
 });
 test('New account when Supabase wants an email check first', async ({ page }) => {
   await accounts(page, { confirm: true }); await page.goto('/index.html'); await page.locator('.course-row[href^="css/"]').click(); const d = page.locator(box); await d.getByRole('button', { name: 'Create an account' }).click(); await d.getByLabel('Email').fill('new@example.com'); await d.getByLabel('Password').fill('green river 7'); await d.locator('[type=submit]').click(); await expect(d.locator('.msg')).toContainText('Open the link');
-  await page.goto('/privacy.html'); await page.goto('/index.html#access_token=token-u2&refresh_token=refresh-u2&expires_in=3600&type=signup'); await expect(page).toHaveURL(/css\/index\.html/); await expect(page.locator('.acct-name')).toHaveText('new');
+  await page.goto('/privacy.html'); await page.goto('/index.html#access_token=token-u2&refresh_token=refresh-u2&expires_in=3600&type=signup'); await expect(page).toHaveURL(/css\/(index\.html)?$/); await expect(page.locator('.acct-name')).toHaveText('new');
 });
 test('Forgot password: ask for a link, then choose a new password', async ({ page }) => {
   const db = await accounts(page); await page.goto('/index.html'); await page.locator('.acct-in').click(); const d = page.locator(box); await d.getByRole('button', { name: 'Forgot password?' }).click(); await d.getByLabel('Email').fill('asha@example.com'); await d.locator('[type=submit]').click(); await expect(d.locator('.msg')).toContainText('Check your email'); expect(db.calls.some((c) => c.includes('/recover'))).toBe(true);
@@ -37,10 +37,10 @@ test('Forgot password: ask for a link, then choose a new password', async ({ pag
 test('The learner card builds itself while typing', async ({ page }) => {
   await accounts(page); await page.goto('/index.html'); await page.locator('.course-row[href^="python/"]').click(); const d = page.locator(box), code = d.locator('.sa-code'); await expect(code).toContainText('open("Python"');
   await d.getByLabel('Email').fill('asha@example.com'); await expect(code).toContainText('"asha@example.com"'); await expect(d.locator('.sa-who strong')).toHaveText('Asha'); await expect(d.locator('.si-art')).not.toHaveClass(/locked/);
-  await d.getByLabel('Password').fill('secret12'); await expect(code).not.toContainText('secret12'); await expect(d.locator('.si-art')).toHaveClass(/locked/); await d.locator('[type=submit]').click(); await expect(d.locator('.si-art')).toHaveClass(/done/); await expect(page).toHaveURL(/python\/index/);
+  await d.getByLabel('Password').fill('secret12'); await expect(code).not.toContainText('secret12'); await expect(d.locator('.si-art')).toHaveClass(/locked/); await d.locator('[type=submit]').click(); await expect(d.locator('.si-art')).toHaveClass(/done/); await expect(page).toHaveURL(/python\/(index\.html)?$/);
 });
 test('Closing the window stays on the page, Escape works too', async ({ page }) => {
-  await accounts(page); await page.goto('/index.html'); await page.locator('.course-row[href^="java/"]').click(); await page.locator(box + ' .si-x').click(); await expect(page.locator('.si')).toHaveCount(0); await expect(page).toHaveURL(/index\.html$/);
+  await accounts(page); await page.goto('/index.html'); await page.locator('.course-row[href^="java/"]').click(); await page.locator(box + ' .si-x').click(); await expect(page.locator('.si')).toHaveCount(0); await expect(page).toHaveURL(/\/(index\.html)?$/);
   await page.locator('.course-row[href^="java/"]').click(); await expect(page.locator(box)).toBeVisible(); await page.keyboard.press('Escape'); await expect(page.locator('.si')).toHaveCount(0);
 });
 test('A course found with search also asks to sign in', async ({ page }) => {
@@ -56,7 +56,7 @@ test('A lesson opened from Google search can be read; running it or going on ask
 });
 test('Signed in: courses open at once, lessons are saved online, and sign out works', async ({ page }) => {
   test.slow();
-  const db = await accounts(page); await signedIn(page); await page.goto('/index.html'); await page.locator('.course-row[href^="git/"]').click(); await expect(page).toHaveURL(/git\/index\.html/);
+  const db = await accounts(page); await signedIn(page); await page.goto('/index.html'); await page.locator('.course-row[href^="git/"]').click(); await expect(page).toHaveURL(/git\/(index\.html)?$/);
   const first = order('git')[0]; await page.goto(first.href); await solve(page); await expect.poll(() => db.rows.map((r) => r.lesson_id)).toContain(first.id); expect(db.rows[0].user_id).toBe('u1');
   await page.evaluate(() => localStorage.removeItem('cn:done')); await page.goto('/dashboard.html'); await expect(page.locator('[data-sum=lessons]')).toContainText('1 /'); await expect(page.locator('#account-body')).toContainText('asha@example.com');
   await page.locator('.acct-menu summary').click(); await page.locator('#acct-out').click(); await expect(page.locator('.acct-in')).toBeVisible(); await expect(page.locator('#account-body form')).toBeVisible();

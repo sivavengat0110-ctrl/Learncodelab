@@ -8,7 +8,7 @@ test('Home page opens and shows the main parts', async ({ page }) => {
 test('Courses menu shows one topic at a time and opens a course', async ({ page }) => {
   await page.goto('/index.html'); await page.locator('.mega summary').click();
   await page.locator('.mm-cat', { hasText: 'Languages' }).click(); await expect(page.locator('.mm-list:visible')).toHaveCount(1); await expect(page.locator('.mm-list:visible h2')).toHaveText('Languages');
-  await page.locator('.mm-list:visible a', { hasText: /^Python$/ }).click(); await expect(page).toHaveURL(/python\/index\.html/);
+  await page.locator('.mm-list:visible a', { hasText: /^Python$/ }).click(); await expect(page).toHaveURL(/python\/(index\.html)?$/);
 });
 test('Topic buttons change the course list', async ({ page }) => {
   await page.goto('/index.html'); const shown = page.locator('.course-list > li:visible'); await expect(shown).toHaveCount(12);

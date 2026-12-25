@@ -750,7 +750,7 @@ main:not(:has(.closing)) + .site-footer { margin-top: 88px; } main:has(.closing)
 .goal { display: flex; align-items: center; gap: 20px; max-width: 640px; margin: 6px 0 16px; padding: 16px 20px; border: 1px solid var(--line); border-radius: var(--r); text-decoration: none; }
 .goal:hover { border-color: var(--ink); } .goal > span:first-child { line-height: 1.35; flex: 1.2; } .goal small { display: block; color: var(--muted); font-size: .86rem; } .goal b { font-weight: 580; } .goal .progress { flex: 1; margin: 0; height: 6px; } .goal em { font-style: normal; color: var(--muted); font-size: .9rem; white-space: nowrap; }
 @media (min-width: 761px) and (max-width: 1120px) { .search-btn span, .search-btn kbd { display: none; } .search-btn { width: 42px; min-width: 0; padding: 0; justify-content: center; } }
-@media (min-width: 761px) and (max-width: 860px) { .nav-a[href$="dashboard.html"] { display: none; } .brand { margin-right: 4px; } .nav-a, .mega > summary { padding: 0 9px; } }
+@media (min-width: 761px) and (max-width: 860px) { .nav-a[href$="dashboard.html"], .nav-a[href$="dashboard"] { display: none; } .brand { margin-right: 4px; } .nav-a, .mega > summary { padding: 0 9px; } }
 @media (max-width: 480px) { .bar { padding: 0 16px; } .mega > summary { width: 42px; padding: 0; justify-content: center; } .mega > summary .n { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .mega > summary > svg { display: none; } .nv { display: grid; } .nv svg { width: 22px; height: 22px; } .brand { margin-right: auto; } .site-header nav { flex: 0 1 auto; margin-left: auto; } .nav-end { gap: 8px; margin: 0; } .acct-in { padding: 0 14px; min-height: 40px; } }
 @media (max-width: 340px) { .brand span { display: none; } }
 

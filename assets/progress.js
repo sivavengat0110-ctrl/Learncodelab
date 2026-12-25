@@ -71,7 +71,7 @@
   }
   function rpc(name, body, t) { return call('/rest/v1/rpc/' + name, { method: 'POST', body: body || {} }, t); }
 
-  function back() { var e = document.getElementById('acct-slot'); return new URL(((e && e.getAttribute('data-root')) || '') + 'index.html', location.href).href.split('#')[0]; }
+  function back() { var e = document.getElementById('acct-slot'); return new URL((e && e.getAttribute('data-root')) || './', location.href).href.split('#')[0]; }
   // Links in emails come back with the session after the # sign. It is read once and removed from the address.
   var hash = /(^|[#&])(access_token|error_code|error_description)=/.test(location.hash) ? new URLSearchParams(location.hash.slice(1)) : null, link = null;
   if (hash) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ } }
