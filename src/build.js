@@ -77,9 +77,12 @@ const ADS = /ADSENSE_CLIENT = '[^']+'/.test(fs.readFileSync(path.join(ROOT, 'ass
 // Clean addresses: learncodelab.in/python/lists, without index.html or .html. On your own computer (localhost) the full names stay, so Live Server keeps working.
 const clean = (u) => u.replace(/(^|\/)index\.html(?=$|[?#])/, '$1').replace(/\.html(?=$|[?#])/, '');
 const S1 = "document.documentElement.classList.add('js');if(self!==top)document.documentElement.style.display='none';(function(l){var p=l.pathname,c=p.replace(/\\/index\\.html$/,'/').replace(/\\.html$/,'');if(c!==p&&/^http/.test(l.protocol)&&!/^(localhost|127\\.|192\\.168\\.)/.test(l.hostname))try{history.replaceState(history.state,'',c+l.search+l.hash)}catch(e){}})(location)";
-const S2 = `window.CN_COURSES=${jsonScript(Object.fromEntries(COURSES.map((c) => [c.id, { n: c.name, t: c.lessons.length }])))}`;
+// Every update gives the styles and scripts a new address (?v=...), so no browser mixes an old style file with a new page.
+const STAMP = (() => { const h = crypto.createHash('sha256'), walk = (d) => fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1)).forEach((e) => { const f = path.join(d, e.name); if (e.isDirectory()) return e.name === 'badges' ? 0 : walk(f); if (!/^(config|google-id)\.js$/.test(e.name)) h.update(e.name).update(fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n')); }); walk(path.join(ROOT, 'assets')); walk(__dirname); return h.digest('hex').slice(0, 8); })();
+const stamped = (f) => (/^(config|google-id)\.js$/.test(f) ? f : `${f}?v=${STAMP}`);
+const S2 = `window.CN_V='${STAMP}';window.CN_COURSES=${jsonScript(Object.fromEntries(COURSES.map((c) => [c.id, { n: c.name, t: c.lessons.length }])))}`;
 const sha = (t) => `'sha256-${crypto.createHash('sha256').update(t).digest('base64')}'`;
-const csp = (open) => `${open || ADS ? '' : `script-src 'self' ${sha(S1)} ${sha(S2)} https://accounts.google.com; `}object-src 'none'; base-uri 'self'; form-action 'self'`;
+const csp = (open) => `${open || ADS ? '' : `script-src 'self' ${sha(S1)} ${sha(S2)} https://accounts.google.com https://www.googletagmanager.com; `}object-src 'none'; base-uri 'self'; form-action 'self'`;
 function layout({ file, depth, title, desc, body, ld = [], scripts = [], styles = [], noindex = false, active = '', image = 'assets/og.jpg', badge = false }) {
   const root = '../'.repeat(depth);
   const canonical = SITE.url + '/' + clean(file);
@@ -111,7 +114,7 @@ ${badge ? '' : `<meta property="og:url" content="${canonical}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400..600&family=Plus+Jakarta+Sans:wght@400..800&display=swap" rel="stylesheet">
-${['style.css'].concat(styles).map((f) => `<link rel="stylesheet" href="${root}assets/${f}">`).join('\n')}
+${['style.css'].concat(styles).map((f) => `<link rel="stylesheet" href="${root}assets/${stamped(f)}">`).join('\n')}
 <script>${S1}</script>
 ${ldTags}
 </head>
@@ -138,7 +141,7 @@ ${body}
   <p class="copy"><span>&copy; ${new Date().getFullYear()} ${esc(SITE.name)}. All lessons are original. Version ${VERSION}.</span><span><a href="${root}about.html">About</a><a href="${root}privacy.html">Privacy policy</a></span></p>
 </div></footer>
 <script>${S2}</script>
-${['config.js', 'google-id.js', 'progress.js', 'levels.js', 'loops.js'].concat(scripts, 'learn.js', 'search.js', 'signin.js').map((s) => `<script src="${root}assets/${s}"></script>`).join('\n')}
+${['config.js', 'google-id.js', 'progress.js', 'levels.js', 'loops.js'].concat(scripts, 'learn.js', 'search.js', 'signin.js', badge || ['owner.html', 'college.html', 'dashboard.html'].includes(file) ? [] : 'visits.js').map((s) => `<script src="${root}assets/${stamped(s)}"></script>`).join('\n')}
 </body>
 </html>`;
 }
@@ -249,7 +252,7 @@ function home() {
     </div>
     <div class="bn-slide" role="tabpanel" id="bn-4" aria-labelledby="bt-4" inert>
       <div class="bn-text"><h2>College students, crack your interviews</h2>
-      <p class="lede">${PRACTICE.COUNT.total} coding questions from easy to expert, in the style of big companies. Plans for colleges and students.</p>
+      <p class="lede">Coding, SQL, aptitude and reasoning, from easy to expert, in the style of big companies. Plans for colleges and students.</p>
       <div class="cta"><a class="btn primary" href="practice/index.html">See the questions ${NUDGE()}</a><a class="btn" href="#colleges">For colleges</a></div></div>
       <div class="hero-stage">${PRACTICE.show()}</div>
     </div>
@@ -596,7 +599,7 @@ function searchIndex() {
   COURSES.forEach((c) => rows.push([c.name, 0, `${c.id}/index.html`, c.short + ' ' + CATEGORY_OF[c.id] + (KEYS[c.id] ? ' ' + KEYS[c.id] : ''), c.tagline, 0, c.badge]));
   CAREER.search.forEach((r) => rows.push(r));
   rows.push(['AI Engineer roadmap', 4, 'ai-engineer.html', 'plan', 'Every AI course in five stages', 'plum', 'AI'], ['Learn AI', 4, 'learn-ai.html', 'machine learning', 'From your first line of Python to generative AI', 'plum', 'AI']);
-  rows.push(['Interview practice', 4, 'practice/index.html', 'leetcode dsa coding questions tcs infosys wipro cognizant accenture capgemini zoho amazon placement campus interview crack', PRACTICE.COUNT.total + ' coding questions, easy to expert', 'plum', 'IV']);
+  rows.push(['Interview practice', 4, 'practice/index.html', 'leetcode dsa coding aptitude reasoning questions tcs infosys wipro cognizant accenture capgemini zoho amazon placement campus interview crack', 'Coding, SQL, aptitude and reasoning', 'plum', 'IV']);
   COMPILERS.forEach((t) => rows.push([t.h1, 3, `${t.slug}.html`, t.name + ' compiler editor', 'Write and run code in your browser', 'blue', '>_']));
   COURSES.forEach((c) => c.lessons.forEach((l) => rows.push([l.title, 1, `${c.id}/${l.slug}.html`, c.name, cut(l.desc), l.lv, c.badge].concat(LKEYS[`${c.id}/${l.slug}`] ? [LKEYS[`${c.id}/${l.slug}`]] : []))));
   rows.push(['Software Engineer: build your own path', 2, 'careers/software-engineer.html', 'full stack developer programmer backend frontend roadmap', 'Choose your language, database and tools', 'blue', 'SE']);
@@ -662,10 +665,11 @@ function legal() {
 <p><em>Last updated: 25 December 2026</em></p>
 <h2>Your code</h2><p>Code you type in the editors runs in your browser. We do not receive it. A copy of your latest code and your lesson progress is saved in your browser's local storage so you can come back later. You can clear it any time in your browser settings.</p>
 <h2>Accounts</h2><p>You can look around, read guides and use the online compilers without an account. Opening a course asks for a free account. With an account we store your name, your email address, the lessons you have finished and the skills and goals you ticked, with our database provider Supabase. If you choose Continue with Google, Google gives us your name, your email address and the address of your profile picture. We do not get your Google password or access to your mail, files or contacts. Email passwords are handled by Supabase and we never see them. We do not sell or share your data. You can delete your account yourself at any time on the page <a href="dashboard.html#account">My progress</a>. Your name, email, progress and badges are then deleted at once. When you sign out, your progress is removed from the browser you used.</p>
-<h2>Interview practice and college plans</h2><p>When you join the plan of your college, we store which college you belong to. The teachers of that college can then see your name, your email address, how many questions and lessons you finished, and the last day you were active. They cannot see your code. You can leave the college at any time on the page <a href="college.html">My college</a>. When you or your college ask for a plan, we store what you write in the form (name, college, email, phone, number of students, message) to answer you.</p>
+<h2>Interview practice and college plans</h2><p>When you join the plan of your college, we store which college you belong to. The head of that college and the trainer of your class can then see your name, your email address, how many questions and lessons you finished, and the last day you were active. They cannot see your code. You can leave the college at any time on the page <a href="college.html">My college</a>. When you or your college ask for a plan, we store what you write in the form (plan, name, college, email, phone, number of students, message) to answer you.</p>
 <h2>Doubts</h2><p>When you ask or answer below a lesson, other signed-in learners see your text and your first name. They never see your email. Please do not write private things there. You can delete your texts yourself, and they are deleted together with your account. Texts that three people report are hidden until we have checked them.</p>
 <h2>Badges</h2><p>When you finish a course you can make a badge. It shows the name you choose, the course and the date. Only people who have the link of your badge can open it. The link stops working when you delete your account. The buttons for LinkedIn, WhatsApp, X and Facebook only open these sites when you press them.</p>
 <h2>Third-party services</h2><p>We load fonts from Google Fonts, the Continue with Google button from Google when a sign-in window opens, and the code editor and language runtimes from the jsDelivr content network. A few lessons call a public practice API (jsonplaceholder.typicode.com) or install a Python package from PyPI when you press Run. The study planner works in your browser and sends nothing. These services may receive your IP address when your browser fetches those files.</p>
+<h2>Counting visits</h2><p>We use Google Analytics to see how many people visit, which pages they read, from which country and city, and with which kind of device. For this Google sets cookies and receives your IP address. We do not send your name, your email or your code. In the European Union, the United Kingdom and Switzerland we do not use these cookies. You can block it in every browser with the <a href="https://tools.google.com/dlpage/gaoptout">Google Analytics opt-out</a>. The pages My progress, My college, the owner page and the badge pages are not counted.</p>
 <h2>Advertising</h2><p>${SITE.name} is free, and we plan to pay for it with ads. When ads are shown:</p>
 <ul><li>Third-party vendors, including Google, use cookies to show ads based on your earlier visits to this site or other sites.</li>
 <li>Google's advertising cookies let Google and its partners show you ads based on your visits to this site and other sites on the internet.</li>

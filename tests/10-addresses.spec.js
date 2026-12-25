@@ -14,3 +14,15 @@ test('Moving around and going back keeps clean addresses', async ({ page }) => {
   await page.goBack(); await expect(page).toHaveURL(real + '/python/'); await page.goBack(); await expect(page).toHaveURL(real + '/');
 });
 test('On your own computer the full names stay', async ({ page }) => { await page.goto('/python/lists.html'); await expect(page).toHaveURL(/lists\.html$/); });
+test('Styles and scripts carry the number of the update, so an old file is never mixed with a new page', async ({ page }) => {
+  await page.goto('/practice/index.html'); const v = await page.evaluate(() => window.CN_V); expect(v).toMatch(/^[0-9a-f]{8}$/);
+  const all = await page.evaluate(() => [...document.querySelectorAll('link[rel=stylesheet][href*="assets/"], script[src*="assets/"]')].map((e) => e.getAttribute('href') || e.getAttribute('src'))); expect(all.filter((x) => !/(config|google-id)\.js$/.test(x) && !x.endsWith('?v=' + v))).toEqual([]);
+});
+test('Visits are counted on the real site only, and not on private pages', async ({ page }) => {
+  const seen = [], errors = []; page.on('console', (m) => { if (/Content Security Policy/.test(m.text())) errors.push(m.text()); });
+  await page.route('https://www.googletagmanager.com/**', (r) => { seen.push(r.request().url()); return r.fulfill({ contentType: 'text/javascript', body: '' }); });
+  await page.route('https://learncodelab.in/**', async (r) => { const u = new URL(r.request().url()); return r.fulfill({ response: await page.request.get('http://localhost:5599' + u.pathname + u.search) }); });
+  await page.goto('/python/lists.html'); await page.waitForTimeout(300); expect(seen).toHaveLength(0);
+  await page.goto('https://learncodelab.in/python/lists.html'); await expect.poll(() => seen.length).toBe(1); expect(seen[0]).toMatch(/gtm\.js\?id=GTM-/); expect(errors).toEqual([]);
+  await page.goto('https://learncodelab.in/dashboard.html'); await page.waitForTimeout(300); expect(seen).toHaveLength(1);
+});

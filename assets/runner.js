@@ -87,7 +87,7 @@
       return new Promise(function (ok) {
         var w, said = false, late;
         function end() { clearTimeout(late); w.terminate(); if (!said) onOut('(the program printed nothing)\n'); ok(); }
-        try { w = new Worker(HERE + 'lab.js'); } catch (e) { onOut('The practice lab could not be loaded. Open the site through a web server, for example Live Server.\n', 'err'); return ok(); }
+        try { w = new Worker(HERE + 'lab.js' + '?v=' + (window.CN_V || '')); } catch (e) { onOut('The practice lab could not be loaded. Open the site through a web server, for example Live Server.\n', 'err'); return ok(); }
         late = setTimeout(function () { said = true; onOut('Your code ran for 8 seconds, so it was stopped. Is there a loop that never ends?\n', 'err'); end(); }, 8000);
         w.onerror = function (e) { said = true; onOut((e.message || 'The practice lab could not be loaded.') + '\n', 'err'); end(); };
         w.onmessage = function (e) { if (e.data.type === 'done') return end(); said = true; onOut(e.data.text, e.data.type === 'err' ? 'err' : undefined); };
@@ -275,7 +275,7 @@
             .then(function () { want.forEach(function (w) { fetched[w] = 1; }); });
         }).then(function () {
           if (!PRACTICE.test(code) || practice) return;
-          return py.loadPackage(['numpy', 'pydantic']).then(function () { return fetch(HERE + 'practice.py'); }).then(function (r) { if (!r.ok) throw new Error('The practice library could not be loaded.'); return r.text(); })
+          return py.loadPackage(['numpy', 'pydantic']).then(function () { return fetch(HERE + 'practice.py' + '?v=' + (window.CN_V || '')); }).then(function (r) { if (!r.ok) throw new Error('The practice library could not be loaded.'); return r.text(); })
             .then(function (src) { var d = py.globals.get('dict')(); d.set('__name__', 'practice'); py.runPython(src, { globals: d }); practice = d; });
         }).then(function () {
           if (!charts) return;

@@ -97,7 +97,7 @@
   window.CNSearch = { find: find, ready: load, fits: function (text, q) { var t = norm(text), w = t.split(SPLIT); return clean(q).every(function (x) { var a = own(ALIAS, x); return (a && t.indexOf(a) >= 0) || w.some(function (y) { return same(x, y) > 0.4 || (x.length > 4 && near(x, y, 1) <= 1); }); }); } };
 
   function load(cb) {
-    var add = function (f, then) { var s = document.createElement('script'); s.src = root + 'assets/' + f; s.onload = then; s.onerror = then; document.head.appendChild(s); };
+    var add = function (f, then) { var s = document.createElement('script'); s.src = root + 'assets/' + f + '?v=' + (window.CN_V || ''); s.onload = then; s.onerror = then; document.head.appendChild(s); };
     var more = function () { cb(); if (!window.CN_TEXT) add('search-text.js', cb); };
     if (window.CN_SEARCH) more(); else add('search-index.js', more);
   }

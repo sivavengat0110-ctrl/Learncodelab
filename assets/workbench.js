@@ -76,7 +76,7 @@
   /* ---- the coach (assets/coach.js): explains errors, and gives clues for the challenge. It loads when it is needed ---- */
   var coachEl = $('coach'), clueEl = $('clue'), clueBtn = $('clue-btn'), answer = document.querySelector('.hint'), coachReady = null, step = 0, clueFor = null;
   function coach(then) {
-    if (!coachReady) coachReady = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = HERE + 'coach.js'; s.onload = function () { ok(window.CNCoach); }; s.onerror = function () { coachReady = null; no(); }; document.head.appendChild(s); });
+    if (!coachReady) coachReady = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = HERE + 'coach.js' + '?v=' + (window.CN_V || ''); s.onload = function () { ok(window.CNCoach); }; s.onerror = function () { coachReady = null; no(); }; document.head.appendChild(s); });
     coachReady.then(then, function () { /* no coach: the page works without it */ });
   }
   function quiet() { if (window.CNCoach && coachEl) window.CNCoach.clear(coachEl); if (coachEl) coachEl.parentNode.classList.remove('coached'); if (editor && editor.mark) editor.mark(0); }

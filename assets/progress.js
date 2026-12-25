@@ -15,6 +15,9 @@
   function getDone() { try { return JSON.parse(lsGet(KEY) || '{}'); } catch (e) { return {}; } }
   function setDone(d) { lsSet(KEY, JSON.stringify(d)); }
   function getSession() { try { return JSON.parse(lsGet(SKEY) || 'null'); } catch (e) { return null; } }
+  function saved(s, from, all) {   // the database gives at most 1000 rows at once
+    return call('/rest/v1/progress?select=lesson_id,done_at&order=lesson_id&limit=1000&offset=' + from, {}, s.access_token).then(function (r) { all = all.concat(r || []); return r && r.length === 1000 && from < 9000 ? saved(s, from + 1000, all) : all; });
+  }
   function changed() { try { document.dispatchEvent(new CustomEvent('cn:progress')); } catch (e) { /* ignore */ } }
 
   function call(path, opts, token) {
@@ -60,7 +63,7 @@
     if (!enabled) return Promise.resolve();
     return token().then(function (s) {
       if (!s) return;
-      return call('/rest/v1/progress?select=lesson_id,done_at', {}, s.access_token).then(function (rows) {
+      return saved(s, 0, []).then(function (rows) {
         var local = getDone(), remote = {}, merged = {}, onlyLocal = [];
         rows.forEach(function (r) { remote[r.lesson_id] = 1; merged[r.lesson_id] = Date.parse(r.done_at) || 1; });
         Object.keys(local).forEach(function (k) { if (!remote[k]) { merged[k] = local[k]; onlyLocal.push(k); } });
