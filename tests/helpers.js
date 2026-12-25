@@ -9,7 +9,8 @@ const test = base.test.extend({
     if (process.env.TEST_ROUTES) await require(process.env.TEST_ROUTES)(page.context());   // local copies of outside files, for a computer without internet
     await page.context().route('**/assets/config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "window.CN_CONFIG={SUPABASE_URL:'',SUPABASE_KEY:'',RUNNER_URL:''}" }));
     await page.context().route('**/assets/google-id.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "window.CN_GOOGLE_CLIENT_ID=''" }));
-    const errors = []; page.on('pageerror', (e) => { if (!/sandboxed|so it was stopped/.test(e.message) && !/about:srcdoc/.test(e.stack || '')) errors.push(page.url() + '  ' + e.message); });
+    const errors = [];   // "Illegal value for lineNumber" comes from inside the code editor (Monaco) when a test changes the text very fast. It does no harm
+    page.on('pageerror', (e) => { if (!/sandboxed|so it was stopped|Illegal value for lineNumber/.test(e.message) && !/about:srcdoc/.test(e.stack || '')) errors.push(page.url() + '  ' + e.message); });
     await use(page); expect(errors, 'script errors on the page').toEqual([]);
   }
 });
@@ -50,7 +51,10 @@ async function accounts(page, o = {}) {
     if (fn === 'iv_question') return !db.plan.access ? text('no access') : b.p_slug !== 'double' ? send(null) : send(Object.assign({}, Q, { ask: 'Return `n` times **two**.', args: [['n', 'int']], ret: 'int', limits: ['n is small'], hints: ['Use *'], how: 'Multiply.', big: 'O(1)', sol: 'def solve(n):\n    return n * 2', tests: [[[2], 4], [[0], 0], [[-3], -6]], show: 1, cmp: 'exact', why: [] }));
     if (fn === 'send_request') { db.mail.push(b.p); return r.fulfill({ status: 204, headers: CORS }); }
     if (fn === 'doubts_for') return send(db.doubts); if (fn === 'add_doubt') { if (/\d{10}/.test(b.p_body)) return send({ error: 'Please leave out links, email addresses and phone numbers. This keeps everybody safe.' }); db.doubts.push({ id: db.doubts.length + 1, parent: b.p_parent, name: 'Asha', body: b.p_body, created_at: new Date().toISOString(), mine: true, votes: 0, mark: '' }); return send(db.doubts); }
-    if (fn === 'owner_overview') return db.plan.owner ? send({ people: 5, new_people: 2, questions: 147, settings: { doubts_on: true }, colleges: [{ id: 'c1', name: 'KCT', code: 'KCTTEST2', teacher_code: 'KCTTEACHER', seats: 100, used: 4, teachers: 1, ends_on: '2030-01-01', active: true }], requests: [], passes: [], trainers: [], doubts: [] }) : text('only for the owner');
+    if (fn === 'college_dashboard') return db.plan.teacher ? send({ id: 'c1', role: db.plan.head ? 'head' : 'trainer', college: 'KCT', plan: 'essential', ends_on: '2030-01-01', seats: 100, code: db.plan.head ? 'KCTTEST2' : null, max_classes: 10, students: 2, active: 1, solved: 6, lessons: 4, levels: [4, 2, 0, 0], questions: [50, 49, 32, 0], none: 0, days: Array.from({ length: 14 }, (_, i) => ['2026-12-' + (10 + i), i % 4]), classes: [{ id: 'k1', name: 'CSE A', code: 'CSEASTUD', trainer_code: db.plan.head ? 'CSEATRAINR' : null, students: 2, active: 1, solved: 6, lessons: 4, trainers: [] }], heads: null }) : text('only for teachers');
+    if (fn === 'college_people') return send({ total: 1, rows: [{ id: 's1', name: 'Asha', email: 'asha@example.com', class_id: 'k1', class: 'CSE A', joined: '2026-12-01', solved: 6, l1: 4, l2: 2, l3: 0, l4: 0, lessons: 4, last_day: '2026-12-20', week: 1 }] });
+    if (fn === 'class_do' || fn === 'member_do') { db.mail.push(b); return r.fulfill({ status: 204, headers: CORS }); }
+    if (fn === 'owner_overview') return db.plan.owner ? send({ people: 5, new_people: 2, questions: 147, settings: { doubts_on: true }, colleges: [{ id: 'c1', name: 'KCT', plan: 'essential', classes: 1, code: 'KCTTEST2', teacher_code: 'KCTTEACHER', seats: 100, used: 4, teachers: 1, ends_on: '2030-01-01', active: true }], requests: [], passes: [], trainers: [], doubts: [] }) : text('only for the owner');
     if (u.pathname.endsWith('/rpc/get_badge')) return send(db.badges[b.p_id] ? [db.badges[b.p_id]] : []);
     if (u.pathname.endsWith('/rpc/delete_me')) { if (!me) return send({ message: 'permission denied' }, 401); delete db.users[me.email]; db.rows.length = 0; db.badges = {}; return r.fulfill({ status: 204, headers: CORS }); }
     return send({}, 404);

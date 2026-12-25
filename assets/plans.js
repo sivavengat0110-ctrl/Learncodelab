@@ -3,11 +3,12 @@
   var f = document.getElementById('plan-form'), P = window.CNProgress; if (!f) return;
   var out = f.querySelector('.msg'), b = f.querySelector('[type=submit]'), MAIL = 'hellolearncodelab@gmail.com';
   function say(t, k) { out.className = 'msg ' + (k || ''); out.textContent = t; }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-plan]'), function (x) { x.addEventListener('click', function () { var p = x.getAttribute('data-plan'), c = f.elements.college; f.elements.plan.value = p; if (p === 'student' && !c.value) c.value = 'For myself'; else if (p !== 'student' && c.value === 'For myself') c.value = ''; f.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); f.elements.name.focus({ preventScroll: true }); }); });
   f.addEventListener('submit', function (e) {
-    e.preventDefault(); var v = {}; ['name', 'college', 'email', 'phone', 'students', 'message'].forEach(function (k) { v[k] = f.elements[k].value.trim(); });
+    e.preventDefault(); var v = {}; ['plan', 'name', 'college', 'email', 'phone', 'students', 'message'].forEach(function (k) { v[k] = f.elements[k].value.trim(); });
     if (f.elements.site.value) return say('Thank you. We will answer by email.', 'ok');   // a robot filled in the hidden field
     var miss = !v.name ? 'name' : !v.college ? 'college' : !/^\S+@\S+\.\S+$/.test(v.email) ? 'email' : ''; if (miss) { say({ name: 'Please write your name.', college: 'Please write the name of the college. Single students can write "for myself".', email: 'Please write an email address, so we can answer.' }[miss], 'err'); f.elements[miss].focus(); return; }
-    function mail() { location.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent('Plan for ' + v.college) + '&body=' + encodeURIComponent('Name: ' + v.name + '\nCollege: ' + v.college + '\nEmail: ' + v.email + '\nPhone: ' + v.phone + '\nStudents: ' + v.students + '\n\n' + v.message); say('Your mail program opens now. Please press send there.', 'ok'); }
+    function mail() { location.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent('Plan for ' + v.college) + '&body=' + encodeURIComponent('Plan: ' + (v.plan || 'not sure') + '\nName: ' + v.name + '\nCollege: ' + v.college + '\nEmail: ' + v.email + '\nPhone: ' + v.phone + '\nStudents: ' + v.students + '\n\n' + v.message); say('Your mail program opens now. Please press send there.', 'ok'); }
     if (!P || !P.enabled) return mail();
     b.disabled = true; b.textContent = 'Sending\u2026'; say('');
     P.ask('send_request', { p: v }, true).then(function () { f.classList.add('sent'); say('Thank you, ' + v.name.split(' ')[0] + '. Your message is here. We will answer by email.', 'ok'); b.textContent = 'Sent'; }, function (er) {

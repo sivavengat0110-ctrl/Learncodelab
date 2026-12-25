@@ -106,7 +106,8 @@ The 13 courses are text files in `src/soft/`. Every course has 5 lessons (level 
 - **The questions are not in this project**, because this repository is public. They are in the file `interview-questions.json`. Keep it private. Load it on the owner page.
 - Make yourself the owner: sign in on the website once, then run this line in Supabase > SQL Editor, with your own email: `select public.make_owner('you@example.com');`
 - `owner.html`: add a college (name, students, last day), copy its codes, switch it on or off, see its students, read the messages, give one person access, load questions, approve trainers, check doubts.
-- `college.html`: students see their plan here. Teachers see the list of students.
+- **Three plans**: Basic (100 students, easy and intermediate, 1 class), Essential (500 students, also advanced, 10 classes, mock tests), Enterprise (10,000 students, all questions, 300 classes). The rules are in `src/schema.template.sql` (function `plan_rule`), the texts in `src/practice.js` (`PLANS`). Change both together.
+- `college.html`: the dashboard. The **head** of a college (head code) sees all classes and students, makes classes and moves students. A **trainer** (trainer code of a class) sees only the own classes. A **student** sees the plan and the class.
 - A college gets in with a code (one code, with seats), or with its email ending. The ending works only for people who sign in **with Google**, because only Google proves the address.
 - After every change of `src/schema.template.sql`: build, then run `supabase/schema.sql` in the SQL Editor again. Nothing gets lost.
 

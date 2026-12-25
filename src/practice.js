@@ -38,17 +38,30 @@ const SAMPLE = {
   tests: [[[[20, 70, 110, 150], 90], [0, 1]], [[[3, 2, 4], 6], [1, 2]], [[[3, 3], 6], [0, 1]], [[[-1, 5, 8, 2], 1], [0, 3]], [[[5, 75, 25, 300], 100], [1, 2]], [[[1, 2, 4, 8, 16, 32], 40], [3, 5]]]
 };
 
+// The three plans. The rules (students, levels, classes) are also in src/schema.template.sql, function plan_rule. No prices here
+const PLANS = [
+  { id: 'basic', name: 'Basic', who: 'For one class or a small group.', seats: '100', list: [`${COUNT.levels[0] + COUNT.levels[1]} questions: easy and intermediate`, 'Clues, answers and animated explanations', '1 class with its own trainer', 'Dashboard for the trainer: who practised, and how much', 'Student list as an Excel file'] },
+  { id: 'essential', name: 'Essential', who: 'For a department with several classes.', seats: '500', plus: 'Everything in Basic, and', list: [`${COUNT.levels[0] + COUNT.levels[1] + COUNT.levels[2]} questions: also advanced`, 'Mock tests with a clock, in the style of companies', 'Up to 10 classes. Each trainer sees only their own class', 'Dashboard for the head: all classes side by side'] },
+  { id: 'enterprise', name: 'Enterprise', who: 'For the whole college.', seats: '10,000', plus: 'Everything in Essential, and', list: [`All ${COUNT.total} questions: also expert`, 'Up to 300 classes', 'One dashboard for the whole college, all departments', 'Several people can see the big dashboard, for example every head of department'] }
+];
+
 module.exports = function ({ layout, write, esc, ICON, NUDGE, SITE, crumbsLD, provider, jsonScript }) {
   const DATA = `<script id="iv-data" type="application/json">${jsonScript({ levels: LEVELS, sets: SETS, count: COUNT })}</script>`;
   // the form for colleges and students: used on the home page and on the interview page. No price anywhere
-  const plans = () => `<div class="plans">
+  const TICK = ICON.check.replace(' aria-label="Completed"', ' aria-hidden="true"');
+  const plans = () => `<div class="tiers">${PLANS.map((p, i) => `<article class="tier${i === 1 ? ' mid' : ''}"><h3>${p.name}</h3><p>${p.who}</p><p class="tier-n"><span>up to</span><b>${p.seats}</b><span>students</span></p><ul>${p.plus ? `<li class="plus">${p.plus}</li>` : ''}${p.list.map((x) => `<li>${TICK}<span>${esc(x)}</span></li>`).join('')}</ul><button class="btn" type="button" data-plan="${p.id}">Ask for ${p.name}</button></article>`).join('')}
+    <p class="tier-one">You study alone? One student can get a plan too, with all questions. <button type="button" data-plan="student">Ask for a student plan</button></p></div>
+  <div class="pl-dash"><div><h3>Everybody sees the right dashboard</h3><dl><div><dt>Student</dt><dd>Their own solved questions, levels and badges.</dd></div><div><dt>Trainer</dt><dd>Their own classes: who practised, who needs help.</dd></div><div><dt>Head of the college</dt><dd>All classes and all students in one place.</dd></div></dl></div>
+    <div class="pd" aria-hidden="true"><p><b>Solved per student</b><span>Example</span></p>${[['CSE A', .92, 46], ['CSE B', .7, 35], ['IT A', .56, 28], ['ECE A', .38, 19]].map(([n, p, v], i) => `<div><span>${n}</span><i><u style="--p:${p};--i:${i}"></u></i><em>${v}</em></div>`).join('')}</div></div>
+  <div class="plans">
     <div class="pl-steps"><h3>How it works for a college</h3><ol>
       <li><b>You write to us</b><span>Your college, and about how many students.</span></li>
-      <li><b>You get one code</b><span>One code for the whole college, with a seat for every student.</span></li>
-      <li><b>Students sign in and type the code</b><span>Or they sign in with their college email. All questions open at once.</span></li>
-      <li><b>Teachers see who practised</b><span>A page with every student: solved questions by level, and the last active day.</span></li>
+      <li><b>You get your codes</b><span>One for the head of the college, one for the students. The head makes classes, and each class gets its own codes.</span></li>
+      <li><b>Students sign in and type the code</b><span>The questions of your plan open at once, on every device.</span></li>
+      <li><b>Trainers follow their class</b><span>Solved questions by level, finished lessons, and the last active day of every student.</span></li>
     </ol><p class="pl-code" aria-hidden="true"><span>K7PM</span><span>42XD</span></p></div>
     <form class="pl-form" id="plan-form" novalidate><h3>Ask for a plan</h3><p>Colleges and single students can write to us. We answer by email.</p>
+      <label>Plan<select name="plan"><option value="">I am not sure yet</option>${PLANS.map((p) => `<option value="${p.id}">${p.name}, up to ${p.seats} students</option>`).join('')}<option value="student">One student</option></select></label>
       <label>Your name<input name="name" autocomplete="name" maxlength="80"></label>
       <label>College<input name="college" autocomplete="organization" maxlength="100"></label>
       <label>Email<input name="email" type="email" autocomplete="email" maxlength="120"></label>
@@ -114,5 +127,5 @@ module.exports = function ({ layout, write, esc, ICON, NUDGE, SITE, crumbsLD, pr
       body: `<div class="wrap ow"><div class="page-head"><h1>My college</h1><p class="lede" id="ow-say">Loading\u2026</p></div><div id="cl" hidden></div></div>`
     }));
   }
-  return { run, plans, show, COUNT, SETS };
+  return { run, plans, show, COUNT, SETS, PLANS };
 };
