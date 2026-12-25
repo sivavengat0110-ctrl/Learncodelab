@@ -14,7 +14,8 @@ const SITE = {
   name: 'LearnCodeLab',
   url: 'https://learncodelab.in',          // <- your domain (no trailing slash). Change it if you buy a different one
   tagline: 'Learn to code by running it',
-  email: 'hello@learncodelab.in'           // <- shown on the About page. Make this a real mailbox before you apply for AdSense
+  email: 'hellolearncodelab@gmail.com',    // <- shown on the About and Privacy pages. It must be a real mailbox
+  adsense: 'ca-pub-9740224149910218'       // <- your AdSense publisher id, like 'ca-pub-1234567890123456'. It proves to Google that the site is yours. No ads are shown yet
 };
 // --------------------------------------------
 
@@ -92,7 +93,8 @@ function layout({ file, depth, title, desc, body, ld = [], scripts = [], styles 
 <meta name="description" content="${esc(desc)}">
 ${badge ? '' : `<link rel="canonical" href="${canonical}">
 `}${noindex ? '<meta name="robots" content="noindex">' : '<meta name="robots" content="index, follow, max-image-preview:large">'}
-<meta name="theme-color" content="#ffffff">
+${/^ca-pub-\d{16}$/.test(SITE.adsense) ? `<meta name="google-adsense-account" content="${SITE.adsense}">
+` : ''}<meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(SITE.name)}">
 <meta property="og:title" content="${esc(title)}">
@@ -247,7 +249,7 @@ function home() {
   <div class="doors">
   <a class="door reveal" href="#courses"><span class="door-t"><b>Learn a skill</b><span><i data-count-to="${COURSES.length}">${COURSES.length}</i> courses and <i data-count-to="${totalLessons}">${totalLessons}</i> short lessons. The code runs on the page.</span><em>See the courses ${NUDGE()}</em></span>
     <span class="fan" aria-hidden="true">${['html', 'python', 'react', 'sql', 'ai-basics'].map((id, i) => `<span class="tile" style="--i:${i}">${esc(byId(id).badge)}</span>`).join('')}</span></a>
-  <a class="door reveal" href="careers/index.html"><span class="door-t"><b>Get a job in tech</b><span><i data-count-to="${CAREER.ROLES.length}">${CAREER.ROLES.length}</i> careers. For each one: what to study first, next and last.</span><em>Choose a career ${NUDGE()}</em></span>
+  <a class="door reveal" href="careers/index.html"><span class="door-t"><b>Get a job in tech</b><span><i data-count-to="${CAREER.ROLES.length + 1}">${CAREER.ROLES.length + 1}</i> careers. For each one: what to study first, next and last.</span><em>Choose a career ${NUDGE()}</em></span>
     <span class="rungs" aria-hidden="true">${['Beginner', 'Intermediate', 'Advanced', 'Professional'].map((n, i) => `<span style="--i:${i}"><i></i>${n}</span>`).join('')}</span></a>
   <a class="door reveal" href="plans/index.html"><span class="door-t"><b>Follow a plan</b><span>30, 90 or 180 days, with dates that fit the hours you have.</span><em>Make my plan ${NUDGE()}</em></span>
     <span class="cal" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--i:${i}"${i < 17 ? ' class="d"' : ''}></i>`).join('')}</span></a>
@@ -281,7 +283,7 @@ function home() {
 <section class="section"><div class="wrap">
   <div class="sec-head reveal"><h2>What do you want to become?</h2><p>Pick a job and see exactly what to study for it, in order.</p></div>
   ${CAREER.homeRoles()}
-  <p class="all-roles"><a class="btn" href="careers/index.html">See all ${CAREER.ROLES.length} careers ${NUDGE()}</a><a class="btn" href="plans/index.html">Make my study plan</a></p>
+  <p class="all-roles"><a class="btn" href="careers/index.html">See all ${CAREER.ROLES.length + 1} careers ${NUDGE()}</a><a class="btn" href="plans/index.html">Make my study plan</a></p>
   <div class="ad-slot" data-slot="home"></div>
 </div></section>
 
@@ -627,12 +629,15 @@ function legal() {
   write('privacy.html', layout({
     file: 'privacy.html', depth: 0, title: `Privacy Policy | ${SITE.name}`, desc: `How ${SITE.name} handles data, cookies and advertising.`,
     body: `<div class="wrap"><div class="page-head prose"><h1>Privacy policy</h1>
-<p><em>Last updated: ${TODAY}. This is a starting template. Have it checked for your country before you publish.</em></p>
+<p><em>Last updated: 25 December 2026</em></p>
 <h2>Your code</h2><p>Code you type in the editors runs in your browser. We do not receive it. A copy of your latest code and your lesson progress is saved in your browser's local storage so you can come back later. You can clear it any time in your browser settings.</p>
 <h2>Accounts</h2><p>You can look around, read guides and use the online compilers without an account. Opening a course asks for a free account. With an account we store your name, your email address, the lessons you have finished and the skills and goals you ticked, with our database provider Supabase. If you choose Continue with Google, Google gives us your name, your email address and the address of your profile picture. We do not get your Google password or access to your mail, files or contacts. Email passwords are handled by Supabase and we never see them. We do not sell or share your data. You can delete your account yourself at any time on the page <a href="dashboard.html#account">My progress</a>. Your name, email, progress and badges are then deleted at once. When you sign out, your progress is removed from the browser you used.</p>
 <h2>Badges</h2><p>When you finish a course you can make a badge. It shows the name you choose, the course and the date. Only people who have the link of your badge can open it. The link stops working when you delete your account. The buttons for LinkedIn, WhatsApp, X and Facebook only open these sites when you press them.</p>
 <h2>Third-party services</h2><p>We load fonts from Google Fonts, the Continue with Google button from Google when a sign-in window opens, and the code editor and language runtimes from the jsDelivr content network. A few lessons call a public practice API (jsonplaceholder.typicode.com) or install a Python package from PyPI when you press Run. The study planner works in your browser and sends nothing. These services may receive your IP address when your browser fetches those files.</p>
-<h2>Advertising</h2><p>If advertising is enabled, third-party vendors, including Google, use cookies to show ads based on your previous visits to this and other sites. You can opt out of personalised advertising at <a href="https://www.google.com/settings/ads">Google Ads Settings</a>.</p>
+<h2>Advertising</h2><p>${SITE.name} is free, and we plan to pay for it with ads. When ads are shown:</p>
+<ul><li>Third-party vendors, including Google, use cookies to show ads based on your earlier visits to this site or other sites.</li>
+<li>Google's advertising cookies let Google and its partners show you ads based on your visits to this site and other sites on the internet.</li>
+<li>You can turn off personalised ads in <a href="https://www.google.com/settings/ads">Google Ads Settings</a>. You can also turn off personalised ads of many other companies at <a href="https://www.aboutads.info">aboutads.info</a>.</li></ul>
 <h2>Contact</h2><p>Email <a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a> with any privacy question.</p></div></div>`,
     scripts: ['app.js']
   }));
@@ -671,8 +676,8 @@ home(); courses(); badges(); compilers(); learnAi(); aiEngineer(); CAREER.run();
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
   urls.map((u) => `  <url><loc>${u.loc}</loc><lastmod>${TODAY}</lastmod><priority>${u.pri}</priority></url>`).join('\n') + `\n</urlset>\n`);
 write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
-// Put the line AdSense gives you in a file called ads.txt next to README.md. It is copied into the site on every build.
-write('ads.txt', fs.existsSync(path.join(ROOT, 'ads.txt')) ? fs.readFileSync(path.join(ROOT, 'ads.txt'), 'utf8') : '# No ads yet\n');
+// ads.txt is made from SITE.adsense. If you use more ad companies, put all the lines in a file called ads.txt next to README.md: then that file is used.
+write('ads.txt', fs.existsSync(path.join(ROOT, 'ads.txt')) ? fs.readFileSync(path.join(ROOT, 'ads.txt'), 'utf8') : SITE.adsense ? `google.com, ${SITE.adsense.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n` : '# No ads yet\n');
 
 // The database file: the number of lessons of each course is filled in, so the database can check a badge.
 fs.mkdirSync(path.join(ROOT, 'supabase'), { recursive: true });

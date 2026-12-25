@@ -89,7 +89,8 @@ GitHub Pages is for public repositories on a free account. Cloudflare Pages, Net
 
 ## 8. Google AdSense
 - Use your own domain. Put a real email in `SITE.email`. Have the privacy page checked for your country.
-- After approval paste your `ca-pub-...` id at the top of `assets/app.js`, put the line AdSense gives you in a file called `ads.txt` next to this README, and rebuild.
+- To connect the site: put your `ca-pub-...` id in `SITE.adsense` at the top of `src/build.js`, push, then press Verify and Request review in AdSense. The build makes the meta tag and `ads.txt`.
+- After approval paste the same id at the top of `assets/app.js` and push. Only then ads are shown.
 - Read your lessons and improve them in your own words. Google looks for useful, original pages.
 
 Nobody can promise the first place on Google. Good lessons, links from other sites and a few months of patience help most.

@@ -825,7 +825,8 @@ REMOTE_TOOLS.push(
   ['sass', 'Sass', 'scss', 'main.scss', 'Online Sass Compiler', 'Online Sass Compiler: Turn SCSS into CSS', '$brand: #2f4fe0;\n\n.button {\n  background: $brand;\n  &:hover { background: darken($brand, 10%); }\n}\n']
 );
 // Java, C#, C++, Go and Rust need a code-runner server. Their compiler pages appear only when RUNNER_URL is set in assets/config.js.
-const HAS_RUNNER = /RUNNER_URL:\s*['"]https?:/.test(require('fs').readFileSync(require('path').join(__dirname, '../assets/config.js'), 'utf8'));
+// (On GitHub that file does not exist: Git ignores it, and the value comes from the repository's secrets.)
+const HAS_RUNNER = (() => { const fs = require('fs'), f = require('path').join(__dirname, '../assets/config.js'); return /^https?:/.test(process.env.RUNNER_URL || '') || (fs.existsSync(f) && /RUNNER_URL:\s*['"]https?:/.test(fs.readFileSync(f, 'utf8'))); })();
 REMOTE_TOOLS.filter(([id]) => LIVE_TOOLS[id] || HAS_RUNNER).forEach(([id, name, runtime, file, h1, title, starter]) => {
   const live = LIVE_TOOLS[id];
   const where = live

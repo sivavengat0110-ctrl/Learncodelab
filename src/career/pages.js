@@ -141,7 +141,7 @@ module.exports = function (h) {
 <div class="wrap careers">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> / <span>Careers</span></nav>
   <div class="careers-top"><div class="page-head"><h1>Pick a job. See exactly what to study.</h1>
-  <p class="lede">${ROLES.length} tech jobs, each with its languages, tools, projects and a path of free courses in the right order.</p></div>
+  <p class="lede">${ROLES.length + 1} tech jobs, each with its languages, tools, projects and a path of free courses in the right order.</p></div>
   <section class="finder" aria-labelledby="finder-h"><div><h2 id="finder-h">Not sure which job?</h2><p>Answer six short questions about what you like. You get the four jobs that fit you best, and what to study for each.</p><button class="btn primary" type="button" id="quiz-start">Find my job ${NUDGE()}</button></div><div id="quiz-box" hidden></div></section></div>
   <a class="se-door" href="software-engineer.html"><span class="se-stack" aria-hidden="true">${['Python', 'Java', 'JavaScript', 'C#', 'Go'].map((x, i) => `<i style="--i:${i}">${x}</i>`).join('')}</span><span><b>Software Engineer: build your own path</b><small>Choose your language, database and frontend tool. Tick what you already know. The path changes at once.</small></span><em>Build my path ${NUDGE()}</em></a>
   <section id="match" class="match" hidden><h2>Closest to what you know</h2><p class="sub">Based on the skills you ticked.</p><ul class="role-cards"></ul></section>
@@ -153,7 +153,7 @@ module.exports = function (h) {
   <section class="r-sec"><h2>Questions people ask</h2>${faqBlock(faq)}</section>
   <script id="career-data" type="application/json">${h.jsonScript({ quiz: QUIZ, roles: ROLES.map((r) => ({ id: r.id, n: r.name, s: r.sum, g: r.group, k: OWN[r.id] || LIKE[r.group], t: STACK.flatMap(([k]) => r[k]).filter((t) => t.pri === 'must' || t.pri === 'should').map((t) => (t.pri === 'must' ? '!' : '+') + t.id) })) })}</script>
 </div>`;
-    page('careers/index.html', 1, `${ROLES.length} Tech Careers: What to Study for Each Job`, `Choose a tech job and see exactly what to study: ${ROLES.length} roles from Frontend and AI Engineer to Cloud, Security and Games, with skills, projects and free courses.`, body, [
+    page('careers/index.html', 1, `${ROLES.length + 1} Tech Careers: What to Study for Each Job`, `Choose a tech job and see exactly what to study: ${ROLES.length + 1} roles from Frontend and AI Engineer to Cloud, Security and Games, with skills, projects and free courses.`, body, [
       { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Tech careers', itemListElement: ROLES.map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: r.name, url: `${SITE.url}/careers/${r.id}.html` })) },
       faqLD(faq), crumbsLD([['Home', ''], ['Careers', 'careers/index.html']])]);
   }
