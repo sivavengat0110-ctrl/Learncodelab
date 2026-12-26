@@ -15,6 +15,7 @@
   }
 
   /* ---------- live editor: small projects ---------- */
+  var nextDemo = null;
   var S = '<\/script>', DEMOS = {
     card: ['Card', '<style>\n  body { display: grid;\n    place-items: center; }\n  .card {\n    padding: 22px 26px;\n    border-radius: 16px;\n    color: white;\n    background: #2f5bd8;\n  }\n</style>\n\n<div class="card">\n  <h2>My first card</h2>\n  <p>Change my colour!</p>\n</div>'],
     game: ['Click game', '<h2 id="score">0</h2>\n<button id="b">Click me</button>\n\n<script>\n  let score = 0;\n  b.onclick = () => {\n    score += 1;\n    document.querySelector("#score")\n      .textContent = score;\n  };\n' + S],
@@ -53,12 +54,13 @@
     };
     ta.addEventListener('focus', function () { stopTyping(); });
     ta.addEventListener('scroll', function () { pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft; });
-    ta.addEventListener('input', function () { show(); clearTimeout(timer); timer = setTimeout(run, 350); });
+    var own = false; ta.addEventListener('input', function () { own = true; show(); clearTimeout(timer); timer = setTimeout(run, 350); });
     ta.addEventListener('keydown', function (e) { if (e.key === 'Escape') ta.blur(); });
     var chips = $('.live-chips', top), pick = function (id, slow) { $$('.chip', chips).forEach(function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-preset') === id ? 'true' : 'false'); }); load(DEMOS[id][1], slow); };
     var fresh = function (slow) { var ids = deal('demo', Object.keys(DEMOS), 3); chips.innerHTML = ids.map(function (id) { return '<button class="chip" type="button" data-preset="' + id + '" aria-pressed="false">' + DEMOS[id][0] + '</button>'; }).join(''); pick(ids[0], slow); };
-    chips.addEventListener('click', function (e) { var c = e.target.closest('.chip'); if (c) pick(c.getAttribute('data-preset'), false); });
-    $('[data-more-demos]', top).addEventListener('click', function () { fresh(false); });
+    chips.addEventListener('click', function (e) { var c = e.target.closest('.chip'); if (c) { own = false; pick(c.getAttribute('data-preset'), false); } });
+    $('[data-more-demos]', top).addEventListener('click', function () { own = false; fresh(false); });
+    nextDemo = function () { if (own) return; var l = $$('.chip', chips), i = l.findIndex(function (c) { return c.getAttribute('aria-pressed') === 'true'; }) + 1; if (i < l.length) pick(l[i].getAttribute('data-preset'), true); else fresh(true); };   // own code of a visitor is never thrown away
     fresh(!calm);
   }
 
@@ -81,23 +83,22 @@
   }
 
   /* ---------- banner ---------- */
-  var bn = $('.hero'), slides = $$('.bn-slide', bn), tabs = $$('.bn-tabs button', bn), at = 0, HOLD = 9000, left = HOLD, last = 0, held = false, stopped = calm, seen = true, pause = $('.bn-pause', bn);
+  var bn = $('.hero'), slides = $$('.bn-slide', bn), tabs = $$('.bn-tabs button', bn), at = 0, HOLD = 8000, MINUTE = 6e4, left = HOLD, last = 0, busy = 0, stopped = calm, forGood = calm, pause = $('.bn-pause', bn);
   if (!slides.length) return;
   function go(n, user) {
-    at = (n + slides.length) % slides.length; left = HOLD;
+    at = (n + slides.length) % slides.length; if (at === 0 && !user && last && nextDemo) nextDemo(); left = HOLD;
     slides.forEach(function (s, i) { var on = i === at; s.classList.toggle('on', on); if (on) s.removeAttribute('inert'); else s.setAttribute('inert', ''); });
     tabs.forEach(function (t, i) { t.setAttribute('aria-selected', i === at ? 'true' : 'false'); t.tabIndex = i === at ? 0 : -1; t.style.setProperty('--p', i < at ? 1 : 0); });
-    if (user) { stop(true); }
+    if (user) busy = Date.now();
   }
   function stop(on) { stopped = on; pause.setAttribute('aria-pressed', on ? 'true' : 'false'); pause.setAttribute('aria-label', on ? 'Play the banner' : 'Pause the banner'); bn.classList.toggle('paused', on); if (on) tabs[at].style.setProperty('--p', 1); }
   tabs.forEach(function (t, i) { t.addEventListener('click', function () { go(i, true); }); t.addEventListener('keydown', function (e) { var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); go(at + d, true); tabs[at].focus(); } }); });
-  pause.addEventListener('click', function () { stop(!stopped); left = HOLD; });
-  bn.addEventListener('mouseenter', function () { held = true; }); bn.addEventListener('mouseleave', function () { held = false; });
-  bn.addEventListener('focusin', function (e) { if (!e.target.closest('.bn-bar')) stop(true); });   // whoever types or searches is not disturbed
+  pause.addEventListener('click', function () { forGood = !stopped; stop(!stopped); busy = 0; left = HOLD; });
+  // whoever types, searches or chooses a picture is not disturbed for one minute. Then the pictures go on by themselves. Only the pause button stops them for good
+  ['input', 'keydown', 'pointerdown'].forEach(function (x) { bn.addEventListener(x, function (e) { if (!e.target.closest('.bn-pause')) busy = Date.now(); }); });
   var x0 = null; bn.addEventListener('touchstart', function (e) { x0 = e.target.closest('.live-ed') ? null : [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
   bn.addEventListener('touchend', function (e) { if (!x0) return; var dx = e.changedTouches[0].clientX - x0[0], dy = e.changedTouches[0].clientY - x0[1]; if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.6) go(at + (dx < 0 ? 1 : -1), true); x0 = null; }, { passive: true });
-  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; }, { threshold: .35 }).observe(bn);
-  function tick(t) { var d = Math.min(100, t - last); last = t; if (!stopped && !held && seen && !document.hidden && !typing) { left -= d; tabs[at].style.setProperty('--p', (1 - left / HOLD).toFixed(3)); if (left <= 0) go(at + 1); } requestAnimationFrame(tick); }
+  function tick(t) { var d = Math.min(100, t - last); last = t; if (!stopped && !forGood && !typing && Date.now() - busy > MINUTE) { left -= d; tabs[at].style.setProperty('--p', (1 - left / HOLD).toFixed(3)); if (left <= 0) go(at + 1); } requestAnimationFrame(tick); }
   go(0); stop(stopped); requestAnimationFrame(tick);
 
   /* the career slide changes its choices while it is open */

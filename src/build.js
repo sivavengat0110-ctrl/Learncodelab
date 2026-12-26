@@ -44,7 +44,7 @@ const ICON = {
   flag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4m0 0h11l-2 4 2 4H5"/></svg>'
 };
 
-const VERSION = '14';
+const VERSION = '17b';
 const NUDGE = () => ICON.arrow.replace('<svg', '<svg class="nudge"');
 const badge = (c) => `<span class="badge${c.badge.length > 3 ? ' long' : ''}" aria-hidden="true">${esc(c.badge)}</span>`;
 const has = (id) => COURSES.some((c) => c.id === id);
@@ -59,13 +59,13 @@ const STRIP = (root, active) => {
 const FOOT = (root) => {
   const link = (h, n) => `<li${h === 'dashboard.html' ? ' class="own"' : ''}><a href="${root}${h}">${esc(n)}</a></li>`;
   const g = CATEGORIES.map(([n, ids]) => [n, CAT[n][0], CAT[n][1], ids.filter(has).map((id) => link(`${id}/index.html`, byId(id).short))])
-    .concat([['Online compilers', 'code', 'blue', COMPILERS.map((c) => link(`${c.slug}.html`, c.h1.replace(/^(Online|Free Online) /, '')))], ['Careers and guides', 'compass', 'violet', [['careers/index.html', 'All careers'], ['practice/index.html', 'Interview practice'], ['plans/index.html', 'Study plans'], ['compare/index.html', 'Comparisons'], ['guides/index.html', 'Guides'], ['guides/job-checklist.html', 'Job checklist'], ['ai-engineer.html', 'AI Engineer roadmap'], ['learn-ai.html', 'Learn AI'], ['dashboard.html', 'My progress']].map((x) => link(x[0], x[1]))]]);
+    .concat([['Online compilers', 'code', 'blue', COMPILERS.map((c) => link(`${c.slug}.html`, c.h1.replace(/^(Online|Free Online) /, '')))], ['Careers and guides', 'compass', 'violet', [['careers/index.html', 'All careers'], ['practice/index.html', 'Interview practice'], ['plans/index.html', 'Study plans'], ['guides/index.html', 'Guides'], ['guides/job-checklist.html', 'Job checklist'], ['ai-engineer.html', 'AI Engineer roadmap'], ['learn-ai.html', 'Learn AI'], ['dashboard.html', 'My progress']].map((x) => link(x[0], x[1]))]]);
   return `<div class="ft-groups">${g.map(([n, ic, t, links], i) => `<section><h2><button type="button" class="ft-cat" aria-expanded="${i === 0}" aria-controls="ft-${i}"><span class="ico">${svg(ic)}</span>${esc(n)}</button></h2><div class="ft-list" id="ft-${i}"${i ? ' hidden' : ''}><ul>${links.join('')}</ul></div></section>`).join('')}</div>`;
 };
 // The menu shows one group at a time: groups on the left, the courses of the chosen group on the right.
 const MEGA = (root, active) => {
   const open = CATEGORY_OF[active] || CATEGORIES[0][0];
-  const quick = [['careers/index.html', 'Careers', 'compass'], ['plans/index.html', 'Study plans', 'flag'], ['guides/index.html', 'Guides', 'book'], ['compare/index.html', 'Comparisons', 'blocks'], ['practice/index.html', 'Interviews', 'cap'], ['index.html#tools', 'Compilers', 'code'], ['dashboard.html', 'My progress', 'chart']];
+  const quick = [['careers/index.html', 'Careers', 'compass'], ['plans/index.html', 'Study plans', 'flag'], ['guides/index.html', 'Guides', 'book'], ['practice/index.html', 'Interviews', 'cap'], ['online-compilers.html', 'Online compiler', 'code'], ['dashboard.html', 'My progress', 'chart']];
   return `<div class="mm">${CATEGORIES.map(([n, ids], i) => `<section><button type="button" class="mm-cat" aria-expanded="${n === open}" aria-controls="mm-${i}"><span class="ico">${svg(CAT[n][0])}</span><span>${esc(n)}</span><small>${ids.filter(has).length}</small></button>
     <div class="mm-list" id="mm-${i}"${n === open ? '' : ' hidden'}><h2>${esc(n)}</h2><ul>${ids.filter(has).map((id) => `<li><a href="${root}${id}/index.html"${id === active ? ' aria-current="page"' : ''}>${esc(byId(id).short)}</a></li>`).join('')}</ul></div></section>`).join('')}</div>
   <div class="mm-quick">${quick.map(([h, n, ic]) => `<a${h === 'dashboard.html' ? ' class="own"' : ''} href="${root}${h}">${ICON[ic] || svg(ic)}${n}</a>`).join('')}</div>`;
@@ -124,7 +124,7 @@ ${ldTags}
   <a class="brand" href="${root}index.html" aria-label="${esc(SITE.name)} home">${ICON.logo}<span>${esc(SITE.name)}</span></a>
   <nav aria-label="Main">
     <details class="mega"><summary${active ? ' class="here"' : ''}><i class="nv" aria-hidden="true"><svg class="burger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 7.5h14M5 12h14M5 16.500h9"/></svg></i><span class="w">Courses</span><span class="n">Menu</span> ${ICON.down}</summary><div class="mega-panel"><div class="mega-in">${MEGA(root, active)}</div></div></details>
-    ${[['careers/', 'Careers'], ['plans/', 'Study plans'], ['guides/', 'Guides'], ['practice/', 'Interviews'], ['dashboard.html', 'My progress']].map(([h, n]) => { const on = file.startsWith(h) || (h === 'guides/' && file.startsWith('compare/')), to = h.endsWith('/') ? h + 'index.html' : h; return `<a class="nav-a wide${on ? ' here' : ''}${h === 'dashboard.html' ? ' own' : ''}" href="${root}${to}"${file === to ? ' aria-current="page"' : ''}>${n}</a>`; }).join('\n    ')}
+    ${[['online-compilers.html', 'Online compiler'], ['careers/', 'Careers'], ['plans/', 'Study plans'], ['guides/', 'Guides'], ['practice/', 'Interviews'], ['dashboard.html', 'My progress']].map(([h, n]) => { const on = file.startsWith(h) || (h === 'guides/' && file.startsWith('compare/')) || (h === 'online-compilers.html' && COMPILERS.some((c) => file === c.slug + '.html')), to = h.endsWith('/') ? h + 'index.html' : h; return `<a class="nav-a wide${on ? ' here' : ''}${h === 'dashboard.html' ? ' own' : ''}" href="${root}${to}"${file === to ? ' aria-current="page"' : ''}>${n}</a>`; }).join('\n    ')}
     <div class="nav-end">
       <button class="search-btn" id="search-open" type="button" aria-label="Search courses and lessons">${ICON.search}<span>Search</span><kbd>Ctrl K</kbd></button>
       <span id="acct-slot" data-root="${root}"></span>
@@ -477,6 +477,9 @@ function badges() {
 
 // ---------- Online compiler pages ----------
 function compilers() {
+  // all compilers on one page
+  write('online-compilers.html', layout({ file: 'online-compilers.html', depth: 0, title: `Online Compilers for ${COMPILERS.length} Languages | ${SITE.name}`, desc: 'Write and run Python, Java, C, C++, JavaScript, SQL, PHP and more in your browser. Free, no installation.', scripts: ['app.js'], ld: [],
+    body: `<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <span>Online compilers</span></nav><div class="page-head"><h1>Online compilers</h1><p class="lede">Choose a language, write your code and press Run. Nothing to install, no account needed.</p></div><ul class="cc-grid">${COMPILERS.map((c) => { const k = byId(c.related[0]) || {}; return `<li><a href="${c.slug}.html"><span class="badge" aria-hidden="true">${esc(k.badge && k.short.toLowerCase().startsWith(c.name.toLowerCase().slice(0, 3)) ? k.badge : c.name.slice(0, 3))}</span><span><b>${esc(c.name)}</b><small>Open the editor</small></span>${ICON.arrow}</a></li>`; }).join('')}</ul></div>` }));
   COMPILERS.forEach((t) => {
     const cfg = { id: null, key: t.slug, mode: t.mode, lang: t.lang, runtime: t.runtime, file: t.file, starter: t.starter, expect: null, nextHref: null };
     const related = t.related.map((id) => COURSES.find((c) => c.id === id)).filter(Boolean)
@@ -631,22 +634,19 @@ function dashboard() {
   const body = `
 <div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <span>My progress</span></nav>
-  <div class="page-head"><h1>My progress</h1><p class="lede own">Every lesson you finish turns green and counts here.</p><p class="lede only-out">Sign in to see your finished lessons, your levels and your badges.</p></div>
+  <div class="page-head"><h1>My progress</h1><p class="lede own">Your city, your numbers, and what comes next.</p><p class="lede only-out">Sign in to see your finished lessons, your levels and your badges.</p></div>
   <a class="goal own" id="goal" hidden href="careers/index.html"><span><small>Your goal</small><b></b></span><span class="progress"><i></i></span><em></em></a>
-  <div class="sum own" id="dash-summary">
-    <div><b data-sum="lessons">0</b><span>lessons done</span></div>
-    <div><b data-sum="courses">0</b><span>courses finished</span></div>
-    <div><b data-sum="percent">0%</b><span>of everything</span></div>
-  </div>
-  <div class="charts own"><figure class="chart" aria-labelledby="c1"><figcaption id="c1">Overall progress</figcaption><div id="donut"></div></figure><figure class="chart" aria-labelledby="c2"><figcaption id="c2">Lessons finished, last 7 days <span id="streak"></span></figcaption><div id="week"></div></figure></div>
-  <section id="account" class="account" aria-labelledby="acc-h"><h2 id="acc-h">Your account</h2><div id="account-body"></div></section>
+  <div id="mine" class="own"></div>
+  <div class="sum own" id="dash-summary" hidden><b data-sum="lessons">0</b><b data-sum="courses">0</b><b data-sum="percent">0%</b></div>
   <section id="badges" class="own" hidden aria-labelledby="bg-h"><h2 class="sec-title" id="bg-h">Your badges</h2><ul class="my-badges"></ul></section>
   <h2 class="sec-title own">Your courses</h2>
   <ul class="course-list own">${rows}</ul>
+  <section id="account" class="account" aria-labelledby="acc-h"><h2 id="acc-h">Your account</h2><div id="account-body"></div></section>
   <script id="course-map" type="application/json">${jsonScript(map)}</script>
+  <script id="group-map" type="application/json">${jsonScript(Object.fromEntries(CATEGORIES.map(([n, ids]) => [n, ids.filter(has)])))}</script>
   <script id="goal-map" type="application/json">${jsonScript(Object.assign({ 'software-engineer': ['Software Engineer', CAREER.seCourses()] }, Object.fromEntries(CAREER.ROLES.map((r) => [r.id, [r.name, [...new Set(Object.values(r.levels).flatMap((l) => l.courses))]]]))))}</script>
 </div>`;
-  write('dashboard.html', layout({ file: 'dashboard.html', depth: 0, title: `My Progress | ${SITE.name}`, desc: 'See which lessons you have finished on LearnCodeLab and pick up where you left off.', body, ld: [], scripts: ['app.js'], noindex: true }));
+  write('dashboard.html', layout({ file: 'dashboard.html', depth: 0, title: `My Progress | ${SITE.name}`, desc: 'See which lessons you have finished on LearnCodeLab and pick up where you left off.', body, ld: [], styles: ['trainer.css', 'mine.css'], scripts: ['trainer.js', 'app.js', 'mine.js'], noindex: true }));
 }
 
 // ---------- About / Privacy / 404 ----------

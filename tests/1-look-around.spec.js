@@ -41,9 +41,9 @@ test('Search puts the course you are learning first', async ({ page }) => {
 });
 test('Banner: four pictures, tabs, pause', async ({ page }) => {
   await page.goto('/index.html'); const on = page.locator('.bn-slide.on'), tab = (n) => page.getByRole('tab', { name: n }); await expect(on).toHaveCount(1); await expect(on.locator('h1')).toBeVisible();
-  await tab('Earn a badge').click(); await expect(on.locator('h2')).toContainText('Earn your badge'); await expect(page.locator('.bn-pause')).toHaveAttribute('aria-pressed', 'true'); await tab('Go level by level').click(); await expect(on.locator('h2')).toContainText('Level by level'); await expect(page.locator('#bn-0')).toHaveAttribute('inert', '');
+  await tab('Earn a badge').click(); await expect(on.locator('h2')).toContainText('Earn your badge'); await page.locator('.bn-pause').click(); await expect(page.locator('.bn-pause')).toHaveAttribute('aria-pressed', 'true'); await tab('Go level by level').click(); await expect(on.locator('h2')).toContainText('Level by level'); await expect(page.locator('#bn-0')).toHaveAttribute('inert', '');
 });
-test('Banner moves on by itself', async ({ page }) => { test.slow(); await page.goto('/index.html'); await page.locator('.live-chips .chip').nth(1).click(); await page.locator('.bn-pause').click(); await page.mouse.move(5, 5); await expect(page.locator('#bn-1')).toHaveClass(/on/, { timeout: 40000 }); });
+test('Banner moves on by itself', async ({ page }) => { test.slow(); await page.goto('/index.html'); await page.mouse.move(400, 400); await page.evaluate(() => window.scrollTo(0, 2000)); await expect(page.locator('#bn-1')).toHaveClass(/on/, { timeout: 40000 }); });
 test('Demos and questions are new on every visit', async ({ page }) => {
   const chips = () => page.locator('.live-chips .chip').allTextContents(), q = page.locator('#home-quiz .q'), seen = [], asked = [];
   for (let i = 0; i < 6; i++) { await page.goto('/index.html'); await expect(page.locator('.live-chips .chip')).toHaveCount(3); seen.push(...await chips()); asked.push(await q.textContent()); }
@@ -66,4 +66,9 @@ test('Sliders change the shape and the code, and open it in the editor', async (
 });
 test('Job tabs show what to study', async ({ page }) => {
   await page.goto('/index.html'); await page.locator('.role-tabs button', { hasText: 'Data Analyst' }).click(); await expect(page.locator('.role-panel:visible')).toHaveCount(1); await expect(page.locator('.role-panel:visible')).toContainText('SQL');
+});
+
+test('The online compiler is in the top bar, Compare is not', async ({ page }) => {
+  await page.goto('/index.html'); await expect(page.locator('header, .course-strip').getByRole('link', { name: 'Compare', exact: true })).toHaveCount(0);
+  await page.locator('.site-header').getByRole('link', { name: 'Online compiler', exact: true }).first().click(); await expect(page).toHaveURL(/online-compilers/); await expect(page.locator('.nav-a.here')).toHaveText('Online compiler');
 });

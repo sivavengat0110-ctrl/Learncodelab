@@ -133,6 +133,15 @@
   if (box && !(window.CNProgress && window.CNProgress.enabled)) box.innerHTML = '<p>Your progress is saved in this browser. Accounts to keep progress on every device will be available soon.</p>';
 })();
 
+// ---- The plan of this person: its name, its last day and the days that are left ----
+(function () {
+  var N = { basic: 'Basic', essential: 'Essential', enterprise: 'Enterprise' };
+  window.CNPlan = { now: function () {
+    var P = window.CNProgress, p = P && P.enabled && P.session() && P.plan(); if (!p || p.owner || !p.access) return null; var iso = new Date().toISOString().slice(0, 10), own = p.own_plan && p.until && p.until >= iso && (!p.starts || p.starts <= iso), until = own ? p.until : p.college_on ? p.ends_on : ''; if (!until) return null;
+    var end = new Date(until + 'T23:59:59+05:30').getTime(), start = new Date((own && p.starts ? p.starts : iso) + 'T00:00:00+05:30').getTime(); if (!own) start = Math.min(start, end - 365 * 864e5); var left = end - Date.now(); return { name: N[own ? p.own_plan : p.plan] || 'Plan', until: until, end: end, start: start, days: Math.max(0, Math.floor(left / 864e5)), college: own ? '' : p.college, teacher: !!p.teacher };
+  } };
+})();
+
 // ---- Header: profile at the top right ----
 (function () {
   var slot = document.getElementById('acct-slot');
@@ -146,14 +155,15 @@
     if (!s) { slot.innerHTML = '<a class="acct-in" href="' + root + 'dashboard.html#account">Sign in</a>'; return; }
     var name = s.name || (s.email || 'You').split('@')[0], pl = P.plan();
     var tr = pl && (pl.owner || (pl.teacher && pl.college_on));
-    slot.innerHTML = (tr ? '<a class="tr-go" href="' + root + 'college.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/></svg><span>Trainer dashboard</span></a>' : '') + '<details class="acct-menu"><summary aria-label="Account menu for ' + esc3(name) + '"><span class="avatar" aria-hidden="true">' + esc3(name.charAt(0).toUpperCase()) + '</span><span class="acct-name">' + esc3(name) + '</span></summary>' +
-      '<div class="acct-pop"><p><strong>' + esc3(name) + '</strong><br><small>' + esc3(s.email || '') + '</small></p><a href="' + root + 'dashboard.html">My progress</a>' + (pl && pl.owner ? '<a href="' + root + 'owner.html">Owner page</a>' : '') + (tr ? '<a href="' + root + 'college.html">Trainer dashboard</a>' : pl && pl.college ? '<a href="' + root + 'college.html">' + esc3(pl.college) + '</a>' : '') + '<button type="button" id="acct-out">Sign out</button></div></details>';
+    var me = window.CNPlan.now(), left = !me || me.teacher ? '' : me.days > 1 ? me.days + ' days left' : me.days === 1 ? '1 day left' : 'last day';
+    slot.innerHTML = (tr ? '<a class="tr-go" href="' + root + 'college.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/></svg><span>Trainer dashboard</span></a>' : '') + '<details class="acct-menu"><summary aria-label="Account menu for ' + esc3(name) + '"><span class="avatar" aria-hidden="true">' + esc3(name.charAt(0).toUpperCase()) + '</span><span class="acct-name">' + esc3(name) + (left ? '<small class="pl-un' + (me.days <= 7 ? ' low' : '') + '">' + me.name + ', ' + left + '</small>' : '') + '</span></summary>' +
+      '<div class="acct-pop"><p><strong>' + esc3(name) + '</strong><br><small>' + esc3(s.email || '') + '</small></p>' + (left ? '<a class="pl-in' + (me.days <= 7 ? ' low' : '') + '" href="' + root + 'dashboard.html"><b>' + me.name + ' plan</b><span>' + left + '</span><i style="--p:' + Math.min(1, Math.max(0, (me.end - Date.now()) / (me.end - me.start))).toFixed(3) + '"></i></a>' : '') + '<a href="' + root + 'dashboard.html">My progress</a>' + (pl && pl.owner ? '<a href="' + root + 'owner.html">Owner page</a>' : '') + (tr ? '<a href="' + root + 'college.html">Trainer dashboard</a>' : pl && pl.college ? '<a href="' + root + 'college.html">' + esc3(pl.college) + '</a>' : '') + '<button type="button" id="acct-out">Sign out</button></div></details>';
     document.getElementById('acct-out').addEventListener('click', function () { P.signOut(); });
   }
-  draw();
+  draw(); setInterval(function () { if (!slot.querySelector('details[open]')) draw(); }, 36e5);
   document.addEventListener('cn:progress', draw); document.addEventListener('cn:plan', draw);
   // the plan was just opened, by the owner or by the college email: one festive window, once
-  var PN = { basic: ['Basic', ['Coding and SQL from easy to intermediate', 'Aptitude, reasoning and grammar', 'Small projects, step by step']], essential: ['Essential', ['Everything in Basic', 'Advanced questions and mock tests', 'Real projects for your resume']], enterprise: ['Enterprise', ['All questions, up to Expert', 'Mock tests in the style of companies', 'All projects, from idea to online']] };
+  var PN = { basic: ['Basic', ['Coding and SQL from easy to intermediate', 'Aptitude, reasoning and grammar', '10 small projects, step by step']], essential: ['Essential', ['Everything in Basic', 'Advanced questions and mock tests', '20 projects with server and database']], enterprise: ['Enterprise', ['All questions, up to Expert', 'Mock tests in the style of companies', 'All 33 projects, also with live AI']] };
   function nice(d) { return new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); }
   function opened(p) {
     if (document.querySelector('.wel')) return; var own = p.pass_new, k = PN[own ? p.own_plan : p.plan] || PN.essential, tr1 = !own && p.teacher, s = window.CNProgress.session() || {}, d = document.createElement('dialog'), name = String(s.name || '').split(' ')[0]; d.className = 'wel'; d.setAttribute('aria-labelledby', 'wel-h');
@@ -202,35 +212,6 @@
     function esc(ev) { if (ev.key === 'Escape') done(); }
     close.addEventListener('click', done); document.addEventListener('keydown', esc); wrap.querySelector('a.primary').focus();
   });
-})();
-
-// ---- Charts on the My progress page ----
-(function () {
-  var donut = document.getElementById('donut'), week = document.getElementById('week');
-  if (!donut || !week) return;
-  var cm = null; try { cm = JSON.parse(document.getElementById('course-map').textContent); } catch (e) { return; }
-  function draw() {
-    var d = window.CNProgress ? window.CNProgress.get() : {}, all = 0, n = 0;
-    Object.keys(cm).forEach(function (id) { all += cm[id].length; cm[id].forEach(function (l) { if (d[l.id]) n++; }); });
-    var pct = all ? Math.round(n / all * 100) : 0, C = 264;
-    donut.innerHTML = '<svg viewBox="0 0 100 100" width="140" height="140" role="img" aria-label="' + pct + ' percent of all lessons finished"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="var(--leaf)" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + (C * pct / 100) + ' ' + C + '" transform="rotate(-90 50 50)" style="transition:stroke-dasharray .6s"/><text x="50" y="55" text-anchor="middle" font-size="20" font-weight="800" fill="currentColor">' + pct + '%</text></svg>';
-    var days = [], names = ['S', 'M', 'T', 'W', 'T', 'F', 'S'], today = new Date(); today.setHours(0, 0, 0, 0);
-    for (var i = 6; i >= 0; i--) { var day = new Date(today); day.setDate(today.getDate() - i); days.push({ t: day.getTime(), n: 0, label: names[day.getDay()] }); }
-    Object.keys(d).forEach(function (k) { var ts = d[k]; if (k.charAt(0) === '@') return; if (ts > 1) days.forEach(function (x) { if (ts >= x.t && ts < x.t + 86400000) x.n++; }); });
-    var max = Math.max(3, Math.max.apply(null, days.map(function (x) { return x.n; })));
-    var total = days.reduce(function (s, x) { return s + x.n; }, 0);
-    var bars = days.map(function (x, i) {
-      var h = Math.round(x.n / max * 70), cx = 14 + i * 38;
-      return '<rect x="' + (cx - 11) + '" y="' + (80 - h) + '" width="22" height="' + Math.max(h, 3) + '" rx="5" fill="' + (x.n ? 'var(--leaf)' : 'var(--line)') + '"/>' + (x.n ? '<text x="' + cx + '" y="' + (76 - h) + '" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">' + x.n + '</text>' : '') + '<text x="' + cx + '" y="94" text-anchor="middle" font-size="9" fill="var(--muted)">' + x.label + '</text>';
-    }).join('');
-    week.innerHTML = '<svg viewBox="0 0 270 100" width="100%" height="140" role="img" aria-label="' + total + ' lessons finished in the last 7 days">' + bars + '</svg>';
-    // streak: consecutive days up to today (or yesterday) with at least one lesson
-    var set = {}; Object.keys(d).forEach(function (k) { if (k.charAt(0) !== '@' && d[k] > 1) { var x = new Date(d[k]); x.setHours(0, 0, 0, 0); set[x.getTime()] = 1; } });
-    var streak = 0, cur = new Date(today); if (!set[cur.getTime()]) cur.setDate(cur.getDate() - 1);
-    while (set[cur.getTime()]) { streak++; cur.setDate(cur.getDate() - 1); }
-    var st = document.getElementById('streak'); if (st) st.textContent = streak ? '\u00b7 ' + streak + '-day streak' : '';
-  }
-  draw(); document.addEventListener('cn:progress', draw);
 })();
 
 // ---- The course bar steps aside while you read down and comes back when you scroll up.

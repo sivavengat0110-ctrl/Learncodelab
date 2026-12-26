@@ -1,5 +1,31 @@
 [
  {
+  "slug": "build-habit-days",
+  "title": "Habit tracker with a chain of days",
+  "tier": 1,
+  "what": "Write down a habit, press the day when you did it, and watch the chain grow. It is still there tomorrow.",
+  "stack": [
+   "HTML",
+   "CSS",
+   "JavaScript"
+  ],
+  "hours": 3,
+  "steps": 5
+ },
+ {
+  "slug": "build-typing-test",
+  "title": "Typing speed test",
+  "tier": 1,
+  "what": "A text, a clock and your fingers. You see every wrong letter at once, and your words per minute at the end.",
+  "stack": [
+   "HTML",
+   "CSS",
+   "JavaScript"
+  ],
+  "hours": 3,
+  "steps": 4
+ },
+ {
   "slug": "build-expense-tracker",
   "title": "Expense tracker with a chart",
   "tier": 2,
@@ -10,6 +36,20 @@
    "JavaScript"
   ],
   "hours": 4,
+  "steps": 5
+ },
+ {
+  "slug": "build-trip-weather",
+  "title": "Trip planner with live weather",
+  "tier": 2,
+  "what": "Type a city and see the next seven days as a drawn curve, with an idea of what to pack. The data is real and costs nothing.",
+  "stack": [
+   "Node.js",
+   "Open API",
+   "Cache",
+   "JavaScript"
+  ],
+  "hours": 6,
   "steps": 5
  },
  {
@@ -56,6 +96,166 @@
   "steps": 5
  },
  {
+  "slug": "build-split-bills",
+  "title": "Split the bill with friends",
+  "tier": 2,
+  "what": "A trip, five friends, twenty bills. The app tells who pays whom, with as few payments as possible, and makes the UPI link.",
+  "stack": [
+   "Node.js",
+   "Express",
+   "SQLite",
+   "JavaScript"
+  ],
+  "hours": 7,
+  "steps": 6
+ },
+ {
+  "slug": "build-clinic-slots",
+  "title": "Appointment booking for a clinic",
+  "tier": 2,
+  "what": "Patients choose a free time on the phone, the desk sees the day. Two people can never get the same slot.",
+  "stack": [
+   "Python",
+   "Flask",
+   "SQLite",
+   "JavaScript"
+  ],
+  "hours": 7,
+  "steps": 6
+ },
+ {
+  "slug": "build-canteen-orders",
+  "title": "Canteen orders with a live kitchen screen",
+  "tier": 2,
+  "what": "Students order from the phone, the kitchen screen shows the order in the same second, and the student sees “ready”.",
+  "stack": [
+   "Node.js",
+   "Express",
+   "SQLite",
+   "Live events"
+  ],
+  "hours": 8,
+  "steps": 6
+ },
+ {
+  "slug": "build-help-desk",
+  "title": "Help desk with accounts and roles",
+  "tier": 2,
+  "what": "Users write a ticket, the team answers, and nobody sees the ticket of another person. The kind of tool that every company has.",
+  "stack": [
+   "Python",
+   "Flask",
+   "SQLite",
+   "HTML"
+  ],
+  "hours": 9,
+  "steps": 6
+ },
+ {
+  "slug": "build-gst-invoice",
+  "title": "GST invoice maker for a small shop",
+  "tier": 2,
+  "what": "Customers, items, tax and a clean PDF. The numbers run without a gap, as the tax office wants it.",
+  "stack": [
+   "Node.js",
+   "Express",
+   "SQLite",
+   "Print to PDF"
+  ],
+  "hours": 8,
+  "steps": 5
+ },
+ {
+  "slug": "build-face-attendance",
+  "title": "Face attendance with a live camera",
+  "tier": 3,
+  "what": "People walk past the laptop camera and the list fills itself. The AI runs in the browser, and no photo is ever saved.",
+  "stack": [
+   "AI vision",
+   "face-api",
+   "Node.js",
+   "SQLite"
+  ],
+  "hours": 12,
+  "steps": 7,
+  "field": "ai"
+ },
+ {
+  "slug": "build-hand-signs",
+  "title": "Hand signs to text, in real time",
+  "tier": 3,
+  "what": "Show a sign to the camera and the word appears, spoken aloud. You teach the signs yourself, in one minute each. All in the browser.",
+  "stack": [
+   "AI vision",
+   "MediaPipe",
+   "JavaScript",
+   "PWA"
+  ],
+  "hours": 10,
+  "steps": 6,
+  "field": "ai"
+ },
+ {
+  "slug": "build-college-helper",
+  "title": "AI helper for a college website",
+  "tier": 3,
+  "what": "A chat box that answers questions about your college, only from your own texts. When it does not know, it says so. It costs nothing.",
+  "stack": [
+   "Node.js",
+   "Express",
+   "Gemini API",
+   "HTML"
+  ],
+  "hours": 8,
+  "steps": 7,
+  "field": "ai"
+ },
+ {
+  "slug": "build-resume-match",
+  "title": "AI resume checker in the browser",
+  "tier": 3,
+  "what": "Paste a resume and a job. A small AI model in the browser says how well they fit and what is missing. No server, no key, no cost, and the resume never leaves the computer.",
+  "stack": [
+   "JavaScript",
+   "Transformers.js",
+   "HTML",
+   "CSS"
+  ],
+  "hours": 6,
+  "steps": 7,
+  "field": "ai"
+ },
+ {
+  "slug": "build-live-sales",
+  "title": "Live sales dashboard for a quick-delivery company",
+  "tier": 3,
+  "what": "The screen that hangs in every start-up office: orders come in second by second, charts move, filters work, and one click exports the numbers.",
+  "stack": [
+   "React",
+   "Vite",
+   "SVG charts",
+   "Live events"
+  ],
+  "hours": 10,
+  "steps": 8,
+  "field": "front"
+ },
+ {
+  "slug": "build-team-board",
+  "title": "Task board that works without internet",
+  "tier": 3,
+  "what": "Cards that you move with finger, mouse or keyboard, like the tools that software teams use. It installs like an app and works in the train.",
+  "stack": [
+   "JavaScript",
+   "IndexedDB",
+   "Service Worker",
+   "PWA"
+  ],
+  "hours": 10,
+  "steps": 7,
+  "field": "front"
+ },
+ {
   "slug": "build-online-shop",
   "title": "Online shop, from zero to live",
   "tier": 3,
@@ -68,7 +268,24 @@
    "CSS"
   ],
   "hours": 14,
-  "steps": 7
+  "steps": 7,
+  "field": "full"
+ },
+ {
+  "slug": "build-quick-delivery",
+  "title": "Grocery delivery with live tracking",
+  "tier": 3,
+  "what": "Order, pack, ride, arrive: three screens for customer, store and rider. The customer sees the scooter move on the map.",
+  "stack": [
+   "Node.js",
+   "Express",
+   "SQLite",
+   "Maps",
+   "Live events"
+  ],
+  "hours": 14,
+  "steps": 9,
+  "field": "full"
  },
  {
   "slug": "build-job-board",
@@ -83,7 +300,23 @@
    "CSS"
   ],
   "hours": 14,
-  "steps": 8
+  "steps": 8,
+  "field": "full"
+ },
+ {
+  "slug": "build-video-platform",
+  "title": "Video platform for courses",
+  "tier": 3,
+  "what": "Upload a video, jump to any minute at once, go on at home where you stopped in the bus. This is how streaming works inside.",
+  "stack": [
+   "Node.js",
+   "Streaming",
+   "SQLite",
+   "HTML video"
+  ],
+  "hours": 12,
+  "steps": 8,
+  "field": "full"
  },
  {
   "slug": "build-short-links-api",
@@ -97,7 +330,8 @@
    "Docker"
   ],
   "hours": 8,
-  "steps": 7
+  "steps": 7,
+  "field": "back"
  },
  {
   "slug": "build-live-chat",
@@ -111,34 +345,22 @@
    "HTML"
   ],
   "hours": 8,
-  "steps": 7
+  "steps": 7,
+  "field": "back"
  },
  {
-  "slug": "build-college-helper",
-  "title": "AI helper for a college website",
+  "slug": "build-seat-booking",
+  "title": "Seat booking that never sells a seat twice",
   "tier": 3,
-  "what": "A chat box that answers questions about your college, only from your own texts. When it does not know, it says so. It costs nothing.",
+  "what": "A concert, 500 seats, 5,000 people at 10 o'clock. The server behind it: hold a seat for five minutes, pay, and survive every double click.",
   "stack": [
    "Node.js",
-   "Express",
-   "Gemini API",
-   "HTML"
+   "SQLite",
+   "REST API",
+   "Payments"
   ],
-  "hours": 8,
-  "steps": 7
- },
- {
-  "slug": "build-resume-match",
-  "title": "AI resume checker in the browser",
-  "tier": 3,
-  "what": "Paste a resume and a job. A small AI model in the browser says how well they fit and what is missing. No server, no key, no cost, and the resume never leaves the computer.",
-  "stack": [
-   "JavaScript",
-   "Transformers.js",
-   "HTML",
-   "CSS"
-  ],
-  "hours": 6,
-  "steps": 7
+  "hours": 11,
+  "steps": 7,
+  "field": "back"
  }
 ]
