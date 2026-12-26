@@ -1,0 +1,1427 @@
+@@@ google-sheets | Google Sheets | GS | remote | plaintext | formula.txt | Spreadsheets together with others | Learn Google Sheets: sharing, formulas, lookups, QUERY, lists that grow by themselves, clean input and small scripts. Type the formula and it is checked.
+=== sheets-basics | Sheets next to Excel | Cells, ranges, sharing and what is different from Excel. | b
+Google Sheets is a spreadsheet in the browser. Several people write at the same time, and nobody sends files called "final_v3_new.xlsx" any more. The fastest way to a new one: type [[sheets.new]] into the address bar.
+
+@@look
+<table border="1"><tr><th></th><th>A</th><th>B</th></tr><tr><th>1</th><td>Item</td><td>Price</td></tr><tr><th>2</th><td>Pen</td><td>20</td></tr><tr><th>3</th><td>Book</td><td>300</td></tr></table> | Each cell has a name: column letter and row number. 300 is in B3.
+<table border="1"><tr><th></th><th>A</th><th>B</th></tr><tr><th>2</th><td>Pen</td><td style="background:#cfe0ff">20</td></tr><tr><th>3</th><td>Book</td><td style="background:#cfe0ff">300</td></tr></table> | B2:B3 is a range: from here to there.
+<table border="1"><tr><th></th><th>A</th><th>B</th></tr><tr><th>2</th><td>Pen</td><td>20</td></tr><tr><th>3</th><td>Book</td><td>300</td></tr><tr><th>4</th><td>Total</td><td style="background:#ffe0b8">=SUM(B2:B3)</td></tr></table> | A formula begins with =. It shows 320, and changes by itself when a price changes.
+@@end
+
+An **open range** is something that Excel does not have: [[=SUM(B2:B)]] means from B2 down to the end, however long the list gets.
+
+**Sharing**: the button at the top right. Viewer (only look), Commenter, Editor. Careful with "Anyone with the link": that is really anyone.
+
+**Version history** (File menu): every state is kept. You can see who changed what, and go back. So nothing is ever lost.
+
+Useful keys: [[Ctrl + ;]] writes today's date, [[Ctrl + Shift + V]] pastes only the values, [[F4]] fixes a cell with [[$]].
+
+In some countries values are separated by a semicolon instead of a comma. This depends on the setting under File, Settings, Locale.
+--- quiz
+What does =SUM(B2:B) do? ¦ It adds everything from B2 to the end of the column ¦ It adds only B2 ¦ An error ¦ The end is open. New rows are counted by themselves.
+--- start
+=SUM(B2:B10)
+--- task
+The list grows every day. Leave the end open, so that new rows are counted by themselves.
+--- solve
+=SUM(B2:B)
+--- expect code
+/^\s*=\s*SUM\(\s*B2:B\s*\)\s*$/i
+=== fixed-cells | Copy formulas the right way | Relative and fixed cells, and one formula for a whole column. | b
+You pull a formula down at the small blue corner. The cells in it move along: from [[=B2*C2]] comes [[=B3*C3]]. Mostly this is what you want. But not for the tax rate that stands in one cell:
+
+@@steps
+=B2*F1 | Row 2: price times tax rate. Right.
+pulled down: =B3*F2 | Wrong! F1 has moved to F2, and there is nothing.
+=B2*$F$1 | The dollars hold the cell. $F$1 stays $F$1.
+pulled down: =B3*$F$1 | Right.
+@@end
+
+- [[$F$1]]: column and row are fixed.
+- [[$F1]]: only the column. [[F$1]]: only the row. For times tables you need both kinds.
+- [[F4]] jumps through all four.
+
+Google Sheets can do without pulling: **ARRAYFORMULA** calculates the whole column from one cell:
+
+~~~
+=ARRAYFORMULA(B2:B * C2:C)
+~~~
+
+New rows are calculated by themselves. For empty rows it shows 0. This looks better:
+
+~~~
+=ARRAYFORMULA(IF(B2:B = "", "", B2:B * C2:C))
+~~~
+
+Give important cells a **name** (Data, Named ranges): [[=B2 * tax]] can be read by everybody.
+--- quiz
+You pull =B2*$F$1 down by one row. What comes out? ¦ =B3*$F$1 ¦ =B3*$F$2 ¦ =B2*$F$1 ¦ Without a dollar the cell moves, with a dollar it stays.
+--- start
+=B2*F1
+--- task
+The tax rate stands in <code>F1</code>. Fix this cell, so that you can pull the formula down.
+--- solve
+=B2*$F$1
+--- expect code
+/^\s*=\s*B2\s*\*\s*\$F\$1\s*$/i
+=== conditions-in-sheets | Decide and count | IF, IFS, COUNTIF and SUMIFS. | b
+~~~
+=IF(B2 >= 40, "passed", "failed")
+=IFS(B2 >= 85, "A", B2 >= 60, "B", TRUE, "C")
+=COUNTIF(C2:C, "Salem")
+=COUNTIF(B2:B, ">=40")
+=SUMIFS(D2:D, C2:C, "Salem", E2:E, "paid")
+=IFERROR(B2 / C2, "")
+~~~
+
+@@steps
+SUMIFS(D2:D, ... | What should be added? This column comes first.
+C2:C, "Salem" | First condition: the city.
+E2:E, "paid" | Second condition. Only rows that fit both.
+Salem paid 300, Salem open 200, Chennai paid 500 | Only the first row fits: 300.
+@@end
+
+- [[IFS]] takes the first condition that is true, so begin with the biggest. [[TRUE]] at the end is "otherwise".
+- A condition with a sign stands in quotes: [[">=40"]]. With a cell: [[">=" & F1]].
+- [[COUNTIF(A2:A, "*rice*")]]: the star means any text.
+- [[AND(B2 > 0, C2 = "yes")]], [[OR(...)]], [[NOT(...)]].
+
+**Checkboxes** (Insert, Checkbox) are TRUE or FALSE. [[=COUNTIF(A2:A, TRUE)]] counts the ticked ones: a to-do list with progress in one minute.
+
+[[IFERROR]] hides every error, also your own mistakes. Use it only when you know which error can come.
+--- quiz
+What comes first in SUMIFS? ¦ The column that is added ¦ The first condition ¦ The number of conditions ¦ First what is added, then pairs of column and condition.
+--- start
+=SUMIFS(D2:D, C2:C, "Salem")
+--- task
+Add a second condition: only rows in which column <code>E2:E</code> says <strong>"paid"</strong>.
+--- solve
+=SUMIFS(D2:D, C2:C, "Salem", E2:E, "paid")
+--- expect code
+/^\s*=\s*SUMIFS\(\s*D2:D\s*[,;]\s*C2:C\s*[,;]\s*"Salem"\s*[,;]\s*E2:E\s*[,;]\s*"paid"\s*\)\s*$/i
+=== lookups-in-sheets | Look things up | XLOOKUP, FILTER and data from another file. | m
+In one sheet stand orders with item numbers, in another the prices. Fetch the price:
+
+~~~
+=XLOOKUP(A2, Prices!A:A, Prices!C:C, "not found")
+=VLOOKUP(A2, Prices!A:C, 3, FALSE)
+~~~
+
+@@talk Orders, Prices
+Orders > Prices | who has the number P7? | A2 is P7. Look for it in column A.
+Prices > Prices | row 12 | Found.
+Prices > Orders | 450 | Give back what stands in column C of this row.
+Orders > Prices | who has P99? | Nobody.
+Prices > Orders | "not found" | Your own text instead of #N/A.
+@@end
+
+[[XLOOKUP]] is the newer one. It also looks to the left, and it does not break when somebody inserts a column. With [[VLOOKUP]] think of the [[FALSE]] at the end: without it, it takes the "nearest" value, and you do not notice.
+
+**FILTER** gives all matching rows, not only the first:
+
+~~~
+=FILTER(A2:D, C2:C = "Salem", D2:D > 100)
+=SORT(FILTER(A2:D, C2:C = "Salem"), 4, FALSE)
+=UNIQUE(C2:C)
+~~~
+
+The result flows into the cells next to it. They must be empty, otherwise you see [[#REF!]].
+
+**From another file**: [[=IMPORTRANGE("https://docs.google.com/...", "Sheet1!A1:D")]]. The first time you must click "Allow access".
+--- quiz
+You want all orders from Salem, not only the first. What do you take? ¦ FILTER ¦ XLOOKUP ¦ VLOOKUP ¦ A lookup stops at the first match. FILTER gives every row.
+--- start
+=VLOOKUP(A2, Prices!A:C, 3)
+--- task
+Write it with <code>XLOOKUP</code>: look for <code>A2</code> in <code>Prices!A:A</code>, give back <code>Prices!C:C</code>, and show <strong>"not found"</strong> if it is not there.
+--- solve
+=XLOOKUP(A2, Prices!A:A, Prices!C:C, "not found")
+--- expect code
+/^\s*=\s*XLOOKUP\(\s*A2\s*[,;]\s*Prices!A:A\s*[,;]\s*Prices!C:C\s*[,;]\s*"not found"\s*\)\s*$/i
+=== query-function | QUERY: SQL in a cell | Choose, group and sort with one formula. | m
+This is the strongest formula in Google Sheets, and Excel does not have it. You write a small question, almost like SQL:
+
+~~~
+=QUERY(A1:D, "select A, D where C = 'Salem' order by D desc", 1)
+=QUERY(A1:D, "select C, sum(D) where D > 0 group by C label sum(D) 'Total'", 1)
+~~~
+
+@@steps
+A1:D | The data, with the headings.
+select C, sum(D) | Which columns? By letter, not by name.
+where D > 0 | Which rows?
+group by C | One row for each city.
+label sum(D) 'Total' | A nice heading.
+, 1 | There is one row of headings.
+@@end
+
+The order of the words is fixed: select, where, group by, pivot, order by, limit, label.
+
+- Text in single quotes: [['Salem']]. A value from a cell is glued in: [["... where C = '" & F1 & "'"]].
+- Dates need the word date: [[where A >= date '2026-03-01']].
+- [[contains]] and [[starts with]] for texts: [[where B contains 'rice']].
+- A column should hold only one kind. If numbers and texts are mixed, QUERY keeps the majority and shows the others as empty. This is the reason when values are "missing".
+
+With [[pivot]] you get a table with months side by side: [[select C, sum(D) group by C pivot B]].
+--- quiz
+How do you name columns in QUERY? ¦ With their letters ¦ With their headings ¦ With numbers from 0 ¦ select C, not select City. (Only with {} around the data it is Col1, Col2.)
+--- start
+=QUERY(A1:D, "select C, D", 1)
+--- task
+Show the sum of <code>D</code> for each <code>C</code>: <code>select C, sum(D) group by C</code>.
+--- solve
+=QUERY(A1:D, "select C, sum(D) group by C", 1)
+--- expect code
+/^\s*=\s*QUERY\(\s*A1:D\s*[,;]\s*"\s*select\s+C\s*,\s*sum\(\s*D\s*\)\s+group\s+by\s+C\s*"\s*[,;]\s*1\s*\)\s*$/i
+=== clean-input | Input without mistakes | Drop-down lists, checks, protection and colours. | m
+If ten people write into a table, you get "Salem", "salem", "SLM" and "Salem ". Every sum is wrong after that. Do not repair it later. Prevent it:
+
+@@steps
+Drop-down | Data, Data validation: only values from a list. No typing mistakes any more.
+Reject | Not only warn, but refuse wrong input. With a help text: "Please choose a city".
+Dates and numbers | Rules such as "is a valid date" or "between 0 and 100".
+Protect | Right-click on the sheet or a range: only certain people may change the formulas.
+Conditional formatting | Colours by rule: red if a date is over and the status is not "done".
+@@end
+
+A rule for a **whole row** needs your own formula, with a dollar in front of the column:
+
+~~~
+=AND($C2 < TODAY(), $D2 <> "done")
+~~~
+
+Clean up what is there already:
+
+~~~
+=TRIM(A2)                 without spaces at the ends
+=PROPER(A2)               First Letters Big
+=SPLIT(A2, ",")           one cell becomes several
+=REGEXEXTRACT(A2, "\d+")  the first number in a text
+=REGEXMATCH(A2, "^[6-9]\d{9}$")   is this a mobile number?
+~~~
+
+**Google Forms** is even better: people fill in a form, and the answers land in the sheet. Nobody touches the table.
+--- quiz
+What is the best protection against different spellings? ¦ A drop-down list ¦ Correcting them every evening ¦ A comment in the cell ¦ What cannot be typed wrongly does not have to be repaired.
+--- start
+=REGEXMATCH(A2, "\d+")
+--- task
+This is true for every text with a digit. Check for exactly six digits (a PIN code): from the beginning <code>^</code> to the end <code>$</code>, with <code>\d{6}</code>.
+--- solve
+=REGEXMATCH(A2, "^\d{6}$")
+--- expect code
+/^\s*=\s*REGEXMATCH\(\s*A2\s*[,;]\s*"\^(?:\\d|\[0-9\])\{6\}\$"\s*\)\s*$/i
+=== apps-script | Small scripts | Automate a sheet with Apps Script. | a
+Behind every sheet there is a small editor: Extensions, Apps Script. There you write JavaScript that works with your table, also at night while you sleep.
+
+~~~
+function remind() {
+  const sheet = SpreadsheetApp.getActive().getSheetByName("Bills");
+  const rows = sheet.getDataRange().getValues().slice(1);     // without the headings
+  for (const [name, mail, amount, paid] of rows) {
+    if (!paid) MailApp.sendEmail(mail, "Your bill", `Hello ${name}, ${amount} rupees are open.`);
+  }
+}
+~~~
+
+@@talk Timer, Script, Sheet, Mail
+Timer > Script | every Monday at 8 | You set this under "Triggers".
+Script > Sheet | getValues() | All rows in one go, as a list of lists.
+Sheet > Script | [[Asha, a@x.in, 300, false], ...] | -
+Script > Mail | only those who have not paid | One mail each.
+@@end
+
+**Read once, write once.** [[getValue()]] in a loop asks the server for each cell, and that takes minutes. [[getValues()]] brings everything at once.
+
+Your own formula:
+
+~~~
+/** Adds 18% tax. */
+function ADDTAX(price) { return price * 1.18; }
+~~~
+
+In the sheet: [[=ADDTAX(B2)]].
+
+Before the first real run: send the mails only **to yourself**, and look at them. There are also daily limits for mails. A loop that sends 500 wrong mails cannot be taken back.
+--- quiz
+Why getValues() instead of getValue() in a loop? ¦ One question to the server instead of hundreds ¦ It is more exact ¦ getValue does not exist ¦ Every single call takes time. All at once is much faster.
+--- start
+function ADDTAX(price) {
+  return price;
+}
+--- task
+Let the function add <strong>18%</strong>: give back <code>price * 1.18</code>.
+--- solve
+function ADDTAX(price) {
+  return price * 1.18;
+}
+--- expect code
+/return\s+(?:price\s*\*\s*1\.18|1\.18\s*\*\s*price|price\s*\+\s*price\s*\*\s*0?\.18)\s*;?/
+=== project-budget | Project: a budget for the family | A form, a clean list and a page that explains itself. | a
+Three sheets, each with one job:
+
+@@steps
+Entries | One row per purchase: date, what, category, amount. Nothing else. Best filled by a Google Form on the phone.
+Settings | The categories and the limit for each. The drop-down list reads from here.
+Overview | Only formulas. Nobody types here.
+@@end
+
+On the overview:
+
+~~~
+Month        =DATE(2026, 3, 1)                         in B1
+Spent        =SUMIFS(Entries!D2:D, Entries!A2:A, ">=" & B1, Entries!A2:A, "<" & EDATE(B1, 1))
+By category  =QUERY(Entries!A1:D, "select C, sum(D) where D > 0 group by C order by sum(D) desc", 1)
+Left         =limit - spent
+Little line  =SPARKLINE(E2:E13)
+~~~
+
+[[EDATE(B1, 1)]] is one month later. Change B1, and the whole page shows another month.
+
+Why keep it apart? If entries and results stand in one table, sooner or later somebody sorts it, and the formulas are gone. **Data in one place, calculations in another**: this rule is right for every spreadsheet, and for every program.
+
+Share the overview as "Viewer", the form with everybody. The list itself belongs to you alone.
+--- quiz
+Why does nobody type on the overview? ¦ It only calculates, so nobody can break it ¦ It is too small ¦ Google forbids it ¦ Data and calculations stand apart. Then sorting or deleting destroys no formula.
+--- start
+=SUMIFS(Entries!D2:D, Entries!A2:A, ">=" & B1)
+--- task
+This adds everything from the month in <code>B1</code> on, also later ones. Add a second condition: column <code>Entries!A2:A</code> is <strong>"&lt;" &amp; EDATE(B1, 1)</strong>.
+--- solve
+=SUMIFS(Entries!D2:D, Entries!A2:A, ">=" & B1, Entries!A2:A, "<" & EDATE(B1, 1))
+--- expect code
+/SUMIFS\(\s*Entries!D2:D\s*[,;]\s*Entries!A2:A\s*[,;]\s*">="\s*&\s*B1\s*[,;]\s*Entries!A2:A\s*[,;]\s*"<"\s*&\s*EDATE\(\s*B1\s*[,;]\s*1\s*\)\s*\)/i
+@@@ kotlin | Kotlin | Kt | remote | kotlin | Main.kt | Short, safe and made for Android | Learn the Kotlin language: variables, null safety, when, collections, classes, extensions and coroutines. Your code is checked as you go.
+=== kotlin-start | Hello, Kotlin | main, val, var and text with values. | b
+Kotlin comes from JetBrains, the makers of IntelliJ. Google made it the first language for Android. It runs on the JVM like Java and can use every Java library, but it needs about half of the lines.
+
+~~~
+fun main() {
+    val name = "Asha"          // cannot change: the normal case
+    var points = 10            // can change
+    points += 5
+    println("$name has $points points, next: ${points + 1}")
+}
+~~~
+
+@@steps
+val | A box with a lid. Set once, then it stays. Take this first.
+var | An open box. Only if the value really changes.
+val n = 5 | No type needed: Kotlin sees that it is an Int.
+val n: Double = 5.0 | You may write the type behind a colon.
+"$name" | The value directly in the text. For calculations: ${ ... }
+@@end
+
+- No [[;]] at the end of a line.
+- [[Int]], [[Double]], [[Boolean]], [[String]], [[Char]]: all with a capital letter.
+- Types are not mixed by themselves: [[5.toDouble()]], [["42".toInt()]], [["x".toIntOrNull()]].
+
+To try it at once without installing: **play.kotlinlang.org**. For real projects: IntelliJ IDEA or Android Studio.
+--- quiz
+Which one can not be changed later? ¦ val ¦ var ¦ fun ¦ val is set once. The compiler refuses every second time.
+--- start
+fun main() {
+    val points = 10
+    points += 5
+    println("Points: $points")
+}
+--- task
+The compiler says: <em>'val' cannot be reassigned</em>. Points really change here, so make it a <code>var</code>.
+--- swap
+val points
+==>
+var points
+--- expect code
+/var\s+points\s*(?::\s*Int\s*)?=\s*10[\s\S]*points\s*\+=\s*5/
+--- shows
+Points: 15
+=== null-safety | No more null crashes | ?, ?., ?: and why !! is a warning sign. | b
+The [[NullPointerException]] is the most common crash in Java. Kotlin makes it nearly impossible: a normal type can **never** be null.
+
+~~~
+var name: String = "Asha"
+name = null                       // does not compile
+
+var city: String? = null          // with ? it may be null
+city.length                       // does not compile either!
+city?.length                      // null, no crash
+city?.length ?: 0                 // 0 instead of null
+~~~
+
+@@steps
+city?.length | Is city there? Yes: its length. No: null, and stop.
+?: 0 | The Elvis operator (look at it from the side). If the left side is null, take the right one.
+city!! | "I swear that it is not null." If you are wrong: crash.
+if (city != null) city.length | After the question Kotlin knows it. Inside, city is a normal String (smart cast).
+@@end
+
+Do something only if a value is there:
+
+~~~
+city?.let { println("lives in $it") }
+val c = city ?: return               // leave the function if there is none
+~~~
+
+Every [[!!]] in your code is a place where the old crash can come back. Look for a better way: [[?:]], [[let]] or a different design.
+
+For fields that are set a little later there is [[lateinit var]].
+--- quiz
+city is null. What does city?.length ?: 0 give? ¦ 0 ¦ null ¦ A crash ¦ ?. gives null, and ?: replaces it by 0.
+--- start
+fun greet(city: String?): String {
+    return "You live in " + city!!.uppercase()
+}
+
+fun main() {
+    println(greet("Salem"))
+    println(greet(null))
+}
+--- task
+The second call crashes. Use <code>city?.uppercase() ?: "a secret place"</code> instead of <code>!!</code>. Mind the brackets around it.
+--- swap
+"You live in " + city!!.uppercase()
+==>
+"You live in " + (city?.uppercase() ?: "a secret place")
+--- expect code
+/\(\s*city\?\.uppercase\(\)\s*\?:\s*"a secret place"\s*\)/
+--- shows
+You live in SALEM
+You live in a secret place
+=== when-and-loops | when, ranges and loops | Decisions that give a value back. | b
+In Kotlin [[if]] and [[when]] give a value. So you can write them directly behind a [[=]]:
+
+~~~
+val grade = when {
+    marks >= 85 -> "A"
+    marks >= 60 -> "B"
+    else -> "C"
+}
+
+val kind = when (day) {
+    6, 7 -> "weekend"
+    in 1..5 -> "work"
+    else -> "not a day"
+}
+~~~
+
+@@steps
+marks = 72 | The conditions are asked from top to bottom.
+marks >= 85? | No.
+marks >= 60? | Yes: "B" is the value of the whole when.
+no break needed | Nothing falls through into the next case.
+else | Must be there if you use it as a value. So no case is forgotten.
+@@end
+
+Loops go over **ranges**:
+
+~~~
+for (i in 1..5) print(i)              // 12345     5 is in it
+for (i in 0 until 5) print(i)         // 01234     without 5   (also 0..<5)
+for (i in 10 downTo 1 step 3)         // 10 7 4 1
+for ((i, name) in names.withIndex())  // number and value
+repeat(3) { println("Hi") }
+~~~
+
+[[if]] as a value: [[val max = if (a > b) a else b]]. That is why Kotlin has no [[? :]] as in Java.
+--- quiz
+What does 1..5 contain? ¦ 1, 2, 3, 4, 5 ¦ 1, 2, 3, 4 ¦ 1 and 5 ¦ With two dots the end belongs to it. Without the end: 1 until 5.
+--- start
+fun grade(marks: Int): String {
+    return "C"
+}
+
+fun main() {
+    println(listOf(90, 72, 40).map { grade(it) })
+}
+--- task
+Return a <code>when</code>: from 85 on <strong>"A"</strong>, from 60 on <strong>"B"</strong>, otherwise <strong>"C"</strong>.
+--- swap
+    return "C"
+==>
+    return when {
+        marks >= 85 -> "A"
+        marks >= 60 -> "B"
+        else -> "C"
+    }
+--- expect code
+/when\s*\{\s*marks\s*>=\s*85\s*->\s*"A"\s*;?\s*marks\s*>=\s*60\s*->\s*"B"\s*;?\s*else\s*->\s*"C"\s*\}/
+--- shows
+[A, B, C]
+=== kotlin-functions | Functions | Short form, default values, named values and lambdas. | b
+~~~
+fun area(w: Int, h: Int): Int {
+    return w * h
+}
+fun area(w: Int, h: Int) = w * h                 // the same, in one line
+
+fun greet(name: String = "friend", loud: Boolean = false) =
+    if (loud) "HELLO $name" else "Hello $name"
+
+greet()
+greet("Asha", loud = true)                       // named: clear and in any order
+~~~
+
+@@steps
+{ x: Int -> x * 2 } | A lambda: a small function as a value.
+list.map { x -> x * 2 } | If the last value is a lambda, it may stand behind the bracket.
+list.map { it * 2 } | Only one parameter? Then it is called "it".
+list.filter { it > 10 }.map { it * 2 } | They can be chained, and read from left to right.
+@@end
+
+Your own function that takes one:
+
+~~~
+fun twice(action: () -> Unit) { action(); action() }
+twice { println("Hi") }
+~~~
+
+[[Unit]] is "gives nothing back", like void. [[(Int) -> Boolean]] is the type of a function that takes an Int and answers yes or no.
+
+Functions can stand alone in a file. They need no class around them as in Java.
+--- quiz
+What is "it" in a lambda? ¦ The only parameter ¦ The result ¦ The list ¦ If there is exactly one parameter, you may leave out its name.
+--- start
+fun main() {
+    val prices = listOf(120, 40, 300, 75)
+    val r = prices
+    println(r)
+}
+--- task
+Keep only prices <strong>above 100</strong>, then double them. Use <code>filter</code> and <code>map</code> with <code>it</code>.
+--- swap
+val r = prices
+==>
+val r = prices.filter { it > 100 }.map { it * 2 }
+--- expect code
+/prices\s*\.filter\s*\{\s*(?:it|\w+\s*->\s*\w+)\s*>\s*100\s*\}\s*\.map\s*\{\s*(?:it|\w+\s*->\s*\w+)\s*\*\s*2\s*\}/
+--- shows
+[240, 600]
+=== kotlin-collections | Lists and maps | Read-only and changeable, group, sort and sum. | m
+~~~
+val names = listOf("Asha", "Ravi")               // only for reading
+val open = mutableListOf(1, 2)                   // can change
+open += 3
+val stock = mapOf("pen" to 12, "lamp" to 3)
+stock["pen"]                                     // 12, or null if missing
+stock.getOrDefault("cup", 0)
+for ((name, n) in stock) println("$name: $n")
+~~~
+
+@@steps
+students | [Asha Salem 91, Ravi Chennai 64, Meena Salem 85]
+.filter { it.marks >= 70 } | Asha and Meena.
+.sortedByDescending { it.marks } | Asha 91, Meena 85.
+.groupBy { it.city } | {Salem=[Asha, Meena]}
+.mapValues { it.value.size } | {Salem=2}
+@@end
+
+Take the read-only [[listOf]] first, and [[mutableListOf]] only if it really has to change. Then nobody can change your list behind your back.
+
+Often used: [[sumOf { it.price }]], [[maxByOrNull { it.marks }]], [[any { }]], [[all { }]], [[count { }]], [[first { }]], [[associateBy { it.id }]], [[chunked(3)]], [[zip]], [[joinToString(", ")]].
+
+- [[first()]] throws an error if the list is empty. [[firstOrNull()]] gives null.
+- With very long lists: [[asSequence()]] in front works step by step and saves memory.
+- [[arrayOf(1, 2)]] exists too, but you rarely need it.
+--- quiz
+How do you make a map? ¦ mapOf("pen" to 12) ¦ mapOf("pen": 12) ¦ {"pen": 12} ¦ "to" makes a pair out of two values.
+--- start
+data class Sale(val city: String, val amount: Int)
+
+fun main() {
+    val sales = listOf(Sale("Salem", 300), Sale("Chennai", 500), Sale("Salem", 200))
+    val r = sales.groupBy { it.city }
+    println(r)
+}
+--- task
+Show the sum per city: add <code>.mapValues { it.value.sumOf { s -> s.amount } }</code>.
+--- swap
+sales.groupBy { it.city }
+==>
+sales.groupBy { it.city }.mapValues { it.value.sumOf { s -> s.amount } }
+--- expect code
+/groupBy\s*\{\s*it\.city\s*\}\s*\.mapValues\s*\{[\s\S]*?\.sumOf\s*\{\s*(?:it\.amount|(\w+)\s*->\s*\1\.amount)\s*\}\s*\}/
+--- shows
+{Salem=500, Chennai=500}
+=== kotlin-classes | Classes and data classes | Constructors in one line, copy and objects. | m
+~~~
+class Account(val owner: String, private var balance: Int = 0) {
+    init { require(balance >= 0) { "balance below zero" } }
+    fun add(n: Int) { balance += n }
+    val isEmpty get() = balance == 0          // calculated each time
+}
+
+data class Student(val name: String, val marks: Int)
+~~~
+
+@@steps
+data class Student(val name: String, val marks: Int) | One line. In Java it would be fifty.
+Student("Asha", 91) == Student("Asha", 91) | true: the content is compared.
+println(s) | Student(name=Asha, marks=91)
+s.copy(marks = 95) | A new one with one change. The old one stays.
+val (name, marks) = s | Take it apart.
+@@end
+
+- The brackets behind the name **are** the constructor. With [[val]] or [[var]] it becomes a field.
+- No [[new]]: [[val a = Account("Asha")]].
+- Classes are closed. If others may extend it: [[open class]]. Then [[class Savings : Account("x")]] and [[override fun]].
+- [[object Settings { ... }]] exists exactly once (singleton).
+- [[companion object { ... }]] holds what is [[static]] in Java.
+
+**Sealed** classes name all cases:
+
+~~~
+sealed interface Result
+data class Ok(val text: String) : Result
+data object Loading : Result
+~~~
+
+A [[when]] over them needs no else, and if a case is missing the compiler tells you. Android screens are built like this.
+--- quiz
+What does s.copy(marks = 95) do? ¦ It makes a new object with one other value ¦ It changes s ¦ It copies a file ¦ The old object stays. This is important for screens in Compose.
+--- start
+class Student(val name: String, val marks: Int)
+
+fun main() {
+    val a = Student("Asha", 91)
+    val b = Student("Asha", 91)
+    println(a == b)
+    println(a)
+}
+--- task
+It prints <em>false</em> and something like <em>Student@1b6d3586</em>. Make it a <code>data class</code>.
+--- swap
+class Student(
+==>
+data class Student(
+--- expect code
+/data\s+class\s+Student\s*\(/
+--- shows
+true
+Student(name=Asha, marks=91)
+=== extensions | Extensions and scope functions | Add methods to foreign classes, and let, apply, also. | m
+You would like [["asha".initial()]]? [[String]] does not belong to you. In Kotlin you can still give it a function:
+
+~~~
+fun String.initial() = first().uppercase()
+"asha".initial()                    // "A"
+
+fun Int.isEven() = this % 2 == 0    // this: the value in front of the dot
+~~~
+
+The class is not really changed. It is only a nicer way to write [[initial("asha")]].
+
+**Scope functions**: do something with an object without repeating its name:
+
+@@steps
+x.let { it + 1 } | Gives back the result. Mostly with ?. for "only if not null".
+x.apply { size = 5 } | Sets things in x, and gives x back. For setting up.
+x.also { println(it) } | Does something on the side, and gives x back. For logs.
+x.run { size * 2 } | Like let, but with this instead of it.
+with(x) { ... } | The same, written differently.
+@@end
+
+~~~
+val paint = Paint().apply {
+    color = RED
+    strokeWidth = 4f
+}
+~~~
+
+Two questions decide: do I need the **object** back (apply, also) or a **result** (let, run)? Is it called [[this]] (apply, run) or [[it]] (let, also)?
+
+Do not put them into one another. After two levels nobody knows what [[it]] is.
+--- quiz
+You make an object, set three values and want the object back. What fits? ¦ apply ¦ let ¦ run ¦ apply always gives back the object itself.
+--- start
+fun isMobile(s: String): Boolean = s.length == 10
+
+fun main() {
+    println(isMobile("9876543210"))
+}
+--- task
+Turn it into an extension of <code>String</code>: <code>fun String.isMobile()</code>, with <code>length</code> instead of <code>s.length</code>, and call it with <code>"9876543210".isMobile()</code>.
+--- solve
+fun String.isMobile(): Boolean = length == 10
+
+fun main() {
+    println("9876543210".isMobile())
+}
+--- expect code
+/fun\s+String\.isMobile\(\s*\)\s*(?::\s*Boolean\s*)?=\s*(?:this\.)?length\s*==\s*10[\s\S]*"9876543210"\.isMobile\(\)/
+--- shows
+true
+=== coroutines | Coroutines | Wait without blocking: suspend, launch and async. | a
+An app loads data for two seconds. If the main thread waits, the screen freezes. Threads are heavy. **Coroutines** are light: you can start a hundred thousand of them.
+
+~~~
+suspend fun load(name: String): String {      // suspend: may pause
+    delay(1000)                                // waits, but blocks nobody
+    return "$name ready"
+}
+
+fun main() = runBlocking {
+    val a = async { load("menu") }             // starts, and will give something
+    val b = async { load("photos") }
+    println(a.await() + ", " + b.await())      // together 1 second, not 2
+}
+~~~
+
+@@talk Screen, Coroutine, Server
+Screen > Coroutine | launch { ... } | Starts the work and goes on at once.
+Coroutine > Server | load() | Asks for data and pauses. The thread is free.
+Screen > Screen | reacts to taps | Nothing freezes.
+Server > Coroutine | data | It goes on exactly where it stopped.
+Coroutine > Screen | show it | Written from top to bottom like normal code.
+@@end
+
+- [[launch]]: do it, I need no result. [[async]]: I need the result, [[await()]] fetches it.
+- [[withContext(Dispatchers.IO) { ... }]]: reading files and network. [[Dispatchers.Default]]: heavy calculating.
+- In Android: [[viewModelScope.launch { }]]. If the screen closes, everything in it stops. This is called **structured concurrency**: no work is left over.
+- Never [[Thread.sleep]] in a coroutine. It blocks the thread. Take [[delay]].
+
+Many values one after another: a **Flow**. It is like a list whose entries come over time.
+--- quiz
+Two loads take one second each. How long do two async take? ¦ About one second ¦ Two seconds ¦ They do not run ¦ Both start at once, and then you wait for both.
+--- start
+import kotlinx.coroutines.*
+
+suspend fun load(name: String): String {
+    delay(1000)
+    return "$name ready"
+}
+
+fun main() = runBlocking {
+    val a = load("menu")
+    val b = load("photos")
+    println("$a, $b")
+}
+--- task
+This takes two seconds. Start both with <code>async { ... }</code>, and print <code>a.await()</code> and <code>b.await()</code>.
+--- swap
+val a = load("menu")
+==>
+val a = async { load("menu") }
+====
+val b = load("photos")
+==>
+val b = async { load("photos") }
+====
+println("$a, $b")
+==>
+println("${a.await()}, ${b.await()}")
+--- expect code
+/a\s*=\s*async\s*\{\s*load\("menu"\)\s*\}[\s\S]*b\s*=\s*async\s*\{\s*load\("photos"\)\s*\}[\s\S]*a\.await\(\)[\s\S]*b\.await\(\)/
+--- shows
+menu ready, photos ready
+=== project-expenses-kt | Project: expenses in Kotlin | Data classes, collections and a report. | a
+A small program that shows where the money goes. The same core could be in an Android app tomorrow: only the screen comes on top.
+
+~~~
+enum class Kind { FOOD, TRAVEL, FUN }
+data class Expense(val what: String, val amount: Int, val kind: Kind)
+
+class Wallet(private val limit: Int) {
+    private val all = mutableListOf<Expense>()
+    fun add(e: Expense): Boolean { ... }
+    fun byKind(): Map<Kind, Int> = all.groupBy { it.kind }.mapValues { (_, l) -> l.sumOf { it.amount } }
+}
+~~~
+
+@@steps
+enum class Kind | Three kinds. A typing mistake is impossible.
+data class Expense | What is one expense? Three values that never change.
+private val all | Nobody outside can touch the list.
+add(e): Boolean | It checks first: more than 0? Within the limit? Then it says yes or no.
+byKind() | Group and sum. One line.
+@@end
+
+Give the inside out only as a read-only list: [[val expenses: List<Expense> get() = all]]. The caller can look, but not change.
+
+Tests are short in Kotlin, and their names may be sentences:
+
+~~~
+@Test fun `refuses negative amounts`() {
+    assertFalse(Wallet(1000).add(Expense("x", -5, Kind.FUN)))
+}
+~~~
+
+Go on by yourself: save as JSON (kotlinx.serialization), months, and then the **Android with Kotlin** course for a real screen.
+--- quiz
+Why is the list private? ¦ So everything has to go through add and its checks ¦ It is faster ¦ Kotlin demands it ¦ Otherwise somebody could put in an expense of -500.
+--- start
+data class Expense(val what: String, val amount: Int)
+
+class Wallet(private val limit: Int) {
+    private val all = mutableListOf<Expense>()
+    val total get() = all.sumOf { it.amount }
+
+    fun add(e: Expense): Boolean {
+        all += e
+        return true
+    }
+}
+
+fun main() {
+    val w = Wallet(500)
+    println(w.add(Expense("Rice", 300)))
+    println(w.add(Expense("Shoes", 900)))
+    println(w.total)
+}
+--- task
+The limit is ignored. First line of <code>add</code>: if <code>e.amount &lt;= 0 || total + e.amount &gt; limit</code>, return <code>false</code>.
+--- swap
+        all += e
+==>
+        if (e.amount <= 0 || total + e.amount > limit) return false
+        all += e
+--- expect code
+/if\s*\(\s*(?:e\.amount\s*<=\s*0\s*\|\|\s*total\s*\+\s*e\.amount\s*>\s*limit|total\s*\+\s*e\.amount\s*>\s*limit\s*\|\|\s*e\.amount\s*<=\s*0)\s*\)\s*\{?\s*return\s+false/
+--- shows
+true
+false
+300
+@@@ dart | Dart | Da | remote | dart | main.dart | The language behind Flutter | Learn Dart: types, null safety, lists, functions, classes, futures and streams. The best preparation for Flutter apps. Your code is checked as you go.
+=== dart-start | Hello, Dart | main, var, final and text with values. | b
+Dart comes from Google. With **Flutter** you build apps for Android, iPhone, web and desktop from one program. If you know Java or JavaScript, you will feel at home in an hour.
+
+~~~
+void main() {
+  var name = 'Asha';            // Dart sees: this is a String
+  int points = 10;
+  final city = 'Salem';         // set once
+  const pi = 3.14159;           // known already while compiling
+  points += 5;
+  print('$name has $points points, next: ${points + 1}');
+}
+~~~
+
+@@steps
+var | The type is found by itself, and then stays: later no number into name.
+final | Set once, while running. For example the time at the start.
+const | Fixed before the program runs. Flutter uses it to save drawing.
+'$name' | A value in the text. For calculations ${ ... }.
+@@end
+
+- A [[;]] ends every line.
+- Types: [[int]], [[double]], [[String]], [[bool]]. [[num]] is int or double.
+- [[7 / 2]] is 3.5, [[7 ~/ 2]] is 3 (whole number), [[7 % 2]] is 1.
+- [[int.parse('42')]], [[int.tryParse('x')]] gives null.
+- Quotes: single or double, both are fine. Dart people take single ones.
+
+Try it at once: **dartpad.dev** runs Dart and even Flutter in the browser.
+--- quiz
+What is 7 ~/ 2 in Dart? ¦ 3 ¦ 3.5 ¦ 1 ¦ The sign ~/ divides and leaves the rest away.
+--- start
+void main() {
+  final points = 10;
+  points += 5;
+  print('Points: points');
+}
+--- task
+Two mistakes: points change, so take <code>var</code> (or <code>int</code>) instead of <code>final</code>. And show the <strong>value</strong> in the text with <code>$points</code>.
+--- swap
+final points
+==>
+var points
+====
+'Points: points'
+==>
+'Points: $points'
+--- expect code
+/(?:var|int)\s+points\s*=\s*10\s*;[\s\S]*print\(\s*['"]Points: \$(?:points|\{points\})['"]\s*\)/
+--- shows
+Points: 15
+=== dart-null-safety | Null safety in Dart | ?, ??, ?. and late. | b
+In Dart a normal variable can never be null. With a [[?]] it can, and then Dart makes you think about it:
+
+~~~
+String name = 'Asha';
+String? city;                    // may be null, and is null now
+print(city.length);              // does not compile
+print(city?.length);             // null
+print(city?.length ?? 0);        // 0
+city ??= 'Salem';                // only set if it is null
+~~~
+
+@@steps
+city?.length | Is there something? Then the length, otherwise null.
+?? 0 | If the left side is null, take the right one.
+city! | "I am sure it is not null." If you are wrong, the app crashes.
+if (city != null) print(city.length) | After the question it is safe. For fields of a class put it into a local variable first.
+@@end
+
+[[late]] means: not now, but certainly before the first use.
+
+~~~
+late final String token;         // set once, a little later
+~~~
+
+If you read it too early: [[LateInitializationError]]. So use it rarely.
+
+Data from the internet can always have holes: [[json['name'] as String? ?? 'unknown']]. This line belongs into every app.
+--- quiz
+What does city ??= 'Salem' do? ¦ It sets city only if it is null ¦ It compares ¦ It always sets city ¦ If there is already a value, nothing changes.
+--- start
+String greet(String? city) {
+  return 'You live in ' + city!.toUpperCase();
+}
+
+void main() {
+  print(greet('Salem'));
+  print(greet(null));
+}
+--- task
+The second call crashes. Use <code>city?.toUpperCase() ?? 'a secret place'</code>, with brackets around it.
+--- swap
+'You live in ' + city!.toUpperCase()
+==>
+'You live in ' + (city?.toUpperCase() ?? 'a secret place')
+--- expect code
+/\(\s*city\?\.toUpperCase\(\)\s*\?\?\s*['"]a secret place['"]\s*\)|\$\{\s*city\?\.toUpperCase\(\)\s*\?\?\s*['"]a secret place['"]\s*\}/
+--- shows
+You live in SALEM
+You live in a secret place
+=== dart-collections | Lists, maps and sets | Also if and for inside a list. | b
+~~~
+var names = ['Asha', 'Ravi'];           // List<String>
+names.add('Meena');
+var stock = {'pen': 12, 'lamp': 3};     // Map<String, int>
+stock['cup'] ?? 0;                      // missing gives null
+var cities = {'Salem', 'Chennai'};      // Set: each only once
+for (final MapEntry(:key, :value) in stock.entries) print('$key: $value');
+~~~
+
+Dart can do something special: **if and for inside a list**. In Flutter you use it on every screen:
+
+@@steps
+[ 'Home', 'Courses' ] | A menu with two entries.
+if (signedIn) 'Profile' | Only there if somebody is signed in.
+for (final c in courses) c.title | One entry for each course.
+...more | The three dots pour another list in.
+@@end
+
+~~~
+final menu = [
+  'Home',
+  if (signedIn) 'Profile',
+  for (final c in courses) c.title,
+  ...more,
+];
+~~~
+
+Change lists: [[where((x) => x > 10)]] (that is filter), [[map((x) => x * 2)]], [[fold(0, (a, b) => a + b)]], [[any]], [[every]], [[firstWhere]].
+
+The trap: [[where]] and [[map]] do not give a list, but an [[Iterable]]. If you need a real one: [[.toList()]].
+
+Sort: [[list.sort((a, b) => b.compareTo(a))]]. It changes the list itself.
+--- quiz
+What is filter called in Dart? ¦ where ¦ filter ¦ select ¦ As in SQL: where(...) keeps what fits.
+--- start
+void main() {
+  final prices = [120, 40, 300, 75];
+  final r = prices;
+  print(r);
+}
+--- task
+Keep only prices <strong>above 100</strong> with <code>where</code>, double them with <code>map</code>, and make a list with <code>toList()</code>.
+--- swap
+final r = prices;
+==>
+final r = prices.where((p) => p > 100).map((p) => p * 2).toList();
+--- expect code
+/prices\s*\.where\(\s*\(?(\w+)\)?\s*=>\s*\1\s*>\s*100\s*\)\s*\.map\(\s*\(?(\w+)\)?\s*=>\s*\2\s*\*\s*2\s*\)\s*\.toList\(\)/
+--- shows
+[240, 600]
+=== dart-functions | Functions | Named parameters, required and arrows. | b
+~~~
+int area(int w, int h) => w * h;                         // one line: the arrow
+
+String greet(String name, {bool loud = false, required String city}) {
+  final text = 'Hello $name from $city';
+  return loud ? text.toUpperCase() : text;
+}
+
+greet('Asha', city: 'Salem', loud: true);
+~~~
+
+@@steps
+(String name, | Normal: must be there, in this place.
+{ ... } | Curly brackets: these are given by name.
+bool loud = false | A default value. You may leave it out.
+required String city | By name, but it must be there. The compiler checks it.
+@@end
+
+Named parameters are the reason why Flutter code reads like a form:
+
+~~~
+Text('Hello', textAlign: TextAlign.center, maxLines: 2)
+~~~
+
+Functions are values. You can save them and hand them on:
+
+~~~
+void repeat(int n, void Function() action) {
+  for (var i = 0; i < n; i++) action();
+}
+repeat(3, () => print('Hi'));
+~~~
+
+[[onPressed: save]] hands the function over. [[onPressed: save()]] would call it at once: the classic beginner's mistake in Flutter.
+
+A **record** gives back several values: [[(int, String) load() => (200, 'ok');]] and [[final (code, text) = load();]]
+--- quiz
+What does required do? ¦ The named value must be given ¦ It makes a value a number ¦ It gives a default ¦ Without it the compiler refuses the call.
+--- start
+int total(int price, {int number}) => price * number;
+
+void main() {
+  print(total(20, number: 3));
+  print(total(300));
+}
+--- task
+It does not compile, because <code>number</code> could be missing. Give it the default value <strong>1</strong>.
+--- swap
+{int number}
+==>
+{int number = 1}
+--- expect code
+/\{\s*int\s+number\s*=\s*1\s*\}/
+--- shows
+60
+300
+=== dart-classes | Classes | Constructors with this, named constructors and copyWith. | m
+~~~
+class Student {
+  final String name;
+  final int marks;
+  const Student(this.name, {this.marks = 0});                  // fills the fields itself
+  Student.fromJson(Map<String, dynamic> j)                     // a second constructor with a name
+      : name = j['name'] as String, marks = j['marks'] as int;
+
+  bool get passed => marks >= 40;                              // calculated, read like a field
+  Student copyWith({int? marks}) => Student(name, marks: marks ?? this.marks);
+  @override
+  String toString() => '$name ($marks)';
+}
+~~~
+
+@@steps
+Student('Asha', marks: 91) | No "new" needed.
+Student.fromJson(data) | From the internet: a map becomes an object.
+s.passed | A getter: looks like a field, but is calculated.
+s.copyWith(marks: 95) | Does not change anything. Gives a new object with one other value.
+@@end
+
+- A name with an underscore in front is private: [[_balance]]. But only outside of this **file**.
+- [[extends]]: one parent. [[implements]]: keep a promise. [[with]]: mix in abilities (**mixin**).
+- [[enum Light { red, green }]], also with fields and methods.
+- [[sealed class Result {}]] with a [[switch]] that must know all cases.
+
+~~~
+final text = switch (result) {
+  Loading() => 'Please wait',
+  Done(:final data) => 'Here: $data',
+};
+~~~
+
+Two objects with the same content are **not** equal, if you do not write [[==]] and [[hashCode]]. Records are: [[(1, 2) == (1, 2)]].
+--- quiz
+What does this.name in the brackets of the constructor do? ¦ It puts the value directly into the field ¦ It reads the field ¦ It makes name private ¦ So you save yourself the line this.name = name.
+--- start
+class Student {
+  String name = '';
+  int marks = 0;
+}
+
+void main() {
+  final s = Student('Asha', 91);
+  print('${s.name} ${s.marks}');
+}
+--- task
+There is no constructor for two values. Make both fields <code>final</code> without a value, and add <code>Student(this.name, this.marks);</code>.
+--- solve
+class Student {
+  final String name;
+  final int marks;
+  Student(this.name, this.marks);
+}
+
+void main() {
+  final s = Student('Asha', 91);
+  print('${s.name} ${s.marks}');
+}
+--- expect code
+/final\s+String\s+name\s*;\s*final\s+int\s+marks\s*;\s*(?:const\s+)?Student\(\s*this\.name\s*,\s*this\.marks\s*\)\s*;/
+--- shows
+Asha 91
+=== futures | Future, async and await | Load data without freezing the app. | m
+A [[Future<String>]] is a promise: "there will be a String, but not yet".
+
+~~~
+Future<String> load(String what) async {
+  await Future.delayed(const Duration(seconds: 1));    // plays the network
+  return '$what ready';
+}
+
+void main() async {
+  try {
+    final a = await load('menu');
+    print(a);
+  } catch (e) {
+    print('That did not work: $e');
+  }
+}
+~~~
+
+@@talk App, Future, Network
+App > Future | load('menu') | Gives back a Future at once. The app goes on drawing.
+Future > Network | question | Now it waits.
+App > App | animations, taps | Nothing freezes.
+Network > Future | answer | The Future is finished.
+Future > App | 'menu ready' | The line after await goes on.
+@@end
+
+- [[await]] is only allowed in a function with [[async]].
+- **At the same time**: [[final r = await Future.wait([load('a'), load('b')]);]]
+- Forgotten [[await]]: you print [[Instance of 'Future<String>']]. The most common mistake.
+- [[.timeout(const Duration(seconds: 10))]]: do not wait for ever.
+
+In Flutter: after an [[await]] the screen may already be closed. So first [[if (!context.mounted) return;]].
+
+Heavy calculating blocks in spite of async, because there is only one thread. For that take [[Isolate.run(() => heavy())]].
+--- quiz
+You see "Instance of 'Future&lt;String&gt;'" on the screen. What is missing? ¦ await ¦ async ¦ print ¦ You are showing the promise and not the value.
+--- start
+Future<String> load(String what) async {
+  await Future.delayed(const Duration(seconds: 1));
+  return '$what ready';
+}
+
+void main() async {
+  final a = await load('menu');
+  final b = await load('photos');
+  print('$a, $b');
+}
+--- task
+This takes two seconds. Load both at the same time: <code>final [a, b] = await Future.wait([load('menu'), load('photos')]);</code>
+--- swap
+  final a = await load('menu');
+  final b = await load('photos');
+==>
+  final [a, b] = await Future.wait([load('menu'), load('photos')]);
+--- expect code
+/await\s+Future\.wait\(\s*\[\s*load\('menu'\)\s*,\s*load\('photos'\)\s*,?\s*\]\s*\)/
+--- shows
+menu ready, photos ready
+=== streams-dart | Streams | Many values over time: clicks, chats and clocks. | a
+A Future gives **one** value. A **Stream** gives many, one after another: messages in a chat, the position of a car, the letters in a search field.
+
+~~~
+Stream<int> countdown(int from) async* {        // async* and yield
+  for (var i = from; i >= 0; i--) {
+    yield i;
+    await Future.delayed(const Duration(seconds: 1));
+  }
+}
+
+await for (final n in countdown(3)) print(n);
+~~~
+
+@@steps
+async* | A function that gives many values.
+yield 3 | One value goes out. The function pauses.
+one second later | It goes on after the yield.
+yield 2, yield 1, yield 0 | One after another.
+end | The await for loop is over.
+@@end
+
+Or listen without waiting:
+
+~~~
+final sub = stream.listen((n) => print(n), onError: print, onDone: () => print('end'));
+await sub.cancel();              // in Flutter in dispose(), otherwise it goes on for ever
+~~~
+
+Streams can be changed like lists: [[stream.where(...).map(...).distinct()]].
+
+- A normal stream has **one** listener. For several: [[StreamController.broadcast()]].
+- In Flutter a [[StreamBuilder]] draws again at every new value. Firebase sends its data like this.
+- Forgotten [[cancel]] is the most common memory leak in Flutter apps.
+--- quiz
+What does yield do? ¦ It gives out one value, and the function goes on later ¦ It ends the function ¦ It waits for a click ¦ return would end it. yield only pauses.
+--- start
+Stream<int> even(int max) async* {
+  for (var i = 1; i <= max; i++) {
+    // give out only even numbers
+  }
+}
+
+void main() async {
+  print(await even(7).toList());
+}
+--- task
+In place of the comment: if <code>i.isEven</code>, then <code>yield i;</code>. The result is <strong>[2, 4, 6]</strong>.
+--- swap
+// give out only even numbers
+==>
+if (i.isEven) yield i;
+--- expect code
+/if\s*\(\s*(?:i\.isEven|i\s*%\s*2\s*==\s*0)\s*\)\s*\{?\s*yield\s+i\s*;/
+--- shows
+[2, 4, 6]
+=== project-quiz-dart | Project: the brain of a quiz app | Questions, points and states, ready for Flutter. | a
+Write the logic without any screen. Then you can test it in a second, and put any screen on top later.
+
+@@steps
+class Question | The text, the choices, the number of the right one.
+class Quiz | The list, where we are, the points. All private.
+answer(int choice) | Right? One point. Then go on. After the last one nothing may happen any more.
+bool get finished | Calculated from the place. Not a second variable that could be wrong.
+the screen (later) | Only shows quiz.current and calls quiz.answer(i).
+@@end
+
+~~~
+class Quiz {
+  Quiz(this._questions);
+  final List<Question> _questions;
+  int _at = 0, _points = 0;
+
+  Question get current => _questions[_at];
+  bool get finished => _at >= _questions.length;
+  int get points => _points;
+}
+~~~
+
+Why the getters without setters? The screen may look, but not change. The points change only through [[answer]].
+
+A test with the package **test**:
+
+~~~
+test('counts only right answers', () {
+  final q = Quiz([Question('1+1', ['2', '3'], 0)]);
+  q.answer(1);
+  expect(q.points, 0);
+});
+~~~
+
+Next: the **Flutter** course. There this class gets a screen.
+--- quiz
+Why is finished a getter and not a variable? ¦ It follows from the place, so it can never be wrong ¦ It is faster ¦ Dart has no bool variables ¦ What can be calculated does not have to be stored.
+--- start
+class Quiz {
+  Quiz(this._right);
+  final List<int> _right;
+  int _at = 0, _points = 0;
+
+  bool get finished => _at >= _right.length;
+  int get points => _points;
+
+  void answer(int choice) {
+    if (choice == _right[_at]) _points++;
+    _at++;
+  }
+}
+
+void main() {
+  final q = Quiz([0, 2]);
+  q.answer(0);
+  q.answer(1);
+  q.answer(1);
+  print('${q.points} point, finished: ${q.finished}');
+}
+--- task
+The third answer crashes, because there is no third question. First line of <code>answer</code>: <code>if (finished) return;</code>
+--- swap
+    if (choice == _right[_at]) _points++;
+==>
+    if (finished) return;
+    if (choice == _right[_at]) _points++;
+--- expect code
+/void\s+answer\([^)]*\)\s*\{\s*if\s*\(\s*finished\s*\)\s*(?:return\s*;|\{\s*return\s*;\s*\})/
+--- shows
+1 point, finished: true
+@@@ dataviz | - |
+=== parts-of-a-chart | The parts of a chart | Figure, axes, ticks, and the two ways to write Matplotlib. | b | after=first-chart
+In the internet you find two ways to write the same thing. This confuses everybody:
+
+~~~
+plt.plot(x, y); plt.title("Sales")            # short: for one quick chart
+fig, ax = plt.subplots(); ax.plot(x, y); ax.set_title("Sales")   # better for everything else
+~~~
+
+@@steps
+Figure | The sheet of paper.
+Axes | One chart on it. (Not the same as an axis!)
+Axis | The x line or the y line of a chart.
+Ticks | The small marks with their labels.
+Legend | Which colour is which?
+@@end
+
+With [[ax]] the names have a [[set_]] in front: [[plt.title]] becomes [[ax.set_title]], [[plt.xlabel]] becomes [[ax.set_xlabel]].
+
+Several charts on one sheet:
+
+~~~
+fig, (left, right) = plt.subplots(1, 2, figsize=(9, 4))
+left.plot(days, sales)
+right.bar(cities, total)
+fig.tight_layout()
+~~~
+
+- [[figsize]] is in inches: width, height.
+- Save it: [[fig.savefig("sales.png", dpi=200, bbox_inches="tight")]]. **Before** [[plt.show()]], otherwise the picture is empty.
+- [[ax.set_ylim(0, 100)]], [[ax.set_xticks([0, 5, 10])]], [[ax.grid(alpha=0.3)]].
+--- quiz
+What is an Axes in Matplotlib? ¦ One complete chart ¦ The x line ¦ The sheet ¦ A figure can hold several axes, each is a chart of its own.
+--- start
+import matplotlib.pyplot as plt
+
+fig, ax = plt.subplots()
+ax.plot([1, 2, 3], [40, 60, 90])
+ax.title("Learners")
+plt.show()
+--- task
+An error: with <code>ax</code> the name is <code>set_title</code>. Repair it, and add <code>ax.set_xlabel("Week")</code>.
+--- swap
+ax.title("Learners")
+==>
+ax.set_title("Learners")
+ax.set_xlabel("Week")
+--- expect code
+/ax\.set_title\(\s*["']Learners["']\s*\)[\s\S]*ax\.set_xlabel\(\s*["']Week["']\s*\)|ax\.set_xlabel\(\s*["']Week["']\s*\)[\s\S]*ax\.set_title\(\s*["']Learners["']\s*\)/
+=== compare-lines | Several lines in one chart | Compare, name them directly and point at what matters. | m | after=histogram-scatter
+Two lines are easy, three are fine, seven are spaghetti. The most important trick: **one line in colour, the others grey.**
+
+~~~
+for name, values in data.items():
+    ax.plot(weeks, values, color="#c3cbdc")
+ax.plot(weeks, data["Python"], color="#2f5bd8", linewidth=3)
+ax.text(weeks[-1] + 0.1, data["Python"][-1], "Python", color="#2f5bd8", va="center")
+~~~
+
+@@steps
+four colours and a legend | The eye jumps back and forth between line and legend.
+the name at the end of the line | No legend needed. You read it directly.
+three grey, one blue | Now it is clear at once which line this is about.
+a title that says it: "Python has overtaken all others" | Not "Learners per week". Say what one should see.
+@@end
+
+Point at a place:
+
+~~~
+ax.annotate("New course", xy=(3, 80), xytext=(1.5, 95),
+            arrowprops=dict(arrowstyle="->"))
+ax.axhline(50, linestyle="--", color="grey")       # a goal
+ax.axvspan(2, 3, alpha=0.1)                        # a time span
+~~~
+
+Very different sizes? Not two y axes in one chart. People read a connection into it that is not there. Better two small charts below each other, or both as a change in percent.
+--- quiz
+Six lines, and you are talking about one. What do you do? ¦ This one in colour, the others grey ¦ Six bright colours ¦ Six charts ¦ The colour leads the eye to what matters.
+--- start
+import matplotlib.pyplot as plt
+
+weeks = [1, 2, 3, 4]
+data = {"HTML": [50, 52, 55, 57], "CSS": [40, 41, 43, 44], "Python": [20, 38, 60, 85]}
+
+fig, ax = plt.subplots()
+for name, values in data.items():
+    ax.plot(weeks, values, label=name)
+ax.legend()
+plt.show()
+--- task
+Make all lines grey with <code>color="#c3cbdc"</code> in the loop. After the loop draw Python once more in <code>color="#2f5bd8"</code> with <code>linewidth=3</code>.
+--- swap
+    ax.plot(weeks, values, label=name)
+==>
+    ax.plot(weeks, values, color="#c3cbdc", label=name)
+ax.plot(weeks, data["Python"], color="#2f5bd8", linewidth=3)
+--- expect code
+/ax\.plot\(\s*weeks\s*,\s*values[^)]*color\s*=\s*["']#c3cbdc["'][\s\S]*ax\.plot\(\s*weeks\s*,\s*data\[["']Python["']\][^)]*(?:color\s*=\s*["']#2f5bd8["'][^)]*linewidth\s*=\s*3|linewidth\s*=\s*3[^)]*color\s*=\s*["']#2f5bd8["'])/i
+=== parts-of-the-whole | Parts of a whole | Stacked bars, pies and when to leave them. | m | after=compare-lines
+"How is the money divided?" The pie chart comes to mind first. But people are bad at comparing angles. Is 28% bigger than 25%? In a pie you cannot see it, in bars at once.
+
+@@steps
+2 or 3 parts, one clearly bigger | A pie is fine: "three quarters are paid".
+4 and more parts | Horizontal bars, sorted, the biggest on top.
+parts over time | Stacked bars or areas. Only the lowest part and the sum can be read well.
+exact comparison of the parts | Bars side by side.
+@@end
+
+~~~
+ax.barh(names, values)                       # horizontal: long names can be read
+ax.invert_yaxis()                            # the first one on top
+ax.bar_label(ax.containers[0], fmt="%d%%")   # the number at the bar
+
+bottom = np.zeros(3)                         # stacked: each begins where the last one ends
+for part, v in parts.items():
+    ax.bar(years, v, bottom=bottom, label=part)
+    bottom += v
+~~~
+
+- Bars **always** begin at 0. Otherwise a small difference looks huge.
+- Sort by size, not by the alphabet. Except if there is a natural order (months, small to large).
+- "Others" goes to the end, even if it is big.
+- Never 3D. The part in front looks bigger than it is.
+--- quiz
+Seven costs should be compared. Which chart? ¦ Sorted horizontal bars ¦ A pie ¦ A line ¦ Lengths can be compared exactly, angles cannot.
+--- start
+import matplotlib.pyplot as plt
+
+names = ["Rent", "Food", "Travel", "Phone", "Fun"]
+values = [40, 25, 15, 8, 12]
+
+fig, ax = plt.subplots()
+ax.pie(values, labels=names)
+plt.show()
+--- task
+Turn the pie into horizontal bars: <code>ax.barh(names, values)</code>, and put the first one on top with <code>ax.invert_yaxis()</code>.
+--- swap
+ax.pie(values, labels=names)
+==>
+ax.barh(names, values)
+ax.invert_yaxis()
+--- expect code
+/^(?![\s\S]*ax\.pie)[\s\S]*ax\.barh\(\s*names\s*,\s*values[^)]*\)[\s\S]*ax\.invert_yaxis\(\s*\)/
+=== project-poster | Project: a chart for the wall | From a grey default to a picture that people understand in five seconds. | a
+The same data, twice. The first version is what Matplotlib gives you. The second one is what people remember.
+
+@@steps
+1. What is the one sentence? | "Three of four learners finish when they practise daily."
+2. Choose the chart for this sentence | Two bars: daily, sometimes.
+3. Take things away | Frame, grid, too many ticks. Everything that says nothing.
+4. One colour | For the bar that the sentence is about. The other one grey.
+5. The sentence as the title | At the top left, big. The details small below it.
+6. Source and date | At the bottom, small. Otherwise nobody trusts it.
+@@end
+
+~~~
+ax.spines[["top", "right", "left"]].set_visible(False)
+ax.set_yticks([])
+ax.bar_label(bars, fmt="%d%%", fontsize=14)
+ax.set_title("Three of four finish when they practise daily", loc="left", fontsize=15)
+fig.text(0.01, 0.01, "Source: 1,200 learners, March 2026", fontsize=8, color="grey")
+~~~
+
+The test: show it to somebody for **five seconds**, take it away, and ask what it was about. If the answer is your sentence, it is finished.
+
+Also check: can it be read in black and white? About one man in twelve cannot tell red from green. Blue and orange always work.
+--- quiz
+What makes the best title? ¦ The sentence that people should remember ¦ "Chart 1" ¦ The name of the file ¦ It says what to see, not only what was measured.
+--- start
+import matplotlib.pyplot as plt
+
+fig, ax = plt.subplots()
+bars = ax.bar(["sometimes", "daily"], [31, 76])
+ax.set_title("Results")
+plt.show()
+--- task
+Give the bars the colours <code>color=["#c3cbdc", "#2f5bd8"]</code>, hide the lines at the top and right with <code>ax.spines[["top", "right"]].set_visible(False)</code>, and write the values at the bars with <code>ax.bar_label(bars)</code>.
+--- swap
+bars = ax.bar(["sometimes", "daily"], [31, 76])
+==>
+bars = ax.bar(["sometimes", "daily"], [31, 76], color=["#c3cbdc", "#2f5bd8"])
+ax.spines[["top", "right"]].set_visible(False)
+ax.bar_label(bars)
+--- expect code
+/^(?=[\s\S]*ax\.bar\([\s\S]*?color\s*=\s*\[\s*["']#c3cbdc["']\s*,\s*["']#2f5bd8["']\s*\])(?=[\s\S]*ax\.spines\[\[\s*["']top["']\s*,\s*["']right["'][^\]]*\]\]\.set_visible\(\s*False\s*\))(?=[\s\S]*ax\.bar_label\(\s*bars)/i

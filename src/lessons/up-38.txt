@@ -1,0 +1,1892 @@
+@@@ c | - |
+=== how-c-works | From text to program | What the compiler does, and how to install one. | b | after=hello-c
+C is from 1972 and still everywhere: in Windows, Linux, Android, cars, washing machines. Python itself is written in C. Whoever learns C understands what a computer really does.
+
+~~~
+gcc main.c -o main -Wall
+./main
+~~~
+
+@@steps
+#include <stdio.h> | The preprocessor copies the names of printf and others into your file.
+compiler | It checks your text and turns it into machine code. Mistakes appear here.
+linker | It adds the finished functions, for example the real printf.
+main (main.exe) | A program that the processor understands directly. This is why C is so fast.
+@@end
+
+Always write [[-Wall]]. It switches on the warnings. In C a warning is mostly a real mistake.
+
+Which compiler? On Linux **gcc** is there or one command away. On a Mac [[xcode-select --install]]. On Windows install **MSYS2** with gcc, or use WSL.
+
+The parts of every program:
+
+~~~
+#include <stdio.h>
+
+int main(void) {
+    printf("Hello\n");
+    return 0;            // 0 tells the system: all went well
+}
+~~~
+
+C trusts you. It does not check if you leave an array or use an empty variable. That makes it fast, and it is the reason for this course: you will learn to look yourself.
+--- quiz
+What does -Wall do? ¦ It switches on the warnings ¦ It makes the program faster ¦ It builds for Windows ¦ The compiler then tells you about lines that look like a mistake.
+--- start
+#include <stdio.h>
+
+int main(void) {
+    printf("One line ");
+    printf("Two lines ");
+    return 0;
+}
+--- task
+Both texts stand in one line. End each with <code>\n</code> instead of the space.
+--- swap
+"One line "
+==>
+"One line\n"
+====
+"Two lines "
+==>
+"Two lines\n"
+--- expect out
+/^\s*One line\s*\n\s*Two lines\s*$/
+=== number-types | Numbers and their limits | int, long, double, char, and what happens at the edge. | b | after=variables-printf
+Every type has a fixed size in bytes. More bytes, bigger numbers:
+
+~~~
+char c = 'A';          // 1 byte    %c    one letter (inside: the number 65)
+int n = 42;            // 4 bytes   %d    up to about 2.1 billion
+long long big = 8000000000LL;  //  %lld
+double x = 3.14;       // 8 bytes   %f    in scanf: %lf
+unsigned int u = 7;    //           %u    no minus, but twice as far
+~~~
+
+@@steps
+7 / 2 | 3. Two whole numbers give a whole number.
+7 / 2.0 | 3.5. One of them is a double.
+(double) 7 / 2 | 3.5. First make a double, then divide.
+(double) (7 / 2) | 3.0. Too late: the half is already lost.
+@@end
+
+[[%]] is the rest: [[17 % 5]] is 2. Only for whole numbers.
+
+The sign in [[printf]] must fit the type. [[printf("%d", 3.5)]] prints nonsense, and no error appears. With [[-Wall]] you are warned.
+
+- [[%.2f]]: two digits after the dot. [[%5d]]: at least five places, to the right. [[%05d]]: with zeros.
+- One more than the biggest int is **not** defined. Mostly it jumps to minus 2 billion.
+- Letters are numbers: [['A' + 1]] is 66, and with [[%c]] it prints B. [['7' - '0']] is 7: this is how a digit becomes a number.
+--- quiz
+What is 9 / 4 in C? ¦ 2 ¦ 2.25 ¦ 3 ¦ int by int gives int, and the rest is cut off.
+--- start
+#include <stdio.h>
+
+int main(void) {
+    int total = 250, people = 4;
+    double each = total / people;
+    printf("%.2f\n", each);
+    return 0;
+}
+--- task
+It prints 62.00, right is <strong>62.50</strong>. Make <code>total</code> a <code>double</code> before dividing, with a cast.
+--- swap
+total / people
+==>
+(double) total / people
+--- expect out
+/^\s*62\.50\s*$/
+=== read-with-scanf | Read what people type | scanf, the & sign and checking the answer. | b | after=conditions-and-input
+~~~
+int age;
+char name[20];
+printf("Age: ");
+if (scanf("%d", &age) != 1) {
+    printf("That is no number.\n");
+    return 1;
+}
+scanf("%19s", name);       // no & for text, and at most 19 letters
+~~~
+
+@@steps
+int age; | A box in the memory with the name age. What is in it? Rubbish.
+&age | The address of the box. "Put it there."
+scanf("%d", age) | Without & you give the content, not the address. scanf writes somewhere: crash.
+returns 1 | One value was read. If somebody types "abc", you get 0, and age stays rubbish.
+@@end
+
+- **Always** look at what [[scanf]] returns: the number of values that it could read.
+- [[%19s]] for a text with 20 places. One place is for the invisible end [['\0']]. A plain [[%s]] writes over the end if the name is long. This is one of the oldest security holes.
+- [[%s]] stops at the first space. A whole line: [[fgets(line, sizeof line, stdin)]].
+- After a number, the Enter key is still waiting. [[scanf(" %c", &c)]] with a space in front skips it.
+
+In the lessons here nobody types. So we use [[sscanf]]: the same, but it reads from a text instead of the keyboard.
+--- quiz
+Why &age in scanf? ¦ scanf needs the address, to write there ¦ & means "and" ¦ It makes age bigger ¦ A function gets only a copy. With the address it can change the original.
+--- start
+#include <stdio.h>
+
+int main(void) {
+    char typed[] = "19 Asha";      // plays the keyboard
+    int age = 0;
+    char name[20] = "?";
+    int found = sscanf(typed, "%d", &age);
+    printf("%d values: %s is %d\n", found, name, age);
+    return 0;
+}
+--- task
+Read the name too: the pattern becomes <code>"%d %19s"</code>, and <code>name</code> (without &amp;) is the last value. It should print <strong>2 values: Asha is 19</strong>.
+--- swap
+"%d", &age)
+==>
+"%d %19s", &age, name)
+--- expect out
+/2 values: Asha is 19/
+=== switch-and-logic | switch and logic | Many cases, and, or, not, and the forgotten break. | b | after=read-with-scanf
+~~~
+switch (day) {
+    case 6:
+    case 7:
+        printf("weekend\n");
+        break;
+    case 1:
+        printf("Monday\n");
+        break;
+    default:
+        printf("a normal day\n");
+}
+~~~
+
+@@steps
+day = 1 | Jump to case 1.
+printf("Monday") | This runs.
+break | Out of the switch. Finished.
+break is missing | Then it falls into the next case and prints "a normal day" as well!
+case 6: case 7: | Here the falling is wanted: both do the same.
+@@end
+
+[[switch]] works only with whole numbers and letters, not with texts.
+
+C has no real true and false (before C23 you need [[#include <stdbool.h>]]). **0 is false, everything else is true.** Therefore this famous mistake:
+
+~~~
+if (x = 5)      // puts 5 into x, and 5 is true. Always!
+if (x == 5)     // this is the question
+~~~
+
+[[-Wall]] warns you about it.
+
+- [[&&]] and, [[||]] or, [[!]] not. The right side is only looked at if it is needed: [[if (n != 0 && 10 / n > 2)]] is safe.
+- [[1 < x < 10]] does **not** work in C. Write [[x > 1 && x < 10]].
+- Short: [[int max = a > b ? a : b;]]
+--- quiz
+What happens without break in a case? ¦ The next case runs as well ¦ The program ends ¦ Nothing ¦ C simply goes on to the next line, until a break comes.
+--- start
+#include <stdio.h>
+
+int main(void) {
+    char grade = 'B';
+    switch (grade) {
+        case 'A':
+            printf("great\n");
+        case 'B':
+            printf("good\n");
+        default:
+            printf("keep going\n");
+    }
+    return 0;
+}
+--- task
+For a B it prints "good" and "keep going". Add a <code>break;</code> after each <code>printf</code> of A and B, so that only <strong>good</strong> appears.
+--- swap
+            printf("great\n");
+==>
+            printf("great\n");
+            break;
+====
+            printf("good\n");
+==>
+            printf("good\n");
+            break;
+--- expect out
+/^\s*good\s*$/
+=== while-and-patterns | while, do-while and patterns | All loops of C, and loops inside loops. | b | after=loops
+~~~
+for (int i = 0; i < 5; i++) { }     // you know how often
+while (n > 0) { }                   // as long as it is true
+do { } while (n > 0);               // at least once
+~~~
+
+@@trace
+int n = 472, sum = 0;
+while (n > 0) {
+    sum += n % 10;
+    n /= 10;
+}
+printf("%d\n", sum);
+---
+1 | n=472, sum=0 | Add up the digits of 472.
+3 | n=472, sum=2 | The rest by 10 is the last digit: 2.
+4 | n=47, sum=2 | Divide by 10: the last digit is gone.
+3 | n=47, sum=9 | 7 more.
+4 | n=4, sum=9 | Next.
+3 | n=4, sum=13 | 4 more.
+4 | n=0, sum=13 | Nothing is left: the loop ends.
+6 | n=0, sum=13 | | 13
+@@end
+
+These two, **[[% 10]]** and **[[/ 10]]**, take every number apart. You need them for the sum of digits, reversing a number and many exam questions.
+
+Patterns: the outer loop is the row, the inner one the column.
+
+~~~
+for (int row = 1; row <= 3; row++) {
+    for (int col = 1; col <= row; col++) printf("*");
+    printf("\n");
+}
+~~~
+
+[[break]] leaves the loop, [[continue]] goes to the next round. Both belong only to the inner loop.
+
+A semicolon too much: [[for (int i = 0; i < 5; i++);]] with a [[;]] at the end does nothing five times. The block below runs once.
+--- quiz
+How do you get the last digit of n? ¦ n % 10 ¦ n / 10 ¦ n - 10 ¦ The rest after dividing by 10 is always the last digit.
+--- start
+#include <stdio.h>
+
+int main(void) {
+    int n = 1234, back = 0;
+    while (n > 0) {
+        // take the last digit of n and put it behind back
+        n /= 10;
+    }
+    printf("%d\n", back);
+    return 0;
+}
+--- task
+Turn the number around: <strong>4321</strong>. In place of the comment: <code>back = back * 10 + n % 10;</code>
+--- swap
+// take the last digit of n and put it behind back
+==>
+back = back * 10 + n % 10;
+--- expect out
+/^\s*4321\s*$/
+=== functions-in-depth | How functions get values | Copies, prototypes and where a variable lives. | b | after=functions
+C reads from top to bottom. If [[main]] calls a function that stands further down, it is not known yet. So announce it at the top. This line is called a **prototype**:
+
+~~~
+int square(int n);            // the promise
+
+int main(void) {
+    printf("%d\n", square(5));
+}
+
+int square(int n) {           // the work
+    return n * n;
+}
+~~~
+
+@@trace
+void change(int n) {
+    n = 99;
+}
+int a = 5;
+change(a);
+printf("%d\n", a);
+---
+4 | a=5 | A box with 5.
+1 | a=5, n=5 | The call makes a copy: a new box n.
+2 | a=5, n=99 | Only the copy changes.
+6 | a=5 | The function is over, n is gone. a is still 5. | 5
+@@end
+
+**C always copies.** If a function should change your variable, you must give it the address. That is the job of pointers, soon.
+
+- A variable in a function dies when the function ends. [[static int count = 0;]] in a function stays alive and keeps its value.
+- [[void]] in front means: gives nothing back. [[(void)]] in the brackets: takes nothing.
+- A function can call itself (**recursion**). It needs an end: [[if (n <= 1) return 1;]].
+- Variables outside of all functions are **global**. Everybody can change them. Use them rarely.
+--- quiz
+change(a) sets its parameter to 99. What is a afterwards? ¦ Unchanged ¦ 99 ¦ 0 ¦ The function worked with a copy.
+--- start
+#include <stdio.h>
+
+long factorial(int n) {
+    return n * factorial(n - 1);
+}
+
+int main(void) {
+    printf("%ld\n", factorial(5));
+    return 0;
+}
+--- task
+This function never stops calling itself. Give it an end as the first line: if <code>n &lt;= 1</code>, return <code>1</code>. Then it prints <strong>120</strong>.
+--- swap
+    return n * factorial(n - 1);
+==>
+    if (n <= 1) return 1;
+    return n * factorial(n - 1);
+--- expect out
+/^\s*120\s*$/
+=== arrays-in-depth | Arrays: search, sort, tables | Limits, the biggest value, sorting and two dimensions. | b | after=arrays | mode=remote | runtime=cc
+~~~
+int a[5] = {4, 9, 2};            // 4 9 2 0 0
+int n = sizeof a / sizeof a[0];  // 5: how many places
+int seats[3][4];                 // 3 rows, 4 places each
+seats[2][0] = 1;
+~~~
+
+C does **not** check the limits. [[a[5]]] or [[a[100]]] simply reads or writes foreign memory. Sometimes it crashes, sometimes not, and that is worse.
+
+Sorting by hand, the simplest way (bubble sort):
+
+@@trace
+int a[3] = {9, 4, 2};
+for (int i = 0; i < 2; i++)
+    for (int j = 0; j < 2 - i; j++)
+        if (a[j] > a[j + 1])
+            { int t = a[j]; a[j] = a[j + 1]; a[j + 1] = t; }
+---
+1 | a={9, 4, 2} | Three numbers.
+5 | a={4, 9, 2}, j=0 | 9 is bigger than 4: swap. t is the helper, so nothing is lost.
+5 | a={4, 2, 9}, j=1 | 9 is bigger than 2: swap. The biggest one has arrived at the end.
+5 | a={2, 4, 9}, j=0 | Second pass: 4 and 2 swap. Finished.
+@@end
+
+For real work there is [[qsort]] in [[stdlib.h]]. The exercise shows how it works inside.
+
+If you give an array to a function, the function gets only the **address** of the first place. Two consequences:
+
+1. It can change your array.
+2. It does not know the length. Always give it along: [[int sum(const int a[], int n)]].
+
+[[const]] promises: I only read.
+--- quiz
+int a[5]; Which place is not allowed? ¦ a[5] ¦ a[0] ¦ a[4] ¦ Five places are 0 to 4. a[5] already belongs to somebody else.
+--- start
+#include <stdio.h>
+
+int biggest(const int a[], int n) {
+    int best = a[0];
+    for (int i = 1; i < n; i++) {
+        // is this one bigger?
+    }
+    return best;
+}
+
+int main(void) {
+    int marks[] = {64, 91, 85, 40};
+    int n = sizeof marks / sizeof marks[0];
+    printf("%d of %d\n", biggest(marks, n), n);
+    return 0;
+}
+--- task
+It prints <em>64 of 4</em>. In the loop: if <code>a[i] &gt; best</code>, remember <code>a[i]</code>. Then it prints <strong>91 of 4</strong>.
+--- swap
+// is this one bigger?
+==>
+if (a[i] > best) best = a[i];
+--- expect out
+/^\s*91 of 4\s*$/
+=== project-atm | Project: a cash machine | Functions, conditions and loops in one program. | b | after=strings | mode=remote | runtime=cc
+A cash machine gives as few notes as possible. 1,860 rupees: how many 500s, 200s, 100s, 50s, 10s?
+
+@@trace
+int money = 1860;
+int notes[] = {500, 200, 100, 50, 10};
+for (int i = 0; i < 5; i++) {
+    int n = money / notes[i];
+    money %= notes[i];
+    if (n > 0) printf("%d x %d\n", n, notes[i]);
+}
+---
+4 | money=1860, i=0, n=3 | 500 fits three times into 1860.
+5 | money=360, i=0, n=3 | The rest: 360. | 3 x 500
+4 | money=360, i=1, n=1 | 200 fits once. | 3 x 500
+5 | money=160, i=1, n=1 | The rest: 160. | 3 x 500 / 1 x 200
+5 | money=60, i=2, n=1 | 100 once, 60 left. | 3 x 500 / 1 x 200 / 1 x 100
+5 | money=0, i=4, n=1 | And so on, until nothing is left. | 3 x 500 / 1 x 200 / 1 x 100 / 1 x 50 / 1 x 10
+@@end
+
+Always taking the biggest one first is called a **greedy** algorithm. For Indian notes it gives the best result.
+
+But first the checks, in this order:
+
+1. Is the amount more than 0?
+2. Does it end with 0? There are no coins in the machine.
+3. Is there enough on the account?
+
+Put them into a function [[int check(int money, int balance)]] that returns 0 for "fine" and other numbers for each reason. This is how C reports mistakes: it has no exceptions.
+
+Go on by yourself: a menu with [[switch]] (balance, take out, put in, end), a PIN with three tries, and a limited number of notes.
+--- quiz
+What does 1860 % 500 give? ¦ 360 ¦ 3 ¦ 500 ¦ 500 fits three times (1500), and 360 is left.
+--- start
+#include <stdio.h>
+
+int check(int money, int balance) {
+    if (money <= 0) return 1;
+    if (money % 10 != 0) return 2;
+    return 0;
+}
+
+int main(void) {
+    int balance = 1000;
+    int wish[] = {300, 305, 5000};
+    for (int i = 0; i < 3; i++) {
+        int c = check(wish[i], balance);
+        printf("%d: %s\n", wish[i], c == 0 ? "ok" : c == 2 ? "only full tens" : c == 3 ? "not enough" : "wrong amount");
+    }
+    return 0;
+}
+--- task
+The machine would give out 5000 with only 1000 on the account. Add to <code>check</code>: if <code>money &gt; balance</code>, return <code>3</code>.
+--- swap
+    if (money % 10 != 0) return 2;
+==>
+    if (money % 10 != 0) return 2;
+    if (money > balance) return 3;
+--- expect out
+/300: ok\s+305: only full tens\s+5000: not enough/
+=== pointers-and-arrays | Pointers and arrays | Why a[i] is the same as *(a + i), and how to swap. | m | after=pointers | mode=remote | runtime=cc
+A pointer holds an address. [[*p]] goes there:
+
+~~~
+int a[3] = {10, 20, 30};
+int *p = a;            // the address of the first place
+*p                     // 10
+*(p + 1)               // 20: one int further (4 bytes)
+p[2]                   // 30: the same, written nicely
+~~~
+
+@@steps
+p = a | p points to 10.
+p + 1 | Not one byte further, but one int. C knows the size from the type.
+*(p + 1) = 99 | Go there and write: a is now {10, 99, 30}.
+p++ | The pointer itself moves on.
+p + 3 | Behind the end. You may calculate this address, but never read it.
+@@end
+
+The most important use: a function that changes your variables.
+
+~~~
+void swap(int *a, int *b) {
+    int t = *a;
+    *a = *b;
+    *b = t;
+}
+swap(&x, &y);          // give the addresses
+~~~
+
+- [[NULL]] is "points to nothing". Check before you go there: [[if (p != NULL)]].
+- A pointer without a value points **anywhere**. Always begin with [[= NULL]] or a real address.
+- Never return the address of a local variable. When the function ends, the variable is gone.
+- [[int *p]] in a declaration means "p is a pointer". [[*p]] in a line of work means "go there". The same star, two meanings.
+--- quiz
+int a[3]; What is a[1] in pointer language? ¦ *(a + 1) ¦ *a + 1 ¦ &a + 1 ¦ First one place further, then look inside. *a + 1 would be the first value plus 1.
+--- start
+#include <stdio.h>
+
+void swap(int a, int b) {
+    int t = a;
+    a = b;
+    b = t;
+}
+
+int main(void) {
+    int x = 3, y = 8;
+    swap(x, y);
+    printf("%d %d\n", x, y);
+    return 0;
+}
+--- task
+Nothing is swapped, because the function gets copies. Use pointers: <code>int *a, int *b</code> in the brackets, <code>*a</code> and <code>*b</code> inside, and call it with <code>swap(&amp;x, &amp;y)</code>. Result: <strong>8 3</strong>.
+--- solve
+#include <stdio.h>
+
+void swap(int *a, int *b) {
+    int t = *a;
+    *a = *b;
+    *b = t;
+}
+
+int main(void) {
+    int x = 3, y = 8;
+    swap(&x, &y);
+    printf("%d %d\n", x, y);
+    return 0;
+}
+--- expect out
+/^\s*8 3\s*$/
+=== string-functions | Work with strings | strlen, strcmp, strcpy and why == fails. | m | after=pointers-and-arrays | mode=remote | runtime=cc
+A string in C is an array of letters with a **0 at the end**. Everything else follows from this.
+
+~~~
+char s[] = "Hi";        // three places: 'H' 'i' '\0'
+~~~
+
+@@steps
+'H' 'i' '\0' | printf("%s") prints until it meets the 0.
+the 0 is missing | Then it goes on and on through the memory, and prints rubbish.
+strlen(s) | Counts until the 0: 2. In a loop condition it counts again in every round!
+sizeof s | The size of the array: 3.
+@@end
+
+~~~
+#include <string.h>
+
+strlen(s)                      // length
+strcmp(a, b) == 0              // equal?  0 means equal!
+strcpy(goal, s)                // copy, goal must be big enough
+strcat(goal, "!")              // add at the end
+strchr(s, 'a')                 // the first 'a', or NULL
+snprintf(goal, sizeof goal, "%s-%d", s, 7)   // safe: never too long
+~~~
+
+- [[a == b]] compares the **addresses**. Almost always wrong for strings.
+- [[s = "new"]] does not work for an array. Copy it.
+- The most dangerous ones: [[strcpy]], [[strcat]] and [[gets]]. They do not know how big the goal is. Take [[snprintf]].
+- [[char *p = "text"]] points to a fixed text. You must not change it. With [[char p[] = "text"]] you may.
+
+Letters: [[#include <ctype.h>]] has [[toupper(c)]], [[isdigit(c)]], [[isspace(c)]].
+--- quiz
+How do you ask if two strings are equal? ¦ strcmp(a, b) == 0 ¦ a == b ¦ a = b ¦ strcmp gives 0 if there is no difference.
+--- start
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    char typed[] = "secret";
+    char right[] = "secret";
+    if (typed == right) {
+        printf("welcome\n");
+    } else {
+        printf("wrong\n");
+    }
+    return 0;
+}
+--- task
+The word is right, but it says "wrong". Compare the content with <code>strcmp</code>.
+--- swap
+typed == right
+==>
+strcmp(typed, right) == 0
+--- expect out
+/^\s*welcome\s*$/
+=== array-of-structs | Lists of structs | Students in an array, pointers with the arrow and sorting. | m | after=structs | mode=remote | runtime=cc
+~~~
+typedef struct {
+    char name[20];
+    int marks;
+} Student;
+
+Student all[3] = { {"Asha", 91}, {"Ravi", 64}, {"Meena", 85} };
+all[0].marks              // the dot: you have the thing itself
+Student *p = &all[1];
+p->marks                  // the arrow: you have the address. Short for (*p).marks
+~~~
+
+@@steps
+Student s | 24 bytes: 20 for the name, 4 for the marks.
+f(s) | The whole struct is copied, 24 bytes. Changes are lost.
+f(&s) | Only the address goes over, 8 bytes. And the function can change it.
+const Student *s | The address, but with the promise to only read.
+@@end
+
+[[typedef]] gives it a short name. Without it you write [[struct Student]] every time.
+
+Sort with [[qsort]]. You tell it how to compare two of them:
+
+~~~
+int by_marks(const void *a, const void *b) {
+    const Student *x = a, *y = b;
+    return y->marks - x->marks;          // big first
+}
+qsort(all, 3, sizeof(Student), by_marks);
+~~~
+
+- Two structs cannot be compared with [[==]]. Compare field by field.
+- But copying works: [[Student b = a;]].
+- If there is a [[char *]] inside, only the address is copied. Then two structs share one text.
+--- quiz
+p is a pointer to a struct. How do you reach marks? ¦ p-&gt;marks ¦ p.marks ¦ *p.marks ¦ The arrow means: go to the address, then take the field.
+--- start
+#include <stdio.h>
+
+typedef struct {
+    char name[20];
+    int marks;
+} Student;
+
+void bonus(Student s) {
+    s.marks += 5;
+}
+
+int main(void) {
+    Student a = {"Asha", 80};
+    bonus(a);
+    printf("%s %d\n", a.name, a.marks);
+    return 0;
+}
+--- task
+The bonus is lost in a copy. Give the address: <code>Student *s</code>, <code>s-&gt;marks</code>, and call <code>bonus(&amp;a)</code>. Result: <strong>Asha 85</strong>.
+--- swap
+void bonus(Student s) {
+    s.marks += 5;
+==>
+void bonus(Student *s) {
+    s->marks += 5;
+====
+bonus(a);
+==>
+bonus(&a);
+--- expect out
+/^\s*Asha 85\s*$/
+=== enum-and-union | enum, union and bits | Names for numbers, shared memory and switches in one number. | m | after=array-of-structs | mode=remote | runtime=cc
+**enum** gives numbers a name:
+
+~~~
+enum Light { RED, YELLOW, GREEN };       // 0, 1, 2
+enum Light now = RED;
+if (now == GREEN) go();
+~~~
+
+Much better than [[if (now == 2)]]. In a [[switch]] the compiler even warns you if you forgot one.
+
+**Bits**: a number is a row of switches. One [[int]] holds 32 yes-or-no answers:
+
+@@steps
+rights = 0 | 0000: nothing is allowed.
+rights |= 4 | 0100: switch on "read". | means: or.
+rights |= 2 | 0110: switch on "write" as well.
+rights & 4 | 0100: is "read" on? Not 0, so yes. & means: and.
+rights &= ~2 | 0100: switch "write" off. ~ turns all bits around.
+@@end
+
+~~~
+1 << 3        // 8: the 1 moves three places to the left
+n >> 1        // half of n
+n & 1         // is n odd?
+a ^ b         // different bits. a ^ a is 0
+~~~
+
+You meet this with file rights in Linux ([[chmod 644]]), with colours, with small chips.
+
+**union**: several fields share the same memory. Only one is valid at a time. It saves space in small devices. Together with an enum that says which one it is:
+
+~~~
+struct Value { enum { INT, TEXT } kind; union { int i; char t[8]; } as; };
+~~~
+--- quiz
+How do you check if the bit with the value 4 is on? ¦ (n &amp; 4) != 0 ¦ n | 4 ¦ n == 4 ¦ And keeps only this one bit. If it is not 0, the switch is on.
+--- start
+#include <stdio.h>
+
+enum { READ = 4, WRITE = 2, RUN = 1 };
+
+int main(void) {
+    int rights = 0;
+    rights |= READ;
+    // switch on WRITE as well
+    printf("%d %s\n", rights, (rights & WRITE) ? "may write" : "only reading");
+    return 0;
+}
+--- task
+Switch on <code>WRITE</code> as well with <code>|=</code>. It should print <strong>6 may write</strong>.
+--- swap
+// switch on WRITE as well
+==>
+rights |= WRITE;
+--- expect out
+/^\s*6 may write\s*$/
+=== stack-with-array | Build a stack | Push, pop and check brackets with your own data structure. | m | after=linked-list | mode=remote | runtime=cc
+A pile of plates: what you put on last, you take off first. In C you build it with an array and one number:
+
+~~~
+#define MAX 100
+int box[MAX];
+int top = 0;                 // how many are in it
+
+int push(int x) { if (top == MAX) return 0; box[top++] = x; return 1; }
+int pop(int *x) { if (top == 0) return 0; *x = box[--top]; return 1; }
+~~~
+
+@@steps
+top = 0 | Empty.
+push(5) | box[0] = 5, then top = 1.
+push(8) | box[1] = 8, then top = 2.
+pop | first top = 1, then give back box[1]: 8. The last one comes first.
+pop, pop | 5, and then: empty. The function says 0.
+@@end
+
+Look closely at [[top++]] and [[--top]]. When putting in, write first and then count. When taking out, count back first and then read.
+
+Both functions say with 1 or 0 whether it worked. In C you must report "full" and "empty" yourself. If you do not, you write behind the array.
+
+Where is it used? The back button, undo, brackets in a calculator, and the function calls of every program.
+
+[[#define MAX 100]] is replaced by the preprocessor before compiling. No [[;]] at the end! In newer code people like [[enum { MAX = 100 };]] or [[const int]].
+--- quiz
+Which one comes out first in a stack? ¦ The last one put in ¦ The first one put in ¦ The smallest ¦ Last in, first out, like a pile of plates.
+--- start
+#include <stdio.h>
+
+int closed(const char *t) {
+    char box[50];
+    int top = 0;
+    for (int i = 0; t[i] != '\0'; i++) {
+        if (t[i] == '(') box[top++] = '(';
+        if (t[i] == ')') {
+            // nothing open? then it is wrong
+            top--;
+        }
+    }
+    return top == 0;
+}
+
+int main(void) {
+    printf("%d %d %d\n", closed("(a(b))"), closed("((a)"), closed(")("));
+    return 0;
+}
+--- task
+<code>)(</code> is wrong, but it says 1. In place of the comment: if <code>top == 0</code>, return <code>0</code>. Result: <strong>1 0 0</strong>.
+--- swap
+// nothing open? then it is wrong
+==>
+if (top == 0) return 0;
+--- expect out
+/^\s*1 0 0\s*$/
+=== project-students | Project: a student list | Structs, functions and a report. | m | mode=remote | runtime=cc
+A small program for a class: a list of students, sorted, with an average and a search.
+
+@@steps
+struct Student | What do we know about one student? Name and marks.
+Student all[50]; int n; | An array, and how many places of it are used.
+add() | Puts one in and checks: is there still space?
+average() | A loop over n, not over 50!
+find() | Gives the place, or -1 for "not there".
+main | Only calls the functions. It reads like a table of contents.
+@@end
+
+Each function gets the array **and** the number: [[double average(const Student a[], int n)]]. [[const]] says that it only reads.
+
+Think of the edge: with [[n == 0]] the average would divide by zero.
+
+~~~
+int find(const Student a[], int n, const char *name) {
+    for (int i = 0; i < n; i++)
+        if (strcmp(a[i].name, name) == 0) return i;
+    return -1;
+}
+~~~
+
+Go on by yourself: sort with [[qsort]], save into a file with [[fprintf]] and read it again with [[fscanf]], a menu, delete a student (move all behind him one place forward).
+--- quiz
+Why does find return -1 and not 0? ¦ 0 is a real place: the first student ¦ -1 is faster ¦ C demands it ¦ A value that can never be a place says "not found".
+--- start
+#include <stdio.h>
+#include <string.h>
+
+typedef struct { char name[20]; int marks; } Student;
+
+double average(const Student a[], int n) {
+    int sum = 0;
+    if (n == 0) return 0;
+    for (int i = 0; i < n; i++) sum += a[i].marks;
+    return (double) sum / n;
+}
+
+int find(const Student a[], int n, const char *name) {
+    for (int i = 0; i < n; i++) {
+        // the same name? give back the place
+    }
+    return -1;
+}
+
+int main(void) {
+    Student all[50] = { {"Asha", 91}, {"Ravi", 64}, {"Meena", 85} };
+    int n = 3;
+    printf("average %.1f\n", average(all, n));
+    printf("Meena %d, Divya %d\n", find(all, n, "Meena"), find(all, n, "Divya"));
+    return 0;
+}
+--- task
+The search never finds anybody. In place of the comment: if <code>strcmp(a[i].name, name) == 0</code>, return <code>i</code>. Result: <strong>Meena 2, Divya -1</strong>.
+--- swap
+// the same name? give back the place
+==>
+if (strcmp(a[i].name, name) == 0) return i;
+--- expect out
+/average 80\.0\s+Meena 2, Divya -1/
+=== growing-array | A list that grows | malloc, realloc and free in one useful program. | a | after=- | mode=remote | runtime=cc
+An array has a fixed size. What if you do not know how much will come? Ask for memory while running, and ask for more when it gets tight:
+
+~~~
+int cap = 2, n = 0;
+int *a = malloc(cap * sizeof *a);
+if (a == NULL) return 1;
+
+if (n == cap) {
+    cap *= 2;
+    int *bigger = realloc(a, cap * sizeof *a);
+    if (bigger == NULL) { free(a); return 1; }
+    a = bigger;
+}
+a[n++] = x;
+...
+free(a);
+~~~
+
+@@steps
+cap = 2, n = 2 | Both places are taken.
+the third number comes | Full! Ask for twice as much.
+realloc | Looks for a place with 4, copies the 2 old ones, frees the old place.
+cap = 4, n = 3 | Put it in. Only at the fifth do you need to grow again.
+free(a) | At the end give everything back.
+@@end
+
+Why **twice** and not one more? With one more each time, a million numbers are copied a million times. With doubling only about 20 times. Python lists and Java's ArrayList work exactly like this.
+
+The four classic mistakes with memory:
+
+1. **Leak**: [[free]] forgotten. The program grows and grows.
+2. **Use after free**: [[free(a); a[0] = 1;]]. The place belongs to somebody else now.
+3. **Double free**: crash.
+4. [[a = realloc(a, ...)]] directly: if it fails, a is NULL and the old memory is lost.
+
+The tool **valgrind** or [[gcc -fsanitize=address]] finds all four. Use it always.
+--- quiz
+Why does the list double its size? ¦ So that it has to copy rarely ¦ Because memory is cheap ¦ malloc can only do even numbers ¦ With doubling, a million entries need only about 20 copies.
+--- start
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int cap = 2, n = 0;
+    int *a = malloc(cap * sizeof *a);
+    for (int x = 1; x <= 10; x++) {
+        if (n == cap) {
+            cap += 1;
+            a = realloc(a, cap * sizeof *a);
+            printf("grow to %d\n", cap);
+        }
+        a[n++] = x * x;
+    }
+    printf("last %d, n %d\n", a[n - 1], n);
+    free(a);
+    return 0;
+}
+--- task
+It grows eight times. Double <code>cap</code> instead (<code>*= 2</code>). Then it grows only to 4, 8 and 16.
+--- swap
+cap += 1;
+==>
+cap *= 2;
+--- expect out
+/grow to 4\s+grow to 8\s+grow to 16\s+last 100, n 10/
+=== preprocessor | Macros and headers | What happens before compiling: define, include and guards. | a | after=files-and-make | mode=remote | runtime=cc
+Everything with a [[#]] is done **before** the compiler starts. It is simple text replacing.
+
+~~~
+#define PI 3.14159
+#define SQUARE(x) ((x) * (x))
+#include "shapes.h"
+#ifdef DEBUG
+    printf("n = %d\n", n);
+#endif
+~~~
+
+@@steps
+#define SQUARE(x) x * x | Looks fine.
+SQUARE(2 + 1) | becomes 2 + 1 * 2 + 1
+= 5 | Not 9! Times comes before plus.
+#define SQUARE(x) ((x) * (x)) | Brackets around everything: ((2 + 1) * (2 + 1)) = 9.
+SQUARE(i++) | Still dangerous: i goes up twice. Better a real function.
+@@end
+
+A **header** ([[shapes.h]]) contains the promises, the file [[shapes.c]] the work. Other files include only the header:
+
+~~~
+// shapes.h
+#ifndef SHAPES_H
+#define SHAPES_H
+
+double area(double r);
+
+#endif
+~~~
+
+The three lines around it are the **guard**. If two files include the same header, it counts only once. Many write [[#pragma once]] instead.
+
+- [["shapes.h"]] looks in your folder, [[<stdio.h>]] in the system.
+- Never include a [[.c]] file.
+- Useful for searching mistakes: [[__FILE__]], [[__LINE__]], [[__func__]].
+- [[gcc -E main.c]] shows your file after all replacing. Very instructive.
+
+Today [[static inline]] functions and [[enum]] do most of what macros were once for, and they know types.
+--- quiz
+#define DOUBLE(x) x + x. What is 3 * DOUBLE(2)? ¦ 8 ¦ 12 ¦ 6 ¦ It becomes 3 * 2 + 2. Brackets are missing around the macro.
+--- start
+#include <stdio.h>
+
+#define SQUARE(x) x * x
+
+int main(void) {
+    printf("%d\n", SQUARE(2 + 1));
+    printf("%d\n", 100 / SQUARE(5));
+    return 0;
+}
+--- task
+It prints 5 and 100, right would be <strong>9</strong> and <strong>4</strong>. Put brackets around each <code>x</code> and around the whole.
+--- swap
+#define SQUARE(x) x * x
+==>
+#define SQUARE(x) ((x) * (x))
+--- expect out
+/^\s*9\s+4\s*$/
+=== search-and-sort | Search and sort by yourself | Binary search and insertion sort, the classics of every exam. | a | after=function-pointers | mode=remote | runtime=cc
+**Binary search**: the list is sorted, so look in the middle. Half of it falls away with each step.
+
+~~~
+int find(const int a[], int n, int x) {
+    int low = 0, high = n - 1;
+    while (low <= high) {
+        int mid = low + (high - low) / 2;
+        if (a[mid] == x) return mid;
+        if (a[mid] < x) low = mid + 1;
+        else high = mid - 1;
+    }
+    return -1;
+}
+~~~
+
+@@trace
+a = {3, 8, 15, 21, 40, 57, 62}, x = 40
+look at the middle
+look at the middle of what is left
+---
+1 | low=0, high=6 | Seven numbers. We look for 40.
+2 | low=0, high=6, mid=3 | a[3] is 21: too small. So everything up to 3 falls away.
+3 | low=4, high=6, mid=5 | a[5] is 57: too big. So everything from 5 on falls away.
+3 | low=4, high=4, mid=4 | a[4] is 40: found after three looks.
+@@end
+
+Why not [[(low + high) / 2]]? With very big arrays the sum is bigger than an int. This mistake was in the Java library for nine years.
+
+**Insertion sort**: like cards in your hand. Take the next one and push it to the left until it fits:
+
+~~~
+for (int i = 1; i < n; i++) {
+    int card = a[i], j = i - 1;
+    while (j >= 0 && a[j] > card) { a[j + 1] = a[j]; j--; }
+    a[j + 1] = card;
+}
+~~~
+
+With a few or nearly sorted numbers it is even faster than quicksort. The order in [[j >= 0 && a[j] > card]] is important: first check that j is allowed, then look.
+--- quiz
+What does binary search need? ¦ A sorted array ¦ An array with even length ¦ Very much memory ¦ Only then you know in which half to go on.
+--- start
+#include <stdio.h>
+
+int main(void) {
+    int a[] = {40, 8, 57, 3, 21};
+    int n = 5;
+    for (int i = 1; i < n; i++) {
+        int card = a[i], j = i - 1;
+        // push the bigger ones one place to the right
+        a[j + 1] = card;
+    }
+    for (int i = 0; i < n; i++) printf("%d ", a[i]);
+    printf("\n");
+    return 0;
+}
+--- task
+Finish the insertion sort: in place of the comment the loop <code>while (j &gt;= 0 &amp;&amp; a[j] &gt; card) { a[j + 1] = a[j]; j--; }</code>. Result: <strong>3 8 21 40 57</strong>.
+--- swap
+// push the bigger ones one place to the right
+==>
+while (j >= 0 && a[j] > card) { a[j + 1] = a[j]; j--; }
+--- expect out
+/^\s*3 8 21 40 57\s*$/
+=== project-text-tool | Project: count words | Read letter by letter, like the real tool wc. | a | mode=remote | runtime=cc
+Every Linux has [[wc]]: it counts lines, words and letters. Its heart is a small **state machine**: am I inside a word, or between words?
+
+~~~
+int c, inside = 0, words = 0;
+while ((c = getchar()) != EOF) {
+    if (isspace(c)) inside = 0;
+    else if (!inside) { inside = 1; words++; }
+}
+~~~
+
+@@trace
+text = "to  be"
+count a word when it begins
+---
+2 | c='t', inside=1, words=1 | A letter, and we were outside: a new word begins.
+2 | c='o', inside=1, words=1 | Still in the same word.
+2 | c=' ', inside=0, words=1 | A space: the word is over.
+2 | c=' ', inside=0, words=1 | A second space changes nothing. This is why we do not count spaces.
+2 | c='b', inside=1, words=2 | A new word begins.
+2 | c='e', inside=1, words=2 | The end: 2 words.
+@@end
+
+Why is [[c]] an [[int]] and not a [[char]]? [[EOF]] is -1 and must be different from every letter.
+
+From this grows a real tool:
+
+- file names from outside: [[int main(int argc, char *argv[])]]. [[argv[1]]] is the first one.
+- open a file: [[FILE *f = fopen(argv[1], "r")]], and check for [[NULL]].
+- mistakes to [[stderr]]: [[fprintf(stderr, "cannot open %s\n", argv[1])]], and [[return 1]].
+- options such as [[-l]] and [[-w]].
+
+Now compare your result with the real [[wc]]. If both say the same for ten different files, you have built something that works.
+--- quiz
+Why not simply count the spaces? ¦ Two spaces in a row would count as two words ¦ Spaces cannot be counted ¦ It would be slower ¦ And at the end there is often no space at all.
+--- start
+#include <stdio.h>
+#include <ctype.h>
+
+int main(void) {
+    const char *text = "  to be  or not\nto be ";
+    int inside = 0, words = 0, lines = 1;
+    for (int i = 0; text[i] != '\0'; i++) {
+        char c = text[i];
+        if (c == '\n') lines++;
+        if (isspace(c)) {
+            inside = 0;
+        }
+        // a letter, and we were outside? a new word
+    }
+    printf("%d lines, %d words\n", lines, words);
+    return 0;
+}
+--- task
+In place of the comment: <code>else if (!inside)</code>, then <code>inside = 1</code> and <code>words++</code>. (Put it directly behind the closing bracket of the if.) Result: <strong>2 lines, 6 words</strong>.
+--- swap
+        }
+        // a letter, and we were outside? a new word
+==>
+        } else if (!inside) {
+            inside = 1;
+            words++;
+        }
+--- expect out
+/^\s*2 lines, 6 words\s*$/
+@@@ cpp | - |
+=== cpp-first-steps | C++ next to C and Java | What C++ is good for, how to compile, cin and cout. | b | after=hello-cpp
+C++ is C with much more: classes, containers, templates. It is used where every millisecond counts: games, browsers, stock exchanges, robots, and competitive programming.
+
+~~~
+g++ -std=c++20 -Wall main.cpp -o main
+./main
+~~~
+
+~~~
+#include <iostream>
+using namespace std;
+
+int main() {
+    int age;
+    cout << "Age? ";
+    cin >> age;
+    cout << "Next year: " << age + 1 << "\n";
+}
+~~~
+
+@@steps
+cout << "a" << 5 | The arrows show the way: into the screen. As many as you like.
+cin >> age | From the keyboard into the variable. No & and no %d as in C.
+cin >> a >> b | Two values, separated by a space or Enter.
+getline(cin, line) | A whole line with spaces.
+@@end
+
+- [[using namespace std;]] saves you the [[std::]] in front of everything. Fine for learning. In big projects and in header files leave it out.
+- [["\n"]] is faster than [[endl]]. endl empties the buffer each time.
+- [[auto x = 5;]]: the compiler finds the type.
+- [[const int MAX = 100;]]: cannot be changed.
+
+After [[cin >> age]] the Enter is still waiting. Before a [[getline]] write [[cin.ignore();]].
+
+Mistakes from the compiler are long. Read only the **first** one, repair it, and compile again. Often the other thirty are gone.
+--- quiz
+Which way do the arrows point for reading? ¦ cin &gt;&gt; x ¦ cin &lt;&lt; x ¦ cout &gt;&gt; x ¦ From the keyboard (cin) into the variable.
+--- start
+#include <iostream>
+using namespace std;
+
+int main() {
+    int a = 7, b = 2;
+    cout << "7 / 2 = " << a / b << "\n";
+    return 0;
+}
+--- task
+It prints 3. Print <strong>3.5</strong>: make <code>a</code> a double before dividing, with <code>(double) a / b</code>.
+--- swap
+<< a / b <<
+==>
+<< (double) a / b <<
+--- expect out
+/7 \/ 2 = 3\.5/
+=== text-with-string | Work with string | Search, cut, replace and turn into numbers. | b | after=strings-and-loops
+[[std::string]] takes care of its memory itself. No limit, no [['\0']], and [[==]] works:
+
+~~~
+string s = "learn C++";
+s.size()                    // 9
+s[0]  s.back()              // 'l'  '+'
+s + " now"                  // glue
+s.substr(6, 3)              // "C++": from place 6, three letters
+s.find("C")                 // 6. Not found: string::npos
+s == "learn C++"            // true
+stoi("42")  to_string(42)   // text to number and back
+reverse(s.begin(), s.end());
+~~~
+
+@@trace
+string s = "level";
+string back(s.rbegin(), s.rend());
+cout << (s == back);
+---
+1 | s="level" | A text.
+2 | s="level", back="level" | rbegin and rend go through it from the end to the beginning.
+3 | s="level", back="level" | Both are equal: it is a palindrome. 1 means true. | 1
+@@end
+
+- [[find]] gives [[string::npos]] if there is nothing. Always compare with this, not with -1 or true.
+- Each letter: [[for (char c : s)]]. To change them: [[for (char &c : s) c = toupper(c);]].
+- Single quotes are one letter: [['a']]. Double quotes are a text: [["a"]].
+- [["a" + "b"]] does not work: both are old C texts. At least one must be a [[string]]: [[string("a") + "b"]].
+- Cut a line into words: [[stringstream in(line); while (in >> word)]].
+--- quiz
+s.find("x") finds nothing. What does it give? ¦ string::npos ¦ -1 ¦ 0 ¦ npos is a very big number that can never be a place.
+--- start
+#include <iostream>
+#include <sstream>
+#include <string>
+using namespace std;
+
+int main() {
+    string line = "to be or not to be";
+    stringstream in(line);
+    string word;
+    int n = 0;
+    while (in >> word) {
+        n++;
+    }
+    cout << n << "\n";
+    return 0;
+}
+--- task
+It counts all words (6). Count only how often <strong>be</strong> appears: <code>if (word == "be") n++;</code>. Result: <strong>2</strong>.
+--- swap
+        n++;
+==>
+        if (word == "be") n++;
+--- expect out
+/^\s*2\s*$/
+=== vector-in-depth | vector in depth | Sort, insert, erase, tables, and the pairs begin and end. | b | after=vectors
+~~~
+vector<int> v = {4, 9, 2};
+v.push_back(7);
+v.size()  v.empty()  v.back()
+v.at(10)                              // checks the limit. v[10] does not!
+sort(v.begin(), v.end());
+sort(v.rbegin(), v.rend());           // big to small
+v.erase(v.begin() + 1);               // the second one away
+vector<int> zeros(5, 0);              // five zeros
+vector<vector<int>> grid(3, vector<int>(4, 0));   // 3 rows, 4 columns
+~~~
+
+@@steps
+v.begin() | Points to the first one.
+v.end() | Points BEHIND the last one, to nothing. So a range is: from begin up to, but without, end.
+sort(begin, end) | Works on this range. It does not care what kind of container it is.
+find(begin, end, 9) == end | If it gives back end, it was not found.
+@@end
+
+All algorithms work like this: [[find]], [[count]], [[reverse]], [[max_element]], [[accumulate]]. Learn the idea once, and you can use a hundred functions.
+
+- [[*max_element(v.begin(), v.end())]]: the star gives the value, without it you have the place.
+- [[accumulate(v.begin(), v.end(), 0)]]: the sum. The 0 also decides the type. For doubles write [[0.0]].
+- Removing all of a kind (since C++20): [[erase(v, 0)]] or [[erase_if(v, [](int x) { return x < 0; })]].
+- When a vector grows, it may move. Then old pointers and iterators point into nothing.
+
+[[for (int x : v)]] copies each value. For big things write [[for (const auto &x : v)]].
+--- quiz
+What does v.end() point to? ¦ Behind the last element ¦ To the last element ¦ To the first ¦ So an empty vector has begin equal to end.
+--- start
+#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+int main() {
+    vector<int> marks = {64, 91, 85, 40};
+    // sort from big to small
+    cout << marks[0] << " " << marks[1] << " " << marks.back() << "\n";
+    return 0;
+}
+--- task
+Sort from big to small in place of the comment, with <code>rbegin</code> and <code>rend</code>. It should print <strong>91 85 40</strong>.
+--- swap
+// sort from big to small
+==>
+sort(marks.rbegin(), marks.rend());
+--- expect out
+/^\s*91 85 40\s*$/
+=== functions-in-cpp | Functions in C++ | Overloading, default values, references and const. | b | after=references
+~~~
+int area(int side) { return side * side; }
+int area(int a, int b) { return a * b; }              // same name, other values
+void greet(string name = "friend") { cout << "Hi " << name << "\n"; }
+
+void add(vector<int> v);            // a copy: slow, changes are lost
+void add(vector<int> &v);           // a reference: the original
+int sum(const vector<int> &v);      // the original, but only for reading
+~~~
+
+@@steps
+f(vector<int> v) | A million numbers are copied. Only for this call.
+f(vector<int> &v) | No copy. But who reads the call f(v) does not see that v may change.
+f(const vector<int> &v) | No copy, and the compiler guarantees: nothing is changed.
+f(int n) | For small things such as int a copy is right and fastest.
+@@end
+
+The rule that is almost always right:
+
+- small (int, double, char): by value
+- big, only reading: [[const &]]
+- to be changed: [[&]]
+
+Give a result back with [[return]]. Do not be afraid of big vectors, they are moved and not copied.
+
+Several results:
+
+~~~
+pair<int, int> min_max(const vector<int> &v) { ... return {low, high}; }
+auto [low, high] = min_max(v);
+~~~
+
+Never give back a reference to a local variable. It dies with the function.
+--- quiz
+A function only reads a big vector. How does it take it? ¦ const vector&lt;int&gt; &amp;v ¦ vector&lt;int&gt; v ¦ vector&lt;int&gt; &amp;v ¦ No copy, and a promise not to change it.
+--- start
+#include <iostream>
+#include <vector>
+using namespace std;
+
+void add_bonus(vector<int> v) {
+    for (int &x : v) x += 5;
+}
+
+int main() {
+    vector<int> marks = {80, 90};
+    add_bonus(marks);
+    cout << marks[0] << " " << marks[1] << "\n";
+    return 0;
+}
+--- task
+The bonus is lost, because the function works on a copy. Take the vector by reference. Result: <strong>85 95</strong>.
+--- swap
+void add_bonus(vector<int> v)
+==>
+void add_bonus(vector<int> &v)
+--- expect out
+/^\s*85 95\s*$/
+=== map-and-set | map and set | Count, look up and keep things unique. | b | after=functions-in-cpp
+~~~
+map<string, int> stock;
+stock["pen"] = 12;
+stock["pen"]++;                       // 13
+stock.count("lamp")                   // 0: not there
+if (auto it = stock.find("pen"); it != stock.end()) cout << it->second;
+for (const auto &[name, n] : stock) cout << name << n;
+
+set<string> cities = {"Salem", "Chennai", "Salem"};   // 2 entries, sorted
+~~~
+
+@@trace
+map<char, int> n;
+for (char c : string("abca")) n[c]++;
+for (auto &[c, k] : n) cout << c << k << " ";
+---
+1 | n={} | Empty.
+2 | c='a', n={a: 1} | [] makes a new entry with 0, and ++ makes it 1.
+2 | c='b', n={a: 1, b: 1} | The same for b.
+2 | c='c', n={a: 1, b: 1, c: 1} | And c.
+2 | c='a', n={a: 2, b: 1, c: 1} | a was there: 2.
+3 | n={a: 2, b: 1, c: 1} | A map is always sorted by its key. | a2 b1 c1
+@@end
+
+**The trap**: [[if (stock["lamp"] > 0)]] looks like a question. But [[[]]] **creates** the entry with 0 if it is missing. For asking take [[count]], [[contains]] (C++20) or [[find]].
+
+[[map]] is a tree: sorted, about 20 steps for a million. [[unordered_map]] is a hash table: without order, mostly one step. If you do not need the order, take the second one.
+
+[[multiset]] allows doubles, [[priority_queue]] always gives you the biggest.
+--- quiz
+What does stock["lamp"] do if lamp is missing? ¦ It creates an entry with 0 ¦ An error ¦ It gives -1 ¦ So asking can change the map. Use count or find.
+--- start
+#include <iostream>
+#include <map>
+#include <string>
+using namespace std;
+
+int main() {
+    map<string, int> total;
+    pair<string, int> sales[] = {{"Salem", 300}, {"Chennai", 500}, {"Salem", 200}};
+    for (const auto &[city, amount] : sales) {
+        total[city] = amount;
+    }
+    for (const auto &[city, sum] : total) cout << city << " " << sum << "\n";
+    return 0;
+}
+--- task
+The 300 of Salem are overwritten. Add up with <code>+=</code>. Then both cities have <strong>500</strong>.
+--- swap
+total[city] = amount;
+==>
+total[city] += amount;
+--- expect out
+/^\s*Chennai 500\s+Salem 500\s*$/
+=== project-scores | Project: a score table | Struct, vector, sort and tidy columns. | b
+A game ends, and the best players should be shown. All parts of the first lessons in one program:
+
+@@steps
+struct Player { string name; int points; }; | One player.
+vector<Player> all | As many as you like.
+sort(..., [](a, b) { return a.points > b.points; }) | The small function says who comes first.
+for with a number | 1., 2., 3. in front of each name.
+setw, left | Columns that stand below each other.
+@@end
+
+~~~
+#include <iomanip>
+cout << left << setw(10) << p.name << right << setw(5) << p.points << "\n";
+~~~
+
+The comparison must say [[<]] or [[>]], never [[>=]]. If two are equal, "a before b" **and** "b before a" would be true. Then [[sort]] can crash.
+
+With equal points the name should decide:
+
+~~~
+if (a.points != b.points) return a.points > b.points;
+return a.name < b.name;
+~~~
+
+Go on by yourself: only the best three, places with equal points (1, 1, 3), save into a file, a player can improve his score.
+--- quiz
+What must the comparison for sort return if both are equal? ¦ false ¦ true ¦ 0 or 1 by chance ¦ "a comes before b" is not true for equal ones, in no direction.
+--- start
+#include <iostream>
+#include <vector>
+#include <string>
+#include <algorithm>
+using namespace std;
+
+struct Player { string name; int points; };
+
+int main() {
+    vector<Player> all = {{"Ravi", 640}, {"Meena", 910}, {"Asha", 910}};
+    sort(all.begin(), all.end(), [](const Player &a, const Player &b) {
+        return a.points > b.points;
+    });
+    int place = 1;
+    for (const auto &p : all) cout << place++ << ". " << p.name << " " << p.points << "\n";
+    return 0;
+}
+--- task
+With equal points the name should decide: Asha before Meena. Add before the return: <code>if (a.points == b.points) return a.name &lt; b.name;</code>
+--- swap
+        return a.points > b.points;
+==>
+        if (a.points == b.points) return a.name < b.name;
+        return a.points > b.points;
+--- expect out
+/1\. Asha 910\s+2\. Meena 910\s+3\. Ravi 640/
+=== constructors | Constructors and const | Objects that are right from the start. | m | after=classes
+~~~
+class Account {
+    string owner;                       // private is the normal case in a class
+    long paise = 0;
+public:
+    explicit Account(string o) : owner(move(o)) {}      // the list after the colon
+    void add(long p) { if (p > 0) paise += p; }
+    long balance() const { return paise; }              // const: changes nothing
+};
+~~~
+
+@@steps
+Account a("Asha"); | Memory is taken.
+: owner("Asha") | The list fills the fields directly.
+{ } | Only then the body runs.
+a is ready | No moment in which it is half finished.
+the block ends | The destructor ~Account() runs by itself.
+@@end
+
+- Fill the fields in the **list**, not in the body. In the body they would be made empty first and then filled again. For [[const]] fields and references it is the only way.
+- [[const]] behind a method: it may also be called on objects that must not change. Write it wherever it is true. Without it, [[f(const Account &a)]] cannot call the method.
+- [[explicit]]: a text does not turn into an account by accident.
+- [[struct]] and [[class]] are the same. Only in a struct everything is public at first. Take a struct for simple data.
+- [[this->owner]] is the field, if a parameter has the same name.
+- [[static int count;]] belongs to all objects together.
+--- quiz
+What does const behind a method mean? ¦ It does not change the object ¦ It is faster ¦ It can be called only once ¦ So it may be used on const objects as well.
+--- start
+#include <iostream>
+using namespace std;
+
+class Box {
+    int w, h;
+public:
+    Box(int w, int h) {
+        w = w;
+        h = h;
+    }
+    int area() const { return w * h; }
+};
+
+int main() {
+    Box b(4, 5);
+    cout << (b.area() == 20 ? "20" : "rubbish") << "\n";
+    return 0;
+}
+--- task
+The fields are never filled: <code>w = w</code> puts the parameter into itself. Use the list: <code>Box(int w, int h) : w(w), h(h) {}</code>.
+--- swap
+    Box(int w, int h) {
+        w = w;
+        h = h;
+    }
+==>
+    Box(int w, int h) : w(w), h(h) {}
+--- expect out
+/^\s*20\s*$/
+=== operator-overloading | Own operators | Teach + and == and << to your classes. | m | after=constructors
+Two points are added. [[a.add(b)]] works, but [[a + b]] reads better. In C++ you may say what [[+]] means for your type:
+
+~~~
+struct Point {
+    int x = 0, y = 0;
+    Point operator+(const Point &o) const { return {x + o.x, y + o.y}; }
+    bool operator==(const Point &) const = default;        // C++20: compare all fields
+};
+
+ostream &operator<<(ostream &out, const Point &p) {
+    return out << "(" << p.x << ", " << p.y << ")";
+}
+~~~
+
+@@steps
+a + b | The compiler sees: two Points.
+a.operator+(b) | It calls your method. It is only a nicer spelling.
+{4, 6} | A new Point. a and b stay as they were.
+cout << a + b | Your second function prints it: (4, 6)
+@@end
+
+- [[operator<<]] stands **outside** of the class, because on its left is [[cout]] and not your object. It gives [[out]] back, so that you can go on with [[<<]].
+- With [[auto operator<=>(const Point &) const = default;]] you get all of [[<]], [[>]], [[<=]], [[>=]] for free. Then [[sort]] and [[map]] work with your type.
+- [[operator[]]] for access, [[operator()]] for objects that can be called like a function.
+
+Use it only where everybody guesses the meaning at once. Adding vectors: yes. [[customer + order]]: no. Then a method with a good name is better.
+--- quiz
+What should a + b do with a? ¦ Leave it unchanged ¦ Change it ¦ Delete it ¦ As with numbers: 2 + 3 does not change the 2.
+--- start
+#include <iostream>
+using namespace std;
+
+struct Money {
+    long paise;
+    // your operator
+};
+
+int main() {
+    Money a{550}, b{475};
+    Money c = a + b;
+    cout << c.paise << "\n";
+    return 0;
+}
+--- task
+It does not compile. Teach it <code>+</code>: <code>Money operator+(const Money &amp;o) const { return {paise + o.paise}; }</code>. Result: <strong>1025</strong>.
+--- swap
+// your operator
+==>
+Money operator+(const Money &o) const { return {paise + o.paise}; }
+--- expect out
+/^\s*1025\s*$/
+=== lambdas | Small functions in place | Lambdas and what the square brackets catch. | m | after=inheritance
+~~~
+auto twice = [](int x) { return x * 2; };
+sort(v.begin(), v.end(), [](int a, int b) { return a > b; });
+
+int limit = 50;
+auto passed = [limit](int m) { return m >= limit; };      // takes a copy of limit
+auto count = [&total](int m) { total += m; };             // uses the original
+~~~
+
+@@steps
+[ ] | What do I take with me from outside? Empty: nothing.
+[limit] | A copy, from the moment when the lambda is made.
+[&total] | The original. I can change it.
+( int m ) | The parameters, as always.
+{ ... } | The work. The compiler finds the return type itself.
+@@end
+
+[[[=]]] copies everything that is used, [[[&]]] takes everything by reference. Convenient, but be careful with [[&]]: if the lambda lives longer than the variable, it points into nothing.
+
+Where you need them:
+
+- [[count_if(v.begin(), v.end(), passed)]]: how many?
+- [[find_if]]: the first one that fits
+- [[any_of]], [[all_of]], [[none_of]]
+- [[transform]]: change each
+
+Pass them to your own function: [[template <class F> void each(const vector<int> &v, F f)]], or simpler [[function<bool(int)> rule]].
+
+If a lambda has more than five lines, give it a name and make it a normal function.
+--- quiz
+A lambda should add up into total. What stands in the brackets? ¦ [&amp;total] ¦ [total] ¦ [] ¦ Only with & does it change the original and not a copy.
+--- start
+#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+int main() {
+    vector<int> marks = {64, 91, 35, 85, 38};
+    int limit = 40;
+    auto n = count_if(marks.begin(), marks.end(), [](int m) { return m >= 0; });
+    cout << n << " passed\n";
+    return 0;
+}
+--- task
+It counts everybody. Compare with <code>limit</code>: catch it in the square brackets, and write <code>m &gt;= limit</code>. Result: <strong>3 passed</strong>.
+--- swap
+[](int m) { return m >= 0; }
+==>
+[limit](int m) { return m >= limit; }
+--- expect out
+/^\s*3 passed\s*$/
+=== when-things-fail | When something can fail | optional, exceptions and enum class. | m | after=lambdas
+A search may find nothing. How do you say that? Not with -1 (that may be a real value), but with an **optional**:
+
+~~~
+optional<int> find_price(const string &name) {
+    if (name == "pen") return 20;
+    return nullopt;
+}
+
+if (auto p = find_price("lamp")) cout << *p;
+else cout << "unknown";
+cout << find_price("lamp").value_or(0);
+~~~
+
+@@steps
+optional<int> | A box. Either a number is in it, or it is empty.
+if (p) | Is something in it?
+*p | Take it out. If it is empty, this is not allowed!
+value_or(0) | Take it out, or use this value instead.
+@@end
+
+For things that should **not** happen there are exceptions:
+
+~~~
+if (n <= 0) throw invalid_argument("n must be more than 0");
+
+try { ... }
+catch (const exception &e) { cerr << e.what() << "\n"; }
+~~~
+
+(They work on your computer. The C++ in this browser cannot do [[throw]], so the task uses optional.)
+
+When which? "Not found" is normal: optional. "The file is broken" is not normal: exception. Games and small chips often switch exceptions off and work only with return values.
+
+**enum class** names states, and unlike the old enum it does not mix with numbers:
+
+~~~
+enum class Light { red, yellow, green };
+Light now = Light::red;
+~~~
+--- quiz
+What does value_or(0) give if the box is empty? ¦ 0 ¦ An error ¦ nullopt ¦ It is the short form of: if there is something take it, otherwise this.
+--- start
+#include <iostream>
+#include <optional>
+#include <string>
+#include <map>
+using namespace std;
+
+optional<int> price(const string &name) {
+    static const map<string, int> all = {{"pen", 20}, {"book", 300}};
+    auto it = all.find(name);
+    return it->second;
+}
+
+int main() {
+    cout << price("pen").value_or(-1) << " ";
+    cout << (price("lamp") ? "found" : "unknown") << "\n";
+    return 0;
+}
+--- task
+For "lamp" it reads behind the end of the map. Check first: <code>if (it == all.end()) return nullopt;</code>. Result: <strong>20 unknown</strong>.
+--- swap
+    return it->second;
+==>
+    if (it == all.end()) return nullopt;
+    return it->second;
+--- expect out
+/^\s*20 unknown\s*$/
+=== project-inventory | Project: a stock list | A class with a map, checks and a report. | m
+A shop wants to know: what do we have, and what must be ordered? One class with a clear border: outside only a few methods, inside a map.
+
+~~~
+class Stock {
+    map<string, int> items;
+public:
+    bool add(const string &name, int n);
+    bool take(const string &name, int n);
+    vector<string> to_order(int limit) const;
+};
+~~~
+
+@@talk main, Stock, map
+main > Stock | take("pen", 5) | Somebody buys five pens.
+Stock > map | find("pen") | Do we have it at all? find, not [], so that no empty entry is created.
+Stock > Stock | enough? | 3 are there, 5 are wanted.
+Stock > main | false | Nothing changes. main tells the customer.
+@@end
+
+[[bool]] says if it worked. The caller must look at it. With [[[[nodiscard]]]] in front, the compiler warns you if somebody ignores the answer.
+
+What must be true at all times? "No number is below zero." Such a sentence is called an **invariant**. Every method checks it before it changes something. So the class can never be in a wrong state, no matter who uses it.
+
+Go on by yourself: prices, the total value, a history of all movements, save and load as a text file.
+--- quiz
+Why find and not [] when asking? ¦ [] would create an empty entry ¦ find is shorter ¦ [] does not work with text ¦ Asking for a thing should not change the stock.
+--- start
+#include <iostream>
+#include <map>
+#include <string>
+using namespace std;
+
+class Stock {
+    map<string, int> items;
+public:
+    void add(const string &name, int n) { items[name] += n; }
+    bool take(const string &name, int n) {
+        auto it = items.find(name);
+        if (it == items.end()) return false;
+        it->second -= n;
+        return true;
+    }
+    int count(const string &name) const {
+        auto it = items.find(name);
+        return it == items.end() ? 0 : it->second;
+    }
+};
+
+int main() {
+    Stock s;
+    s.add("pen", 3);
+    cout << s.take("pen", 5) << s.take("lamp", 1) << s.take("pen", 2) << " left " << s.count("pen") << "\n";
+    return 0;
+}
+--- task
+The shop sells 5 pens and has only 3. In <code>take</code>, also return <code>false</code> if <code>it-&gt;second &lt; n</code>. Result: <strong>001 left 1</strong>.
+--- swap
+if (it == items.end()) return false;
+==>
+if (it == items.end() || it->second < n) return false;
+--- expect out
+/^\s*001 left 1\s*$/
+=== stl-tour | The right container | vector, deque, list, set, unordered_map and priority_queue. | a | after=map-and-algorithms
+@@steps
+I put things at the end and read them | vector. In nine of ten cases the right answer.
+In and out at both ends | deque. Also inside of queue and stack.
+Is it there? Sorted | set, map: about log n steps.
+Is it there? As fast as possible | unordered_set, unordered_map: about one step.
+Always the biggest or smallest next | priority_queue.
+A fixed number, known before | array<int, 7>
+@@end
+
+Why [[vector]] so often? All values lie next to each other. The processor loads them in one go. A [[list]] jumps through the memory for each one, and is slower in practice, even when you insert in the middle.
+
+**priority_queue** is the tool for "the best k" and for Dijkstra:
+
+~~~
+priority_queue<int> big;                                    // biggest on top
+priority_queue<int, vector<int>, greater<int>> small;       // smallest on top
+small.push(5); small.top(); small.pop();
+~~~
+
+- Do you know how many will come? [[v.reserve(1000000)]] saves the growing.
+- [[lower_bound(v.begin(), v.end(), x)]] is binary search in a sorted vector. A [[set]] has its **own** [[s.lower_bound(x)]]. The general one is slow there.
+- Own types in an [[unordered_map]] need a hash function. In a [[map]] a [[<]] is enough.
+- [[emplace_back("Asha", 91)]] builds the object directly in its place.
+
+For competitions: [[ios::sync_with_stdio(false); cin.tie(nullptr);]] makes reading many times faster.
+--- quiz
+You always need the smallest of many changing values. What do you take? ¦ priority_queue with greater ¦ A sorted vector ¦ unordered_map ¦ Putting in and taking out the smallest costs only log n steps.
+--- start
+#include <iostream>
+#include <vector>
+#include <queue>
+using namespace std;
+
+int main() {
+    vector<int> times = {7, 2, 9, 4, 1};
+    priority_queue<int> q;
+    for (int t : times) q.push(t);
+    for (int i = 0; i < 3; i++) {
+        cout << q.top() << " ";
+        q.pop();
+    }
+    cout << "\n";
+    return 0;
+}
+--- task
+It gives the three biggest. The three <strong>smallest</strong> are wanted (1 2 4): <code>priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt;</code>.
+--- swap
+priority_queue<int> q;
+==>
+priority_queue<int, vector<int>, greater<int>> q;
+--- expect out
+/^\s*1 2 4\s*$/
+=== compile-time | Calculated while compiling | constexpr, concepts and good error messages. | a | after=templates
+What the compiler already knows, does not have to be calculated while running:
+
+~~~
+constexpr int square(int n) { return n * n; }
+constexpr int SIZE = square(8);        // 64, already in the finished program
+int board[SIZE];
+static_assert(square(3) == 9);         // a test that runs while compiling
+~~~
+
+@@steps
+constexpr int SIZE = square(8) | The compiler calculates it.
+int board[64] | In the program stands only the number.
+square(n) with n from the keyboard | The same function, now calculated while running.
+static_assert(...) | If it is wrong, the program is not even built.
+@@end
+
+**Concepts** (C++20) say what a template needs:
+
+~~~
+template <typename T>
+concept Number = integral<T> || floating_point<T>;
+
+template <Number T>
+T biggest(T a, T b) { return a > b ? a : b; }
+
+biggest("a", "b");      // clear message: "a" is no Number
+~~~
+
+Without concepts you get two hundred lines of error, from somewhere deep in the library. With them one line, at your call.
+
+Short: [[auto twice(integral auto x) { return x * 2; }]]
+
+[[if constexpr (is_same_v<T, string>)]] chooses while compiling. The other branch is not even translated for this type.
+
+- [[const]]: does not change after it was set. [[constexpr]]: is known already while compiling.
+- Do not overdo it. Templates and constexpr make building slow and are hard to read.
+--- quiz
+When does static_assert check? ¦ While compiling ¦ While running ¦ Only in tests ¦ If it is wrong, there is no finished program at all.
+--- start
+#include <iostream>
+#include <concepts>
+using namespace std;
+
+constexpr long power(int base, int n) {
+    long r = 1;
+    for (int i = 0; i < n; i++) r += base;
+    return r;
+}
+
+int main() {
+    constexpr long k = power(2, 10);
+    static_assert(k == 1024, "power is wrong");
+    cout << k << "\n";
+    return 0;
+}
+--- task
+The compiler refuses: "power is wrong". Repair the loop: it must multiply (<code>*=</code>), not add.
+--- swap
+r += base;
+==>
+r *= base;
+--- expect out
+/^\s*1024\s*$/
+=== project-pathfinder | Project: find the shortest way | A map, a queue and breadth-first search. | a
+A robot looks for the shortest way through a room with walls. This is the task behind every navigation and many games.
+
+~~~
+S . . #
+# # . #
+. . . G
+~~~
+
+The idea: spread like water. First all fields that are one step away, then all with two steps. When the water reaches G, the way is the shortest.
+
+@@steps
+queue: S | Begin with the start, distance 0.
+take the first one out | Look at its four neighbours.
+free and never visited? | Write down the distance (mine + 1), and put it at the end of the queue.
+wall or already visited | Leave it. Otherwise it would go round in circles for ever.
+G is reached | Its number is the length of the shortest way: 5.
+@@end
+
+~~~
+queue<pair<int, int>> q;
+vector<vector<int>> dist(rows, vector<int>(cols, -1));     // -1: never visited
+const int dr[] = {1, -1, 0, 0}, dc[] = {0, 0, 1, -1};
+~~~
+
+This is **breadth-first search** (BFS). Why a **queue** and not a stack? First in, first out: the near fields come before the far ones. With a stack it would run deep into a corner and find some way, but not the shortest.
+
+If the steps cost different amounts (motorway and gravel road), you need Dijkstra with a [[priority_queue]].
+
+Go on by yourself: show the way itself (remember for each field where you came from), diagonal steps, a bigger map from a file.
+--- quiz
+Why does BFS find the shortest way? ¦ It visits all fields with distance 1, then 2, then 3 ¦ It tries all ways ¦ It guesses well ¦ So the first time it arrives, there cannot be a shorter one.
+--- start
+#include <iostream>
+#include <queue>
+#include <string>
+#include <vector>
+using namespace std;
+
+int shortest(const vector<string> &m) {
+    int R = m.size(), C = m[0].size();
+    vector<vector<int>> dist(R, vector<int>(C, -1));
+    queue<pair<int, int>> q;
+    q.push({0, 0});
+    dist[0][0] = 0;
+    const int dr[] = {1, -1, 0, 0}, dc[] = {0, 0, 1, -1};
+    while (!q.empty()) {
+        auto [r, c] = q.front();
+        q.pop();
+        if (m[r][c] == 'G') return dist[r][c];
+        for (int i = 0; i < 4; i++) {
+            int a = r + dr[i], b = c + dc[i];
+            if (a < 0 || b < 0 || a >= R || b >= C) continue;
+            if (m[a][b] == '#' || dist[a][b] != -1) continue;
+            dist[a][b] = 1;
+            q.push({a, b});
+        }
+    }
+    return -1;
+}
+
+int main() {
+    cout << shortest({"S..#", "##.#", "...G"}) << "\n";
+    return 0;
+}
+--- task
+It says 1, because every field gets the distance 1. The new distance is that of the field we come from, <strong>plus 1</strong>. Result: <strong>5</strong>.
+--- swap
+dist[a][b] = 1;
+==>
+dist[a][b] = dist[r][c] + 1;
+--- expect out
+/^\s*5\s*$/

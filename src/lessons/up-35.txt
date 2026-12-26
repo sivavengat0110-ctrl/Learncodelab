@@ -1,0 +1,1328 @@
+@@@ java | - |
+=== how-java-works | How Java works | What compiler, class file and JVM do, and how to install Java. | b | after=hello-java
+You write [[Main.java]]. The computer cannot read this. Two steps are needed:
+
+~~~
+javac Main.java     # makes Main.class
+java Main           # runs it
+~~~
+
+@@talk You, javac, JVM, Computer
+You > javac | Main.java | Your text, for people.
+javac > javac | check everything | Wrong types, a missing semicolon: the compiler finds it now, not your user later.
+javac > JVM | Main.class (bytecode) | A code for no real machine, but for the Java Virtual Machine.
+JVM > Computer | machine code | The JVM translates it for this computer: Windows, Mac, Linux, a server.
+@@end
+
+"Write once, run anywhere": the same class file runs on every system that has a JVM.
+
+Three words that people mix up:
+
+- **JDK**: everything for writing Java: compiler and JVM. This is what you install.
+- **JRE**: only for running.
+- **JVM**: the machine inside that runs the bytecode.
+
+Which version? Take an **LTS** version, it gets repairs for many years: 17, 21 or 25. From [[adoptium.net]] it is free.
+
+For writing: **IntelliJ IDEA** (the free edition is enough) or VS Code with the Java pack.
+
+The file must have the same name as the public class: [[public class Main]] is in [[Main.java]].
+--- quiz
+What does javac make? ¦ Bytecode in a .class file ¦ An .exe file ¦ HTML ¦ The bytecode runs on every computer that has a JVM.
+--- start
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("The compiler checks me")
+    }
+}
+--- task
+Press Run and read the message of the compiler. Then add what is missing at the end of line 3.
+--- swap
+me")
+==>
+me");
+--- expect code
+/println\(\s*"The compiler checks me"\s*\)\s*;/
+=== print-and-comments | Print in a tidy way | println, print, printf and comments. | b | after=how-java-works
+~~~
+System.out.println("a line");          // and then a new line
+System.out.print("stays ");            // no new line
+System.out.printf("%s has %d points, %.1f%%%n", "Asha", 91, 91.456);
+~~~
+
+@@steps
+%s | A text goes here: Asha
+%d | A whole number: 91
+%.1f | A number with one digit after the dot: 91.5 (it rounds)
+%% | A real percent sign
+%n | A new line
+@@end
+
+The order of the values must fit the order of the signs. [[%d]] with a text gives an error while running.
+
+Columns of equal width make a table: [[%-10s]] is a text on the left in 10 places, [[%6d]] a number on the right in 6 places.
+
+Want the text without printing it? [[String line = String.format("%05d", 42);]] gives "00042".
+
+Special signs in a text: [[\n]] new line, [[\t]] tab, [[\"]] a quote sign, [[\\]] a backslash. For several lines there are three quotes:
+
+~~~
+String html = """
+    <h1>Hello</h1>
+    <p>Two lines</p>
+    """;
+~~~
+
+Comments: [[// one line]], [[/* several */]], and [[/** for tools */]] above a method. Write **why**, not what. The code already says what.
+--- quiz
+What does %.2f show for 3.14159? ¦ 3.14 ¦ 3.1 ¦ 3.142 ¦ .2 means two digits after the dot.
+--- start
+public class Main {
+    public static void main(String[] args) {
+        String name = "Lamp";
+        double price = 449.5;
+        System.out.println(name + " costs " + price);
+    }
+}
+--- task
+Print the price with two digits: <strong>Lamp costs 449.50</strong>. Use <code>printf</code> with <code>%s</code> and <code>%.2f</code>, and <code>%n</code> at the end.
+--- swap
+System.out.println(name + " costs " + price);
+==>
+System.out.printf("%s costs %.2f%n", name, price);
+--- expect out
+/Lamp costs 449\.50/
+=== operators-and-casting | Calculate without surprises | Whole numbers, rest, casting and the size of numbers. | b | after=variables-types
+~~~
+7 / 2          // 3     whole number divided by whole number!
+7 / 2.0        // 3.5
+7 % 2          // 1     the rest
+(double) 7 / 2 // 3.5   make a double first
+(int) 3.9      // 3     cuts off, does not round
+Math.round(3.9)// 4
+~~~
+
+@@trace
+int a = 7, b = 2;
+int x = a / b;
+double y = a / b;
+double z = (double) a / b;
+System.out.println(x + " " + y + " " + z);
+---
+1 | a=7, b=2 | Two whole numbers.
+2 | a=7, b=2, x=3 | int by int gives int. The half is lost.
+3 | a=7, b=2, x=3, y=3.0 | Still wrong! It is calculated first (3), and only then made a double.
+4 | a=7, b=2, x=3, y=3.0, z=3.5 | Now a is a double before dividing.
+5 | a=7, b=2, x=3, y=3.0, z=3.5 | The console shows all three. | 3 3.0 3.5
+@@end
+
+**Small into big** works by itself: int into long into double. **Big into small** needs the brackets, because something can be lost: [[int n = (int) 3.9;]].
+
+Every type has a limit:
+
+- [[int]]: about 2.1 billion. One more, and it jumps to **minus** 2.1 billion, without an error!
+- [[long]]: 9 with 18 zeros behind. Write an L: [[8_000_000_000L]].
+- [[double]]: very big, but not exact. [[0.1 + 0.2]] is 0.30000000000000004.
+
+For **money** take whole paise in a [[long]], or [[BigDecimal]]. Never double.
+
+Helpers: [[Math.max(a, b)]], [[Math.abs(x)]], [[Math.pow(2, 10)]], [[Math.sqrt(49)]].
+--- quiz
+int x = 9 / 4; What is x? ¦ 2 ¦ 2.25 ¦ 3 ¦ Whole number by whole number: the rest is cut off.
+--- start
+public class Main {
+    public static void main(String[] args) {
+        int total = 250;
+        int students = 4;
+        double average = total / students;
+        System.out.println("Average: " + average);
+    }
+}
+--- task
+It prints 62.0, but 62.5 is right. Make <code>total</code> a <code>double</code> <strong>before</strong> dividing, with a cast.
+--- swap
+total / students
+==>
+(double) total / students
+--- expect out
+/Average: 62\.5\b/
+=== read-input | Read what people type | Scanner and its famous trap with the empty line. | b | after=strings-and-input
+~~~
+import java.util.Scanner;
+
+Scanner in = new Scanner(System.in);
+String name = in.nextLine();     // the whole line
+int age = in.nextInt();          // one number
+~~~
+
+@@steps
+Asha⏎20⏎Salem⏎ | This is what was typed. ⏎ is the Enter key.
+nextLine() → "Asha" | Takes the whole line, together with ⏎.
+nextInt() → 20 | Takes only the 20. The ⏎ behind it stays!
+nextLine() → "" | It sees the ⏎ that was left and gives an empty text. The famous trap.
+nextLine() → "Salem" | So: after a number, call nextLine() once more and throw it away.
+@@end
+
+The simple way out: always read whole lines, and make the number yourself:
+
+~~~
+int age = Integer.parseInt(in.nextLine().trim());
+~~~
+
+If somebody types "twenty", you get a [[NumberFormatException]]. How to catch it is a later lesson.
+
+For lists: [[while (in.hasNextLine()) { ... }]] reads until nothing is left.
+
+In the lessons here nobody types. So we give the Scanner a finished text instead of [[System.in]]. It works the same way, and it is also a good trick for tests.
+--- quiz
+After nextInt() the next nextLine() is empty. Why? ¦ The Enter behind the number was still there ¦ The Scanner is broken ¦ The number was too big ¦ nextInt takes only the digits and leaves the end of the line.
+--- start
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner("20\nSalem\n");   // plays the keyboard
+        int age = in.nextInt();
+        String city = in.nextLine();
+        System.out.println(age + " from [" + city + "]");
+    }
+}
+--- task
+It prints <em>20 from []</em>. Read the age as a whole line: <code>Integer.parseInt(in.nextLine())</code>. Then it prints <strong>20 from [Salem]</strong>.
+--- swap
+in.nextInt()
+==>
+Integer.parseInt(in.nextLine())
+--- expect out
+/20 from \[Salem\]/
+=== decisions | Decide: if, else and switch | Conditions, logic and comparing texts the right way. | b | after=read-input
+~~~
+if (marks >= 90) {
+    grade = "A";
+} else if (marks >= 75) {
+    grade = "B";
+} else {
+    grade = "C";
+}
+
+String result = marks >= 40 ? "passed" : "failed";   // short form
+~~~
+
+@@steps
+marks = 82 | The conditions are asked from top to bottom.
+82 >= 90 ? no | Go on to the next one.
+82 >= 75 ? yes | grade = "B". Everything below is skipped.
+the order matters | If ">= 75" stood first, nobody would ever get an A.
+@@end
+
+Logic: [[&&]] and, [[||]] or, [[!]] not. Java stops as soon as the answer is clear. So this is safe: [[if (s != null && s.length() > 3)]].
+
+**Texts: never with [[==]].**
+
+~~~
+if (city == "Salem")         // wrong: is it the same object?
+if (city.equals("Salem"))    // right: is the content the same?
+if ("Salem".equals(city))    // even safer: city may be null
+if (city.equalsIgnoreCase("salem"))
+~~~
+
+[[==]] often works by chance in small programs, and then fails with text from a file or a field. This is the most common beginner's mistake in Java.
+
+Always write the curly brackets, even for one line. A second line added later would otherwise not belong to the if.
+--- quiz
+How do you compare two texts in Java? ¦ a.equals(b) ¦ a == b ¦ a = b ¦ == asks if it is the same object, equals asks for the same content.
+--- start
+public class Main {
+    static String price(int age, String card) {
+        if (age < 6) return "free";
+        if (card == "student") return "half";
+        return "full";
+    }
+
+    public static void main(String[] args) {
+        String card = new String("student");   // for example from a file
+        System.out.println(price(20, card));
+    }
+}
+--- task
+A student should pay half, but it prints "full". Compare the text with <code>equals</code>.
+--- swap
+card == "student"
+==>
+card.equals("student")
+--- expect out
+/^\s*half\s*$/
+=== while-and-nested | while, break and loops in loops | All four loops of Java and a pattern. | b | after=loops
+~~~
+for (int i = 0; i < 5; i++) { }        // you know how often
+for (String n : names) { }             // each item
+while (money > 0) { }                  // as long as it is true
+do { } while (answer.equals("again")); // at least once
+~~~
+
+@@trace
+int money = 100, days = 0;
+while (money >= 30) {
+    money -= 30;
+    days++;
+}
+System.out.println(days + " days, " + money + " left");
+---
+1 | money=100, days=0 | You have 100 and spend 30 a day.
+3 | money=70, days=1 | 100 is enough. After day 1: 70.
+3 | money=40, days=2 | After day 2: 40.
+3 | money=10, days=3 | After day 3: 10.
+2 | money=10, days=3 | 10 is not enough: the loop is over.
+6 | money=10, days=3 | The result. | 3 days, 10 left
+@@end
+
+- [[break]] leaves the loop, [[continue]] goes on with the next round.
+- In a loop inside a loop, [[break]] leaves only the inner one. For both you need a name: [[outer: for (...) { ... break outer; }]].
+- A loop that never ends: nothing in it changes the condition. Look for it first when a program "hangs".
+
+**Rows and columns**: the outer loop is the row, the inner one the column.
+
+~~~
+for (int row = 1; row <= 3; row++) {
+    for (int col = 1; col <= 4; col++) System.out.print(row * col + " ");
+    System.out.println();
+}
+~~~
+--- quiz
+Which loop runs at least once in any case? ¦ do ... while ¦ while ¦ for ¦ It asks only at the end.
+--- start
+public class Main {
+    public static void main(String[] args) {
+        for (int row = 1; row <= 4; row++) {
+            // the stars of this row
+            System.out.println();
+        }
+    }
+}
+--- task
+Print a staircase with 1, 2, 3 and 4 stars. Put a loop in place of the comment: <code>col</code> from 1 to <code>row</code>, each time <code>System.out.print("*")</code>.
+--- swap
+// the stars of this row
+==>
+for (int col = 1; col <= row; col++) {
+                System.out.print("*");
+            }
+--- expect out
+/^\s*\*\r?\n\*\*\r?\n\*\*\*\r?\n\*\*\*\*\s*$/
+=== arrays-deep | Arrays: search, sort, tables | Length, limits, sorting and arrays with rows and columns. | b | after=arrays-and-switch
+~~~
+int[] marks = {64, 91, 85};
+int[] empty = new int[5];          // five zeros
+marks[0]                            // 64, the first
+marks.length                        // 3, without brackets!
+Arrays.sort(marks);
+Arrays.toString(marks)              // "[64, 85, 91]"
+~~~
+
+@@trace
+int[] a = {64, 91, 85};
+int best = a[0];
+for (int x : a) {
+    if (x > best) best = x;
+}
+System.out.println(best);
+---
+1 | a=[64, 91, 85] | Three numbers in a row.
+2 | a=[64, 91, 85], best=64 | Begin with the first one, not with 0. With only negative numbers, 0 would win.
+4 | a=[64, 91, 85], best=64, x=64 | 64 is not bigger than 64.
+4 | a=[64, 91, 85], best=91, x=91 | 91 is bigger: remember it.
+4 | a=[64, 91, 85], best=91, x=85 | 85 is not.
+6 | a=[64, 91, 85], best=91 | The biggest one. | 91
+@@end
+
+- The size is fixed for ever. If it should grow, take an [[ArrayList]].
+- One step too far: [[ArrayIndexOutOfBoundsException]]. The last place is [[length - 1]].
+- Printing an array directly gives something like [[[I@6d06d69c]]. Use [[Arrays.toString]].
+- [[int[] b = a;]] is no copy, only a second name. A copy: [[a.clone()]] or [[Arrays.copyOf(a, 10)]].
+
+**Tables** are arrays in an array: [[int[][] seats = new int[3][4];]] has 3 rows with 4 places each. [[seats[2][0]]] is the third row, first place.
+--- quiz
+int[] a = new int[5]; Which is the last place? ¦ a[4] ¦ a[5] ¦ a[-1] ¦ Counting begins with 0, so five places end with 4.
+--- start
+import java.util.Arrays;
+
+public class Main {
+    public static void main(String[] args) {
+        int[] marks = {64, 91, 85, 40};
+        int sum = 0;
+        for (int i = 0; i <= marks.length; i++) {
+            sum += marks[i];
+        }
+        Arrays.sort(marks);
+        System.out.println(sum + " " + Arrays.toString(marks));
+    }
+}
+--- task
+The program crashes, because the loop goes one step too far. Repair the condition.
+--- swap
+i <= marks.length
+==>
+i < marks.length
+--- expect out
+/280 \[40, 64, 85, 91\]/
+=== methods-more | More about methods | Same name with other values, any number of values, and what Java copies. | b | after=methods
+**Overloading**: several methods with the same name, but other parameters. Java takes the one that fits.
+
+~~~
+static int area(int side) { return side * side; }
+static int area(int a, int b) { return a * b; }
+
+static int sum(int... n) {          // any number of values, n is an array
+    int s = 0;
+    for (int x : n) s += x;
+    return s;
+}
+~~~
+
+What happens to a value that you give to a method?
+
+@@trace
+static void change(int n, int[] list) {
+    n = 99;
+    list[0] = 99;
+}
+int a = 1; int[] b = {1};
+change(a, b);
+System.out.println(a + " " + b[0]);
+---
+5 | a=1, b=[1] | A number, and an array with one number.
+2 | a=1, b=[1], n=99 | n is a copy of a. Only the copy changes.
+3 | a=1, b=[99], n=99 | list points to the same array as b. So the real one changes.
+7 | a=1, b=[99] | a is untouched, b is not. | 1 99
+@@end
+
+Java **always copies**. For an object, what is copied is the address of the object. So the method can change the object, but not put another one in its place.
+
+Good methods:
+
+- one job, and a verb as the name: [[findBest]], [[isFull]], [[printBill]]
+- short enough to see on one screen
+- everything in through the brackets, the result out with [[return]]
+- [[static]] means: works without an object. This is why [[main]] can call it directly.
+--- quiz
+A method sets its int parameter to 99. What happens to your variable? ¦ Nothing ¦ It is 99 too ¦ An error ¦ The method got a copy of the number.
+--- start
+public class Main {
+    static int biggest(int a, int b) {
+        return a > b ? a : b;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(biggest(4, 9));
+        System.out.println(biggest(4, 9, 7) + biggest(1, 2, 12));
+    }
+}
+--- task
+There is no <code>biggest</code> for three numbers yet. Write a second method with the same name for <code>int a, int b, int c</code>. It may use the first one.
+--- swap
+        return a > b ? a : b;
+    }
+==>
+        return a > b ? a : b;
+    }
+
+    static int biggest(int a, int b, int c) {
+        return biggest(biggest(a, b), c);
+    }
+--- expect out
+/^\s*9\s+21\s*$/
+=== project-grades | Project: a report of marks | Arrays, loops, methods and printf in one program. | b
+Three students, three subjects. The program prints a tidy report with the average and the best student.
+
+@@steps
+String[] names, int[][] marks | The data: one row of marks for each name.
+average(int[] row) | One small method, used for every student.
+printf("%-8s %6.1f%n", ...) | One line for each: name on the left, number on the right.
+remember the best | While looping, keep the highest average and its name.
+@@end
+
+~~~
+Asha       88.7
+Ravi       62.3
+Meena      91.0
+Best: Meena
+~~~
+
+How to build it: first only one student with a fixed average. Then the method. Then the loop. Then the best one. Press Run after each step. A program that grows in small steps never has more than one new mistake.
+
+Go on by yourself:
+
+- sort the students by their average,
+- show a grade next to it,
+- say which subject was the hardest (the lowest average of a **column**),
+- check that no mark is above 100.
+
+Later you will put name and marks into one class. With two separate arrays it is easy to sort one and forget the other.
+--- quiz
+Why is average its own method? ¦ It is used for every student ¦ Java demands it ¦ It makes the program faster ¦ Written once, tested once, used often.
+--- start
+public class Main {
+    static double average(int[] row) {
+        int sum = 0;
+        for (int m : row) sum += m;
+        return (double) sum / row.length;
+    }
+
+    public static void main(String[] args) {
+        String[] names = {"Asha", "Ravi", "Meena"};
+        int[][] marks = {{90, 85, 91}, {60, 55, 72}, {95, 88, 90}};
+        String best = "";
+        double top = -1;
+        for (int i = 0; i < names.length; i++) {
+            double a = average(marks[i]);
+            System.out.printf("%-8s %6.1f%n", names[i], a);
+            // remember the best
+        }
+        System.out.println("Best: " + best);
+    }
+}
+--- task
+The last line is empty behind "Best:". In place of the comment: if <code>a</code> is bigger than <code>top</code>, save <code>a</code> in <code>top</code> and the name in <code>best</code>.
+--- swap
+// remember the best
+==>
+if (a > top) {
+                top = a;
+                best = names[i];
+            }
+--- expect out
+/Ravi\s+62\.3[\s\S]*Best: Meena/
+=== constructors-and-this | Constructors, this and static | Build objects that are right from the first moment. | m | after=classes
+A constructor runs when an object is born. It has the name of the class and no return type:
+
+~~~
+class Course {
+    static int count = 0;           // one for all courses
+    final String title;             // must be set, then never changes
+    int seats;
+
+    Course(String title, int seats) {
+        if (seats < 0) throw new IllegalArgumentException("seats");
+        this.title = title;         // this.title: the field. title: the value from the brackets
+        this.seats = seats;
+        count++;
+    }
+    Course(String title) { this(title, 30); }   // calls the other one
+}
+~~~
+
+@@steps
+new Course("Java", 40) | Memory for a new object. All fields are empty: null and 0.
+the constructor runs | It checks the values and fills the fields.
+count++ | static: this number exists only once, for the whole class.
+return the address | Your variable points to the finished object.
+@@end
+
+- If you write no constructor, Java adds an empty one. If you write one, the empty one is gone.
+- [[title = title;]] without [[this]] does **nothing**: it puts the value into itself. The field stays null.
+- [[static]]: belongs to the class. [[Course.count]], not [[c.count]]. In a static method there is no [[this]].
+- [[final]] fields make a class safe: what cannot change cannot be broken later.
+
+An object should be **usable at once** after [[new]]. If people have to call three setters first, somebody will forget one.
+--- quiz
+A constructor says name = name; and the field stays null. Why? ¦ this. is missing in front of the field ¦ name is a reserved word ¦ The class is static ¦ Without this both words mean the value in the brackets.
+--- start
+class Course {
+    String title;
+    int seats;
+
+    Course(String title, int seats) {
+        title = title;
+        seats = seats;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Course c = new Course("Java", 40);
+        System.out.println(c.title + " " + c.seats);
+    }
+}
+--- task
+It prints <em>null 0</em>. Repair the constructor with <code>this.</code>
+--- swap
+title = title;
+==>
+this.title = title;
+====
+seats = seats;
+==>
+this.seats = seats;
+--- expect out
+/^\s*Java 40\s*$/
+=== private-and-public | Hide the inside | Private fields, getters and packages. | m | after=constructors-and-this
+~~~
+class Account {
+    private long paise;                       // nobody outside can touch it
+
+    long getPaise() { return paise; }
+    void add(long p) {
+        if (p <= 0) throw new IllegalArgumentException("must be more than 0");
+        paise += p;
+    }
+}
+~~~
+
+@@talk Other class, add(), paise
+Other class > add() | add(500) | The only door. It checks everybody.
+add() > paise | 500 is fine: save | The field changes.
+Other class > add() | add(-900) | Somebody tries to take money this way.
+add() > Other class | IllegalArgumentException | The door says no. The money stays right.
+@@end
+
+This is called **encapsulation**. The rules stand in one place, and nobody can go around them.
+
+Who may see what?
+
+- [[private]]: only this class. The normal case for fields.
+- nothing written: all classes in the same package.
+- [[protected]]: also classes that extend this one.
+- [[public]]: everybody.
+
+Begin with private, and open only what is really needed. Closing it later is hard, because others use it already.
+
+Not every field needs a getter and a setter. A setter for everything is like no protection at all. Better methods that say what happens: [[deposit]], [[rename]], [[close]].
+
+A **package** is a folder for classes: [[package in.learncodelab.shop;]] in the first line, the file lies in [[in/learncodelab/shop/]].
+--- quiz
+Which word do you normally put in front of a field? ¦ private ¦ public ¦ static ¦ Then only the class itself can change it, and its rules always hold.
+--- start
+class Account {
+    int balance = 0;
+
+    void add(int n) {
+        balance += n;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Account a = new Account();
+        a.add(500);
+        a.add(-900);
+        System.out.println("Balance: " + a.balance);
+    }
+}
+--- task
+Nobody should be able to add a negative amount. In <code>add</code>, do nothing if <code>n</code> is 0 or less (<code>if (n &lt;= 0) return;</code>). The balance must be <strong>500</strong>.
+--- swap
+        balance += n;
+==>
+        if (n <= 0) return;
+        balance += n;
+--- expect out
+/Balance: 500\b/
+=== polymorphism | One call, many answers | Override methods, abstract classes and super. | m | after=inheritance-and-interfaces
+~~~
+abstract class Shape {
+    abstract double area();                       // every shape must say it
+    String info() { return "Area " + area(); }    // the same for all
+}
+class Circle extends Shape {
+    double r;
+    Circle(double r) { this.r = r; }
+    @Override double area() { return Math.PI * r * r; }
+}
+
+Shape s = new Circle(2);
+s.area();      // which one? Java looks at the object, not at the variable
+~~~
+
+@@steps
+for (Shape s : all) | The list knows only: these are shapes.
+s.area() on a Square | The object is a square, so its own area() runs.
+s.area() on a Circle | The same line, another method. This is polymorphism.
+a new class Triangle | The loop does not have to change. This is the profit.
+@@end
+
+- Always write [[@Override]]. If you make a typing mistake in the name, the compiler tells you. Without it you have silently written a new method.
+- [[abstract class]]: half finished. You cannot make an object of it. It may have fields and finished methods.
+- [[interface]]: only promises (and default methods). A class can extend **one** class, but implement **many** interfaces.
+- [[super.info()]] calls the method of the parent.
+- [[final class]]: nobody may extend it. [[String]] is final.
+
+Do not build high towers of classes. If you only want to use the code of another class, put it in as a field.
+--- quiz
+Shape s = new Circle(2); s.area(); Which method runs? ¦ The one of Circle ¦ The one of Shape ¦ Both ¦ Java decides by the real object while running.
+--- start
+abstract class Animal {
+    String name;
+    Animal(String name) { this.name = name; }
+    abstract String sound();
+    void talk() { System.out.println(name + " says " + sound()); }
+}
+class Dog extends Animal {
+    Dog(String n) { super(n); }
+    @Override String sound() { return "woof"; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Animal[] all = {new Dog("Tommy")};
+        for (Animal a : all) a.talk();
+    }
+}
+--- task
+Add a class <code>Cat</code> with the sound <strong>"meow"</strong>, and put <code>new Cat("Mimi")</code> into the array as the second one. The loop stays as it is.
+--- swap
+public class Main {
+==>
+class Cat extends Animal {
+    Cat(String n) { super(n); }
+    @Override String sound() { return "meow"; }
+}
+
+public class Main {
+====
+{new Dog("Tommy")}
+==>
+{new Dog("Tommy"), new Cat("Mimi")}
+--- expect out
+/Tommy says woof\s+Mimi says meow/
+=== string-builder | Build long texts | Why String never changes, and when to use StringBuilder. | m | after=private-and-public
+A [[String]] can never change. Every "change" makes a new one:
+
+~~~
+String s = "java";
+s.toUpperCase();          // the result is thrown away!
+s = s.toUpperCase();      // now s is "JAVA"
+~~~
+
+In a loop this is expensive:
+
+@@steps
+s = s + "a" | Copy 0 letters, add one.
+s = s + "b" | Copy 1 letter, add one.
+... 10,000 times | Copy 9,999 letters, add one. Together 50 million copies.
+StringBuilder.append("a") | One box that grows. Nothing is copied each time. 10,000 steps, done.
+@@end
+
+~~~
+StringBuilder b = new StringBuilder();
+for (String w : words) b.append(w).append(' ');
+b.insert(0, "Start: ");
+b.reverse();
+b.setLength(b.length() - 1);     // cut the last sign
+String result = b.toString();
+~~~
+
+For a normal line such as [[name + ": " + points]] the plus is fine. Only in loops take the builder.
+
+Useful methods of String: [[length()]], [[charAt(0)]], [[substring(2, 5)]], [[indexOf("a")]], [[contains("av")]], [[replace("a", "o")]], [[strip()]], [[isBlank()]], [[split(",")]], [[String.join("-", list)]], [[repeat(3)]].
+
+One letter is a [[char]] in single quotes: [['a']]. Chars are numbers inside: [['a' + 1]] is 98, and [[(char) ('a' + 1)]] is 'b'.
+--- quiz
+s.trim(); changes nothing. Why? ¦ The result must be saved: s = s.trim() ¦ trim does not exist ¦ s is private ¦ A String never changes. You get a new one back.
+--- start
+public class Main {
+    static boolean isPalindrome(String s) {
+        String back = s;
+        return s.equals(back);
+    }
+
+    public static void main(String[] args) {
+        System.out.println(isPalindrome("level") + " " + isPalindrome("java"));
+    }
+}
+--- task
+A palindrome reads the same from both sides. Make <code>back</code> the reversed text: <code>new StringBuilder(s).reverse().toString()</code>. It should print <strong>true false</strong>.
+--- swap
+String back = s;
+==>
+String back = new StringBuilder(s).reverse().toString();
+--- expect out
+/^\s*true false\s*$/
+=== equals-and-hash | equals, hashCode and toString | When are two objects the same? Three methods every class has. | m | after=polymorphism
+Every class gets three methods from [[Object]]. At first they are not very useful:
+
+~~~
+new Point(1, 2).equals(new Point(1, 2))   // false! Two different objects
+System.out.println(new Point(1, 2));      // Point@1b6d3586
+~~~
+
+So write your own:
+
+~~~
+@Override public boolean equals(Object o) {
+    return o instanceof Point p && p.x == x && p.y == y;
+}
+@Override public int hashCode() { return Objects.hash(x, y); }
+@Override public String toString() { return "(" + x + ", " + y + ")"; }
+~~~
+
+Why [[hashCode]]? A [[HashSet]] and a [[HashMap]] do not look at everything. They work like shelves with numbers:
+
+@@talk set.contains(p), hashCode, Shelf 7, equals
+set.contains(p) > hashCode | p.hashCode() | Which shelf?
+hashCode > Shelf 7 | 7 | Go only to this one, not to the other thousand.
+Shelf 7 > equals | are you the same? | Only now the few objects here are compared.
+equals > set.contains(p) | true | Found, in one step.
+@@end
+
+The rule: **two equal objects must have the same hashCode.** If you write only equals, the set looks on the wrong shelf and does not find your object. A hard mistake to find.
+
+The short way: a **record** gives you all three for free:
+
+~~~
+record Point(int x, int y) { }
+~~~
+
+Take a record whenever a class only carries data.
+--- quiz
+You write equals, but not hashCode. What goes wrong? ¦ HashSet and HashMap do not find equal objects ¦ It does not compile ¦ equals is ignored ¦ They look on the shelf of the wrong number.
+--- start
+import java.util.HashSet;
+import java.util.Set;
+
+class Point {
+    int x, y;
+    Point(int x, int y) { this.x = x; this.y = y; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Set<Point> set = new HashSet<>();
+        set.add(new Point(1, 2));
+        set.add(new Point(1, 2));
+        System.out.println("Points: " + set.size());
+    }
+}
+--- task
+The set keeps the same point twice. Replace the whole class <code>Point</code> by <code>record Point(int x, int y) { }</code>. Then it prints <strong>Points: 1</strong>.
+--- swap
+class Point {
+    int x, y;
+    Point(int x, int y) { this.x = x; this.y = y; }
+}
+==>
+record Point(int x, int y) { }
+--- expect out
+/Points: 1\b/
+=== which-collection | Which collection when? | List, Set, Map, Queue: choose the right one. | m | after=collections
+~~~
+List<String> names = new ArrayList<>();     // in order, doubles allowed
+Set<String> cities = new HashSet<>();       // each only once
+Map<String, Integer> stock = new HashMap<>(); // name -> value
+Deque<String> line = new ArrayDeque<>();    // a queue or a stack
+~~~
+
+@@steps
+I need the third one | ArrayList: get(2) is immediate.
+Is it already in there? | HashSet: immediate, even with a million entries. In a list it looks through all.
+How many pens? | HashMap: name in, number out.
+Sorted at all times | TreeSet, TreeMap: a bit slower, always in order.
+First come, first served | ArrayDeque: addLast and pollFirst. As a stack: push and pop.
+@@end
+
+Counting with a map is one line:
+
+~~~
+for (String w : words) count.merge(w, 1, Integer::sum);
+~~~
+
+More for maps: [[getOrDefault("pen", 0)]], [[putIfAbsent]], and going through: [[for (var e : stock.entrySet()) e.getKey() ... e.getValue()]].
+
+- A HashMap has **no order**. The order in which you put things in: [[LinkedHashMap]].
+- [[List.of(1, 2, 3)]] cannot be changed. [[add]] gives an [[UnsupportedOperationException]].
+- Removing while you loop gives a [[ConcurrentModificationException]]. Use [[list.removeIf(x -> x < 0)]].
+- On the left write the general word: [[List<String> a = new ArrayList<>()]]. Then you can change your mind later.
+- Only objects, no [[int]]: write [[List<Integer>]]. Java packs and unpacks by itself.
+--- quiz
+You ask very often "is this email already known?" What do you take? ¦ HashSet ¦ ArrayList ¦ An array ¦ It finds the answer in one step, no matter how many there are.
+--- start
+import java.util.Map;
+import java.util.TreeMap;
+
+public class Main {
+    public static void main(String[] args) {
+        String[] words = "to be or not to be".split(" ");
+        Map<String, Integer> count = new TreeMap<>();
+        for (String w : words) {
+            count.put(w, 1);
+        }
+        System.out.println(count);
+    }
+}
+--- task
+Every word has the number 1. Count properly with <code>count.merge(w, 1, Integer::sum)</code>. It should print <strong>{be=2, not=1, or=1, to=2}</strong>.
+--- swap
+count.put(w, 1);
+==>
+count.merge(w, 1, Integer::sum);
+--- expect out
+/\{be=2, not=1, or=1, to=2\}/
+=== sort-objects | Sort your own objects | Comparable, Comparator and sorting by two things. | m | after=which-collection
+Numbers and texts can be sorted. But your students? You must say what "smaller" means:
+
+~~~
+list.sort(Comparator.comparing(Student::name));
+list.sort(Comparator.comparingInt(Student::marks).reversed());
+list.sort(Comparator.comparingInt(Student::marks).reversed()
+                    .thenComparing(Student::name));     // equal marks? then by name
+~~~
+
+@@steps
+Ravi 64, Asha 91, Meena 91 | Not sorted.
+comparingInt(marks) | 64, 91, 91: small to big.
+.reversed() | 91, 91, 64: the best first.
+.thenComparing(name) | Asha and Meena are equal, so the name decides: Asha before Meena.
+@@end
+
+If a class has **one** natural order, let it say so itself:
+
+~~~
+class Version implements Comparable<Version> {
+    int n;
+    public int compareTo(Version o) { return Integer.compare(n, o.n); }
+}
+~~~
+
+[[compareTo]] gives a negative number (I come first), 0 (equal) or a positive one (the other first).
+
+Do not write [[return a - b;]]. With very big and very small numbers the result runs over the limit and gets the wrong sign. [[Integer.compare(a, b)]] is always right.
+
+A value may be missing? [[Comparator.nullsLast(...)]]. Capitals do not matter? [[String.CASE_INSENSITIVE_ORDER]].
+--- quiz
+Two students have equal marks. How do you sort them by name then? ¦ thenComparing(Student::name) ¦ reversed() ¦ A second sort before the first ¦ It is asked only when the first comparison gives equal.
+--- start
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+record Student(String name, int marks) { }
+
+public class Main {
+    public static void main(String[] args) {
+        List<Student> all = new ArrayList<>(List.of(
+            new Student("Meena", 91), new Student("Ravi", 64), new Student("Asha", 91)));
+        all.sort(Comparator.comparingInt(Student::marks));
+        for (Student s : all) System.out.print(s.name() + " ");
+    }
+}
+--- task
+The best should come first, and with equal marks the name decides: <strong>Asha Meena Ravi</strong>. Add <code>.reversed()</code> and <code>.thenComparing(Student::name)</code>.
+--- swap
+Comparator.comparingInt(Student::marks)
+==>
+Comparator.comparingInt(Student::marks).reversed().thenComparing(Student::name)
+--- expect out
+/^\s*Asha Meena Ravi\s*$/
+=== project-shop | Project: a shop with a basket | Records, a map and small methods that check. | m
+A basket: put things in, take them out, show the bill. Where do the rules live? In the class [[Basket]]. [[main]] only plays with it.
+
+~~~
+record Item(String name, int price) { }
+
+class Basket {
+    private final Map<Item, Integer> items = new LinkedHashMap<>();
+    void add(Item i, int n) { ... }
+    int total() { ... }
+}
+~~~
+
+@@talk main, Basket, Map
+main > Basket | add(pen, 3) | main says what it wants, not how it is saved.
+Basket > Map | merge(pen, 3) | The basket knows that it uses a map. Nobody else has to.
+main > Basket | total() | What does everything cost?
+Basket > Map | price × number, for each | It goes through all entries.
+Basket > main | 60 | Only the result goes out.
+@@end
+
+Why is [[Item]] a record? It must be the key of a map. For this it needs [[equals]] and [[hashCode]], and a record has them already.
+
+Why [[LinkedHashMap]]? The bill should show the things in the order in which they were put in.
+
+Go on by yourself: take things out, 10% off from 500 on, a method that gives the bill as text, and a check that nobody adds 0 or -2 pieces.
+--- quiz
+Why may main not touch the map directly? ¦ Then the rules of Basket could be bypassed ¦ main is static ¦ Maps are slow ¦ Everything goes through add, and add can check.
+--- start
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+record Item(String name, int price) { }
+
+class Basket {
+    private final Map<Item, Integer> items = new LinkedHashMap<>();
+
+    void add(Item i, int n) {
+        items.merge(i, n, Integer::sum);
+    }
+
+    int total() {
+        int sum = 0;
+        for (var e : items.entrySet()) {
+            sum += e.getKey().price();
+        }
+        return sum;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Basket b = new Basket();
+        b.add(new Item("Pen", 20), 2);
+        b.add(new Item("Book", 300), 1);
+        b.add(new Item("Pen", 20), 1);
+        System.out.println("Total: " + b.total());
+    }
+}
+--- task
+The total forgets the number of pieces (it says 320). Multiply the price by <code>e.getValue()</code>. Right is <strong>Total: 360</strong>.
+--- swap
+sum += e.getKey().price();
+==>
+sum += e.getKey().price() * e.getValue();
+--- expect out
+/Total: 360\b/
+=== recursion-in-java | Recursion | A method that calls itself: for folders, trees and puzzles. | a | after=-
+~~~
+static long factorial(int n) {
+    if (n <= 1) return 1;            // the end
+    return n * factorial(n - 1);     // a smaller step
+}
+~~~
+
+@@trace
+static int sum(int n) {
+    if (n == 0) return 0;
+    return n % 10 + sum(n / 10);
+}
+System.out.println(sum(472));
+---
+3 | n=472 | The last digit is 2. The rest: sum(47).
+3 | n=47 | The last digit is 7. The rest: sum(4).
+3 | n=4 | The digit 4. The rest: sum(0).
+2 | n=0 | The end: 0.
+3 | n=47, result=11 | Back: 4 + 0, then 7 + 4 = 11.
+5 | n=472, result=13 | 2 + 11 = 13. | 13
+@@end
+
+Every call waits on the **stack** until the one above it is finished. Without an end, the stack runs full: [[StackOverflowError]], after some ten thousand calls.
+
+The trap of Fibonacci: [[fib(n) = fib(n-1) + fib(n-2)]] calculates the same numbers again and again. [[fib(50)]] takes minutes. Remember the results:
+
+~~~
+static long fib(int n, long[] memo) {
+    if (n < 2) return n;
+    if (memo[n] == 0) memo[n] = fib(n - 1, memo) + fib(n - 2, memo);
+    return memo[n];
+}
+~~~
+
+Now each number is calculated only once. This idea is called **dynamic programming**, and interviewers love it.
+
+Use recursion when the data contains itself: folders, trees, all orders of a word. For counting, a loop is simpler and never runs full.
+--- quiz
+StackOverflowError in a recursion. The usual reason? ¦ The end is missing or never reached ¦ Too little disk space ¦ A wrong import ¦ The calls pile up until the memory for them is full.
+--- start
+public class Main {
+    static long power(int base, int n) {
+        return base * power(base, n - 1);
+    }
+
+    public static void main(String[] args) {
+        System.out.println(power(2, 10));
+    }
+}
+--- task
+It crashes because there is no end. Add as the first line: if <code>n == 0</code>, return <code>1</code>. Then it prints <strong>1024</strong>.
+--- swap
+        return base * power(base, n - 1);
+==>
+        if (n == 0) return 1;
+        return base * power(base, n - 1);
+--- expect out
+/^\s*1024\s*$/
+=== functional-interfaces | Lambdas in depth | Function, Predicate, Supplier and methods as values. | a | after=streams
+A lambda is a small method without a name. But which type does it have? Always an **interface with exactly one method**:
+
+~~~
+Predicate<String> longWord = s -> s.length() > 5;      // test:  gives true or false
+Function<String, Integer> len = s -> s.length();       // apply: one in, one out
+Supplier<Double> dice = () -> Math.random();           // get:   nothing in, one out
+Consumer<String> show = s -> System.out.println(s);    // accept: one in, nothing out
+UnaryOperator<Integer> twice = n -> n * 2;             // the same type in and out
+~~~
+
+@@steps
+s -> s.length() > 5 | You write only what goes in and what comes out.
+filter(Predicate<T>) | filter wants something with one method: boolean test(T).
+fits: String in, boolean out | The compiler fills in the rest.
+String::length | Does the lambda only call one method? Then write only its name.
+@@end
+
+They can be joined together:
+
+~~~
+longWord.and(s -> s.startsWith("a"))
+longWord.negate()
+len.andThen(n -> n * 10)
+~~~
+
+Make your own method that takes one: [[static List<String> keep(List<String> l, Predicate<String> p)]]. The caller decides the rule.
+
+A lambda may read variables from outside only if they never change (**effectively final**). [[count++]] in a lambda does not compile. Usually [[stream().filter(...).count()]] is what you want anyway.
+
+For your own interface write [[@FunctionalInterface]] above it. Then the compiler makes sure that there is only one method.
+--- quiz
+Which one gives true or false? ¦ Predicate ¦ Function ¦ Supplier ¦ A Predicate tests something.
+--- start
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Predicate;
+
+public class Main {
+    static List<Integer> keep(List<Integer> list, Predicate<Integer> rule) {
+        List<Integer> out = new ArrayList<>();
+        for (int n : list) {
+            out.add(n);
+        }
+        return out;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(keep(List.of(4, 11, 8, 15), n -> n > 10));
+    }
+}
+--- task
+The method keeps everything. Add <code>n</code> only if <code>rule.test(n)</code> is true. It should print <strong>[11, 15]</strong>.
+--- swap
+            out.add(n);
+==>
+            if (rule.test(n)) out.add(n);
+--- expect out
+/^\s*\[11, 15\]\s*$/
+=== streams-deep | Streams: groups and reports | groupingBy, flatMap, reduce and the usual traps. | a | after=functional-interfaces
+~~~
+Map<String, List<Student>> byCity = all.stream()
+    .collect(Collectors.groupingBy(Student::city));
+
+Map<String, Double> average = all.stream()
+    .collect(Collectors.groupingBy(Student::city, TreeMap::new,
+             Collectors.averagingInt(Student::marks)));
+~~~
+
+@@steps
+stream() | The students go over a belt, one after another.
+filter(s -> s.marks() >= 50) | Some fall off.
+groupingBy(city) | At the end stand boxes, one for each city.
+averagingInt(marks) | Every box does not collect the students, only their average.
+{Chennai=88.0, Salem=70.5} | A map comes out.
+@@end
+
+Often used:
+
+- [[flatMap(o -> o.items().stream())]]: every order has many items, make one long belt out of them.
+- [[mapToInt(...).sum()]], [[average()]], [[max()]], or all at once: [[summaryStatistics()]].
+- [[Collectors.joining(", ")]]: one text.
+- [[Collectors.toMap(k, v)]]: careful, two equal keys give an error. Say what to do: [[toMap(k, v, (a, b) -> a)]].
+- [[sorted]], [[distinct]], [[limit]], [[anyMatch]], [[findFirst]].
+
+The traps:
+
+- Nothing happens without an end such as [[toList()]] or [[sum()]]. The steps before are only a plan.
+- A stream can be used **once**.
+- Do not change things outside in [[forEach]]. Collect a result instead.
+- [[parallelStream()]] is rarely faster. Measure first.
+--- quiz
+list.stream().map(x -> x * 2); does nothing. Why? ¦ The end is missing, for example toList() ¦ map is forbidden for numbers ¦ The list is empty ¦ Without a last step a stream is only a plan.
+--- start
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
+
+record Sale(String city, int amount) { }
+
+public class Main {
+    public static void main(String[] args) {
+        List<Sale> sales = List.of(new Sale("Salem", 300), new Sale("Chennai", 500), new Sale("Salem", 200));
+        Map<String, Long> r = sales.stream()
+            .collect(Collectors.groupingBy(Sale::city, TreeMap::new, Collectors.counting()));
+        System.out.println(r);
+    }
+}
+--- task
+It counts the sales. The boss wants the <strong>sum</strong> of the amounts: use <code>Collectors.summingInt(Sale::amount)</code>, and change the type of the map to <code>Integer</code>. Result: <strong>{Chennai=500, Salem=500}</strong>.
+--- swap
+Map<String, Long>
+==>
+Map<String, Integer>
+====
+Collectors.counting()
+==>
+Collectors.summingInt(Sale::amount)
+--- expect out
+/\{Chennai=500, Salem=500\}/
+=== memory-and-garbage | Where objects live | Stack, heap, garbage collector and memory that never gets free. | a | after=exceptions
+~~~
+int n = 5;                       // on the stack: the value itself
+String s = new String("hi");     // on the stack: an address. On the heap: the object
+~~~
+
+@@steps
+method starts | A new box on the stack, for its parameters and variables.
+new Student("Asha") | The object is made on the heap. The variable holds only its address.
+method ends | Its box is thrown away, and with it the address.
+nobody points to the object | The garbage collector finds it and frees the memory. You do nothing.
+@@end
+
+You do not free memory yourself, as in C. But it can still get full: as long as **somebody** points to an object, it stays. This is a memory leak in Java:
+
+- a [[static]] list or map that only grows,
+- listeners that are never removed,
+- a cache without a limit.
+
+Two errors, two reasons: [[StackOverflowError]] is mostly a recursion without an end. [[OutOfMemoryError]] is a heap that is full.
+
+**The string pool**: equal texts in your code exist only once. So [["a" == "a"]] happens to be true, and [[new String("a") == "a"]] is false. One more reason for [[equals]].
+
+**Wrapper trap**: [[Integer a = 127, b = 127;]] and [[a == b]] is true. With 128 it is false, because only small numbers are kept ready. Compare with [[equals]].
+
+Files, connections and streams are not freed in time by the collector. Close them yourself, best with [[try (var in = ...) { }]].
+--- quiz
+When does the garbage collector free an object? ¦ When nobody points to it any more ¦ After ten seconds ¦ When you call delete ¦ As long as one reference exists, the object stays.
+--- start
+public class Main {
+    public static void main(String[] args) {
+        Integer a = 1000;
+        Integer b = 1000;
+        System.out.println(a == b);
+    }
+}
+--- task
+It prints <em>false</em>, although both are 1000: two objects. Compare the content with <code>equals</code>.
+--- swap
+a == b
+==>
+a.equals(b)
+--- expect out
+/^\s*true\s*$/
+=== java-and-databases | Java and a database | JDBC, safe queries and what Spring and JPA add. | a | after=junit-and-build
+**JDBC** is the bridge between Java and every SQL database:
+
+~~~
+String sql = "SELECT id, name FROM students WHERE city = ?";
+try (Connection c = DriverManager.getConnection(url, user, password);
+     PreparedStatement q = c.prepareStatement(sql)) {
+    q.setString(1, city);                       // counting begins with 1 here
+    try (ResultSet r = q.executeQuery()) {
+        while (r.next()) System.out.println(r.getInt("id") + " " + r.getString("name"));
+    }
+}
+~~~
+
+@@talk Java, Driver, Database
+Java > Driver | SELECT ... WHERE city = ? | The question goes first, with a gap.
+Java > Driver | 1 → "Salem" | The value comes separately.
+Driver > Database | both, kept apart | So the value can never become a command.
+Database > Java | ResultSet | Row by row with next().
+@@end
+
+**Never** glue values into the text: [["... WHERE name = '" + name + "'"]]. If somebody types [[' OR '1'='1]], they see all rows. This is called **SQL injection**, and it is still one of the most common attacks.
+
+In real projects you rarely write this by hand:
+
+- **HikariCP**: keeps connections open, because opening one is slow.
+- **JPA / Hibernate**: turns rows into objects. [[@Entity class Student]].
+- **Spring Data**: you write only [[List<Student> findByCity(String city);]] and it makes the query.
+- **Flyway**: changes to the tables as numbered files.
+
+Learn SQL all the same. When it is slow, only SQL helps you.
+
+The password never stands in the code. It comes from outside: [[System.getenv("DB_PASSWORD")]].
+--- quiz
+Why the ? in the query? ¦ The value can never become a part of the command ¦ It is shorter ¦ It is a joke ¦ Command and value travel separately. So injection is impossible.
+--- start
+public class Main {
+    // plays a careful database: a question with a value in quotes is refused
+    static String ask(String sql, String... values) {
+        if (sql.contains("'")) return "refused: value inside the command";
+        return "ok: " + sql + " with " + String.join(", ", values);
+    }
+
+    public static void main(String[] args) {
+        String city = "Salem";
+        System.out.println(ask("SELECT name FROM students WHERE city = '" + city + "'"));
+    }
+}
+--- task
+Make it safe: write <code>city = ?</code> in the text, and give <code>city</code> as the second value to <code>ask</code>.
+--- swap
+city = '" + city + "'")
+==>
+city = ?", city)
+--- expect out
+/ok: SELECT name FROM students WHERE city = \? with Salem/
+=== project-bank | Project: a small bank | Accounts, transfers, own exceptions and a history. | a
+The last project. A transfer has two steps: take away here, put there. If something goes wrong in between, money disappears. So the order counts:
+
+@@talk main, Bank, Account A, Account B
+main > Bank | transfer("A", "B", 300) | Move 300.
+Bank > Bank | check everything first | Do both accounts exist? Is the amount above 0? Is there enough money?
+Bank > Account A | -300 | Only now something is changed.
+Bank > Account B | +300 | And here.
+Bank > main | "ok", written into the history | If a check fails: an exception, and nothing has changed.
+@@end
+
+An own exception says exactly what is wrong:
+
+~~~
+class NotEnoughMoney extends RuntimeException {
+    NotEnoughMoney(String who, long missing) {
+        super(who + " needs " + missing + " more");
+    }
+}
+~~~
+
+What a good solution shows:
+
+1. Money as [[long]] in paise, never as double.
+2. All checks **before** the first change.
+3. Private fields. Only the bank can move money.
+4. The history as records: [[record Entry(String from, String to, long amount)]].
+5. Tests for the edges: exactly all the money, 0, an unknown account, from A to A.
+
+Put it on GitHub with a short README. This project shows more than any certificate.
+--- quiz
+When are the checks made? ¦ Before the first change ¦ After the transfer ¦ Between the two steps ¦ Then a failed transfer leaves everything as it was.
+--- start
+import java.util.Map;
+import java.util.TreeMap;
+
+class Bank {
+    private final Map<String, Long> money = new TreeMap<>(Map.of("Asha", 500L, "Ravi", 100L));
+
+    void transfer(String from, String to, long amount) {
+        money.merge(from, -amount, Long::sum);
+        money.merge(to, amount, Long::sum);
+    }
+    @Override public String toString() { return money.toString(); }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Bank b = new Bank();
+        b.transfer("Asha", "Ravi", 300);
+        try {
+            b.transfer("Ravi", "Asha", 9000);
+        } catch (IllegalStateException e) {
+            System.out.println("Stopped: " + e.getMessage());
+        }
+        System.out.println(b);
+    }
+}
+--- task
+Ravi sends 9000 and has only 400. Check first: if <code>money.get(from) &lt; amount</code>, throw <code>new IllegalStateException("not enough money")</code>. Then the last line is <strong>{Asha=200, Ravi=400}</strong>.
+--- swap
+        money.merge(from, -amount, Long::sum);
+==>
+        if (money.get(from) < amount) throw new IllegalStateException("not enough money");
+        money.merge(from, -amount, Long::sum);
+--- expect out
+/Stopped: not enough money\s+\{Asha=200, Ravi=400\}/

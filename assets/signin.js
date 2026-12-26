@@ -176,4 +176,6 @@
     if (n && Date.now() - n[1] < 36e5 && course(n[0])) location.href = n[0]; else hello();
   });
   window.CNSign = { open: open };
+  // sent here from a page that is not open for this person
+  try { var gate = JSON.parse(sessionStorage.getItem('cn:gate') || 'null'); sessionStorage.removeItem('cn:gate'); if (gate && gate.next && !P.session()) open({ next: gate.next, title: 'Sign in', text: gate.text }); else if (gate && gate.say) setTimeout(function () { toast(gate.say); }, 400); } catch (e) { /* storage blocked */ }
 })();

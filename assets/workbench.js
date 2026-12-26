@@ -138,7 +138,7 @@
 
   // a Java or C++ program that reads input gets a small box for it
   function wantsInput() {
-    if (!/^(java|c\+\+)$/.test(cfg.runtime || '') || !/\bcin\s*>>|\bgetline\s*\(|\bscanf\s*\(|\bnew\s+Scanner\b|\bSystem\.in\b/.test(editor.get())) { if (inBox) inBox.hidden = true; return false; }
+    if (!/^(java|c\+\+)$/.test(cfg.runtime || '') || !/\bcin\s*>>|\bgetline\s*\(|\bscanf\s*\(|\bnew\s+Scanner\s*\(\s*System\b|\bSystem\.in\b/.test(editor.get())) { if (inBox) inBox.hidden = true; return false; }
     var first = !inBox; if (first) { inBox = document.createElement('label'); inBox.className = 'wb-in'; inBox.innerHTML = '<span>Input for your program. Type it here, then press Run</span><textarea rows="3" spellcheck="false" autocapitalize="off"></textarea>'; $('editor').parentNode.insertBefore(inBox, $('editor').nextSibling); } inBox.hidden = false; if (first) { inBox.lastChild.focus({ preventScroll: true }); statusEl.textContent = 'Your program waits for input'; } return first;
   }
   var inBox = null;

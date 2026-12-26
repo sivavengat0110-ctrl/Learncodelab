@@ -13,7 +13,7 @@ test('Touching a course asks to sign in first, then Google opens that course', a
   const db = await accounts(page); await page.goto('/index.html'); await page.locator('.course-row[href^="python/"]').click();
   await expect(page.locator(box + ' h2')).toHaveText('Sign in to open Python'); await expect(page).toHaveURL(/\/(index\.html)?$/);
   await page.locator(box).getByRole('button', { name: 'Continue with Google' }).click(); await expect(page).toHaveURL(/python\/(index\.html)?$/); await expect(page.locator('.acct-name')).toHaveText('Ravi Kumar');
-  expect(db.calls.some((c) => c.includes('grant_type=id_token'))).toBe(true); await page.locator('.path a, .lesson-list a, main a[href$=".html"]').filter({ hasText: 'Print and variables' }).first().click(); await expect(page).toHaveURL(/print-and-variables/); await expect(page.locator('.si')).toHaveCount(0);
+  expect(db.calls.some((c) => c.includes('grant_type=id_token'))).toBe(true); await page.locator('.path a, .lesson-list a, main a[href$=".html"]').filter({ hasText: 'What Python is' }).first().click(); await expect(page).toHaveURL(/what-is-python/); await expect(page.locator('.si')).toHaveCount(0);
 });
 test('Email and password: wrong password, then the right one opens the course', async ({ page }) => {
   await accounts(page, { google: false }); await page.goto('/index.html'); await page.locator('.strip-scroll a', { hasText: /^HTML$/ }).click(); const d = page.locator(box);
@@ -52,7 +52,7 @@ test('Careers, guides, plans and compilers stay open for everyone', async ({ pag
 test('A lesson opened from Google search can be read; running it or going on asks to sign in', async ({ page }) => {
   await accounts(page); await page.goto('/python/lists.html'); await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lists'); await expect(page.locator('.si')).toHaveCount(0); await expect(page.locator('.guest-note')).toContainText('You can read this lesson');
   await page.locator('.pager [data-go]').click({ force: true }); await expect(page.locator(box + ' h2')).toHaveText('Sign in to start Python'); await page.keyboard.press('Escape'); await expect(page.locator('.si')).toHaveCount(0); await page.locator('#run').click(); await expect(page.locator(box)).toBeVisible();
-  await page.locator(box).getByRole('button', { name: 'Continue with Google' }).click(); await expect(page).toHaveURL(/python\/print-and-variables/); await expect(page.locator('.lock-page')).toHaveCount(0);
+  await page.locator(box).getByRole('button', { name: 'Continue with Google' }).click(); await expect(page).toHaveURL(/python\/what-is-python/); await expect(page.locator('.lock-page')).toHaveCount(0);
 });
 test('Signed in: courses open at once, lessons are saved online, and sign out works', async ({ page }) => {
   test.slow();

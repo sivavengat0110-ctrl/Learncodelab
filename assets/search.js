@@ -86,6 +86,7 @@
       sum = sum / all1 * (share / all1); if (topics && r.k === 1 && scope[r.id]) sum += 9;
       if (r.n === full || own(ALIAS, full) === r.n || r.main === full) sum += 60; else if (r.n.indexOf(full) === 0 && (full.length > 2 || !/[a-z]/.test(r.n[full.length]))) sum += 26 - Math.min(20, (r.n.length - full.length) * 0.7); else if (r.n.indexOf(full) > 0) sum += 9;
       if (r.k !== 1 && full.length > 3 && r.n.indexOf(full) < 0 && r.sn.indexOf(full) >= 0) sum += 34;
+      if (r.u.split('/').pop().replace(/\.html$/, '') === full.replace(/ /g, '-')) sum += 14;   // the lesson that carries this name comes before its follow-up
       var like = likes[r.u.split('/')[0]] || likes[r.u.replace(/\.html$/, '')] || 0;
       return Math.max(0.1, sum + BOOST[r.k] * Math.pow(title / all1, 2) + r.pop - Math.min(6, r.w.length) + like);
     };

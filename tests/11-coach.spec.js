@@ -8,13 +8,13 @@ test('Correct code of all lessons never gets a false alarm, and every challenge 
   expect(wrong).toEqual([]); expect(none.length, none.join(', ')).toBeLessThan(3);
 });
 test('The coach explains an error, shows the line, and speaks Tamil too', async ({ page }) => {
-  test.slow(); await page.goto('/python/print-and-variables.html'); await ready(page); await run(page, 'name = "Siva"\nprnt("Hello", name)'); const card = page.locator('#coach');
+  test.slow(); await done(page, 'python', 1); await page.goto('/python/print-and-variables.html'); await ready(page); await run(page, 'name = "Siva"\nprnt("Hello", name)'); const card = page.locator('#coach');
   await expect(card).toContainText('I do not know the word prnt'); await expect(card).toContainText('Did you mean print'); await expect(card.locator('.coach-line')).toContainText('Line 2'); await expect(page.locator('.coach-mark')).toHaveCount(1);
   await card.getByRole('button', { name: 'தமிழ்' }).click(); await expect(card).toContainText('கணினிக்குத் தெரியவில்லை'); await page.reload(); await ready(page); await run(page, 'print("Hi"'); await expect(card).toContainText('மூடப்படவில்லை');
   await run(page, 'print("Hi")'); await expect(card).not.toContainText('மூடப்படவில்லை');
 });
 test('Clues: a small one, a bigger one, then the answer', async ({ page }) => {
-  await page.goto('/python/print-and-variables.html'); await ready(page); await expect(page.locator('.hint')).toBeHidden(); const b = page.locator('#clue-btn'), box = page.locator('#clue');
+  await done(page, 'python', 1); await page.goto('/python/print-and-variables.html'); await ready(page); await expect(page.locator('.hint')).toBeHidden(); const b = page.locator('#clue-btn'), box = page.locator('#clue');
   await b.click(); await expect(box).toContainText(/line \d/i); await expect(b).toContainText('Give me a bigger clue'); await b.click(); await expect(box.locator('.coach-gap i').first()).toBeVisible(); await expect(b).toContainText('Show the answer');
   await b.click(); await expect(page.locator('.hint pre')).toBeVisible(); await expect(b).toBeHidden();
 });

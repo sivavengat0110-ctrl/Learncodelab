@@ -1,0 +1,1254 @@
+@@@ css | - |
+=== read-and-repair | When CSS does nothing | Read a rule, write comments and find the usual typing mistakes. | b | after=add-css
+CSS never shows an error message. A wrong line is simply skipped, and you wonder why nothing happens. So learn to look.
+
+~~~
+/* This is a comment. The browser skips it. */
+h1 {
+  color: navy;        /* property: value; */
+  font-size: 32px;
+}
+~~~
+
+@@look
+<h1>Hello</h1>
+---
+h1 { color navy; } | The colon is missing. The line is skipped, without a word.
+h1 { color: navy } | The last line may be without a semicolon. This works.
+h1 { color: navy font-size: 50px; } | The semicolon in the middle is missing. Now both lines are broken.
+h1 { color: navy; font-size: 50px; } | Everything is right.
+@@end
+
+The five usual reasons:
+
+1. A [[;]] or a [[:]] or a [[}]] is missing.
+2. A typing mistake: [[colour]], [[backgroud]]. CSS speaks American: [[color]], [[gray]], [[center]].
+3. A number without a unit: [[width: 200]]. It must be [[200px]]. Only 0 needs none.
+4. A space before the unit: [[20 px]].
+5. The selector fits nothing: [[.Card]] is not [[.card]].
+
+The best helper: right-click the element and choose **Inspect**. On the right you see every rule. A line with a yellow sign is wrong. A line that is crossed out has lost against another one. You can even change values there and see the result at once.
+--- quiz
+What does the browser do with a wrong line? ¦ It skips it silently ¦ It shows an error ¦ It stops the page ¦ So a mistake in CSS can only be seen, never read.
+--- start
+<style>
+  h1 { colour: #2f5bd8; }
+  .box { background: gold padding: 20px; width: 200; }
+</style>
+<h1>Repair me</h1>
+<div class="box">I should be a yellow box, 200 pixels wide.</div>
+--- task
+There are three mistakes: a wrong property name in <code>h1</code>, a missing semicolon after <strong>gold</strong>, and a missing unit after <strong>200</strong>.
+--- solve
+<style>
+  h1 { color: #2f5bd8; }
+  .box { background: gold; padding: 20px; width: 200px; }
+</style>
+<h1>Repair me</h1>
+<div class="box">I should be a yellow box, 200 pixels wide.</div>
+--- expect code
+/h1\s*\{\s*color:\s*#2f5bd8;?\s*\}[\s\S]*background:\s*gold\s*;\s*padding:\s*20px\s*;\s*width:\s*200px\s*;?\s*\}/
+=== colours-deep | All about colours | hex, rgb, hsl and see-through colours. | b | after=colors-and-text
+Four ways to write the same blue:
+
+~~~
+color: royalblue;
+color: #2f5bd8;
+color: rgb(47 91 216);
+color: hsl(224 68% 52%);
+~~~
+
+**hsl** is the one that people can think in:
+
+- **h**ue: the colour, 0 to 360, as on a wheel. 0 is red, 120 green, 240 blue.
+- **s**aturation: how strong. 0% is grey.
+- **l**ightness: 0% is black, 100% is white.
+
+@@look
+<div class="k">Button</div><style>.k { padding: 14px 22px; color: #fff; display: inline-block; border-radius: 8px; }</style>
+---
+.k { background: hsl(224 68% 52%); } | Your blue.
+.k { background: hsl(224 68% 40%); } | Only the last number changed: a darker one, good for hover.
+.k { background: hsl(224 30% 52%); } | Less strong: calmer, a little grey.
+.k { background: hsl(14 68% 52%); } | Another hue, the same strength. So the two fit together.
+@@end
+
+See-through: add a slash and a number. [[rgb(0 0 0 / 50%)]] is half a black. In hex the last two signs do it: [[#00000080]].
+
+[[opacity: 0.5]] is something else. It makes the **whole** element pale, together with its text.
+
+Text must be easy to read. The difference in brightness (contrast) should be at least **4.5 to 1**. DevTools shows the number when you click on the colour field. Light grey on white is the most common mistake on the web.
+--- quiz
+How do you make a hsl colour darker? ¦ A smaller third number ¦ A bigger first number ¦ A smaller first number ¦ The third number is the lightness.
+--- start
+<style>
+  .card { background: hsl(224 68% 52%); color: white; padding: 20px; }
+  .note { background: black; padding: 10px; }
+</style>
+<div class="card">
+  <p>Blue card</p>
+  <p class="note">I should be a dark glass, not a black board.</p>
+</div>
+--- task
+Give <code>.note</code> a see-through black: <code>rgb(0 0 0 / 30%)</code>.
+--- swap
+background: black;
+==>
+background: rgb(0 0 0 / 30%);
+--- expect code
+/\.note\s*\{[^}]*background(?:-color)?:\s*(?:rgba?\(\s*0[\s,]+0[\s,]+0\s*[\/,]\s*(?:30%|0?\.3)\s*\)|#0000004[cd])/i
+=== links-and-text | Links and lines | Style links in all their states and use lines with care. | b | after=fonts-and-text
+A link has several states. Each can have its own look:
+
+~~~
+a { color: #2f5bd8; text-underline-offset: 3px; }
+a:visited { color: #6b4fc0; }     /* already been there */
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible { outline: 3px solid gold; }
+a:active { color: #17328c; }      /* while you press */
+~~~
+
+Keep this order: visited, hover, focus, active. Later rules win.
+
+@@look
+<p>Read <a href="#">the rules</a> first.</p>
+---
+a { color: #2f5bd8; } | The normal link: blue and with a line.
+a { color: inherit; text-decoration: none; } | Without colour and line. Now nobody can see that it is a link!
+a { color: #2f5bd8; text-underline-offset: 4px; text-decoration-thickness: 1px; } | A fine line with a little distance. Looks good and stays clear.
+a { color: #2f5bd8; text-decoration: underline wavy tomato; } | Lines can be wavy, dotted, thick, and have their own colour.
+@@end
+
+The rule: in the middle of a text, a link needs its line. In a menu or on a button everybody knows that it can be clicked, there the line may go.
+
+More for text:
+
+- [[text-transform: uppercase]]: capitals, only on the screen.
+- [[letter-spacing: 0.02em]]: a little air between the letters.
+- [[text-align: left]]: the best for long texts. [[justify]] makes ugly holes.
+- [[text-wrap: balance]]: headlines break into two lines of equal length.
+- [[text-shadow: 0 1px 2px rgb(0 0 0 / 40%)]]: helps white text on a photo.
+--- quiz
+Where should a link keep its underline? ¦ In the middle of a text ¦ In a menu ¦ On a button ¦ There it is the only sign that people can click.
+--- start
+<style>
+  a { color: black; text-decoration: none; }
+</style>
+<p>Please read <a href="#">our rules</a> before you begin.</p>
+--- task
+Make the link visible again: the colour <strong>#2f5bd8</strong>, and <code>text-decoration: underline</code>. Add a rule <code>a:hover</code> with the colour <strong>tomato</strong>.
+--- solve
+<style>
+  a { color: #2f5bd8; text-decoration: underline; }
+  a:hover { color: tomato; }
+</style>
+<p>Please read <a href="#">our rules</a> before you begin.</p>
+--- expect code
+/a\s*\{(?=[^}]*color:\s*#2f5bd8)(?=[^}]*text-decoration(?:-line)?:\s*underline)[^}]*\}[\s\S]*a:hover\s*\{[^}]*color:\s*tomato/i
+=== combinators | Children, neighbours and groups | Choose elements by where they stand. | b | after=selectors-and-classes
+You do not need a class for everything. Often the place says enough.
+
+~~~
+.menu a      every link inside .menu, at any depth
+.menu > a    only links directly in .menu
+h2 + p       the one paragraph right after an h2
+h2 ~ p       all paragraphs after an h2, with the same parent
+h1, h2, h3   all three
+~~~
+
+@@look
+<div class="text"><p>One</p><section><p>Two</p></section><p>Three</p></div>
+---
+.text p { color: tomato; } | A space: all paragraphs inside, also the deep one.
+.text > p { color: tomato; } | >: only the direct children. "Two" is a grandchild.
+section + p { color: tomato; } | +: the neighbour right after the section.
+p:has(+ section) { color: tomato; } | And with :has() even the one before it.
+@@end
+
+Look at spaces carefully:
+
+- [[p.note]]: a paragraph **with** the class note.
+- [[p .note]]: something with the class note **inside** a paragraph.
+
+One small space, two different things.
+
+Do not build long chains such as [[.page .main ul li a span]]. As soon as somebody changes the HTML, they break. One class, or a class and one step, is enough.
+
+A useful trick: [[.list > * + *]] means "every child that has a neighbour before it". With [[margin-top: 16px]] all children get equal space, but nothing above the first one.
+--- quiz
+What does .card > p choose? ¦ Paragraphs directly in .card ¦ All paragraphs in .card ¦ The paragraph after .card ¦ > goes exactly one step down.
+--- start
+<style>
+  p { margin: 0; }
+</style>
+<div class="text">
+  <h2>News</h2>
+  <p>I am the first paragraph.</p>
+  <p>I am the second.</p>
+</div>
+--- task
+Make only the paragraph <strong>right after</strong> the <code>h2</code> bold (<code>font-weight: 700</code>). Use <code>+</code>, no class.
+--- swap
+p { margin: 0; }
+==>
+p { margin: 0; }
+  h2 + p { font-weight: 700; }
+--- expect code
+/h2\s*\+\s*p\s*\{[^}]*font-weight:\s*(?:700|bold)/
+=== borders-and-corners | Borders and round corners | Lines around a box, round corners and soft shadows. | b | after=box-model
+A border needs three things: how thick, which kind, which colour.
+
+~~~
+border: 1px solid #d5dbea;
+border-bottom: 3px solid tomato;    /* only one side */
+border-radius: 12px;                /* round corners */
+outline: 3px solid gold;            /* a line outside, takes no space */
+~~~
+
+@@look
+<div class="k">Card</div><style>.k { width: 130px; padding: 24px; text-align: center; }</style>
+---
+.k { border: 1px solid #99a; } | A thin line all around.
+.k { border: 1px solid #99a; border-radius: 14px; } | Round corners.
+.k { border: 1px solid #99a; border-radius: 999px; } | A big number gives a pill.
+.k { width: 80px; height: 80px; border-radius: 50%; background: gold; padding: 0; line-height: 80px; } | 50% on a square gives a circle.
+.k { border-radius: 14px; box-shadow: 0 6px 20px rgb(20 30 60 / 15%); } | A soft shadow instead of a line: the card floats.
+@@end
+
+A shadow has four numbers: right, down, blur, and (if you want) spread. Good shadows are **soft and pale**. If you notice the shadow at first sight, it is too strong.
+
+Corners inside corners: the inner radius should be smaller. Outer radius 20, distance 8, so the inner one is 12. Then both lines run evenly.
+
+[[border: none]] on a button removes the old look of the browser. But never remove the [[outline]] in [[:focus-visible]].
+--- quiz
+How do you make a circle? ¦ A square with border-radius: 50% ¦ border: circle ¦ shape: round ¦ 50% rounds each corner up to the middle.
+--- start
+<style>
+  .photo { width: 100px; height: 100px; background: linear-gradient(135deg, #7aa2ff, #ffd27a); }
+  .card { padding: 20px; width: 200px; }
+</style>
+<div class="card">
+  <div class="photo"></div>
+  <p>Asha</p>
+</div>
+--- task
+Make the photo a circle. Give the card a line <code>1px solid #d5dbea</code> and corners of <strong>16px</strong>.
+--- solve
+<style>
+  .photo { width: 100px; height: 100px; background: linear-gradient(135deg, #7aa2ff, #ffd27a); border-radius: 50%; }
+  .card { padding: 20px; width: 200px; border: 1px solid #d5dbea; border-radius: 16px; }
+</style>
+<div class="card">
+  <div class="photo"></div>
+  <p>Asha</p>
+</div>
+--- expect code
+/^(?=[\s\S]*\.photo\s*\{[^}]*border-radius:\s*50%)(?=[\s\S]*\.card\s*\{[^}]*border:\s*1px solid #d5dbea)(?=[\s\S]*\.card\s*\{[^}]*border-radius:\s*16px)/i
+=== width-and-height | How wide, how high | width, max-width, min-height and why boxes suddenly stick out. | b | after=borders-and-corners
+The most useful line for a page:
+
+~~~
+.page { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+~~~
+
+[[max-width]] means: as wide as you like, but not more than this. On a phone the box becomes narrow by itself. With [[width: 1100px]] it would stick out.
+
+@@look
+<div class="o"><div class="k">Box</div></div><style>.o { width: 260px; border: 2px dashed #99a; } .k { background: #cfe0ff; padding: 12px; box-sizing: content-box; }</style>
+---
+.k { width: 340px; } | A fixed width. The space is too small, the box sticks out.
+.k { width: 100%; } | 100% plus the padding: still too wide!
+.k { width: 100%; box-sizing: border-box; } | Now the padding counts as part of the width. It fits.
+.k { max-width: 200px; } | Never wider than 200, but it may be smaller.
+@@end
+
+Put this at the top of every style sheet, and the third problem never comes back:
+
+~~~
+*, *::before, *::after { box-sizing: border-box; }
+~~~
+
+About heights:
+
+- Mostly write **no** height. The content decides. A fixed height and longer text give a mess.
+- [[min-height: 100dvh]]: at least as high as the window. (dvh also knows the bar of the phone browser.)
+- [[height: 100%]] works only if the parent has a height.
+- [[aspect-ratio: 16 / 9]]: the height follows from the width.
+
+Words for sizes: [[fit-content]] is as wide as the content, [[min-content]] as narrow as the longest word.
+--- quiz
+Which line keeps a page readable on a big screen and still fits a phone? ¦ max-width: 1100px ¦ width: 1100px ¦ height: 1100px ¦ max-width is only an upper limit.
+--- start
+<style>
+  .page { width: 900px; background: #eef1f8; padding: 20px; }
+</style>
+<div class="page">
+  <h2>My page</h2>
+  <p>On a small screen I stick out. On a large one I hang on the left.</p>
+</div>
+--- task
+Change <code>width</code> into <code>max-width: 600px</code>, and put the page in the middle with <code>margin: 0 auto</code>.
+--- swap
+width: 900px;
+==>
+max-width: 600px; margin: 0 auto;
+--- expect code
+/\.page\s*\{(?=[^}]*max-width:\s*600px)(?=[^}]*margin:\s*0\s+auto)(?![^}]*[;{\s]width:\s*900px)/
+=== centre-things | Put things in the middle | The four ways to centre, and which one you need. | b | after=flexbox
+The most searched question about CSS. The answer depends on **what** you want to centre.
+
+~~~
+.text  { text-align: center; }                       /* text and pictures in a line */
+.box   { max-width: 500px; margin: 0 auto; }         /* a block, left and right */
+.frame { display: grid; place-items: center; }       /* one thing, in both directions */
+.row   { display: flex; justify-content: center; align-items: center; gap: 12px; }
+~~~
+
+@@look
+<div class="f"><div class="k">Me</div></div><style>.f { height: 130px; border: 2px dashed #99a; } .k { background: gold; padding: 10px; width: 50px; }</style>
+---
+.f { text-align: center; } | Moves only the text in the box. The box stays.
+.k { margin: 0 auto; } | The box is in the middle, from left to right.
+.f { display: grid; place-items: center; } | Exactly in the middle, in both directions. Two short lines.
+@@end
+
+It still does not work? Check these:
+
+- **From top to bottom** it needs a height. If the parent is only as high as its content, there is nothing to centre. Give it [[min-height: 100dvh]] or another height.
+- [[margin: 0 auto]] needs a box with a width that is smaller than the parent.
+- The child has [[position: absolute]]? Then use [[inset: 0; margin: auto]] together with a width and a height.
+
+Long texts do not belong in the middle. The eye looks for the beginning of each line. Two or three short lines are fine, everything else goes to the left.
+--- quiz
+What centres one box in both directions? ¦ display: grid; place-items: center ¦ text-align: center ¦ margin: 0 auto ¦ The other two only work from left to right.
+--- start
+<style>
+  .stage { height: 200px; background: #eef1f8; }
+  .card { background: white; padding: 20px; border-radius: 12px; }
+</style>
+<div class="stage">
+  <div class="card">Put me in the middle</div>
+</div>
+--- task
+Centre the card in the stage in both directions. Add two lines to <code>.stage</code>: <code>display: grid</code> and <code>place-items: center</code>.
+--- swap
+background: #eef1f8; }
+==>
+background: #eef1f8; display: grid; place-items: center; }
+--- expect code
+/\.stage\s*\{(?=[^}]*display:\s*(?:grid|flex))(?=[^}]*(?:place-items:\s*center|justify-content:\s*center[^}]*align-items:\s*center|align-items:\s*center[^}]*justify-content:\s*center|place-content:\s*center))/
+=== web-fonts-and-icons | Own fonts and icons | Load a font, keep the page fast and use icons that stay sharp. | b | after=links-and-text
+The visitor's computer has only a few fonts. For another one you must send the file.
+
+~~~
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+
+body { font-family: "Nunito", system-ui, sans-serif; }
+~~~
+
+@@steps
+"Nunito" | The browser tries this one first. The file must be loaded.
+system-ui | Until then, or if it fails: the font of the phone or computer.
+sans-serif | And if that is unknown too: any font without small feet.
+display=swap | Show the text at once in the second font, and swap when the file is here. Nobody looks at an empty page.
+@@end
+
+- Take one or two fonts and only the weights that you use. Each weight is one more file.
+- A font on your own server is faster and better for privacy: [[@font-face]] with a [[.woff2]] file.
+- [[system-ui]] costs nothing and looks good. Many big websites use only this.
+- Tamil, Hindi, Arabic: check whether the font has these letters. "Noto Sans Tamil" does.
+
+**Icons**: take SVG. They stay sharp and take the colour of the text:
+
+~~~
+<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+  <path d="M5 12h14M13 6l6 6-6 6" />
+</svg>
+~~~
+
+[[currentColor]] is the text colour. On hover the icon changes together with the word. Good free sets: Lucide, Heroicons, Phosphor. Take all icons from **one** set.
+--- quiz
+What does currentColor do in an icon? ¦ It takes the colour of the text ¦ It makes the icon colourful ¦ It is always black ¦ So the icon changes together with the word next to it.
+--- start
+<style>
+  .go { color: #2f5bd8; font-size: 20px; }
+  .go:hover { color: tomato; }
+</style>
+<a class="go" href="#">Next
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+</a>
+--- task
+The arrow stays black. Let it take the colour of the text: <code>stroke="currentColor"</code>.
+--- swap
+stroke="black"
+==>
+stroke="currentColor"
+--- expect code
+/stroke="currentColor"/i
+=== project-card | Project: a product card | Put colours, spaces, corners and flex together in one card. | b
+A card is on nearly every website. Build one, and you have used everything so far.
+
+@@look
+<div class="c"><div class="p"></div><h3>Desk lamp</h3><p class="t">Warm light, three steps</p><div class="r"><b>450</b><button>Add</button></div></div><style>.p { height: 60px; background: linear-gradient(135deg, #ffd27a, #ff9f7a); }</style>
+---
+.c { width: 220px; } | Only a width. Everything sticks together.
+.c { width: 220px; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 20px rgb(20 30 60 / 15%); } .c > :not(.p) { margin: 12px 16px; } | Corners, shadow and space. Now it is one thing.
+.c { width: 220px; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 20px rgb(20 30 60 / 15%); } .c > :not(.p) { margin: 12px 16px; } .t { color: #667; font-size: 14px; } .r { display: flex; justify-content: space-between; align-items: center; } | The small text is calmer, price and button stand at the two ends.
+@@end
+
+What makes a card look good? Not more colours, but **order**:
+
+1. **One** thing is the most important: the name or the price. Make it big. Everything else is calmer.
+2. Spaces from a small set: 4, 8, 12, 16, 24. Not 13 here and 17 there.
+3. What belongs together stands close together.
+4. One strong colour, only for the button.
+
+[[overflow: hidden]] cuts the picture at the round corners.
+--- quiz
+What makes the biggest difference for a tidy card? ¦ Equal spaces and one clear main thing ¦ More colours ¦ Thicker lines ¦ Order comes from size and space, not from decoration.
+--- start
+<style>
+  .card { width: 240px; box-shadow: 0 6px 20px rgb(20 30 60 / 15%); }
+  .photo { height: 110px; background: linear-gradient(135deg, #ffd27a, #ff9f7a); }
+  .text { }
+  .row { }
+  .price { font-size: 22px; font-weight: 700; }
+</style>
+<div class="card">
+  <div class="photo"></div>
+  <div class="text">
+    <h3>Desk lamp</h3>
+    <div class="row"><span class="price">450</span> <button>Add</button></div>
+  </div>
+</div>
+--- task
+Three lines: <code>.card</code> gets <code>border-radius: 16px</code> and <code>overflow: hidden</code>, <code>.text</code> gets <code>padding: 16px</code>, <code>.row</code> gets <code>display: flex</code> with <code>justify-content: space-between</code>.
+--- swap
+box-shadow: 0 6px 20px rgb(20 30 60 / 15%); }
+==>
+box-shadow: 0 6px 20px rgb(20 30 60 / 15%); border-radius: 16px; overflow: hidden; }
+====
+.text { }
+==>
+.text { padding: 16px; }
+====
+.row { }
+==>
+.row { display: flex; justify-content: space-between; align-items: center; }
+--- expect code
+/^(?=[\s\S]*\.card\s*\{(?=[^}]*border-radius:\s*16px)[^}]*overflow:\s*hidden)(?=[\s\S]*\.text\s*\{[^}]*padding:\s*16px)(?=[\s\S]*\.row\s*\{(?=[^}]*display:\s*flex)[^}]*justify-content:\s*space-between)/
+=== flex-deep | Flexbox in depth | flex-grow, wrap, order and auto margins. | m | after=-
+You know [[display: flex]]. Now the part that people guess at: how is the free space shared?
+
+~~~
+.search { flex: 1; }          /* takes all that is left */
+.button { flex: none; }       /* stays as it is */
+.card   { flex: 1 1 200px; }  /* begin with 200, grow, shrink */
+~~~
+
+@@look
+<div class="r"><div class="a">Menu</div><div class="k">Text</div></div><style>.r { display: flex; gap: 8px; } .r > * { padding: 12px; background: #cfe0ff; } .k { background: #ffe0b8 !important; }</style>
+---
+.k { } | Both are only as wide as their words.
+.k { flex: 1; } | The second one takes all the free space.
+.a { flex: 1; } .k { flex: 2; } | They share: one part and two parts.
+.k { margin-left: auto; } | An auto margin eats the free space: the second one is pushed to the right.
+@@end
+
+- [[flex-wrap: wrap]]: if there is not enough space, go to the next line. With [[flex: 1 1 200px]] you get cards that arrange themselves.
+- [[align-items]] is across the row, [[justify-content]] is along the row. With [[flex-direction: column]] both turn.
+- [[align-self]] is for one single child.
+- [[order]] changes the order on the screen only. The keyboard still follows the HTML. So better change the HTML.
+
+The famous trap: a long text does not get shorter and pushes everything out. A flex child does not become smaller than its content. Give it [[min-width: 0]], and it may.
+--- quiz
+How do you push the last menu item to the right? ¦ margin-left: auto ¦ float: right ¦ order: 99 ¦ An auto margin takes all the free space in the row.
+--- start
+<style>
+  .bar { display: flex; gap: 10px; padding: 10px; background: #eef1f8; }
+  input, button { padding: 10px; }
+</style>
+<div class="bar">
+  <strong>Shop</strong>
+  <input placeholder="Search">
+  <button>Sign in</button>
+</div>
+--- task
+The search field should take all the free space. Add a rule for <code>input</code> with <code>flex: 1</code>.
+--- swap
+input, button { padding: 10px; }
+==>
+input, button { padding: 10px; }
+  input { flex: 1; }
+--- expect code
+/input\s*\{[^}]*flex(?:-grow)?:\s*1/
+=== grid-auto | A grid that arranges itself | auto-fit, minmax and spans: cards for every screen in one line. | m | after=flex-deep
+One line, and your cards fit every screen, without a media query:
+
+~~~
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+~~~
+
+@@steps
+minmax(200px, 1fr) | A column is at least 200 wide. If there is more space, all share it.
+auto-fit | Put as many columns into the row as there is space for.
+Screen 900 | Four columns.
+Screen 500 | Two columns.
+Phone 360 | One column. You wrote nothing for it.
+@@end
+
+[[auto-fill]] is nearly the same, but it keeps empty columns. With only two cards on a wide screen, auto-fit makes them wide, auto-fill leaves them small.
+
+Single cards may be bigger:
+
+~~~
+.big   { grid-column: span 2; }     /* two columns wide */
+.whole { grid-column: 1 / -1; }     /* from the first to the last line */
+~~~
+
+- [[gap]] is only between the cards, not around them.
+- [[grid-auto-flow: dense]] fills holes with later cards. The order changes then.
+- On very small screens 200px can be too wide. Safer: [[minmax(min(200px, 100%), 1fr)]].
+
+**Flex or grid?** A row of things: flex. Rows and columns that must stand exactly below each other: grid.
+--- quiz
+What does 1 / -1 mean? ¦ From the first to the last line, the whole width ¦ One column less ¦ An error ¦ Negative numbers count the lines from the end.
+--- start
+<style>
+  .cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .cards > div { background: #cfe0ff; padding: 20px; }
+</style>
+<div class="cards">
+  <div>HTML</div><div>CSS</div><div>JavaScript</div><div>Python</div><div>SQL</div>
+</div>
+--- task
+Three columns are too many on a phone. Use <code>repeat(auto-fit, minmax(150px, 1fr))</code>.
+--- swap
+grid-template-columns: 1fr 1fr 1fr;
+==>
+grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+--- expect code
+/grid-template-columns:\s*repeat\(\s*auto-fi(?:t|ll)\s*,\s*minmax\(\s*(?:150px|min\([^)]*\))\s*,\s*1fr\s*\)\s*\)/
+=== mobile-first | Begin with the phone | Write for small screens first and add more for large ones. | m | after=media-queries
+More than half of all visitors come with a phone. So write the phone version **first**, without a media query. Then add what a bigger screen can do:
+
+~~~
+.page { padding: 16px; }              /* for all */
+
+@media (min-width: 700px) {           /* from 700 on */
+  .page { display: grid; grid-template-columns: 220px 1fr; gap: 32px; }
+}
+~~~
+
+Why this way round? The phone version is simple: everything below each other. The browser does that by itself. If you begin with the large one, you must switch things off again for the phone.
+
+@@look
+<div class="p"><div>Menu</div><div>Text</div></div><style>.p > * { background: #cfe0ff; padding: 12px; margin-bottom: 6px; }</style>
+---
+.p { display: block; width: 160px; } | Phone: one below the other. No rule needed.
+.p { display: grid; grid-template-columns: 90px 1fr; gap: 8px; } | From 700 pixels on: side by side.
+@@end
+
+Which widths? Not those of single phones. There are hundreds. Pull the window slowly smaller: **where it begins to look bad**, that is your number. Two or three are enough.
+
+You need this line in the head, or the phone pretends to be 980 wide:
+
+~~~
+<meta name="viewport" content="width=device-width, initial-scale=1">
+~~~
+
+And for fingers:
+
+- Everything to tap: at least **44 by 44 pixels**.
+- Text at least 16px. Below that, iPhones zoom into the field.
+- [[@media (hover: hover)]]: only for devices with a mouse. What appears only on hover can never be seen on a phone.
+--- quiz
+What does "mobile first" mean? ¦ The small version is the base, large screens get more ¦ Only build for phones ¦ Build the phone version last ¦ So you add things instead of removing them.
+--- start
+<style>
+  .cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .cards > div { background: #cfe0ff; padding: 20px; }
+</style>
+<div class="cards"><div>One</div><div>Two</div><div>Three</div></div>
+--- task
+Turn it around: the base has <strong>one</strong> column (<code>1fr</code>). From <code>min-width: 600px</code> on, a media query makes three (<code>1fr 1fr 1fr</code>).
+--- solve
+<style>
+  .cards { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .cards > div { background: #cfe0ff; padding: 20px; }
+  @media (min-width: 600px) {
+    .cards { grid-template-columns: 1fr 1fr 1fr; }
+  }
+</style>
+<div class="cards"><div>One</div><div>Two</div><div>Three</div></div>
+--- expect code
+/\.cards\s*\{[^}]*grid-template-columns:\s*1fr\s*;[\s\S]*@media\s*\(\s*(?:min-width:\s*600px|width\s*>=\s*600px)\s*\)\s*\{\s*\.cards\s*\{[^}]*grid-template-columns:\s*(?:1fr\s+1fr\s+1fr|repeat\(3,\s*1fr\))/
+=== calculate | Let CSS calculate | calc, min, max and clamp for sizes that think. | m | after=mobile-first
+CSS can mix units. No other language can do this so easily:
+
+~~~
+width: calc(100% - 240px);            /* everything except the side bar */
+width: min(100%, 600px);              /* whichever is smaller */
+padding: max(16px, 4vw);              /* never less than 16 */
+font-size: clamp(1.5rem, 4vw, 3rem);  /* smallest, wished, largest */
+~~~
+
+@@steps
+clamp(24px, 4vw, 48px) | Three numbers: lower limit, wish, upper limit.
+Window 400 | 4vw would be 16. Too small, so 24.
+Window 900 | 4vw is 36. Between the limits, so 36.
+Window 2000 | 4vw would be 80. Too big, so 48.
+@@end
+
+- In [[calc]] you must put **spaces** around + and -. [[calc(100%-20px)]] does nothing.
+- [[min()]] sets an upper limit, [[max()]] a lower one. It sounds the wrong way round, think of "the smaller one wins".
+- [[width: min(100% - 32px, 1100px); margin-inline: auto]] is a complete page container in two lines.
+- Text only in [[vw]] cannot be zoomed by people. Mix in some rem: [[clamp(1rem, 0.8rem + 1vw, 1.4rem)]].
+
+Numbers from HTML into CSS: write [[style="--value: 70"]] in the tag, and use it with [[calc(var(--value) * 1%)]].
+--- quiz
+What is min(100%, 600px) on a phone that is 360 wide? ¦ 360 pixels ¦ 600 pixels ¦ 0 ¦ 100% is 360, and the smaller one wins.
+--- start
+<style>
+  h1 { font-size: 80px; }
+  .page { width: 600px; background: #eef1f8; padding: 16px; box-sizing: border-box; }
+</style>
+<div class="page">
+  <h1>Learn CSS</h1>
+</div>
+--- task
+Make both fit every screen: the page gets <code>width: min(100%, 600px)</code>, the heading <code>font-size: clamp(28px, 8vw, 80px)</code>.
+--- solve
+<style>
+  h1 { font-size: clamp(28px, 8vw, 80px); }
+  .page { width: min(100%, 600px); background: #eef1f8; padding: 16px; box-sizing: border-box; }
+</style>
+<div class="page">
+  <h1>Learn CSS</h1>
+</div>
+--- expect code
+/font-size:\s*clamp\(\s*28px\s*,\s*8vw\s*,\s*80px\s*\)[\s\S]*width:\s*min\(\s*100%\s*,\s*600px\s*\)/
+=== attribute-selectors | Choose by attribute | Style links to PDFs, empty fields and other websites without a class. | m | after=pseudo-classes
+Square brackets look at the attributes of an element:
+
+~~~
+[disabled]              has this attribute
+input[type="email"]     exactly this value
+a[href^="https"]        begins with
+a[href$=".pdf"]         ends with
+a[href*="youtube"]      contains
+[class~="new"]          contains this whole word
+~~~
+
+@@look
+<p><a href="plan.pdf">Plan</a><br><a href="https://example.com">Website</a><br><a href="/home">Home</a></p>
+---
+a { color: #2f5bd8; } | All three look the same.
+a[href$=".pdf"]::after { content: " (PDF)"; color: #667; } | $= ends with. The PDF link says what comes.
+a[href^="https"]::after { content: " ↗"; } | ^= begins with. Links to other websites get an arrow.
+@@end
+
+An [[i]] at the end means: capital or small, I do not care. [[a[href$=".pdf" i]]] also finds [[.PDF]].
+
+Very useful for states that JavaScript sets anyway for screen readers:
+
+~~~
+button[aria-expanded="true"] .arrow { rotate: 180deg; }
+[aria-current="page"] { font-weight: 700; }
+~~~
+
+One attribute, two jobs: the screen reader tells it, and CSS shows it. Then the two can never disagree.
+
+You can also find your own mistakes: [[img:not([alt]) { outline: 5px solid red; }]] shows every picture without a description.
+--- quiz
+Which one finds links that end with .pdf? ¦ a[href$=".pdf"] ¦ a[href^=".pdf"] ¦ a.pdf ¦ $ is the end, ^ is the beginning.
+--- start
+<style>
+  input { padding: 8px; margin: 4px 0; display: block; }
+</style>
+<input type="text" placeholder="Name">
+<input type="email" placeholder="Email">
+<input type="text" placeholder="Code" disabled>
+--- task
+Two rules without any class: <code>input[type="email"]</code> gets <code>border: 2px solid #2f5bd8</code>, and <code>[disabled]</code> gets <code>opacity: 0.4</code>.
+--- swap
+display: block; }
+==>
+display: block; }
+  input[type="email"] { border: 2px solid #2f5bd8; }
+  [disabled] { opacity: 0.4; }
+--- expect code
+/^(?=[\s\S]*input\[type=["']?email["']?\]\s*\{[^}]*border:\s*2px solid #2f5bd8)(?=[\s\S]*\[disabled\]\s*\{[^}]*opacity:\s*0?\.4)/i
+=== dropdown-and-tooltip | Menus and tips that open | A drop-down menu and a small tip, only with CSS. | m | after=nav-bar
+Both work the same way: the small box is there all the time, but invisible. When the mouse or the focus is on the parent, it is shown.
+
+~~~
+.menu { position: relative; }
+.menu .list { position: absolute; top: 100%; left: 0; opacity: 0; visibility: hidden; }
+.menu:hover .list,
+.menu:focus-within .list { opacity: 1; visibility: visible; }
+~~~
+
+@@look
+<div class="m"><button>Courses</button><div class="l">HTML<br>CSS</div></div><p>Text below</p><style>.l { background: #1f2a44; color: #fff; padding: 10px 16px; border-radius: 8px; }</style>
+---
+.l { display: block; } | Without position the list pushes the text down.
+.m { position: relative; } .l { position: absolute; top: 100%; } | Absolute: it lies above the page. Nothing moves.
+.m { position: relative; } .l { position: absolute; top: 100%; visibility: hidden; opacity: 0; } | Closed. visibility: hidden also takes it out of the way for the keyboard.
+@@end
+
+- [[:focus-within]] is as important as [[:hover]]. Without it, the menu does not exist for the keyboard.
+- Leave **no gap** between button and list. On the way there the mouse would leave the parent, and the list closes.
+- [[transition: opacity 0.15s, visibility 0.15s]]: soft opening. [[display]] cannot be animated simply, opacity can.
+- On a phone there is no hover. There you need a click: [[<details>]], [[popover]] or a little JavaScript.
+
+A tip can come from an attribute: [[.tip::after { content: attr(data-tip); }]].
+--- quiz
+Why visibility: hidden and not only opacity: 0? ¦ Otherwise the invisible links can still be reached and clicked ¦ It is faster ¦ opacity does not exist ¦ An invisible link that takes the click is a trap.
+--- start
+<style>
+  .tip { position: relative; border-bottom: 1px dotted; cursor: help; }
+  .tip .box { position: absolute; top: 130%; left: 0; width: 180px; background: #1f2a44; color: white; padding: 8px 12px; border-radius: 8px; opacity: 0; visibility: hidden; transition: opacity 0.15s, visibility 0.15s; }
+</style>
+<p>Learn <span class="tip" tabindex="0">CSS<span class="box">Cascading Style Sheets</span></span> today.</p>
+--- task
+Show the box: a rule for <code>.tip:hover .box</code> and <code>.tip:focus .box</code> with <code>opacity: 1</code> and <code>visibility: visible</code>.
+--- swap
+visibility 0.15s; }
+==>
+visibility 0.15s; }
+  .tip:hover .box, .tip:focus .box { opacity: 1; visibility: visible; }
+--- expect code
+/\.tip:hover \.box\s*,\s*\.tip:focus(?:-within|-visible)? \.box\s*\{(?=[^}]*opacity:\s*1)(?=[^}]*visibility:\s*visible)/
+=== picture-effects | Effects for pictures | Filters, overlays and text on photos that stays readable. | m | after=images-and-overflow
+You do not need Photoshop for these:
+
+~~~
+filter: grayscale(1);        /* black and white */
+filter: blur(4px);
+filter: brightness(0.7);     /* darker */
+filter: drop-shadow(0 4px 8px rgb(0 0 0 / 30%));
+backdrop-filter: blur(12px); /* what is behind the box */
+mix-blend-mode: multiply;    /* mix with the background */
+~~~
+
+@@look
+<div class="p"><b>Pondicherry</b></div><style>.p { height: 110px; width: 230px; display: flex; align-items: end; padding: 12px; box-sizing: border-box; color: #fff; background: linear-gradient(120deg, #ffe9a8, #9fd3ff); }</style>
+---
+.p { } | White text on a light picture. Nobody can read it.
+.p { background: linear-gradient(120deg, #ffe9a8, #9fd3ff); filter: brightness(0.6); } | The filter makes everything darker, the text as well.
+.p { background: linear-gradient(transparent 30%, rgb(0 0 0 / 70%)), linear-gradient(120deg, #ffe9a8, #9fd3ff); } | Better: a dark veil only at the bottom, behind the text. The picture stays bright.
+@@end
+
+The veil is just a second background. The first one in the list lies on top:
+
+~~~
+background: linear-gradient(transparent, rgb(0 0 0 / 70%)), url(beach.jpg) center / cover;
+~~~
+
+A gallery becomes lively when a picture grows a little on hover. The frame must cut it:
+
+~~~
+.frame { overflow: hidden; border-radius: 12px; }
+.frame img { transition: scale 0.3s; }
+.frame:hover img { scale: 1.05; }
+~~~
+
+Large blurs are hard work for the phone. Not over the whole screen, and never animated.
+--- quiz
+How does white text stay readable on a photo? ¦ A dark veil between photo and text ¦ A bigger font ¦ blur on the text ¦ The gradient lies on the picture and below the text.
+--- start
+<style>
+  .frame { width: 240px; height: 140px; border-radius: 12px; }
+  .photo { width: 100%; height: 100%; background: linear-gradient(135deg, #7aa2ff, #ffd27a); transition: scale 0.3s, filter 0.3s; }
+</style>
+<div class="frame"><div class="photo"></div></div>
+--- task
+When the mouse is on the frame, the photo grows: a rule <code>.frame:hover .photo</code> with <code>scale: 1.1</code>. And the frame needs <code>overflow: hidden</code>, so that nothing sticks out.
+--- swap
+height: 140px; border-radius: 12px; }
+==>
+height: 140px; border-radius: 12px; overflow: hidden; }
+  .frame:hover .photo { scale: 1.1; }
+--- expect code
+/^(?=[\s\S]*\.frame\s*\{[^}]*overflow:\s*(?:hidden|clip))(?=[\s\S]*\.frame:hover \.photo\s*\{[^}]*(?:scale:\s*1\.1|transform:\s*scale\(\s*1\.1\s*\)))/
+=== text-columns-and-float | Text around pictures | float for newspapers, columns for long lists, counters for numbers. | m | after=picture-effects
+[[float]] was once used for whole layouts. That time is over. But for one job it is still the best: text that flows **around** a picture.
+
+~~~
+img { float: left; margin: 0 16px 8px 0; }
+~~~
+
+@@look
+<div class="i"></div><p>A long text about a kite. It flies over the beach in the morning, when the wind is steady and the sand is still cool. Later the wind turns.</p><style>.i { width: 70px; height: 60px; background: tomato; } p { margin: 0; font-size: 13px; }</style>
+---
+.i { float: none; } | The picture stands alone, the text begins below.
+.i { float: left; margin: 0 10px 4px 0; } | The text flows around it, and goes on below it.
+.i { float: left; margin: 0 10px 4px 0; shape-outside: circle(); border-radius: 50%; } | The text even follows the round shape.
+@@end
+
+If a parent becomes flat because its children float: [[display: flow-root]] on the parent.
+
+**Columns** as in a newspaper, good for long lists of short things:
+
+~~~
+.names { columns: 3 160px; column-gap: 24px; }
+.names li { break-inside: avoid; }
+~~~
+
+At most three columns, each at least 160 wide. On a phone it becomes one by itself.
+
+**Counters** number things by themselves:
+
+~~~
+.steps { counter-reset: s; }
+.steps h3::before { counter-increment: s; content: "Step " counter(s) ": "; }
+~~~
+
+Add a step in the middle, and all numbers are right again.
+--- quiz
+For what is float still good? ¦ Text that flows around a picture ¦ The layout of a page ¦ Centring a box ¦ For layouts there are flex and grid today.
+--- start
+<style>
+  .steps { counter-reset: s; }
+  h3 { margin: 8px 0; }
+</style>
+<div class="steps">
+  <h3>Open the editor</h3>
+  <h3>Write a rule</h3>
+  <h3>Press Run</h3>
+</div>
+--- task
+Number the headings by themselves: a rule <code>.steps h3::before</code> with <code>counter-increment: s</code> and <code>content: counter(s) ". "</code>.
+--- swap
+h3 { margin: 8px 0; }
+==>
+h3 { margin: 8px 0; }
+  .steps h3::before { counter-increment: s; content: counter(s) ". "; }
+--- expect code
+/h3::?before\s*\{(?=[^}]*counter-increment:\s*s)(?=[^}]*content:\s*counter\(\s*s\s*\))/
+=== print-page | Make a page printable | A clean sheet of paper without menu and dark colours. | m | after=text-columns-and-float
+People print recipes, bills, tickets and resumes. Without a word from you, the paper shows the menu, three ads and half of a table.
+
+~~~
+@media print {
+  nav, footer, .ad, button { display: none; }
+  body { color: black; background: white; font-size: 12pt; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; }
+  h2 { break-after: avoid; }
+  tr, figure { break-inside: avoid; }
+}
+@page { size: A4; margin: 18mm; }
+~~~
+
+@@steps
+display: none | On paper nobody can click. Menu, buttons and videos go away.
+attr(href) | Nobody can click on a link either. So print the address behind it.
+break-after: avoid | No heading stands alone at the bottom of a page.
+break-inside: avoid | A row of a table is not cut in two.
+@page | The size of the paper and its margins.
+@@end
+
+- The browser leaves backgrounds out, to save ink. Is a colour important? [[print-color-adjust: exact]].
+- Look at it without paper: [[Ctrl + P]] shows the preview. In DevTools you can switch to print under "Rendering".
+- With "Save as PDF" this is also the simplest way to make a **PDF** from HTML. A resume in HTML and one print style: done.
+--- quiz
+Why print the address behind a link? ¦ Paper cannot be clicked ¦ It looks better ¦ The browser needs it ¦ With the address, people can type it in later.
+--- start
+<style>
+  nav { background: #1f2a44; color: white; padding: 10px; }
+</style>
+<nav>Home | Courses | Contact</nav>
+<h1>Lemon rice</h1>
+<p>Cook the rice. Mix in the lemon.</p>
+<button>Share</button>
+--- task
+Add <code>@media print</code> with one rule: <code>nav</code> and <code>button</code> get <code>display: none</code>.
+--- swap
+padding: 10px; }
+==>
+padding: 10px; }
+  @media print {
+    nav, button { display: none; }
+  }
+--- expect code
+/@media\s+print\s*\{\s*(?:nav\s*,\s*button|button\s*,\s*nav)\s*\{\s*display:\s*none/
+=== project-pricing | Project: a price table | Three plans that stand side by side on the desktop and below each other on the phone. | m | after=print-page
+Three plans, one of them recommended. A task that every web designer gets sooner or later.
+
+@@look
+<div class="g"><div>Basic</div><div class="x">Plus</div><div>Pro</div></div><style>.g > * { padding: 16px; border: 1px solid #ccd; border-radius: 12px; }</style>
+---
+.g { display: block; } | The phone: below each other. This is the base.
+.g { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 10px; } | More space: side by side, by itself.
+.g { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 10px; } .x { border: 2px solid #2f5bd8; font-weight: 700; } | One is highlighted: a stronger line, nothing more.
+@@end
+
+Things to think about:
+
+- **The buttons stand on one line**, even if one list is longer. Make each card a column ([[display: flex; flex-direction: column]]), and give the button [[margin-top: auto]].
+- **Numbers**: the price is the biggest text. "per month" is small and next to it.
+- **Highlight one, not three.** If everything is important, nothing is.
+- Say it in words too: "Most chosen". Colour alone is not enough.
+- Be honest: the price is the full price, and leaving is as easy as joining.
+--- quiz
+How do all buttons get to the bottom of their cards? ¦ margin-top: auto in a flex column ¦ position: fixed ¦ Many br ¦ The auto margin takes the free space above the button.
+--- start
+<style>
+  .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+  .plan { border: 1px solid #d5dbea; border-radius: 14px; padding: 18px; }
+  .plan b { font-size: 26px; }
+</style>
+<div class="plans">
+  <div class="plan"><h3>Basic</h3><b>60</b><ul><li>Coding</li></ul><button>Choose</button></div>
+  <div class="plan best"><h3>Plus</h3><b>90</b><ul><li>Coding</li><li>Mock tests</li><li>Projects</li></ul><button>Choose</button></div>
+</div>
+--- task
+Bring both buttons to the same height: <code>.plan</code> becomes a flex column, <code>.plan button</code> gets <code>margin-top: auto</code>. And <code>.best</code> gets <code>border: 2px solid #2f5bd8</code>.
+--- swap
+padding: 18px; }
+==>
+padding: 18px; display: flex; flex-direction: column; }
+  .plan button { margin-top: auto; }
+  .best { border: 2px solid #2f5bd8; }
+--- expect code
+/^(?=[\s\S]*\.plan\s*\{(?=[^}]*display:\s*flex)[^}]*flex-direction:\s*column)(?=[\s\S]*\.plan button\s*\{[^}]*margin-top:\s*auto)(?=[\s\S]*\.best\s*\{[^}]*border(?:-width)?:\s*2px)/
+=== shapes-and-masks | Cut shapes | Triangles, waves and speech bubbles with clip-path and mask. | a | after=transforms
+Every element is a rectangle. [[clip-path]] cuts it into another shape:
+
+~~~
+clip-path: circle(50%);
+clip-path: polygon(50% 0, 100% 100%, 0 100%);          /* a triangle */
+clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);     /* a sloping edge */
+clip-path: inset(10px round 20px);
+~~~
+
+The points go around the shape: from the left, from the top.
+
+@@look
+<div class="s"></div><style>.s { width: 150px; height: 100px; background: linear-gradient(120deg, #2f5bd8, #7aa2ff); }</style>
+---
+.s { clip-path: none; } | A rectangle, four corners.
+.s { clip-path: polygon(0 0, 100% 0, 100% 70%, 0 100%); } | Pull one corner up: a sloping edge.
+.s { clip-path: polygon(50% 0, 100% 100%, 0 100%); } | Three points: a triangle.
+.s { clip-path: polygon(0 0, 80% 0, 100% 50%, 80% 100%, 0 100%); } | Five points: an arrow.
+@@end
+
+- What is cut off cannot be clicked and has no shadow. For a shadow, put [[filter: drop-shadow()]] on the **parent**.
+- Two shapes with the **same number of points** can turn into each other with a transition.
+- [[mask]] can do soft edges: [[mask: linear-gradient(black 70%, transparent)]] lets the end of a box fade out. Black stays, transparent goes.
+- Difficult shapes are drawn as SVG: [[clip-path: path("...")]]. The tool **Clippy** by Bennett Feely lets you pull the points with the mouse.
+
+The new [[corner-shape]] gives other corners than round ones. Look on caniuse.com whether your visitors' browsers know it.
+--- quiz
+Where does the shadow go when a box is cut? ¦ On the parent, as filter: drop-shadow() ¦ On the box, as box-shadow ¦ There is no way ¦ clip-path also cuts off the shadow of the box itself.
+--- start
+<style>
+  .sign { width: 160px; height: 60px; background: #2f5bd8; color: white; line-height: 60px; padding-left: 20px; }
+</style>
+<div class="sign">Next stop</div>
+--- task
+Make a sign that points to the right: <code>clip-path: polygon(0 0, 85% 0, 100% 50%, 85% 100%, 0 100%)</code>.
+--- swap
+padding-left: 20px; }
+==>
+padding-left: 20px; clip-path: polygon(0 0, 85% 0, 100% 50%, 85% 100%, 0 100%); }
+--- expect code
+/clip-path:\s*polygon\(\s*0(?:%|px)?\s+0(?:%|px)?\s*,\s*85%\s+0(?:%|px)?\s*,\s*100%\s+50%\s*,\s*85%\s+100%\s*,\s*0(?:%|px)?\s+100%\s*\)/
+=== flip-card | A card that turns over | Real 3D with perspective and two sides. | a | after=shapes-and-masks
+A learning card: the question in front, the answer on the back. You need four things:
+
+~~~
+.stage { perspective: 800px; }                                       /* how near is the eye? */
+.card  { transform-style: preserve-3d; transition: transform 0.5s; } /* children live in 3D */
+.side  { position: absolute; inset: 0; backface-visibility: hidden; }/* the back is invisible */
+.back  { transform: rotateY(180deg); }                               /* already turned */
+
+.stage:hover .card { transform: rotateY(180deg); }
+~~~
+
+@@look
+<div class="st"><div class="c">Question</div></div><style>.c { width: 130px; height: 80px; background: #2f5bd8; color: #fff; display: grid; place-items: center; }</style>
+---
+.c { transform: rotateY(50deg); } | Without perspective it only gets narrower.
+.st { perspective: 400px; } .c { transform: rotateY(50deg); } | With perspective you see depth. A small number means: very near.
+.st { perspective: 400px; } .c { transform: rotateY(180deg); } | Turned around: you see the back of the front, mirrored. backface-visibility hides it.
+@@end
+
+- **Both sides** need [[backface-visibility: hidden]].
+- The hover belongs on the **stage**, not on the card. While it turns, the card is thin like a line, the mouse loses it, and it flickers.
+- Hover does not exist on a phone. Make it a button and turn it with a class on click.
+- What is only on the back cannot be reached by everybody. Nothing important only there.
+- Respect people who get dizzy: with [[prefers-reduced-motion]] turn it at once, without the way.
+--- quiz
+Why does the hover belong on the stage? ¦ The turning card gets thin and loses the mouse ¦ It is shorter ¦ The card has no hover ¦ The stage does not move, so the mouse always stays on it.
+--- start
+<style>
+  .stage { width: 180px; height: 110px; perspective: 700px; }
+  .card { position: relative; width: 100%; height: 100%; transition: transform 0.5s; }
+  .side { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 12px; color: white; }
+  .front { background: #2f5bd8; }
+  .back { background: #1f7a55; transform: rotateY(180deg); }
+  .stage:hover .card { transform: rotateY(180deg); }
+</style>
+<div class="stage"><div class="card">
+  <div class="side front">What is 7 x 8?</div>
+  <div class="side back">56</div>
+</div></div>
+--- task
+It turns, but both sides are mixed up. Add <code>transform-style: preserve-3d</code> to <code>.card</code> and <code>backface-visibility: hidden</code> to <code>.side</code>.
+--- swap
+transition: transform 0.5s; }
+==>
+transition: transform 0.5s; transform-style: preserve-3d; }
+====
+color: white; }
+==>
+color: white; backface-visibility: hidden; }
+--- expect code
+/^(?=[\s\S]*\.card\s*\{[^}]*transform-style:\s*preserve-3d)(?=[\s\S]*\.side\s*\{[^}]*backface-visibility:\s*hidden)/
+=== good-motion | Movement that feels right | Timing, loaders and respect for people who get dizzy. | a | after=flip-card
+Good movement **explains** something: where did this come from, did my click arrive, is it still working? Everything else is noise.
+
+~~~
+transition: translate 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+animation: spin 0.8s linear infinite;
+~~~
+
+@@steps
+0.1 to 0.2 seconds | The answer to a click or a hover. Longer feels slow.
+0.2 to 0.4 seconds | Something opens or slides in.
+ease-out | Fast start, soft stop: for what comes in.
+ease-in | Slow start: for what goes away.
+linear | Only for endless turning, such as a loader.
+@@end
+
+**Animate only [[translate]], [[scale]], [[rotate]] and [[opacity]].** The graphics chip does these by itself. With [[width]], [[top]] or [[margin]] the browser must calculate the whole page again, 60 times a second, and it stutters.
+
+A loader in three lines:
+
+~~~
+.loader { width: 32px; aspect-ratio: 1; border: 4px solid #d5dbea; border-top-color: #2f5bd8; border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { rotate: 360deg; } }
+~~~
+
+Some people feel sick when things move. They have told their system so. Listen to them:
+
+~~~
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+~~~
+--- quiz
+Which of these is smooth to animate? ¦ translate ¦ width ¦ margin-top ¦ It does not change the layout, so the graphics chip can do it alone.
+--- start
+<style>
+  .loader { width: 40px; height: 40px; border: 5px solid #d5dbea; border-top-color: #2f5bd8; border-radius: 50%; }
+  @keyframes spin { to { rotate: 360deg; } }
+</style>
+<div class="loader" role="status" aria-label="Loading"></div>
+--- task
+Let it turn: <code>animation: spin 0.8s linear infinite</code>. Then add <code>@media (prefers-reduced-motion: reduce)</code>, in which <code>.loader</code> has <code>animation-duration: 3s</code>.
+--- swap
+border-radius: 50%; }
+==>
+border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .loader { animation-duration: 3s; }
+  }
+--- expect code
+/^(?=[\s\S]*animation:\s*(?=[^;}]*spin)(?=[^;}]*0?\.8s)(?=[^;}]*linear)(?=[^;}]*infinite))(?=[\s\S]*@media\s*\(\s*prefers-reduced-motion:\s*reduce\s*\)\s*\{\s*\.loader\s*\{[^}]*animation)/
+=== has-selector | :has(), the parent selector | Let a box change because of what is inside it. | a | after=modern-css
+For 25 years CSS could only look down: "a link in a menu". Now it can look **up and around**:
+
+~~~
+.card:has(img)               a card that contains a picture
+form:has(:invalid)           a form with a mistake in it
+label:has(:checked)          the label of the chosen option
+h2:has(+ p)                  a heading with a paragraph right after it
+body:has(dialog[open])       the whole page, while a window is open
+~~~
+
+@@look
+<label class="o"><input type="radio" name="p" checked> Basic</label><label class="o"><input type="radio" name="p"> Plus</label><style>.o { display: block; border: 1px solid #ccd; border-radius: 10px; padding: 10px; margin: 6px 0; }</style>
+---
+.o { background: #fff; } | Two options. The small point is all you see.
+.o:has(:checked) { border-color: #2f5bd8; background: #eef3ff; } | The whole box of the chosen option gets a colour. No JavaScript.
+@@end
+
+Things that needed JavaScript before:
+
+- [[body:has(dialog[open]) { overflow: hidden; }]]: the page behind a window does not scroll.
+- [[.list:not(:has(li))::after { content: "Nothing here yet"; }]]: a text for an empty list.
+- [[.grid:has(> :nth-child(5)) { ... }]]: another layout from five cards on.
+- [[:root:has(#dark:checked) { ... }]]: a switch for dark mode.
+
+All current browsers know it since the end of 2023. For very old ones, keep the page usable without it: it should only be nicer with it.
+
+Do not write [[body:has(...)]] with something very general inside. The browser would have to check it at every small change.
+--- quiz
+What does label:has(:checked) choose? ¦ The label whose field is chosen ¦ The field ¦ All labels ¦ :has() looks inside, but the element in front of it is chosen.
+--- start
+<style>
+  .option { display: block; border: 2px solid #d5dbea; border-radius: 12px; padding: 12px; margin: 8px 0; }
+</style>
+<label class="option"><input type="radio" name="size" checked> Small</label>
+<label class="option"><input type="radio" name="size"> Large</label>
+--- task
+The box of the chosen option should have a blue line: a rule <code>.option:has(:checked)</code> with <code>border-color: #2f5bd8</code>.
+--- swap
+margin: 8px 0; }
+==>
+margin: 8px 0; }
+  .option:has(:checked) { border-color: #2f5bd8; }
+--- expect code
+/\.option:has\(\s*(?:input)?:checked\s*\)\s*\{[^}]*border(?:-color)?:[^;}]*#2f5bd8/i
+=== colour-systems | Build a colour system | color-mix, oklch and light-dark: many shades from one colour. | a | after=dark-mode
+A design needs about ten shades of its main colour: for hover, for backgrounds, for lines. Do not pick them by hand. Let CSS mix them:
+
+~~~
+:root {
+  --brand: oklch(55% 0.18 262);
+  --brand-dark: color-mix(in oklch, var(--brand), black 20%);
+  --brand-soft: color-mix(in oklch, var(--brand), white 88%);
+}
+~~~
+
+@@look
+<div class="r"><span class="a">Button</span><span class="k">Hover</span><span class="c">Note</span></div><style>.r { display: flex; gap: 8px; } .r span { padding: 14px; border-radius: 8px; color: #fff; } .c { color: #223 !important; }</style>
+---
+.r { --main: #2f5bd8; } .a { background: var(--main); } | One colour is given.
+.r { --main: #2f5bd8; } .a { background: var(--main); } .k { background: color-mix(in oklch, var(--main), black 22%); } .c { background: color-mix(in oklch, var(--main), white 85%); } | The other two are mixed from it.
+.r { --main: #b4552d; } .a { background: var(--main); } .k { background: color-mix(in oklch, var(--main), black 22%); } .c { background: color-mix(in oklch, var(--main), white 85%); } | Change the one colour, and all others follow.
+@@end
+
+Why **oklch**? In [[hsl]], yellow and blue with the same lightness do not look equally bright. In [[oklch]] they do: first number brightness, second strength, third the colour. So text stays readable when you change only the colour.
+
+Light and dark in one line:
+
+~~~
+:root { color-scheme: light dark; }
+body  { background: light-dark(white, #10131c); color: light-dark(#1a1d29, #e8eaf2); }
+~~~
+
+Give the names by their **job**, not by their look: [[--surface]], [[--text]], [[--line]], [[--danger]]. A name such as [[--light-grey]] becomes a lie in dark mode.
+--- quiz
+Which name is good for a colour variable? ¦ --surface ¦ --light-grey ¦ --colour3 ¦ It names the job. In dark mode the value changes, the job stays.
+--- start
+<style>
+  :root { --brand: #2f5bd8; }
+  button { background: var(--brand); color: white; border: 0; padding: 12px 20px; border-radius: 10px; }
+  .note { background: #eee; padding: 12px; border-radius: 10px; }
+</style>
+<button>Save</button>
+<p class="note">A quiet note in the same family of colours.</p>
+--- task
+Mix the background of <code>.note</code> from the brand colour: <code>color-mix(in oklch, var(--brand), white 85%)</code>.
+--- swap
+background: #eee;
+==>
+background: color-mix(in oklch, var(--brand), white 85%);
+--- expect code
+/\.note\s*\{[^}]*background(?:-color)?:\s*color-mix\(\s*in\s+\w+\s*,\s*var\(\s*--brand\s*\)\s*,\s*white\s+\d+%\s*\)/
+=== every-language | Layouts for every language | Logical sides, long words and scripts that run from right to left. | a | after=organise-css
+Arabic and Urdu run from right to left. German words are long. Tamil letters are higher. A good layout survives all of that.
+
+Do not say left and right, but **start and end**:
+
+~~~
+margin-inline-start: 16px;   /* instead of margin-left */
+padding-inline: 20px;        /* left and right */
+padding-block: 12px;         /* top and bottom */
+inset-inline-end: 8px;       /* instead of right */
+text-align: start;           /* instead of left */
+border-start-start-radius: 12px;
+~~~
+
+@@look
+<div class="t"><p class="q">Hello</p></div><style>.q { background: #eef1f8; padding: 10px; margin: 0; }</style>
+---
+.q { border-left: 4px solid #2f5bd8; } | The line is on the left. Fine for English.
+.t { direction: rtl; } .q { border-left: 4px solid #2f5bd8; } | From right to left: the text moves, the line stays on the wrong side.
+.t { direction: rtl; } .q { border-inline-start: 4px solid #2f5bd8; } | With inline-start the line goes along to the beginning.
+@@end
+
+- The HTML says the direction: [[<html lang="ar" dir="rtl">]]. Flex and grid turn around by themselves.
+- Never a fixed width for a button. "Save" is [[Speichern]] in German and [[சேமிக்கவும்]] in Tamil. Use padding.
+- Tamil, Hindi and Thai need more space between the lines: [[line-height: 1.7]].
+- No [[letter-spacing]] and no [[uppercase]] for them. Joined letters would fall apart, and there are no capitals.
+- [[overflow-wrap: anywhere]] saves you from very long words and addresses.
+
+Try it: translate your page with the browser into German and into Arabic. In two minutes you know where it breaks.
+--- quiz
+What is margin-inline-start in an Arabic page? ¦ The right side ¦ The left side ¦ The top ¦ Start is where reading begins. In Arabic that is the right.
+--- start
+<style>
+  .quote { border-left: 4px solid #2f5bd8; padding-left: 16px; }
+</style>
+<p class="quote">Practice every day.</p>
+<p class="quote" dir="rtl">تدرب كل يوم</p>
+--- task
+The second line is on the wrong side. Use <code>border-inline-start</code> and <code>padding-inline-start</code>.
+--- swap
+border-left: 4px solid #2f5bd8; padding-left: 16px;
+==>
+border-inline-start: 4px solid #2f5bd8; padding-inline-start: 16px;
+--- expect code
+/\.quote\s*\{(?=[^}]*border-inline-start:\s*4px)(?=[^}]*padding-inline-start:\s*16px)(?![^}]*-left)/
+=== project-dashboard | Project: a dashboard | A page with side bar, key figures and a chart, only with CSS. | a
+The last project brings everything together: named areas, variables, a chart without a picture, a phone layout.
+
+~~~
+.app { display: grid; grid-template: "side main" 1fr / 220px 1fr; min-height: 100dvh; }
+
+@media (max-width: 700px) {
+  .app { grid-template: "main" 1fr "side" auto / 1fr; }     /* the menu goes to the bottom */
+}
+~~~
+
+A bar chart needs only one number for each bar. It comes from the HTML:
+
+~~~
+<div class="bar" style="--v: 70"></div>
+
+.bar { height: calc(var(--v) * 1%); background: var(--brand); border-radius: 6px 6px 0 0; }
+~~~
+
+@@look
+<div class="c"><i style="--v:40"></i><i style="--v:75"></i><i style="--v:55"></i><i style="--v:90"></i></div><style>.c { display: flex; gap: 8px; height: 110px; width: 200px; }</style>
+---
+.c i { background: #2f5bd8; width: 30px; } | Four boxes in a row, all full height.
+.c i { background: #2f5bd8; width: 30px; height: calc(var(--v) * 1%); } | Each takes its own number as height. But they hang from the top.
+.c { align-items: end; } .c i { background: #2f5bd8; width: 30px; height: calc(var(--v) * 1%); border-radius: 5px 5px 0 0; } | align-items: end puts them on the ground. A chart.
+@@end
+
+Before you show it:
+
+1. Numbers with [[font-variant-numeric: tabular-nums]], so they do not dance.
+2. One chart is the biggest thing on the page. Not five equal boxes.
+3. The chart also says it in words, for people who cannot see it: [[role="img" aria-label="Sales grew from 40 to 90"]].
+4. Pull the window small. Is everything still there?
+--- quiz
+How does each bar get its height? ¦ From a variable in its style attribute ¦ From its own class ¦ From a picture ¦ One rule for all bars, and each brings its own number.
+--- start
+<style>
+  .chart { display: flex; gap: 8px; height: 140px; align-items: end; border-bottom: 2px solid #1f2a44; }
+  .chart i { flex: 1; background: #2f5bd8; border-radius: 6px 6px 0 0; }
+</style>
+<h3>Learners per day</h3>
+<div class="chart" role="img" aria-label="Learners per day: 30, 55, 45, 80, 95">
+  <i style="--v: 30"></i><i style="--v: 55"></i><i style="--v: 45"></i><i style="--v: 80"></i><i style="--v: 95"></i>
+</div>
+--- task
+No bar has a height yet. Give <code>.chart i</code> the height <code>calc(var(--v) * 1%)</code>, and let the last bar (<code>.chart i:last-child</code>) have the background <strong>tomato</strong>.
+--- swap
+border-radius: 6px 6px 0 0; }
+==>
+border-radius: 6px 6px 0 0; height: calc(var(--v) * 1%); }
+  .chart i:last-child { background: tomato; }
+--- expect code
+/^(?=[\s\S]*\.chart i\s*\{[^}]*height:\s*calc\(\s*var\(\s*--v\s*\)\s*\*\s*1%\s*\))(?=[\s\S]*\.chart i:last-child\s*\{[^}]*background(?:-color)?:\s*tomato)/

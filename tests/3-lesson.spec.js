@@ -13,7 +13,7 @@ test('An example is not marked, but the answer counts even when it is written in
   await solve(page); await expect(page.locator('.ex-note')).toBeHidden();
 });
 test('Python runs in the browser', async ({ page }) => {
-  test.slow(); await page.goto('/python/print-and-variables.html'); await ready(page); await page.locator('#run').click(); await expect(page.locator('#output, .console').first()).toContainText('Asha', { timeout: 90000 });
+  test.slow(); await done(page, 'python', 1); await page.goto('/python/print-and-variables.html'); await ready(page); await page.locator('#run').click(); await expect(page.locator('#output, .console').first()).toContainText('Asha', { timeout: 90000 });
 });
 test('SQL compiler gives an answer', async ({ page }) => {
   await page.goto('/online-sql-compiler.html'); await ready(page); await page.locator('#run').click(); await expect(page.locator('.wb-out')).toContainText(/\w/, { timeout: 45000 });

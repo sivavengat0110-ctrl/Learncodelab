@@ -681,10 +681,10 @@ const { md, inline } = require('./md');
 const moreDir = path.join(__dirname, 'more');
 const COURSE_ORDER = ['html', 'css', 'javascript', 'python', 'sql', 'java', 'react', 'typescript', 'git', 'dsa', 'data', 'ai-basics', 'genai', 'llm-apis', 'rag', 'ai-agents', 'mcp', 'ai-safety', 'fastapi', 'pytorch',
   'tailwind', 'nextjs', 'vue', 'angular', 'bootstrap', 'sass', 'jquery', 'xml', 'accessibility', 'ux',
-  'c', 'cpp', 'csharp', 'go', 'rust', 'swift', 'ruby', 'lua', 'bash', 'regex', 'oop', 'design-patterns', 'system-design',
+  'c', 'cpp', 'csharp', 'go', 'rust', 'kotlin', 'swift', 'dart', 'ruby', 'lua', 'bash', 'regex', 'os', 'dbms', 'compiler-design', 'oop', 'design-patterns', 'system-design',
   'nodejs', 'express', 'php', 'django', 'flask', 'springboot', 'dotnet', 'rest-api', 'graphql', 'auth',
-  'mysql', 'postgres', 'mongodb', 'redis', 'firebase', 'vector-db',
-  'excel', 'powerbi', 'stats', 'mathai', 'dataviz', 'r', 'data-engineering',
+  'mysql', 'postgres', 'sqlite', 'mongodb', 'redis', 'firebase', 'vector-db',
+  'excel', 'google-sheets', 'powerbi', 'numpy', 'pandas', 'stats', 'mathai', 'dataviz', 'r', 'data-engineering',
   'ml-sklearn', 'tensorflow', 'transformers', 'opencv', 'nlp', 'pydantic', 'local-llms', 'ai-apps', 'mlops', 'cloud-ai',
   'docker', 'kubernetes', 'cicd', 'terraform', 'aws', 'azure', 'gcp', 'networking', 'sre',
   'testing', 'playwright', 'performance-testing', 'cybersec', 'ethical-hacking', 'agile', 'support',
@@ -865,12 +865,12 @@ const PATHS = [
 
 const CATEGORIES = [
   ['Web', ['html', 'css', 'javascript', 'typescript', 'react', 'nextjs', 'vue', 'angular', 'tailwind', 'bootstrap', 'sass', 'jquery', 'xml', 'accessibility', 'ux']],
-  ['Languages', ['python', 'java', 'c', 'cpp', 'csharp', 'go', 'rust', 'swift', 'ruby', 'lua', 'bash', 'regex']],
-  ['Backend and databases', ['nodejs', 'express', 'django', 'flask', 'fastapi', 'springboot', 'dotnet', 'php', 'rest-api', 'graphql', 'auth', 'sql', 'mysql', 'postgres', 'mongodb', 'redis', 'firebase', 'vector-db']],
-  ['Data', ['excel', 'data', 'dataviz', 'stats', 'mathai', 'r', 'powerbi', 'data-engineering']],
+  ['Languages', ['python', 'java', 'c', 'cpp', 'csharp', 'go', 'rust', 'kotlin', 'swift', 'dart', 'ruby', 'lua', 'bash', 'regex']],
+  ['Backend and databases', ['nodejs', 'express', 'django', 'flask', 'fastapi', 'springboot', 'dotnet', 'php', 'rest-api', 'graphql', 'auth', 'sql', 'mysql', 'postgres', 'sqlite', 'mongodb', 'redis', 'firebase', 'vector-db']],
+  ['Data', ['excel', 'google-sheets', 'numpy', 'pandas', 'data', 'dataviz', 'stats', 'mathai', 'r', 'powerbi', 'data-engineering']],
   ['AI', ['ai-basics', 'ml-sklearn', 'pytorch', 'tensorflow', 'transformers', 'nlp', 'opencv', 'genai', 'llm-apis', 'pydantic', 'rag', 'ai-agents', 'mcp', 'ai-safety', 'local-llms', 'ai-apps', 'mlops', 'cloud-ai']],
   ['Cloud and DevOps', ['git', 'docker', 'kubernetes', 'cicd', 'terraform', 'aws', 'azure', 'gcp', 'networking', 'sre']],
-  ['Software engineering', ['dsa', 'oop', 'design-patterns', 'system-design', 'testing', 'playwright', 'performance-testing', 'cybersec', 'ethical-hacking', 'agile', 'support']],
+  ['Software engineering', ['dsa', 'os', 'dbms', 'compiler-design', 'oop', 'design-patterns', 'system-design', 'testing', 'playwright', 'performance-testing', 'cybersec', 'ethical-hacking', 'agile', 'support']],
   ['Apps, games and devices', ['android', 'flutter', 'react-native', 'unity', 'unreal', 'solidity', 'embedded', 'iot']],
   ['Business platforms', ['salesforce', 'servicenow', 'rpa']]
 ];

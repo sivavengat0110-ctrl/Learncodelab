@@ -388,7 +388,7 @@
   // code and what the browser makes of it. The sample lives in its own shadow root, so its styles never touch the page.
   function look(box, f) {
     var e = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
-    if (!box.firstChild) { box.innerHTML = '<div class="a-look"><pre><code></code></pre><div class="a-see" inert aria-hidden="true"></div></div>'; box.see = box.querySelector('.a-see').attachShadow({ mode: 'closed' }); if (f.html) box.see.innerHTML = '<style>' + BASE + '</style><style id="s"></style><div id="stage">' + f.html + '</div>'; }
+    if (!box.firstChild) { box.innerHTML = '<div class="a-look"><pre><code></code></pre><div class="a-see" inert aria-hidden="true"></div></div>'; box.see = box.querySelector('.a-see').attachShadow({ mode: 'closed' }); if (f.html) box.see.innerHTML = '<style>' + BASE + '</style><div id="stage">' + f.html + '</div><style id="s"></style>'; }
     var c = box.querySelector('code'), was = c.textContent; c.innerHTML = f.code.split('\n').map(function (l) { return '<span' + (was && was.indexOf(l) < 0 ? ' class="new"' : '') + '>' + e(l) + '</span>'; }).join('\n');
     if (f.html) box.see.getElementById('s').textContent = f.code; else box.see.innerHTML = '<style>' + BASE + '</style><div id="stage">' + f.code + '</div>';
   }

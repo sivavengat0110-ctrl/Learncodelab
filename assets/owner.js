@@ -9,7 +9,9 @@
   function nice(c) { return c.replace(/(.{4})(?=.)/g, '$1 '); }
   function copy(t, b) { var old = b.textContent; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'Copied'; }, function () { prompt('Copy this:', t); }).then(function () { setTimeout(function () { b.textContent = old; }, 1600); }); }
   function bad(e) { var m = String(e && e.message || e); toast(/fetch|network/i.test(m) ? 'No connection. Please try again.' : m); }
-  function signIn(text) { say.textContent = text; var b = btn('btn primary', 'Sign in', function () { window.CNSign.open({ next: location.href.split('#')[0] }); }); say.parentNode.appendChild(b); }
+  // Without the right, nobody stays on this page. Home opens instead: with the sign-in window for a visitor, with one sentence for others
+  function home(text, ask) { try { sessionStorage.setItem('cn:gate', JSON.stringify(ask ? { next: location.pathname + location.hash, text: text } : { say: text || '' })); } catch (e) { /* storage blocked */ } location.replace('index.html'); }
+  function guard() { var here = !!P.session(); document.addEventListener('cn:progress', function () { if (P.session()) here = true; else if (here) { here = false; home(); } }); }
   function csv(name, rows) {
     var safe = function (v) { v = v == null ? '' : String(v); if (/^[=+\-@\t]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }, a = el('a');   // a name that looks like a formula must not run in Excel
     a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(function (r) { return r.map(safe).join(','); }).join('\r\n')], { type: 'text/csv' })); a.download = name.replace(/[^\w -]/g, '') + '.csv'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
@@ -60,7 +62,7 @@
 
   /* ================= my college ================= */
   function college() {
-    if (!P || !P.enabled) { say.textContent = 'Accounts are not switched on yet.'; return; } if (!P.session()) return signIn('Sign in to see your college plan.');
+    if (!P || !P.enabled) { say.textContent = 'Accounts are not switched on yet.'; return; } guard(); if (!P.session()) return home('Sign in to see your college plan.', true);
     P.askPlan(true).then(function (p) {
       cl.hidden = false; cl.innerHTML = ''; p = p || {}; if (!p.college) { say.textContent = p.full ? 'All licences of ' + p.full + ' are used at the moment. Please tell your teacher.' : 'You are not in a college plan yet. Sign in with your college email, or type the code of your teacher.'; var a = el('a', 'btn primary', 'I have a code'); a.href = 'practice/index.html#iv-code-box'; add(cl, a); return; }
       say.textContent = p.college + (p.college_on ? ', ' + PLAN[p.plan] + ' plan, open until ' + date(p.ends_on) + '.' : '. The plan is not active at the moment.') + (p.head ? ' You see the whole college.' : p.teacher ? ' You see your own classes.' : p.class ? ' Your class: ' + p.class + '.' : '');
@@ -85,8 +87,8 @@
   function live(c) { return c.active && left(c) >= 0; }
   function state(c) { var d = left(c); return !c.active ? ['off', 'Switched off'] : d < 0 ? ['off', 'Ended'] : c.used >= c.seats ? ['warn', 'Full'] : d <= 30 ? ['warn', d === 0 ? 'Ends today' : 'Ends in ' + many(d, 'day', 'days')] : ['on', 'Open']; }
   function owner() {
-    if (!P || !P.enabled) { say.textContent = 'Accounts are not switched on yet.'; return; } if (!P.session()) return signIn('Sign in with the account of the owner.');
-    P.askPlan(true).then(function (p) { if (!p || !p.owner) { say.textContent = 'This page is only for the owner of the site.'; return; } tab = TABS.some(function (t) { return t[0] === location.hash.slice(1); }) ? location.hash.slice(1) : 'overview'; load(); });
+    if (!P || !P.enabled) { say.textContent = 'Accounts are not switched on yet.'; return; } guard(); if (!P.session()) return home('Sign in to go on.', true);
+    P.askPlan(true).then(function (p) { if (!p || !p.owner) { if (P.session()) home('This page is not open for your account.'); return; } document.querySelector('.ow').classList.remove('shut'); tab = TABS.some(function (t) { return t[0] === location.hash.slice(1); }) ? location.hash.slice(1) : 'overview'; load(); });
     window.addEventListener('hashchange', function () { var h = location.hash.slice(1); if (O && h !== tab && TABS.some(function (t) { return t[0] === h; })) go(h); });
   }
   function load() { return P.ask('owner_overview', {}).then(function (o) { O = o; draw(); }, function (e) { say.textContent = 'The page could not be loaded: ' + e.message; }); }

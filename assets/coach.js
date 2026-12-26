@@ -565,7 +565,7 @@
   var TOKEN = /"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`[^`\n]*`|[A-Za-z_$@#][\w$-]*|\d+(?:\.\d+)?[a-z%]*|[^\s\w]/g;
   function toks(s) { return s.match(TOKEN) || []; }
   function flat(s) { return s.replace(/\s+/g, ' ').trim(); }
-  function note(s) { return /^\s*(#(?!include|\w+\s*\{)|\/\/|--|\/\*|<!--)/.test(s); }
+  function note(s) { return /^\s*(#(?!include|define|undef|if|el|end|pragma|\w+\s*\{)|\/\/|--|\/\*|<!--)/.test(s); }
   function rows(code) { return code.split('\n').map(function (t, i) { return { t: flat(t), raw: t, n: i + 1 }; }).filter(function (r) { return r.t && !note(r.t); }); }
   function same(a, b) { return a.t.replace(/'/g, '"').replace(/;$/, '') === b.t.replace(/'/g, '"').replace(/;$/, ''); }
   function alike(a, b) { var x = toks(a), y = toks(b).slice(), n = 0; if (!x.length || !y.length) return 0; x.forEach(function (t) { var i = y.indexOf(t); if (i >= 0) { n++; y.splice(i, 1); } }); return 2 * n / (x.length + toks(b).length); }
@@ -593,6 +593,12 @@
     var need = B.map(function (r, j) { return j; }).filter(function (j) { return !doneB[j]; }), extra = A.map(function (r, i) { return i; }).filter(function (i) { return !doneA[i]; }), st = [];
     if (!need.length) {
       if (extra.length) { var e = A[extra[0]]; st.push(say(e.n, 'Line ' + e.n + ' is not needed.', 'All other lines look right. What does this line change?', e.n + '-வது வரி தேவையில்லை.', 'மற்ற வரிகள் சரியாகத் தெரிகின்றன. இந்த வரி எதை மாற்றுகிறது?')); }
+      else pairs.some(function (p) {   // the words are the same: a sign at the end or the spaces in front are not
+        var a = A[p[0]], b = B[p[1]], g = function (t) { return /^\s*/.exec(t)[0].length; };
+        if (/;$/.test(b.t) && !/;$/.test(a.t)) st.push(say(a.n, 'You are very close. A ' + tick(';') + ' is missing on line ' + a.n + '.', 'It ends the line.', 'மிக அருகில் உள்ளீர்கள். ' + a.n + '-வது வரியில் ஒரு ' + tick(';') + ' விட்டுப்போனது.', 'அது வரியை முடிக்கிறது.'));
+        else if (g(a.raw) !== g(b.raw)) st.push(say(a.n, 'Look at the spaces in front of line ' + a.n + '.', g(b.raw) < g(a.raw) ? 'It must start further to the left.' : 'It must start further to the right.', a.n + '-வது வரிக்கு முன் உள்ள இடைவெளிகளைப் பாருங்கள்.', g(b.raw) < g(a.raw) ? 'அது இன்னும் இடது பக்கம் தொடங்க வேண்டும்.' : 'அது இன்னும் வலது பக்கம் தொடங்க வேண்டும்.'));
+        return st.length;
+      });
       return { steps: st, left: 0 };
     }
     // the lines that belong to the challenge come first, before lines that were there from the start

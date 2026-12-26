@@ -151,6 +151,7 @@
       }, function () { onOut('SQL could not be loaded. Check your internet connection and try again.\n', 'err'); });
     },
     remote: function (code, onOut, onStatus, cfg) {
+      if (cfg.runtime === 'cc') return native('cpp', code, { c: true, input: cfg.input }, onOut, onStatus);   // C with the real compiler
       if (cfg.runtime === 'java' || cfg.runtime === 'c++') return native(cfg.runtime === 'java' ? 'java' : 'cpp', code, { input: cfg.input }, onOut, onStatus);
       var url = (window.CN_CONFIG || {}).RUNNER_URL;
       if (!url || cfg.runtime === 'none') {

@@ -1,0 +1,954 @@
+@@@ sql | - |
+=== what-is-a-database | What a database is | Tables, rows, keys, and which database to install. | b | after=-
+A shop has customers, products and orders. In one big Excel sheet this goes wrong soon: two people write at the same time, a name is spelled in three ways, and with a million rows nothing moves.
+
+A **database** solves this. The data lies in **tables**, and a program in front of them takes care of everything.
+
+~~~
+students
+id | name  | city    | marks
+1  | Asha  | Chennai | 82
+2  | Ravi  | Madurai | 67
+~~~
+
+- A **row** is one thing: one student.
+- A **column** is one kind of information: the city.
+- The **primary key** ([[id]]) is there only once. With it you find exactly one row.
+
+@@talk You, SQL, Database, Disk
+You > SQL | SELECT name FROM students WHERE city = 'Chennai'; | You say WHAT you want. Not how to find it.
+SQL > Database | a plan | The database thinks: is there an index? Which way is the fastest?
+Database > Disk | read only the needed parts | Not the whole table, if it can be avoided.
+Database > You | Asha, Meena | A new small table is the answer.
+@@end
+
+**SQL** is the language. The programs that speak it: **MySQL** and **PostgreSQL** (free, for websites), **SQLite** (one single file, in every phone), **SQL Server** and **Oracle** (big companies). 90% is the same everywhere. Learn it once.
+
+Here it runs in your browser, with SQLite. The table [[students]] is ready in every lesson.
+
+You write commands in capitals by habit. The database does not care. Every command ends with [[;]].
+--- quiz
+What is a primary key? ¦ A value that is there only once and names one row ¦ The password ¦ The first column in every case ¦ With the key you always find exactly one row.
+--- start
+SELECT * FROM students;
+--- task
+Run it and look at the whole table. Then show only one row: the student with <code>id = 3</code>. Add <code>WHERE id = 3</code> before the semicolon.
+--- swap
+FROM students;
+==>
+FROM students WHERE id = 3;
+--- expect out
+/^\s*id[^\n]*\n(?:[-+\s]*\n)?\s*3\b[^\n]*Meena[^\n]*\s*$/
+=== sort-by-more | Sort by several columns | First by city, then by marks, and where NULL goes. | b | after=where-and-order
+~~~
+SELECT name, city, marks
+FROM students
+ORDER BY city, marks DESC;
+~~~
+
+First by city from A to Z. **Only if two cities are equal**, the marks decide, the highest first.
+
+@@steps
+Ravi Madurai 67, Asha Chennai 82, Meena Chennai 91 | The rows in no order.
+ORDER BY city | Chennai, Chennai, Madurai. But who is first in Chennai? Nobody knows.
+..., marks DESC | In Chennai: Meena 91 before Asha 82. Now the order is fixed.
+@@end
+
+- [[ASC]] is from small to large. It is the normal case, you need not write it.
+- [[DESC]] belongs only to the column in front of it. [[ORDER BY city, marks DESC]] turns only the marks.
+- You may sort by something that is not shown, and by a calculation: [[ORDER BY LENGTH(name)]].
+- [[ORDER BY 2]] means the second column. Short, but it breaks when you change the columns.
+
+Without [[ORDER BY]] there is **no** order. It may look sorted today and different tomorrow.
+
+Page by page, as in a shop: [[LIMIT 10 OFFSET 20]] skips 20 rows and shows the next 10. This is page 3. Always together with [[ORDER BY]].
+--- quiz
+ORDER BY city, marks: when do the marks decide? ¦ Only when the city is equal ¦ Always first ¦ Never ¦ The second column is asked only if the first one is a draw.
+--- start
+SELECT name, city, marks
+FROM students
+ORDER BY city;
+--- task
+Within each city the best student should come first. Add the marks, from large to small.
+--- swap
+ORDER BY city;
+==>
+ORDER BY city, marks DESC;
+--- expect out
+/Meena[\s\S]*Asha[\s\S]*Karthik[\s\S]*Ravi[\s\S]*Suresh[\s\S]*Divya/
+=== text-functions | Work with text | Join, cut, replace and clean text in a query. | b | after=like-in-between
+~~~
+UPPER(name)                    -- ASHA
+LENGTH(name)                   -- 4
+SUBSTR(name, 1, 3)             -- Ash     begin at 1, three letters
+name || ' from ' || city       -- Asha from Chennai
+REPLACE(phone, ' ', '')        -- without spaces
+TRIM('  Asha ')                -- without spaces at the ends
+~~~
+
+@@steps
+'  asha KUMAR ' | This is how people type.
+TRIM(...) | 'asha KUMAR'
+LOWER(...) | 'asha kumar'
+UPPER(SUBSTR(x, 1, 1)) || SUBSTR(x, 2) | 'Asha kumar': the first letter big, then the rest.
+@@end
+
+The bars [[||]] glue texts together. In MySQL you write [[CONCAT(a, b)]] instead. Is one of them [[NULL]]? Then the whole result is NULL. Protect yourself: [[COALESCE(city, '')]].
+
+These functions change only **what you see**. The table stays as it was. To change it, use [[UPDATE students SET name = TRIM(name)]].
+
+A trap for later: [[WHERE LOWER(email) = 'a@b.com']] cannot use a normal index on email. The database must look at every row. Better save emails in small letters from the start.
+
+Texts are in **single** quotes: [['Chennai']]. Double quotes are for the names of columns. A quote inside a text is written twice: [['It''s']].
+--- quiz
+What does 'a' || NULL give? ¦ NULL ¦ 'a' ¦ 'aNULL' ¦ NULL means unknown. Something with an unknown part is unknown too.
+--- start
+SELECT name, city
+FROM students
+ORDER BY id;
+--- task
+Show one column called <code>label</code> with texts such as <strong>ASHA (Chennai)</strong>: the name in capitals, then the city in brackets. Use <code>UPPER</code> and <code>||</code>.
+--- swap
+SELECT name, city
+==>
+SELECT UPPER(name) || ' (' || city || ')' AS label
+--- expect out
+/label[\s\S]*ASHA \(Chennai\)[\s\S]*RAVI \(Madurai\)/
+=== numbers-and-rounding | Calculate in a query | Round, divide and avoid the whole number trap. | b | after=text-functions
+~~~
+ROUND(marks * 1.05, 1)      -- one digit after the dot
+marks % 2                   -- the rest
+ABS(-5)                     -- 5
+MAX(a, b)                   -- SQLite. MySQL and Postgres: GREATEST(a, b)
+~~~
+
+The trap that everybody meets:
+
+@@steps
+82 / 100 | 0! Whole number divided by whole number gives a whole number (SQLite, Postgres, SQL Server).
+82 / 100.0 | 0.82. One number with a dot is enough.
+82 * 1.0 / 100 | 0.82, useful when both are columns.
+CAST(82 AS REAL) / 100 | 0.82, said clearly.
+@@end
+
+MySQL gives 0.82 for the first line already. So write the dot always, and it is right everywhere.
+
+Percent of the whole:
+
+~~~
+SELECT city,
+       ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM students), 1) AS percent
+FROM students
+GROUP BY city;
+~~~
+
+For **money** use whole numbers (paise) or [[DECIMAL(10, 2)]]. Never [[FLOAT]]: 0.1 + 0.2 is not exactly 0.3 there.
+
+Dividing by zero gives NULL in SQLite and MySQL, and an error in Postgres. Safe everywhere: [[a / NULLIF(b, 0)]].
+--- quiz
+What does SELECT 1 / 2 give in SQLite? ¦ 0 ¦ 0.5 ¦ 1 ¦ Two whole numbers give a whole number. The half is cut off.
+--- start
+SELECT name, marks / 100 AS part
+FROM students
+ORDER BY id;
+--- task
+Every part is 0. Make it right: divide by <code>100.0</code>. The first row should show <strong>0.82</strong>.
+--- swap
+marks / 100
+==>
+marks / 100.0
+--- expect out
+/Asha\s*\|\s*0\.82/
+=== dates-in-sql | Dates | Today, the difference in days and grouping by month. | b | after=numbers-and-rounding
+Write dates in one form only: **year-month-day**, [['2026-08-15']]. It sorts correctly and everybody understands it.
+
+~~~
+DATE('now')                          -- today
+DATE('2026-01-31', '+1 month')       -- one month later
+JULIANDAY(b) - JULIANDAY(a)          -- days between two dates
+STRFTIME('%Y-%m', day)               -- '2026-08'
+~~~
+
+Here the databases are different. The same three questions:
+
+- MySQL: [[CURDATE()]], [[DATEDIFF(b, a)]], [[DATE_FORMAT(day, '%Y-%m')]]
+- Postgres: [[CURRENT_DATE]], [[b - a]], [[TO_CHAR(day, 'YYYY-MM')]]
+
+@@steps
+2026-01-05, 2026-01-20, 2026-02-03 | Three orders.
+STRFTIME('%Y-%m', day) | 2026-01, 2026-01, 2026-02
+GROUP BY month | Two boxes.
+COUNT(*) | January 2, February 1. The base of every monthly report.
+@@end
+
+Search for a whole month? Not with [[LIKE '2026-08%']], but as a range:
+
+~~~
+WHERE day >= '2026-08-01' AND day < '2026-09-01'
+~~~
+
+This uses an index, and it is also right if the column has a time. [[BETWEEN ... AND '2026-08-31']] would lose everything on the last day after midnight.
+
+Save the time in **UTC** and change it only when you show it. Otherwise your report is wrong as soon as somebody lives in another country.
+--- quiz
+Which condition finds all of August, also with times? ¦ day &gt;= '2026-08-01' AND day &lt; '2026-09-01' ¦ day BETWEEN '2026-08-01' AND '2026-08-31' ¦ day = '2026-08' ¦ The end is open: everything before the first of September.
+--- start
+CREATE TABLE orders (id INTEGER, day TEXT, amount INTEGER);
+INSERT INTO orders VALUES (1, '2026-01-05', 300), (2, '2026-01-20', 200), (3, '2026-02-03', 700);
+
+SELECT day, amount FROM orders;
+--- task
+Show the sum for each month: <code>STRFTIME('%Y-%m', day) AS month</code>, <code>SUM(amount)</code>, grouped by <code>month</code>. January has <strong>500</strong>, February <strong>700</strong>.
+--- swap
+SELECT day, amount FROM orders;
+==>
+SELECT STRFTIME('%Y-%m', day) AS month, SUM(amount) AS total
+FROM orders
+GROUP BY month
+ORDER BY month;
+--- expect out
+/2026-01\s*\|\s*500[\s\S]*2026-02\s*\|\s*700/
+=== project-first-report | Project: answers for the principal | Five real questions with one table. | b
+The principal comes with questions, not with SQL. Your job is to translate.
+
+@@steps
+"Who is good?" | Not clear. Ask back: from how many marks on? "80." So: WHERE marks >= 80
+"How many are there per city?" | "per" means GROUP BY city, "how many" means COUNT(*).
+"The best three" | ORDER BY marks DESC LIMIT 3
+"Is Madurai better than Chennai?" | AVG(marks) for each city, and compare.
+"Who has failed?" | Again a number is missing. What does failed mean?
+@@end
+
+The words that give you the clause:
+
+- "only", "from ... on", "without": [[WHERE]]
+- "per", "for each": [[GROUP BY]]
+- "the best", "the newest": [[ORDER BY]] and [[LIMIT]]
+- "different", "which ones are there": [[DISTINCT]]
+
+Before you send a number to anybody, check it with a second way. Add up the cities: do you get the number of all students? Many wrong decisions come from a query that looked right.
+
+And give the columns names that a person understands: [[AS average_marks]], not [[AVG(marks)]].
+--- quiz
+"The average for each city". What do you need? ¦ AVG and GROUP BY city ¦ WHERE city ¦ ORDER BY city ¦ "For each" is always a GROUP BY.
+--- start
+SELECT city
+FROM students;
+--- task
+Answer: "How many students are there per city, and what is their average? The best city first." Columns: <code>city</code>, <code>COUNT(*) AS number</code>, <code>AVG(marks) AS average</code>. Sort by average, the highest first.
+--- solve
+SELECT city, COUNT(*) AS number, AVG(marks) AS average
+FROM students
+GROUP BY city
+ORDER BY average DESC;
+--- expect out
+/Chennai\s*\|\s*2\s*\|\s*86\.5[\s\S]*Trichy[\s\S]*Madurai\s*\|\s*2\s*\|\s*57\.5[\s\S]*Coimbatore/
+=== kinds-of-joins | All joins at a glance | INNER, LEFT, RIGHT, FULL and CROSS with one example. | m | after=left-join
+Two tables: people and their phones. Asha has one, Ravi has none, and one phone belongs to nobody.
+
+@@steps
+INNER JOIN | Only pairs: Asha + phone 1.
+LEFT JOIN | All people: Asha + phone 1, Ravi + NULL.
+RIGHT JOIN | All phones: Asha + phone 1, NULL + phone 2. Better write a LEFT JOIN with the tables turned around.
+FULL JOIN | Everything: Asha + phone 1, Ravi + NULL, NULL + phone 2.
+CROSS JOIN | Everybody with everything: 2 × 2 = 4 rows. For all combinations, for example sizes and colours.
+@@end
+
+~~~
+SELECT p.name, f.number
+FROM people AS p
+LEFT JOIN phones AS f ON f.person_id = p.id;
+~~~
+
+Short names ([[AS p]]) make it readable. With two tables always write in front of the column where it comes from.
+
+**The most expensive mistake**: a condition on the right table in [[WHERE]] turns a LEFT JOIN into an INNER JOIN:
+
+~~~
+LEFT JOIN phones f ON f.person_id = p.id
+WHERE f.kind = 'mobile'                       -- Ravi disappears! His kind is NULL
+~~~
+
+It belongs into the [[ON]]: [[ON f.person_id = p.id AND f.kind = 'mobile']].
+
+Suddenly too many rows? Then one person has several phones, and appears once for each. This is right for a list, but wrong for a sum. Group first, then join.
+
+MySQL has no FULL JOIN. There you take a LEFT and a RIGHT JOIN with [[UNION]].
+--- quiz
+You want all people, also those without a phone. What do you take? ¦ people LEFT JOIN phones ¦ people JOIN phones ¦ people CROSS JOIN phones ¦ LEFT keeps every row of the left table.
+--- start
+CREATE TABLE people (id INTEGER, name TEXT);
+INSERT INTO people VALUES (1, 'Asha'), (2, 'Ravi');
+CREATE TABLE phones (person_id INTEGER, kind TEXT, number TEXT);
+INSERT INTO phones VALUES (1, 'mobile', '98765'), (2, 'home', '04222');
+
+SELECT p.name, f.number
+FROM people p
+LEFT JOIN phones f ON f.person_id = p.id
+WHERE f.kind = 'mobile';
+--- task
+Show <strong>all</strong> people with their mobile number. Ravi must appear with NULL. Move the condition from <code>WHERE</code> into the <code>ON</code>.
+--- swap
+ON f.person_id = p.id
+WHERE f.kind = 'mobile';
+==>
+ON f.person_id = p.id AND f.kind = 'mobile';
+--- expect out
+/Asha\s*\|\s*98765[\s\S]*Ravi\s*\|\s*NULL/
+=== self-join | A table joined with itself | Bosses, neighbours and pairs in one table. | m | after=kinds-of-joins
+An employee has a boss. The boss is an employee too. So both stand in the **same table**:
+
+~~~
+id | name  | boss_id
+1  | Meena | NULL
+2  | Asha  | 1
+3  | Ravi  | 1
+~~~
+
+Take the table twice, with two names:
+
+~~~
+SELECT e.name, b.name AS boss
+FROM staff AS e
+LEFT JOIN staff AS b ON b.id = e.boss_id;
+~~~
+
+@@talk staff as e, staff as b
+staff as e > staff as b | Asha, boss_id = 1 | e is the employee. Who has the id 1?
+staff as b > staff as e | Meena | b is the boss. Found: Asha has the boss Meena.
+staff as e > staff as b | Meena, boss_id = NULL | Meena has no boss.
+staff as b > staff as e | NULL | With LEFT JOIN she stays in the list all the same.
+@@end
+
+It is only one table on the disk. The two names help **you** and the database to know which row is meant.
+
+Other uses:
+
+- **Pairs**: who lives in the same city? [[ON a.city = b.city AND a.id < b.id]]. The [[<]] matters: without it you get Asha-Asha, and each pair twice.
+- **The row before**: today and yesterday, [[ON b.day = DATE(a.day, '-1 day')]]. Today this is easier with a window function: [[LAG]].
+
+The boss of the boss of the boss? For any depth there is [[WITH RECURSIVE]].
+--- quiz
+Why a.id &lt; b.id when looking for pairs? ¦ So that each pair appears only once and nobody with himself ¦ To sort ¦ It is faster ¦ Without it you get Asha-Meena, Meena-Asha and Asha-Asha.
+--- start
+SELECT a.name, b.name AS other, a.city
+FROM students a
+JOIN students b ON a.city = b.city
+ORDER BY a.id;
+--- task
+It shows everybody with himself, and each pair twice. Add <code>AND a.id &lt; b.id</code> to the <code>ON</code>. Two pairs are left.
+--- swap
+ON a.city = b.city
+==>
+ON a.city = b.city AND a.id < b.id
+--- expect out
+/^[^\n]*\n[^\n]*\n?\s*Asha\s*\|\s*Meena[^\n]*\n\s*Ravi\s*\|\s*Suresh[^\n]*\s*$|^[^\n]*\n\s*Asha\s*\|\s*Meena[^\n]*\n\s*Ravi\s*\|\s*Suresh[^\n]*\s*$/
+=== many-to-many | Many to many | Students and courses: why you need a third table. | m | after=self-join
+One student takes several courses. One course has several students. Where do you write that down? Not in the student ([[course1, course2, course3]] ...), and not in the course.
+
+You need a **table in between**:
+
+~~~
+CREATE TABLE enrol (
+  student_id INTEGER REFERENCES students(id),
+  course_id  INTEGER REFERENCES courses(id),
+  since      TEXT,
+  PRIMARY KEY (student_id, course_id)
+);
+~~~
+
+@@talk students, enrol, courses
+students > enrol | id 1 = student_id 1 | Which lines belong to Asha?
+enrol > courses | course_id 1 and 2 | Two lines, so two courses.
+courses > students | Python, SQL | The names of the courses. Two joins, one after another.
+@@end
+
+Each line says one thing: "student 1 takes course 2". The key is made of **both** columns. So nobody can take the same course twice.
+
+~~~
+SELECT s.name, c.title
+FROM students s
+JOIN enrol e   ON e.student_id = s.id
+JOIN courses c ON c.id = e.course_id;
+~~~
+
+What belongs to the connection stands in the middle table: since when, which mark, paid or not.
+
+You find it everywhere: orders and products, films and actors, users and groups, texts and tags. If you ever feel like writing a list with commas into a column: this is the moment for a table in between.
+--- quiz
+Where does the date of joining a course belong? ¦ Into the table in between ¦ To the student ¦ To the course ¦ It belongs to neither alone, but to the connection of both.
+--- start
+CREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT);
+INSERT INTO courses VALUES (1, 'Python'), (2, 'SQL');
+CREATE TABLE enrol (student_id INTEGER, course_id INTEGER, PRIMARY KEY (student_id, course_id));
+INSERT INTO enrol VALUES (1, 1), (1, 2), (3, 2);
+
+SELECT s.name, e.course_id
+FROM students s
+JOIN enrol e ON e.student_id = s.id
+ORDER BY s.id, e.course_id;
+--- task
+Show the title instead of the number. Join <code>courses c</code> with <code>ON c.id = e.course_id</code> and show <code>c.title</code>.
+--- swap
+SELECT s.name, e.course_id
+==>
+SELECT s.name, c.title
+====
+ON e.student_id = s.id
+==>
+ON e.student_id = s.id
+JOIN courses c ON c.id = e.course_id
+--- expect out
+/Asha\s*\|\s*Python[\s\S]*Asha\s*\|\s*SQL[\s\S]*Meena\s*\|\s*SQL/
+=== change-tables | Change a table later | ALTER, DROP, defaults and moving data safely. | m | after=create-and-rules
+~~~
+ALTER TABLE students ADD COLUMN email TEXT;
+ALTER TABLE students ADD COLUMN active INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE students RENAME COLUMN city TO town;
+ALTER TABLE students RENAME TO learners;
+DROP TABLE old_students;       -- gone, with all rows
+DELETE FROM students;          -- all rows gone, the table stays
+~~~
+
+@@steps
+the table has 1,000 rows | And you need a new column "active".
+NOT NULL without a default | Error: what should the 1,000 old rows get?
+NOT NULL DEFAULT 1 | Now they all get 1. New rows get it as well, if nobody says anything.
+@@end
+
+In a real project nobody types this into the live database by hand. Every change is a numbered file: [[007_add_email.sql]]. It goes to GitHub, and a tool (Flyway, Alembic, Prisma) runs each file exactly once, on every computer. This is called a **migration**.
+
+Two rules that have saved many evenings:
+
+1. **First a backup, then the change.** And try the backup: can you really load it?
+2. **In small steps.** To rename a column in a live system: add the new one, write both, copy the old values, change the program, and only days later remove the old one.
+
+Copy a table: [[CREATE TABLE copy AS SELECT * FROM students;]]. It takes the rows, but not the keys and rules.
+
+Fill a table from another one: [[INSERT INTO archive SELECT * FROM orders WHERE day < '2025-01-01';]]
+--- quiz
+What is a migration? ¦ A numbered file with a change to the tables ¦ Moving to another city ¦ A backup ¦ So every copy of the database gets the same changes in the same order.
+--- start
+SELECT * FROM students;
+--- task
+Before the query, add a column <code>active</code> of the type <code>INTEGER NOT NULL DEFAULT 1</code> to <code>students</code>. Then all six rows show a 1 at the end.
+--- solve
+ALTER TABLE students ADD COLUMN active INTEGER NOT NULL DEFAULT 1;
+SELECT * FROM students;
+--- expect out
+/active[\s\S]*Asha[^\n]*82\s*\|\s*1[\s\S]*Suresh[^\n]*48\s*\|\s*1/
+=== upsert | Insert or update | Write a row whether it exists or not, without errors. | m | after=insert-update-delete
+"Count the visit of this page." If the page is not in the table yet: insert it with 1. If it is: add 1. Two questions one after another are dangerous. Between them somebody else may do the same.
+
+One command does it:
+
+~~~
+INSERT INTO visits (page, n) VALUES ('/home', 1)
+ON CONFLICT (page) DO UPDATE SET n = n + 1;
+~~~
+
+@@steps
+INSERT '/home' | The table is empty. The row is written: n = 1.
+INSERT '/home' again | page is a primary key. A second one is not allowed: conflict!
+DO UPDATE SET n = n + 1 | Instead of an error, the old row is changed: n = 2.
+@@end
+
+- [[excluded.n]] is the value that you wanted to insert: [[DO UPDATE SET price = excluded.price]].
+- [[DO NOTHING]]: leave the old row as it is.
+- It needs a [[PRIMARY KEY]] or a [[UNIQUE]] on the column. Otherwise there is no conflict, and you get a second row.
+
+In MySQL the same is called [[INSERT ... ON DUPLICATE KEY UPDATE n = n + 1]].
+
+While we are here: **UPDATE and DELETE without WHERE hit all rows.** Make it a habit to write a [[SELECT]] with the same [[WHERE]] first. Do the right rows appear? Only then put the UPDATE in front. In a transaction you can still take it back with [[ROLLBACK]].
+
+[[RETURNING *]] at the end shows the rows that were just changed (Postgres, SQLite).
+--- quiz
+What does ON CONFLICT need to work? ¦ A unique key on this column ¦ An index on every column ¦ An empty table ¦ Without a unique rule nothing can collide.
+--- start
+CREATE TABLE visits (page TEXT PRIMARY KEY, n INTEGER);
+INSERT INTO visits VALUES ('/home', 1);
+
+INSERT INTO visits VALUES ('/home', 1);
+SELECT * FROM visits;
+--- task
+The second insert gives an error. Add <code>ON CONFLICT (page) DO UPDATE SET n = n + 1</code> to it. The table should then show <strong>/home 2</strong>.
+--- solve
+CREATE TABLE visits (page TEXT PRIMARY KEY, n INTEGER);
+INSERT INTO visits VALUES ('/home', 1);
+
+INSERT INTO visits VALUES ('/home', 1)
+ON CONFLICT (page) DO UPDATE SET n = n + 1;
+SELECT * FROM visits;
+--- expect out
+/\/home\s*\|\s*2\b/
+=== views | Views: save a question | Give a query a name and use it like a table. | m | after=change-tables
+You need the same long query every week. Give it a name:
+
+~~~
+CREATE VIEW city_report AS
+SELECT city, COUNT(*) AS number, ROUND(AVG(marks), 1) AS average
+FROM students
+GROUP BY city;
+
+SELECT * FROM city_report WHERE average > 70;
+~~~
+
+@@talk You, city_report, students
+You > city_report | SELECT * FROM city_report | It looks like a table.
+city_report > students | runs its saved query | A view has no data of its own. It asks fresh each time.
+students > city_report | six rows | Also the row from one second ago is in it.
+city_report > You | four cities | The finished report.
+@@end
+
+What are views good for?
+
+- **Simple**: others do not have to understand the join behind it.
+- **Safe**: people may read the view, but not the table. Leave out the column with the salary, and nobody sees it.
+- **Stable**: you change the tables, adapt the view, and all reports go on working.
+
+A view does **not** make a query faster. It is only a name. If the query is slow and the answer may be some minutes old, use a **materialized view** (Postgres): it saves the result, and you renew it with [[REFRESH MATERIALIZED VIEW]].
+
+Do not build views on views on views. After the third level nobody knows any more why it is slow.
+
+Delete it: [[DROP VIEW city_report;]]. The data stays, it was never in there.
+--- quiz
+Where is the data of a view? ¦ In the original tables ¦ In the view ¦ In the browser ¦ A normal view saves only the query, not the result.
+--- start
+SELECT name, marks FROM students WHERE marks >= 80;
+--- task
+Save this query as a view with the name <code>top_students</code> (<code>CREATE VIEW top_students AS ...</code>). Then ask it: <code>SELECT name FROM top_students ORDER BY marks DESC;</code>
+--- solve
+CREATE VIEW top_students AS
+SELECT name, marks FROM students WHERE marks >= 80;
+
+SELECT name FROM top_students ORDER BY marks DESC;
+--- expect code
+/create\s+view\s+top_students\s+as\s+select[\s\S]*marks\s*>=\s*80\s*;[\s\S]*from\s+top_students/i
+=== project-library | Project: a library | Design three tables, fill them and find late books. | m
+A small library wants to know: which books are lent, and who is late? Three things, three tables:
+
+~~~
+books  (id, title)
+people (id, name)
+loans  (book_id, person_id, day, back)     -- back is empty while the book is away
+~~~
+
+@@steps
+a loan begins | INSERT into loans, back stays NULL.
+the book comes back | UPDATE loans SET back = today. The row is not deleted: it is the history.
+which books are away? | WHERE back IS NULL
+who is late? | ... AND day older than 14 days
+the most popular book | GROUP BY book, COUNT(*), ORDER BY ... DESC
+@@end
+
+Why not a column [[lent_to]] in the table [[books]]? Then you know only today. With [[loans]] you know everything: who had it last year, how often it was lent, how long people keep it.
+
+The rule behind it: **do not overwrite history, add a row.**
+
+A nice trick: a book can be away only once at a time. The database can watch over this:
+
+~~~
+CREATE UNIQUE INDEX once ON loans (book_id) WHERE back IS NULL;
+~~~
+
+Even if two people click in the same second, only one gets the book.
+--- quiz
+How do you recognise a book that is still away? ¦ back IS NULL ¦ back = 0 ¦ The row is missing ¦ The day of return is not known yet, so it is NULL.
+--- start
+CREATE TABLE books (id INTEGER PRIMARY KEY, title TEXT);
+INSERT INTO books VALUES (1, 'Wings of Fire'), (2, 'Stars'), (3, 'Python');
+CREATE TABLE loans (book_id INTEGER, person TEXT, day TEXT, back TEXT);
+INSERT INTO loans VALUES (1, 'Asha', '2026-03-01', '2026-03-09'), (2, 'Ravi', '2026-03-02', NULL), (3, 'Meena', '2026-03-20', NULL);
+
+-- today is 2026-03-25
+SELECT b.title, l.person, l.day
+FROM loans l
+JOIN books b ON b.id = l.book_id;
+--- task
+Show only the books that are <strong>still away</strong> and <strong>late</strong>: <code>back IS NULL</code>, and the day is before <code>DATE('2026-03-25', '-14 days')</code>. Only Ravi's book is left.
+--- swap
+ON b.id = l.book_id;
+==>
+ON b.id = l.book_id
+WHERE l.back IS NULL AND l.day < DATE('2026-03-25', '-14 days');
+--- expect out
+/^[^\n]*title[^\n]*\n\s*Stars\s*\|\s*Ravi[^\n]*\s*$|^[^\n]*\n[-+\s|]*\n?\s*Stars\s*\|\s*Ravi[^\n]*\s*$/
+=== best-of-each | The best of each group | The most asked interview question, solved in three ways. | a | after=window-functions
+"Who is the best in **each** city?" [[MAX(marks)]] with [[GROUP BY city]] gives you the number, but not the name.
+
+~~~
+SELECT city, name, MAX(marks) FROM students GROUP BY city;   -- the name is wrong or an error
+~~~
+
+The safe way: number the rows within each group, then keep the first.
+
+~~~
+WITH r AS (
+  SELECT name, city, marks,
+         ROW_NUMBER() OVER (PARTITION BY city ORDER BY marks DESC) AS place
+  FROM students
+)
+SELECT * FROM r WHERE place = 1;
+~~~
+
+@@steps
+PARTITION BY city | Make a box for each city. Nobody disappears, as with GROUP BY.
+ORDER BY marks DESC | Sort in each box.
+ROW_NUMBER() | Meena 1, Asha 2 | Karthik 1 | Ravi 1, Suresh 2
+WHERE place = 1 | The first of each box. For the best three: place <= 3.
+@@end
+
+Which numbers with equal marks?
+
+- [[ROW_NUMBER]]: 1, 2, 3. One of the two is simply first.
+- [[RANK]]: 1, 1, 3. Both are first, the second place is missing.
+- [[DENSE_RANK]]: 1, 1, 2. Nothing is missing. For "the second highest salary" take this one.
+
+Why the [[WITH]]? In [[WHERE]] you cannot use a window function directly. It is calculated only **after** the WHERE.
+--- quiz
+Two are equal on first place, and both should appear. What do you take? ¦ RANK ¦ ROW_NUMBER ¦ LIMIT 1 ¦ RANK gives both the 1. ROW_NUMBER would choose one by chance.
+--- start
+SELECT name, city, marks,
+       ROW_NUMBER() OVER (ORDER BY marks DESC) AS place
+FROM students;
+--- task
+Show only the best student of each city, sorted by city. Add <code>PARTITION BY city</code>, put the query into <code>WITH r AS (...)</code>, and keep <code>place = 1</code>.
+--- solve
+WITH r AS (
+  SELECT name, city, marks,
+         ROW_NUMBER() OVER (PARTITION BY city ORDER BY marks DESC) AS place
+  FROM students
+)
+SELECT name, city, marks FROM r
+WHERE place = 1
+ORDER BY city;
+--- expect out
+/^(?![\s\S]*(?:Asha|Suresh))[\s\S]*Meena[\s\S]*Karthik[\s\S]*Ravi[\s\S]*Divya/
+=== running-totals | Running totals and changes | Compare with yesterday, add up and smooth numbers. | a | after=best-of-each
+Every business report wants these three: the sum until today, the change since yesterday, the average of the last days.
+
+~~~
+SELECT day, amount,
+       SUM(amount) OVER (ORDER BY day) AS until_now,
+       amount - LAG(amount) OVER (ORDER BY day) AS change,
+       AVG(amount) OVER (ORDER BY day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS three_days
+FROM sales;
+~~~
+
+@@trace
+day 1: 100
+day 2: 300
+day 3: 200
+---
+1 | until_now=100, change=NULL | The first day. There is no yesterday, so LAG gives NULL.
+2 | until_now=400, change=200 | 100 + 300. And 200 more than the day before.
+3 | until_now=600, change=-100 | 400 + 200. And 100 less.
+@@end
+
+- [[LAG]] looks one row back, [[LEAD]] one row ahead. [[LAG(amount, 7)]] is the same day of last week.
+- [[LAG(amount, 1, 0)]]: the 0 replaces the NULL of the first row.
+- [[ROWS BETWEEN 6 PRECEDING AND CURRENT ROW]]: the last seven days.
+- Per shop? Add [[PARTITION BY shop]].
+
+Percent of change: [[100.0 * (amount - last) / last]]. Think of the 100.0.
+
+A trap: with [[ORDER BY]] in the window, days with the same date are added **together**. If you want row by row, write [[ROWS UNBOUNDED PRECEDING]] or sort by something unique, such as day and id.
+--- quiz
+What does LAG(amount) give in the first row? ¦ NULL ¦ 0 ¦ The amount itself ¦ There is no row before the first one.
+--- start
+CREATE TABLE sales (day TEXT, amount INTEGER);
+INSERT INTO sales VALUES ('2026-03-01', 100), ('2026-03-02', 300), ('2026-03-03', 200);
+
+SELECT day, amount
+FROM sales
+ORDER BY day;
+--- task
+Add two columns: <code>SUM(amount) OVER (ORDER BY day) AS until_now</code> and <code>amount - LAG(amount) OVER (ORDER BY day) AS change</code>. The last row shows <strong>600</strong> and <strong>-100</strong>.
+--- swap
+SELECT day, amount
+==>
+SELECT day, amount,
+       SUM(amount) OVER (ORDER BY day) AS until_now,
+       amount - LAG(amount) OVER (ORDER BY day) AS change
+--- expect out
+/2026-03-03\s*\|\s*200\s*\|\s*600\s*\|\s*-100/
+=== rows-to-columns | Turn rows into columns | A pivot table with CASE, as in Excel. | a | after=running-totals
+The table has one row for each sale. The boss wants the cities below each other and the months side by side:
+
+~~~
+SELECT city,
+       SUM(CASE WHEN month = 'Jan' THEN amount ELSE 0 END) AS jan,
+       SUM(CASE WHEN month = 'Feb' THEN amount ELSE 0 END) AS feb
+FROM sales
+GROUP BY city;
+~~~
+
+@@steps
+Salem Jan 300 | The first row. In the column jan: 300, in feb: 0.
+Salem Feb 200 | jan: 0, feb: 200.
+Salem Jan 100 | jan: 100, feb: 0.
+SUM per city | Salem: jan 400, feb 200. Three rows became one.
+@@end
+
+This idea, **CASE inside a sum**, is worth gold. You count several things in one go:
+
+~~~
+SELECT COUNT(*) AS all_students,
+       SUM(CASE WHEN marks >= 80 THEN 1 ELSE 0 END) AS good,
+       SUM(CASE WHEN marks <  50 THEN 1 ELSE 0 END) AS failed
+FROM students;
+~~~
+
+One pass over the table instead of three queries. In Postgres it is even shorter: [[COUNT(*) FILTER (WHERE marks >= 80)]].
+
+You must know the columns before. New months do not appear by themselves. If the columns should be free, give the rows to Excel, Power BI or Python, and turn them there.
+
+The other way round, columns into rows, goes with [[UNION ALL]]: one SELECT for each column.
+--- quiz
+What does SUM(CASE WHEN marks &lt; 50 THEN 1 ELSE 0 END) count? ¦ All rows with less than 50 marks ¦ The sum of the marks ¦ All rows ¦ Every row that fits gives 1, all others 0.
+--- start
+SELECT COUNT(*) AS all_students
+FROM students;
+--- task
+Add two columns in the same query: <code>good</code> (marks 80 or more) and <code>failed</code> (below 50), with <code>SUM(CASE ...)</code>. The result is <strong>6, 2, 1</strong>.
+--- swap
+SELECT COUNT(*) AS all_students
+==>
+SELECT COUNT(*) AS all_students,
+       SUM(CASE WHEN marks >= 80 THEN 1 ELSE 0 END) AS good,
+       SUM(CASE WHEN marks < 50 THEN 1 ELSE 0 END) AS failed
+--- expect out
+/6\s*\|\s*2\s*\|\s*1\b/
+=== find-doubles | Find and remove doubles | Clean a table without losing the good row. | a | after=rows-to-columns
+Doubles come into every table sooner or later: somebody clicked twice, a file was loaded twice. First **see** them:
+
+~~~
+SELECT email, COUNT(*) AS n
+FROM users
+GROUP BY email
+HAVING COUNT(*) > 1;
+~~~
+
+Then remove all but one. Which one stays? Decide it: mostly the oldest, so the smallest id.
+
+~~~
+DELETE FROM users
+WHERE id NOT IN (SELECT MIN(id) FROM users GROUP BY email);
+~~~
+
+@@steps
+1 asha@x.in, 2 ravi@x.in, 3 asha@x.in | id 1 and 3 are the same person.
+MIN(id) GROUP BY email | 1 for Asha, 2 for Ravi. These stay.
+NOT IN (1, 2) | Only 3 is left over.
+DELETE | 3 is gone. Before that, look at it with SELECT.
+@@end
+
+Are they really the same? [['Asha@x.in']] and [['asha@x.in ']] are different texts for the database. Compare a clean form: [[GROUP BY LOWER(TRIM(email))]].
+
+And then the most important step: **make sure it never happens again.**
+
+~~~
+CREATE UNIQUE INDEX one_email ON users (LOWER(email));
+~~~
+
+From now on the database refuses the second one. A check only in the program is not enough: two requests at the same moment both see "not there yet".
+
+The trap with [[NOT IN]]: if there is a [[NULL]] in the inner list, **no** row is found at all. With ids that cannot be NULL you are safe, otherwise take [[NOT EXISTS]].
+--- quiz
+How do you make sure that doubles never come back? ¦ With a UNIQUE index ¦ Delete every evening ¦ Tell the users ¦ Only the database sees all requests, also those at the same moment.
+--- start
+CREATE TABLE users (id INTEGER, email TEXT);
+INSERT INTO users VALUES (1, 'asha@x.in'), (2, 'ravi@x.in'), (3, 'asha@x.in'), (4, 'asha@x.in');
+
+SELECT * FROM users;
+--- task
+Before the SELECT, delete the doubles and keep the smallest <code>id</code> of each email. Rows 1 and 2 are left.
+--- swap
+SELECT * FROM users;
+==>
+DELETE FROM users WHERE id NOT IN (SELECT MIN(id) FROM users GROUP BY email);
+
+SELECT * FROM users;
+--- expect out
+/^[^\n]*id[^\n]*\n(?:[-+\s]*\n)?\s*1\s*\|\s*asha@x\.in\s*\n\s*2\s*\|\s*ravi@x\.in\s*$/
+=== triggers | Triggers: the database acts by itself | Write a history and keep numbers right automatically. | a | after=transactions
+A trigger is a small program that runs when something changes in a table:
+
+~~~
+CREATE TRIGGER log_marks
+AFTER UPDATE OF marks ON students
+BEGIN
+  INSERT INTO history VALUES (OLD.name, OLD.marks, NEW.marks);
+END;
+~~~
+
+@@talk You, students, Trigger, history
+You > students | UPDATE ... SET marks = 90 | A normal change.
+students > Trigger | OLD.marks = 82, NEW.marks = 90 | The database wakes the trigger. It knows the old row and the new one.
+Trigger > history | INSERT Asha, 82, 90 | It writes a line into the history.
+history > You | nobody can forget it | It works for every program that uses this table.
+@@end
+
+Good for:
+
+- a **history**: who changed what, and when,
+- [[updated_at]]: the time of the last change,
+- saying no: [[SELECT RAISE(ABORT, 'marks above 100')]].
+
+Careful: triggers are **invisible**. Somebody writes a simple UPDATE, and five other tables change. If the reason stands nowhere, people look for hours. Use few, give them clear names, and write them into the README.
+
+**Stored procedures and functions** are the other kind of code in the database. MySQL and Postgres have them, SQLite does not:
+
+~~~
+CREATE FUNCTION add_tax(price numeric) RETURNS numeric
+LANGUAGE sql AS $$ SELECT price * 1.18 $$;
+~~~
+
+Calculations close to the data can be very fast. But code in the database is harder to test and to change. Most teams keep the rules in the program, and only the last protection in the database.
+--- quiz
+What is OLD in a trigger? ¦ The row before the change ¦ The oldest row ¦ The last backup ¦ OLD is before, NEW is after.
+--- start
+CREATE TABLE history (name TEXT, before INTEGER, after INTEGER);
+
+-- your trigger
+
+UPDATE students SET marks = 90 WHERE name = 'Asha';
+SELECT * FROM history;
+--- task
+Write a trigger <code>log_marks</code>, <code>AFTER UPDATE OF marks ON students</code>, that inserts <code>OLD.name, OLD.marks, NEW.marks</code> into <code>history</code>. The result is <strong>Asha, 82, 90</strong>.
+--- swap
+-- your trigger
+==>
+CREATE TRIGGER log_marks
+AFTER UPDATE OF marks ON students
+BEGIN
+  INSERT INTO history VALUES (OLD.name, OLD.marks, NEW.marks);
+END;
+--- expect out
+/Asha\s*\|\s*82\s*\|\s*90/
+=== safe-sql | Safe queries and rights | SQL injection, who may do what, and backups. | a | after=triggers
+Your program builds a query from what somebody has typed:
+
+~~~
+"SELECT * FROM users WHERE name = '" + name + "'"
+~~~
+
+@@talk Attacker, Program, Database
+Attacker > Program | ' OR '1'='1 | Not a name, but a piece of SQL.
+Program > Database | ... WHERE name = '' OR '1'='1' | The text closes the quote and adds a condition.
+Database > Attacker | all users | '1'='1' is always true. Every row comes out.
+Program > Database | ... WHERE name = ?  and the value separately | This is the right way. The value stays a value, whatever stands in it.
+@@end
+
+This is **SQL injection**. The protection is simple, and there is only one: **placeholders**. In Python [[cur.execute("... WHERE name = ?", (name,))]], in Node [[db.query("... WHERE name = $1", [name])]]. Filtering out quotes by hand does not work.
+
+**Rights**: your website does not need to delete tables. Give it its own user:
+
+~~~
+CREATE USER shop WITH PASSWORD '...';
+GRANT SELECT, INSERT, UPDATE ON orders TO shop;
+REVOKE DELETE ON orders FROM shop;
+~~~
+
+If somebody breaks in, the damage stays small.
+
+**Passwords** never stand in a table in clear text. Not encrypted either, but **hashed** (bcrypt, argon2). If you can send people their old password, something is wrong.
+
+**Backups**: every night, in another place, and once a month you really load one. A backup that nobody has ever tried is only a hope.
+--- quiz
+What protects against SQL injection? ¦ Placeholders for all values ¦ Removing quotes from the text ¦ A long password ¦ Command and value go separately, so the value can never become a command.
+--- start
+-- somebody typed:  ' OR '1'='1
+SELECT name, marks FROM students
+WHERE name = '' OR '1'='1';
+--- task
+Run it: all rows come out. This is the attack. With a placeholder the whole text would be only a value. Write it like that: <code>WHERE name = ''' OR ''1''=''1'</code> (every quote inside is doubled). No row fits.
+--- swap
+WHERE name = '' OR '1'='1';
+==>
+WHERE name = ''' OR ''1''=''1';
+--- expect code
+/where\s+name\s*=\s*''' OR ''1''=''1'\s*;?\s*$/i
+=== json-in-sql | JSON in a table | Save flexible data, read single values and know the limit. | a | after=normal-forms
+Some data has no fixed form: a lamp has watts, a book has pages, a shirt has a size. A column for each? Then most of them are empty. Modern databases can keep **JSON** in a column:
+
+~~~
+SELECT name, data ->> '$.watts' AS watts
+FROM products
+WHERE data ->> '$.colour' = 'black';
+~~~
+
+@@steps
+{"colour": "black", "watts": 9} | One text in one column.
+data -> '$.watts' | 9, still as JSON.
+data ->> '$.watts' | 9, as a normal value. This is mostly what you want.
+data ->> '$.pages' | NULL: a lamp has no pages. No error.
+@@end
+
+- A list in the JSON: [[json_each(data, '$.tags')]] makes one row for each entry.
+- Postgres has the type [[jsonb]] and the short question [[data @> '{"colour": "black"}']], also with an index (GIN).
+- MySQL: [[data->>'$.colour']].
+
+Where is the limit? Everything that you often **search, sort, add up or join** belongs into a real column. Then the database checks the type, and it is fast. JSON is for the rest: settings, answers of other systems, extra details.
+
+If you notice that every query reads into the JSON, it was the wrong choice. Take the value out into a column. Your future self says thank you.
+--- quiz
+The price is needed in every report. Where does it go? ¦ Into its own column ¦ Into the JSON ¦ Into the name ¦ What you calculate and sort with belongs into a real column.
+--- start
+CREATE TABLE products (name TEXT, data TEXT);
+INSERT INTO products VALUES
+  ('Lamp', '{"colour": "black", "watts": 9}'),
+  ('Shirt', '{"colour": "blue", "size": "M"}'),
+  ('Chair', '{"colour": "black", "legs": 4}');
+
+SELECT name, data FROM products;
+--- task
+Show only the <strong>names</strong> of the black products. Read the colour with <code>data ->> '$.colour'</code>.
+--- swap
+SELECT name, data FROM products;
+==>
+SELECT name FROM products WHERE data ->> '$.colour' = 'black';
+--- expect out
+/^(?![\s\S]*Shirt)[\s\S]*Lamp[\s\S]*Chair/
+=== sql-interview | Questions from interviews | Second highest salary, never ordered, three in a row. | a | after=read-the-plan
+Certain questions come again and again in interviews. Behind each stands a pattern. Learn the pattern, not the text.
+
+@@steps
+"The second highest ..." | DENSE_RANK, or MAX below the MAX.
+"Who has never ...?" | LEFT JOIN ... WHERE right.id IS NULL, or NOT EXISTS.
+"The best per ..." | ROW_NUMBER with PARTITION BY.
+"More than the average of their group" | AVG as a window, then compare.
+"Three days in a row" | LAG, or day minus ROW_NUMBER.
+"What comes first: WHERE or GROUP BY?" | FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT.
+@@end
+
+~~~
+-- second highest, correct even with equal values
+SELECT MAX(marks) FROM students
+WHERE marks < (SELECT MAX(marks) FROM students);
+~~~
+
+**Days in a row**, the clever one: number the days, and subtract the number from the date. For days that follow each other the result is always the **same** date. So you can group by it.
+
+How to answer in the interview:
+
+1. Say in your own words what is asked. What about equal values? What about empty ones?
+2. Write down two or three rows of the table and the result you want.
+3. Build in small steps, with [[WITH]].
+4. Name one weak point: "With NULL in marks this would ...". This shows more than speed.
+
+Practise with real tasks under **Interviews**. There your query is checked against hidden data.
+--- quiz
+In which order does SQL work? ¦ FROM, WHERE, GROUP BY, HAVING, SELECT ¦ SELECT, FROM, WHERE ¦ WHERE, FROM, SELECT ¦ This is why WHERE does not know the names that you give in SELECT.
+--- start
+SELECT MAX(marks) AS second
+FROM students;
+--- task
+This is the highest. Show the <strong>second highest</strong>: only marks that are smaller than the highest one, with a subquery. The answer is <strong>82</strong>.
+--- swap
+FROM students;
+==>
+FROM students
+WHERE marks < (SELECT MAX(marks) FROM students);
+--- expect out
+/^[^\n]*second[^\n]*\n(?:[-+\s]*\n)?\s*82\s*$/

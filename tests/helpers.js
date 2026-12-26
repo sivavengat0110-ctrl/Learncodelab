@@ -10,7 +10,7 @@ const test = base.test.extend({
     await page.context().route('**/assets/config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "window.CN_CONFIG={SUPABASE_URL:'',SUPABASE_KEY:'',RUNNER_URL:''}" }));
     await page.context().route('**/assets/google-id.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "window.CN_GOOGLE_CLIENT_ID=''" }));
     const errors = [];   // "Illegal value for lineNumber" comes from inside the code editor (Monaco) when a test changes the text very fast. It does no harm
-    page.on('pageerror', (e) => { if (/react\/(load-data|error-boundaries)/.test(page.url())) return;   // these two lessons show an error on purpose
+    page.on('pageerror', (e) => { if (/react\/(load-data|error-boundaries)|javascript\/modules/.test(page.url())) return;   // these lessons show an error on purpose
       if (!/sandboxed|so it was stopped|Illegal value for lineNumber/.test(e.message) && !/about:srcdoc/.test(e.stack || '')) errors.push(page.url() + '  ' + e.message); });
     await use(page); expect(errors, 'script errors on the page').toEqual([]);
   }
@@ -70,5 +70,5 @@ const SITE = require('path').join(__dirname, '..', 'site'), fs = require('fs');
 const order = (course) => JSON.parse(fs.readFileSync(`${SITE}/${course}/index.html`, 'utf8').match(/id="order" type="application\/json">(.*?)<\/script>/)[1]).lessons.map((l) => ({ id: course + '/' + l[0], href: `/${course}/${l[0]}.html`, title: l[1], level: l[2] }));
 const done = (page, course, n) => page.addInitScript((ids) => { try { if (window.top !== window || sessionStorage.getItem('done:' + ids[0])) return; sessionStorage.setItem('done:' + ids[0], '1'); const d = JSON.parse(localStorage.getItem('cn:done') || '{}'); ids.forEach((x) => { d[x] = Date.UTC(2026, 11, 24, 12); }); localStorage.setItem('cn:done', JSON.stringify(d)); } catch (e) { /* a preview frame */ } }, order(course).slice(0, n).map((l) => l.id));
 // Solve the challenge of the open lesson: write the solution into the editor and press Run
-const solve = async (page) => { await expect(page.locator('#status')).toHaveText(/Ready|Done/, { timeout: 45000 }); await page.waitForFunction(() => window.monaco && monaco.editor.getEditors().length); await page.evaluate(() => monaco.editor.getEditors()[0].setValue(document.querySelector('.hint pre code').textContent)); await page.locator('#run').click(); await expect(page.locator('#result')).toHaveClass(/ ok/, { timeout: 90000 }); };
+const solve = async (page) => { await expect(page.locator('#status')).toHaveText(/Ready|Done/, { timeout: 45000 }); await page.waitForFunction(() => window.monaco && monaco.editor.getEditors().length); await page.evaluate(() => monaco.editor.getEditors()[0].setValue(document.querySelector('.hint pre code').textContent)); await page.locator('#run').click(); await expect(page.locator('#result')).toHaveClass(/ ok/, { timeout: +process.env.SOLVE || 90000 }); };
 module.exports = { test, expect, accounts, signedIn, noSideScroll, order, done, solve };

@@ -1,0 +1,1067 @@
+@@@ numpy | NumPy | Np | python | python | main.py | Fast numbers in Python | Learn NumPy step by step: arrays, shapes, slicing, calculating without loops, axes, random numbers and a small image project. Everything runs in your browser.
+=== why-numpy | Why NumPy? | Lists against arrays, and calculating without a loop. | b
+A Python list can hold anything: numbers, texts, other lists. That makes it slow for a million numbers. A **NumPy array** holds only one kind, lying side by side in the memory. So the processor can work on many at once.
+
+~~~
+import numpy as np
+
+a = np.array([1, 2, 3, 4])
+a * 10          # array([10, 20, 30, 40])
+a + a           # array([2, 4, 6, 8])
+[1, 2] * 2      # [1, 2, 1, 2]    a list only repeats itself!
+~~~
+
+@@steps
+for x in numbers: ... | Python looks at every number: what are you? How do I multiply you?
+a * 10 | One order for all. The loop runs in C, not in Python.
+1,000,000 numbers | The list needs about 50 milliseconds, the array about one.
+@@end
+
+This way of writing without loops is called **vectorised**. It is not only faster, it also reads better.
+
+Every array knows:
+
+- [[a.dtype]]: the type, for example int64 or float64
+- [[a.shape]]: the form, for example (4,)
+- [[a.size]]: how many
+- [[a.ndim]]: how many directions
+
+Pandas, Matplotlib, scikit-learn and PyTorch all stand on NumPy or speak its language.
+--- quiz
+What does [1, 2] * 2 give with a normal list? ¦ [1, 2, 1, 2] ¦ [2, 4] ¦ An error ¦ A list is repeated. Only an array calculates with each number.
+--- start
+import numpy as np
+
+prices = [100, 250, 40]
+
+print(prices * 2)
+--- task
+The list is only repeated. Make it an array with <code>np.array(...)</code>. It should print <strong>[200 500 80]</strong>.
+--- swap
+prices = [100, 250, 40]
+==>
+prices = np.array([100, 250, 40])
+--- expect out
+/^\s*\[\s*200\s+500\s+80\s*\]\s*$/
+=== make-arrays | Make arrays | zeros, arange, linspace and types. | b
+You rarely type the numbers yourself:
+
+~~~
+np.zeros(5)               # [0. 0. 0. 0. 0.]
+np.ones((2, 3))           # 2 rows, 3 columns, all 1
+np.full(4, 7)             # [7 7 7 7]
+np.arange(0, 10, 2)       # [0 2 4 6 8]       step 2, 10 is not in it
+np.linspace(0, 1, 5)      # [0. 0.25 0.5 0.75 1.]   5 numbers, 1 is in it
+np.eye(3)                 # a square with 1 on the diagonal
+~~~
+
+@@steps
+arange(0, 1, 0.1) | "In steps of 0.1." With decimals the last one is sometimes there and sometimes not.
+linspace(0, 1, 11) | "Exactly 11 numbers." This is always right. So take it for decimals.
+@@end
+
+**Types**: [[np.array([1, 2, 3])]] has whole numbers, [[np.array([1, 2.5])]] decimals: one decimal number is enough to make all of them decimals.
+
+- Change it: [[a.astype(float)]], [[a.astype(int)]] (cuts off, does not round).
+- Small types save memory: [[np.uint8]] goes from 0 to 255, right for pictures. Careful: 255 + 1 is 0 there!
+- [[np.float32]] needs half of the space of float64. This is usual in machine learning.
+
+An array has a **fixed size**. [[np.append]] makes a completely new one each time. In a loop collect in a list, and make the array at the end.
+--- quiz
+You want exactly 50 points from 0 to 10. What fits? ¦ np.linspace(0, 10, 50) ¦ np.arange(0, 10, 50) ¦ np.zeros(50) ¦ linspace takes the number of points, arange takes the step.
+--- start
+import numpy as np
+
+x = np.arange(0, 5)
+
+print(x)
+--- task
+Make 5 numbers from 0 to 1 with equal distances: <code>np.linspace(0, 1, 5)</code>. It should print <strong>[0.   0.25 0.5  0.75 1.  ]</strong>.
+--- swap
+np.arange(0, 5)
+==>
+np.linspace(0, 1, 5)
+--- expect out
+/^\s*\[\s*0\.\s+0\.25\s+0\.5\s+0\.75\s+1\.\s*\]\s*$/
+=== pick-and-mask | Pick with a condition | Slices, masks and np.where. | b
+~~~
+a = np.array([64, 91, 35, 85])
+a[0]  a[-1]  a[1:3]        # as in a list
+a[a > 80]                  # [91 85]      a mask!
+a[[0, 3]]                  # [64 85]      several places at once
+a[a < 40] = 40             # change all that fit
+np.where(a >= 40, "pass", "fail")
+~~~
+
+@@steps
+a > 80 | [False, True, False, True]: an answer for each number. This is the mask.
+a[mask] | Only the places with True stay.
+(a > 40) & (a < 90) | Two conditions. With & and brackets, not with "and".
+mask.sum() | True counts as 1. So this is the number of matches.
+mask.mean() | And this is the share: 0.5 means 50%.
+@@end
+
+The big trap: **a slice is a view, not a copy.**
+
+~~~
+b = a[0:2]
+b[0] = 0          # a has changed as well!
+~~~
+
+This saves memory. If you want your own: [[a[0:2].copy()]]. With a mask or a list of places you always get a copy.
+
+- [[~mask]]: turned around (not).
+- [[np.argmax(a)]]: the **place** of the biggest one. [[a.max()]] is the value.
+- [[np.nonzero(mask)]]: the places where it is true.
+--- quiz
+What is (a &gt; 80).sum()? ¦ The number of values above 80 ¦ The sum of these values ¦ True ¦ Every True counts as 1. For the sum of the values write a[a &gt; 80].sum().
+--- start
+import numpy as np
+
+marks = np.array([64, 91, 35, 85, 38, 77])
+
+print("passed:", len(marks))
+print("best:", marks)
+--- task
+Count only the marks of 40 or more with a mask (<strong>passed: 4</strong>), and show only those above 80 (<strong>best: [91 85]</strong>).
+--- swap
+len(marks)
+==>
+(marks >= 40).sum()
+====
+print("best:", marks)
+==>
+print("best:", marks[marks > 80])
+--- expect out
+/passed: 4\s+best: \[91 85\]/
+=== shapes | Rows and columns | shape, reshape, T and picking from a table. | m
+~~~
+m = np.array([[80, 60, 70],
+              [90, 75, 60]])
+m.shape            # (2, 3)    2 rows, 3 columns
+m[1, 0]            # 90        row 1, column 0
+m[:, 0]            # [80 90]   all rows, column 0
+m[0]               # the whole first row
+m.T                # rows and columns swapped
+m.reshape(3, 2)    # another form, the same six numbers
+m.ravel()          # flat: one long row
+~~~
+
+@@steps
+np.arange(6) | [0 1 2 3 4 5]: shape (6,)
+.reshape(2, 3) | [[0 1 2] [3 4 5]]: filled row by row.
+.reshape(3, -1) | -1 means: calculate this one yourself. It becomes 2.
+.T | (3, 2) turns into (2, 3).
+.reshape(4, 2) | Error: 6 numbers do not fit into 8 places.
+@@end
+
+[[(6,)]] and [[(6, 1)]] are not the same: a flat row, and a table with one column. Many functions of scikit-learn want the second one: [[x.reshape(-1, 1)]].
+
+Put arrays together:
+
+- [[np.vstack([a, b])]]: below each other
+- [[np.hstack([a, b])]]: side by side
+- [[np.concatenate([a, b], axis=0)]]: you say the direction
+
+A strange error in machine learning is nearly always a wrong shape. So the first question is: [[print(x.shape)]].
+--- quiz
+What does m[:, 1] give? ¦ The second column ¦ The second row ¦ The first two numbers ¦ The colon means all rows, the 1 the column with number 1.
+--- start
+import numpy as np
+
+m = np.array([[80, 60, 70],
+              [90, 75, 60],
+              [50, 90, 95]])
+
+print(m[1])
+--- task
+This is the second row. Print the <strong>second column</strong> instead: <strong>[60 75 90]</strong>.
+--- swap
+print(m[1])
+==>
+print(m[:, 1])
+--- expect out
+/^\s*\[60 75 90\]\s*$/
+=== axis | Which direction? | sum, mean and the axis that everybody mixes up. | m
+~~~
+m = np.array([[80, 60, 70],
+              [90, 75, 60]])     # rows: students, columns: subjects
+m.mean()            # 72.5     everything
+m.mean(axis=0)      # [85. 67.5 65.]   one number per column
+m.mean(axis=1)      # [70. 75.]        one number per row
+~~~
+
+@@steps
+shape (2, 3) | axis 0 has 2 places (rows), axis 1 has 3 (columns).
+axis=0 | This direction disappears: from (2, 3) comes (3,). The rows are pressed together.
+axis=1 | Now the 3 disappears: from (2, 3) comes (2,).
+@@end
+
+So do not ask "row or column?", but: **the axis that I name is gone afterwards.**
+
+All of these know [[axis]]: [[sum]], [[mean]], [[std]], [[min]], [[max]], [[argmax]], [[cumsum]], [[sort]].
+
+- [[keepdims=True]] keeps the form: (2, 1) instead of (2,). Then you can go on calculating with the table directly.
+- Values may be missing (NaN)? [[np.nanmean]], [[np.nansum]]. A normal [[mean]] gives NaN as soon as there is one hole.
+- [[np.percentile(a, 90)]]: 90% are below this value. [[np.median(a)]] is the one in the middle.
+- [[np.unique(a, return_counts=True)]]: which values, and how often?
+--- quiz
+A table has the shape (100, 5). Which shape does sum(axis=0) have? ¦ (5,) ¦ (100,) ¦ (1,) ¦ Axis 0 with its 100 places disappears, the 5 stay.
+--- start
+import numpy as np
+
+marks = np.array([[80, 60, 70],      # Asha
+                  [90, 75, 60],      # Ravi
+                  [50, 90, 100]])    # Meena
+
+print("per student:", marks.mean(axis=0))
+--- task
+This is the average per <strong>subject</strong>. You want one number for each student (each row): <strong>[70. 75. 80.]</strong>.
+--- swap
+axis=0
+==>
+axis=1
+--- expect out
+/per student: \[70\. 75\. 80\.\]/
+=== broadcasting | Broadcasting | Calculate with different shapes, and scale a table. | m
+[[m + 1]] adds 1 to everything. [[m - m.mean(axis=0)]] takes away from every row the average of its column. How does this work with different shapes? The smaller one is **stretched**:
+
+@@steps
+(3, 4) and () | One number: stretched over everything.
+(3, 4) and (4,) | Compare from the right: 4 = 4. The row is used for all 3 rows.
+(3, 4) and (3,) | From the right: 4 and 3. Does not fit: error.
+(3, 4) and (3, 1) | 4 and 1: a 1 may be stretched. 3 = 3. It fits!
+@@end
+
+The rule: compare the shapes **from the right**. Each pair must be equal, or one of them must be 1.
+
+A column out of a flat row: [[a[:, None]]] or [[a.reshape(-1, 1)]].
+
+The most common use is **scaling**. Age goes from 0 to 100, income to 100,000. For many models both must have the same size:
+
+~~~
+z = (x - x.mean(axis=0)) / x.std(axis=0)      # average 0, spread 1
+~~~
+
+A times table in one line: [[np.arange(1, 11)[:, None] * np.arange(1, 11)]].
+
+Careful: broadcasting never complains if it **happens** to fit. From (3,) and (3, 1) comes a (3, 3) that nobody wanted. Print the shapes.
+--- quiz
+Which pair does NOT fit? ¦ (3, 4) and (3,) ¦ (3, 4) and (4,) ¦ (3, 4) and (3, 1) ¦ From the right 4 meets 3. Neither equal nor 1.
+--- start
+import numpy as np
+
+x = np.array([[20.0, 1000.0],
+              [30.0, 3000.0],
+              [40.0, 5000.0]])      # age, income
+
+z = x - x.mean()
+
+print(z.mean(axis=0).round(2))
+--- task
+It takes away one average of everything. Take the average <strong>of each column</strong>: <code>x.mean(axis=0)</code>. Then both averages are <strong>[0. 0.]</strong>.
+--- swap
+x - x.mean()
+==>
+x - x.mean(axis=0)
+--- expect out
+/^\s*\[0\. 0\.\]\s*$/
+=== random-and-simulate | Chance and simulation | Random numbers with a seed, and answers by trying. | a
+~~~
+rng = np.random.default_rng(42)       # 42: a seed, so the result is the same every time
+rng.integers(1, 7, size=10)           # ten dice
+rng.random(5)                         # five numbers from 0 to 1
+rng.normal(170, 8, size=1000)         # heights: average 170, spread 8
+rng.choice(["a", "b"], size=3)
+rng.permutation(10)                   # 0 to 9, shuffled
+~~~
+
+@@steps
+question | How likely is a sum of 10 or more with two dice?
+by thinking | 6 of 36 cases: 0.1667
+by trying | Throw 100,000 times and count.
+np.random | 0.1664. Almost the same, and it also works where thinking gets too hard.
+@@end
+
+This is called the **Monte Carlo** method. Nuclear physics, weather and stock exchanges use it.
+
+~~~
+dice = rng.integers(1, 7, size=(100_000, 2))
+(dice.sum(axis=1) >= 10).mean()
+~~~
+
+No loop: one table with 100,000 rows, sum per row, a mask, the share.
+
+Why a **seed**? So that others can repeat your result, and a mistake does not disappear when you look for it. In reports always write it down.
+
+[[np.random.seed(42)]] and [[np.random.rand]] are the old way. You still see them everywhere. In new code take [[default_rng]].
+--- quiz
+What is a seed good for? ¦ The same random numbers each time ¦ Better random numbers ¦ Faster ones ¦ So the result can be repeated and checked.
+--- start
+import numpy as np
+
+rng = np.random.default_rng(1)
+dice = rng.integers(1, 7, size=(100_000, 2))
+
+chance = 0.5
+print("sum is 7:", round(float(chance), 2))
+--- task
+Calculate the chance of a sum of exactly 7: <code>(dice.sum(axis=1) == 7).mean()</code>. It comes close to 1/6: <strong>0.17</strong>.
+--- swap
+chance = 0.5
+==>
+chance = (dice.sum(axis=1) == 7).mean()
+--- expect out
+/sum is 7: 0\.1[67]\b/
+=== project-picture | Project: edit a picture | A picture is an array: brighten, turn and find edges. | a
+A grey picture is a table of numbers: 0 is black, 255 is white. A colour picture has the shape (height, width, 3): red, green, blue.
+
+@@steps
+p[::-1] | Upside down: the rows backwards.
+p[:, ::-1] | Mirrored: the columns backwards.
+p[10:50, 20:80] | A piece cut out.
+255 - p | The negative.
+np.clip(p + 40, 0, 255) | Brighter, but not above 255.
+np.abs(p[:, 1:] - p[:, :-1]) | The difference to the neighbour: big at the edges.
+@@end
+
+Every filter in your phone is such a calculation. The first layer of a neural network does the same as the last line: it looks at differences between neighbours. It only finds out **by itself** which ones are useful.
+
+**The trap with uint8**: pictures come as [[np.uint8]], from 0 to 255. [[250 + 40]] is 34 there and not 290: it starts from the beginning. So first [[p.astype(int)]], calculate, [[np.clip]], then back.
+
+Black and white from colour: [[(rgb * [0.299, 0.587, 0.114]).sum(axis=2)]]. Green counts most, because our eyes see it best. (Broadcasting again!)
+
+Real pictures: [[from PIL import Image; p = np.array(Image.open("a.jpg"))]].
+--- quiz
+What does p[:, ::-1] do? ¦ It mirrors left and right ¦ It turns it upside down ¦ It makes it smaller ¦ All rows stay, the columns are read backwards.
+--- start
+import numpy as np
+
+picture = np.array([[0,   0, 200, 200],
+                    [0,   0, 200, 200],
+                    [250, 0,   0,   0]], dtype=np.uint8)
+
+brighter = picture + np.uint8(40)
+print(brighter)
+--- task
+The bright corner becomes dark: 250 + 40 is 34 in uint8. Calculate with <code>np.clip(picture.astype(int) + 40, 0, 255)</code>. Then <strong>255</strong> stands there.
+--- swap
+picture + np.uint8(40)
+==>
+np.clip(picture.astype(int) + 40, 0, 255)
+--- expect out
+/\[\s*255\s+40\s+40\s+40\s*\]/
+@@@ pandas | Pandas | Pd | python | python | main.py | Tables in Python | Learn Pandas from the first table to a finished report: read, look, filter, clean, group, join, reshape and draw. Everything runs in your browser.
+=== first-look | Read a table and look at it | DataFrame, head, info and describe. | b
+Pandas is Excel for people who write code: a million rows, and every step is written down and can be repeated.
+
+~~~
+import pandas as pd
+
+df = pd.read_csv("sales.csv")        # also read_excel, read_json, read_sql
+df.head()          # the first 5 rows
+df.shape           # (rows, columns)
+df.info()          # types, and how many values are missing
+df.describe()      # average, smallest, biggest ...
+df["city"].value_counts()
+~~~
+
+@@steps
+DataFrame | The whole table.
+Series | One column of it: df["price"].
+Index | The names of the rows, at the left. Mostly 0, 1, 2 ...
+dtype | The type of a column: int64, float64, object (text), datetime64.
+@@end
+
+**First look, then calculate.** Always. Which columns are there? Are the numbers really numbers? If [[info()]] says [[object]] for the price, there is text in it, for example "1,200" or "?".
+
+- [[df["price"]]] is a Series, [[df[["name", "price"]]]] with double brackets is a table with two columns.
+- [[df.columns]]: all names. A space at the end of a name is a famous trap: [[df.columns = df.columns.str.strip()]].
+- Help with reading: [[pd.read_csv("a.csv", sep=";", decimal=",", encoding="utf-8")]].
+--- quiz
+What does df.info() show? ¦ Types and how many values are there ¦ The first five rows ¦ The averages ¦ So you see at once where something is missing.
+--- start
+import pandas as pd
+
+df = pd.DataFrame({
+    "city": ["Salem", "Chennai", "Salem", "Madurai", "Salem"],
+    "amount": [300, 500, 200, 400, 100]
+})
+
+print(df)
+--- task
+Show how often each city appears, with <code>value_counts()</code> on the column <code>city</code>. Salem has <strong>3</strong>.
+--- swap
+print(df)
+==>
+print(df["city"].value_counts())
+--- expect out
+/Salem\s+3[\s\S]*(?:Chennai|Madurai)\s+1/
+=== choose-rows | Choose rows and columns | loc, iloc, masks and several conditions. | b
+~~~
+df[df["amount"] > 200]                               # rows with a mask
+df[(df["city"] == "Salem") & (df["amount"] > 200)]   # two conditions
+df[df["city"].isin(["Salem", "Madurai"])]
+df.query("city == 'Salem' and amount > 200")         # reads like a sentence
+df.loc[df["amount"] > 200, ["city", "amount"]]       # rows and columns
+df.iloc[0:3, 0]                                      # by number
+~~~
+
+@@steps
+df["amount"] > 200 | [True, True, False, True, False]: one answer per row.
+df[mask] | Only the rows with True.
+& and | | And, or. With brackets around each condition. "and" and "or" give an error here.
+loc | By name or mask: df.loc[rows, columns]. The end belongs to it.
+iloc | By number, as in a list. The end does not belong to it.
+@@end
+
+Text columns have [[.str]]: [[df[df["name"].str.contains("an", case=False)]]].
+
+**Change values** always with [[loc]]:
+
+~~~
+df.loc[df["city"] == "Slaem", "city"] = "Salem"       # right
+df[df["city"] == "Slaem"]["city"] = "Salem"           # changes a copy: nothing happens
+~~~
+
+The second line is the most common Pandas mistake. Older versions warn with [[SettingWithCopyWarning]]. Since Pandas 3 it never works.
+--- quiz
+Why df[(a) &amp; (b)] and not "a and b"? ¦ "and" can only judge one single value, not a whole column ¦ It is shorter ¦ It is a matter of taste ¦ & compares row by row. The brackets are needed as well.
+--- start
+import pandas as pd
+
+df = pd.DataFrame({
+    "name": ["Asha", "Ravi", "Meena", "Divya"],
+    "city": ["Salem", "Chennai", "Salem", "Salem"],
+    "marks": [82, 91, 45, 77]
+})
+
+print(df[df["city"] == "Salem"])
+--- task
+Show only those from Salem <strong>with 70 marks or more</strong>. Asha and Divya are left. Think of the brackets around both conditions.
+--- swap
+df[df["city"] == "Salem"]
+==>
+df[(df["city"] == "Salem") & (df["marks"] >= 70)]
+--- expect out
+/^(?![\s\S]*(?:Meena|Ravi))[\s\S]*Asha[\s\S]*Divya/
+=== new-columns | New columns | Calculate, decide and sort without loops. | b
+~~~
+df["total"] = df["price"] * df["number"]
+df["expensive"] = df["total"] > 1000
+df["size"] = np.where(df["total"] > 1000, "big", "small")
+df["grade"] = pd.cut(df["marks"], [0, 40, 75, 100], labels=["C", "B", "A"])
+df["name"] = df["name"].str.strip().str.title()
+df = df.sort_values(["city", "total"], ascending=[True, False])
+df = df.rename(columns={"amt": "amount"}).drop(columns=["old"])
+~~~
+
+@@steps
+price: 20, 300 | A whole column.
+number: 3, 1 | Another one.
+price * number | Row by row: 60, 300. No loop.
+df["total"] = ... | The result becomes a new column.
+@@end
+
+**No loop over the rows.** [[for i, row in df.iterrows()]] is a hundred times slower and rarely needed. Nearly everything goes with whole columns.
+
+If you really need your own function: [[df["x"].map(f)]] for one column, [[df.apply(f, axis=1)]] for whole rows (slow, only for small tables).
+
+[[assign]] makes a new table and leaves the old one alone. Good for chains:
+
+~~~
+report = (df
+    .assign(total=lambda d: d["price"] * d["number"])
+    .query("total > 100")
+    .sort_values("total", ascending=False)
+    .head(10))
+~~~
+
+One step per line. You can read it from top to bottom like a recipe.
+--- quiz
+What is the fast way to multiply two columns? ¦ df["a"] * df["b"] ¦ A for loop with iterrows ¦ apply with axis=1 ¦ Whole columns are calculated in one go.
+--- start
+import pandas as pd
+
+df = pd.DataFrame({
+    "item": ["Pen", "Book", "Lamp"],
+    "price": [20, 300, 450],
+    "number": [10, 1, 2]
+})
+
+print(df.sort_values("price"))
+--- task
+Add a column <code>total</code> (price times number), and sort by it, the biggest first. The first row is <strong>Lamp</strong> with <strong>900</strong>.
+--- swap
+print(df.sort_values("price"))
+==>
+df["total"] = df["price"] * df["number"]
+print(df.sort_values("total", ascending=False))
+--- expect out
+/total[\s\S]*Lamp[^\n]*900[\s\S]*Book[^\n]*300[\s\S]*Pen[^\n]*200/
+=== clean-up | Clean dirty data | Missing values, wrong types and doubles. | m
+Real data is dirty. 80% of the work is cleaning, and it decides whether the result is right.
+
+~~~
+df.isna().sum()                                       # holes per column
+df["age"] = df["age"].fillna(df["age"].median())      # fill
+df = df.dropna(subset=["email"])                      # or throw away
+df["price"] = pd.to_numeric(df["price"], errors="coerce")   # "?" becomes NaN
+df["day"] = pd.to_datetime(df["day"], dayfirst=True)
+df = df.drop_duplicates(subset=["email"], keep="last")
+~~~
+
+@@steps
+"1,200" | Text. You cannot calculate with it.
+.str.replace(",", "") | "1200"
+pd.to_numeric(...) | 1200, a real number.
+"?" with errors="coerce" | NaN: a hole that you can see and count. Without coerce you get an error.
+@@end
+
+**Fill or throw away?** There is no rule, only questions:
+
+- Why is it missing? Somebody without income leaves the field empty. If you fill in the average, you invent money.
+- How many are missing? With 2% it hardly matters. With 60% the column is worthless.
+- 0 is **not** the same as "unknown".
+
+Then look for things that cannot be: an age of 190, a date in 2091, a price below 0. [[df.describe()]] shows them in the rows min and max.
+
+Write down every step in the code. Never change the original file.
+--- quiz
+What does errors="coerce" do in to_numeric? ¦ Values that are no number become NaN ¦ It repairs the values ¦ It stops at the first mistake ¦ So you can count them afterwards and decide what to do.
+--- start
+import pandas as pd
+
+df = pd.DataFrame({"item": ["Pen", "Book", "Lamp"], "price": ["20", "1,300", "?"]})
+
+total = df["price"].sum()
+print("total:", total)
+--- task
+The texts are glued together: 201,300?. Clean the column first: <code>df["price"] = pd.to_numeric(df["price"].str.replace(",", ""), errors="coerce")</code>. Then the total is <strong>1320.0</strong>.
+--- swap
+total = df["price"].sum()
+==>
+df["price"] = pd.to_numeric(df["price"].str.replace(",", ""), errors="coerce")
+total = df["price"].sum()
+--- expect out
+/total: 1320\.0/
+=== group | Group and summarise | groupby with several answers at once. | m
+"Per city", "for each month": that is [[groupby]].
+
+~~~
+df.groupby("city")["amount"].sum()
+df.groupby("city")["amount"].agg(["count", "sum", "mean"])
+df.groupby("city").agg(orders=("amount", "count"), total=("amount", "sum"))
+df.groupby(["city", "month"])["amount"].sum()
+~~~
+
+@@steps
+split | One heap for each city.
+apply | In each heap the same calculation: sum.
+combine | The results become a new small table.
+@@end
+
+The third way with **names** is the best for reports: [[new_name=("column", "function")]].
+
+- After grouping, the city stands at the left as the index. Back to a column: [[.reset_index()]] or from the start [[groupby("city", as_index=False)]].
+- [[transform]] keeps all rows: [[df["share"] = df["amount"] / df.groupby("city")["amount"].transform("sum")]]. So each row knows its part of the city.
+- The first of each group: sort, then [[.groupby("city").head(1)]].
+- Rows with an empty city fall out silently. With [[dropna=False]] they stay.
+
+An average can lie. If one order of 100,000 is among many small ones, look at the [[median]] as well, and always at the [[count]]: an average of two values says nothing.
+--- quiz
+You want every row to know the sum of its group. What do you take? ¦ transform("sum") ¦ sum() ¦ agg("sum") ¦ transform gives back as many rows as before.
+--- start
+import pandas as pd
+
+df = pd.DataFrame({
+    "city": ["Salem", "Chennai", "Salem", "Chennai", "Salem"],
+    "amount": [300, 500, 200, 700, 100]
+})
+
+print(df.groupby("city")["amount"].sum())
+--- task
+Show two columns: <code>orders</code> (count) and <code>total</code> (sum), with <code>.agg(orders=("amount", "count"), total=("amount", "sum"))</code>. Salem has <strong>3</strong> and <strong>600</strong>.
+--- swap
+df.groupby("city")["amount"].sum()
+==>
+df.groupby("city").agg(orders=("amount", "count"), total=("amount", "sum"))
+--- expect out
+/orders\s+total[\s\S]*Chennai\s+2\s+1200[\s\S]*Salem\s+3\s+600/
+=== join | Join tables | merge, concat and checking that nothing got lost. | m
+~~~
+orders.merge(customers, on="customer_id", how="left")
+orders.merge(items, left_on="item", right_on="id")
+pd.concat([january, february], ignore_index=True)      # below each other
+~~~
+
+@@steps
+how="inner" | Only rows that are in both. (The default! Rows can disappear.)
+how="left" | All of the left table. What is missing on the right becomes NaN.
+how="outer" | Everything from both.
+indicator=True | An extra column says: both, left_only, right_only.
+@@end
+
+**The two accidents:**
+
+1. **Rows disappear.** An inner merge throws away what has no partner. Compare [[len()]] before and after.
+2. **Rows multiply.** If a key is twice in the right table, each matching row appears twice, and your sum is too big. Protect yourself: [[merge(..., validate="many_to_one")]]. Then Pandas complains.
+
+Do the keys really fit? [["Salem"]] and [["salem "]] are different, and the number 7 is not the text "7". Clean both sides first.
+
+With equal names of columns you get [[amount_x]] and [[amount_y]]. Better give them names yourself: [[suffixes=("_order", "_bill")]].
+--- quiz
+After a merge you have more rows than before. Why? ¦ A key is more than once in the right table ¦ how="left" was wrong ¦ Pandas has added empty rows ¦ Each match makes its own row.
+--- start
+import pandas as pd
+
+orders = pd.DataFrame({"customer": [1, 2, 9], "amount": [300, 500, 200]})
+customers = pd.DataFrame({"id": [1, 2], "name": ["Asha", "Ravi"]})
+
+r = orders.merge(customers, left_on="customer", right_on="id")
+print(len(r), "rows, sum", r["amount"].sum())
+--- task
+The order of the unknown customer 9 has disappeared, and the sum is wrong. Keep all orders with <code>how="left"</code>. Result: <strong>3 rows, sum 1000</strong>.
+--- swap
+right_on="id")
+==>
+right_on="id", how="left")
+--- expect out
+/3 rows, sum 1000/
+=== time | Data with dates | Months, resample and moving averages. | m
+~~~
+df["day"] = pd.to_datetime(df["day"])
+df["day"].dt.month          # also .year, .day_name(), .hour
+df[df["day"] >= "2026-03-01"]
+daily = df.set_index("day")["amount"]
+daily.resample("ME").sum()          # per month   (W: week, D: day, QE: quarter)
+daily.rolling(7).mean()             # the average of the last 7 values
+daily.pct_change()                  # change to the value before
+~~~
+
+@@steps
+2026-01-05, 2026-01-20, 2026-02-03 | Three days with sales.
+set_index("day") | The date becomes the name of the row. resample needs this.
+resample("ME") | Boxes by month: January, February.
+.sum() | 500 and 700. A month without sales would be there too, with 0.
+@@end
+
+[[resample]] and [[groupby]] by month look alike, but resample also shows **empty** months. In a chart this is important, otherwise the line jumps over them.
+
+**Rolling** makes a restless line calm. At the beginning there are holes (NaN), because seven values are needed. [[min_periods=1]] fills them.
+
+Comparing: this March with last March says more than with February. [[monthly.shift(12)]] gives the value of a year before.
+
+Day and month mixed up? "03/04/2026" can be both. Say it: [[pd.to_datetime(x, format="%d/%m/%Y")]].
+--- quiz
+What does resample("ME").sum() do that groupby by month does not? ¦ It also shows months without data ¦ It is more exact ¦ It sorts the names ¦ An empty month appears with 0 and does not simply disappear.
+--- start
+import pandas as pd
+
+df = pd.DataFrame({
+    "day": ["2026-01-05", "2026-01-20", "2026-03-03"],
+    "amount": [300, 200, 700]
+})
+df["day"] = pd.to_datetime(df["day"])
+
+print(df.set_index("day")["amount"].sum())
+--- task
+Show the sum per month: put <code>.resample("ME")</code> in front of <code>.sum()</code>. February appears with <strong>0</strong>.
+--- swap
+["amount"].sum()
+==>
+["amount"].resample("ME").sum()
+--- expect out
+/2026-01-31\s+500[\s\S]*2026-02-28\s+0[\s\S]*2026-03-31\s+700/
+=== pivot | Pivot and melt | Turn rows into columns and back. | a
+**Long** is good for calculating: one row per fact. **Wide** is good for reading: months side by side.
+
+~~~
+wide = df.pivot_table(index="city", columns="month", values="amount",
+                      aggfunc="sum", fill_value=0, margins=True)
+long = wide.reset_index().melt(id_vars="city", var_name="month", value_name="amount")
+~~~
+
+@@steps
+Salem Jan 300, Salem Feb 200, Chennai Jan 500 | Long: three rows, three columns.
+index="city" | Each city becomes a row.
+columns="month" | Each month becomes a column.
+values, aggfunc | What stands in the cells, and what to do if there are several: sum.
+fill_value=0 | Chennai has nothing in February: 0 instead of NaN.
+@@end
+
+[[margins=True]] adds the sums at the edge, as in Excel.
+
+[[melt]] is the way back. You need it often, because Excel files come wide: a column for each month. Charts, databases and [[groupby]] want them long.
+
+**Tidy data** in one sentence: every column is one kind of information, every row is one observation. "Jan", "Feb", "Mar" are no kinds of information. They are values of the column "month".
+
+[[pd.crosstab(df["city"], df["paid"])]] counts pairs: how many paid and unpaid orders per city?
+--- quiz
+A table has the columns name, jan, feb, mar. How do you make it long? ¦ melt ¦ pivot_table ¦ merge ¦ melt turns the names of the columns into values of a new column.
+--- start
+import pandas as pd
+
+df = pd.DataFrame({
+    "city": ["Salem", "Salem", "Chennai"],
+    "month": ["Jan", "Feb", "Jan"],
+    "amount": [300, 200, 500]
+})
+
+print(df)
+--- task
+Print a table with the cities as rows and the months as columns: <code>df.pivot_table(index="city", columns="month", values="amount", aggfunc="sum", fill_value=0)</code>.
+--- swap
+print(df)
+==>
+print(df.pivot_table(index="city", columns="month", values="amount", aggfunc="sum", fill_value=0))
+--- expect out
+/month\s+Feb\s+Jan[\s\S]*Chennai\s+0(?:\.0)?\s+500(?:\.0)?[\s\S]*Salem\s+200(?:\.0)?\s+300(?:\.0)?/
+=== project-sales | Project: the report on Monday | From a dirty file to three clear sentences. | a
+Every Monday the boss gets a report. It should be one file that you start, and that does everything.
+
+@@steps
+read | The raw file. Never change it.
+clean | Types, spaces, doubles, holes. Count what you throw away.
+check | assert df["amount"].min() >= 0. Better a loud error than a quiet wrong number.
+calculate | Per city, against last week.
+say it | Three sentences, not thirty tables.
+@@end
+
+Put each step into a function: [[clean(df)]], [[per_city(df)]]. Then you can test them one by one, and next month only one of them changes.
+
+**Three sentences** that a person understands:
+
+> Sales went up by 12% to 84,000. Salem is behind it: two big orders from schools. Madurai has fallen for the third week, we should call there.
+
+Numbers with a reason and a next step. That is the difference between a table and a report.
+
+And always say what is missing: "4 orders without a city are not in here". People trust you more, not less.
+
+Save it: [[report.to_excel("monday.xlsx", index=False)]]. On a server, a timer starts it by itself.
+--- quiz
+What belongs into every report besides the numbers? ¦ What was left out and why ¦ All raw data ¦ The code ¦ Then others can judge how far they may trust the numbers.
+--- start
+import pandas as pd
+
+raw = pd.DataFrame({
+    "id": [1, 2, 2, 3, 4],
+    "city": ["Salem", " salem", " salem", "Chennai", None],
+    "amount": [300, 200, 200, 500, 100]
+})
+
+def clean(df):
+    df = df.copy()
+    df["city"] = df["city"].str.strip().str.title()
+    return df
+
+df = clean(raw)
+known = df.dropna(subset=["city"])
+print(known.groupby("city")["amount"].sum().to_dict())
+print("without a city:", len(df) - len(known))
+--- task
+Order 2 is in there twice, so Salem has 700. In <code>clean</code>, remove doubles: <code>df = df.copy().drop_duplicates(subset=["id"])</code>. Then it is <strong>{'Chennai': 500, 'Salem': 500}</strong>.
+--- swap
+    df = df.copy()
+==>
+    df = df.copy().drop_duplicates(subset=["id"])
+--- expect out
+/\{'Chennai': 500, 'Salem': 500\}\s+without a city: 1/
+@@@ sqlite | SQLite | Lite | sql | sql | main.sql | A whole database in one file | Learn SQLite, the database in every phone and browser: types, dates, upsert, JSON, full text search, speed and using it from Python.
+=== what-is-sqlite | A database in one file | Where SQLite is, when it is right and when it is not. | b
+SQLite has no server, no user and no password. The whole database is **one file**, for example [[shop.db]]. A small library reads and writes it. It is the most used database in the world: in every Android phone, every iPhone, every browser, in cars and televisions.
+
+@@talk Your program, SQLite library, shop.db
+Your program > SQLite library | SELECT ... | No network, no login. The library is a part of your program.
+SQLite library > shop.db | read the right pages | Only the needed parts, not the whole file.
+shop.db > SQLite library | rows | A fraction of a millisecond.
+SQLite library > Your program | the result | -
+@@end
+
+Right for: phone apps, desktop programs, small and middle websites, tests, analysing data, learning.
+
+Not right for: many servers that write to the same database, or thousands of writes per second at the same time. Then take PostgreSQL or MySQL. SQL stays almost the same.
+
+In the terminal: [[sqlite3 shop.db]]. Commands with a dot belong to the program, not to SQL:
+
+- [[.tables]]: which tables are there?
+- [[.schema students]]: how is it built?
+- [[.mode column]], [[.headers on]]: nicer output
+- [[.import data.csv students]], [[.quit]]
+
+A tool with windows: **DB Browser for SQLite**, free.
+--- quiz
+Where does SQLite keep the data? ¦ In one single file ¦ On a server ¦ Only in the memory ¦ You can copy the file, send it or keep it as a backup.
+--- start
+SELECT name FROM students;
+--- task
+SQLite keeps a list of all tables in <code>sqlite_master</code>. Show it: <code>SELECT name FROM sqlite_master WHERE type = 'table';</code>. You will see <strong>students</strong>.
+--- solve
+SELECT name FROM sqlite_master WHERE type = 'table';
+--- expect code
+/from\s+sqlite_(?:master|schema)\s+where\s+type\s*=\s*'table'/i
+=== flexible-types | Types that are only a wish | INTEGER, TEXT, REAL, and why STRICT helps. | b
+SQLite knows only five types: [[INTEGER]], [[REAL]], [[TEXT]], [[BLOB]] (raw bytes) and [[NULL]]. And here comes the surprise: a column only **wishes** a type.
+
+@@steps
+CREATE TABLE t (n INTEGER) | The column would like whole numbers.
+INSERT '42' | Looks like a number: it is stored as 42.
+INSERT 'hello' | Not a number. Other databases say no. SQLite stores the text!
+CREATE TABLE t (n INTEGER) STRICT | Now it says no as well. Use this in new projects.
+@@end
+
+What you look for in vain:
+
+- No [[BOOLEAN]]: take 0 and 1.
+- No date type: take TEXT as [['2026-08-15']], or INTEGER seconds.
+- [[VARCHAR(20)]] is accepted, but the 20 is ignored. Check it yourself: [[CHECK (LENGTH(name) <= 20)]].
+
+**The id**: [[id INTEGER PRIMARY KEY]] fills itself in, if you leave it out. The word [[AUTOINCREMENT]] is hardly ever needed.
+
+[[typeof(x)]] tells you what is really stored.
+
+And remember: foreign keys are only checked after [[PRAGMA foreign_keys = ON;]], once for each connection.
+--- quiz
+What happens without STRICT if you put 'hello' into an INTEGER column? ¦ The text is stored ¦ An error ¦ It becomes 0 ¦ The type is only a wish. STRICT makes it a rule.
+--- start
+CREATE TABLE items (name TEXT, price INTEGER);
+INSERT INTO items VALUES ('Pen', '20'), ('Lamp', 'cheap');
+
+SELECT name, price FROM items;
+--- task
+Show with <code>typeof(price)</code> what is really stored. Lamp has <strong>text</strong>, Pen has <strong>integer</strong>.
+--- swap
+SELECT name, price FROM items;
+==>
+SELECT name, price, typeof(price) FROM items;
+--- expect out
+/Pen\s*\|\s*20\s*\|\s*integer[\s\S]*Lamp\s*\|\s*cheap\s*\|\s*text/
+=== from-python | Use it from Python | Connect, placeholders, rows by name and commit. | b | mode=python | lang=python
+Python brings SQLite along. Nothing to install:
+
+~~~
+import sqlite3
+
+con = sqlite3.connect("shop.db")            # makes the file if it is missing
+con.row_factory = sqlite3.Row               # columns by name
+con.execute("INSERT INTO items (name, price) VALUES (?, ?)", ("Pen", 20))
+con.commit()                                # only now it is saved
+for row in con.execute("SELECT * FROM items WHERE price < ?", (100,)):
+    print(row["name"], row["price"])
+~~~
+
+@@talk Python, SQLite, File
+Python > SQLite | INSERT ... (?, ?) | The question marks are gaps.
+Python > SQLite | ("Pen", 20) | The values come separately. So nobody can sneak in SQL.
+SQLite > File | not yet! | The change is waiting in a transaction.
+Python > SQLite | commit() | Now.
+SQLite > File | written | Without commit everything would be gone after closing.
+@@end
+
+- [[(100,)]] with the comma: a tuple with one value. Without the comma you get a strange error.
+- Many rows: [[con.executemany(sql, list_of_tuples)]]. In **one** transaction. 10,000 single commits take minutes, one takes a moment.
+- [[with con:]] saves at the end by itself, or takes everything back after an error.
+- For tests: [[sqlite3.connect(":memory:")]] lives only in the memory.
+- With Pandas: [[pd.read_sql("SELECT * FROM items", con)]].
+--- quiz
+You insert rows, and after the next start they are gone. What did you forget? ¦ commit() ¦ close the browser ¦ CREATE TABLE ¦ Changes are only written for good at commit.
+--- start
+import sqlite3
+
+con = sqlite3.connect(":memory:")
+con.execute("CREATE TABLE items (name TEXT, price INTEGER)")
+con.executemany("INSERT INTO items VALUES (?, ?)", [("Pen", 20), ("Book", 300), ("Lamp", 450)])
+con.commit()
+
+limit = 400
+rows = con.execute("SELECT name FROM items").fetchall()
+print([r[0] for r in rows])
+--- task
+Show only items cheaper than <code>limit</code>: <code>WHERE price &lt; ?</code>, and give the value as <code>(limit,)</code>. Result: <strong>['Pen', 'Book']</strong>.
+--- swap
+"SELECT name FROM items")
+==>
+"SELECT name FROM items WHERE price < ?", (limit,))
+--- expect out
+/^\s*\['Pen', 'Book'\]\s*$/
+=== search-text | Full text search | Find words in thousands of texts with FTS5. | m
+[[LIKE '%lemon%']] reads every text from beginning to end. With a hundred thousand recipes this is slow, and "lemons" is found by chance only. SQLite has a search engine on board, **FTS5**:
+
+~~~
+CREATE VIRTUAL TABLE recipes USING fts5(title, body);
+INSERT INTO recipes VALUES ('Lemon rice', 'Cook rice, add lemon and salt.');
+
+SELECT title FROM recipes WHERE recipes MATCH 'lemon' ORDER BY rank;
+~~~
+
+@@steps
+"Cook rice, add lemon and salt." | A text comes in.
+cook, rice, add, lemon, and, salt | It is cut into words.
+lemon → text 1, text 7 | A list for each word: in which texts does it stand? Like the index at the end of a book.
+MATCH 'lemon' | Only look up the list. Immediately.
+ORDER BY rank | The best match first: the word appears often, or the text is short.
+@@end
+
+The question can do more:
+
+- [['lemon rice']]: both words
+- [['lemon OR lime']], [['rice NOT milk']]
+- [['"lemon rice"']]: exactly these words, one after the other
+- [['lem*']]: begins with lem. Good for search fields.
+- [['title: lemon']]: only in the title
+
+Show where it was found: [[snippet(recipes, 1, '[', ']', '...', 8)]].
+
+Every phone uses this for messages and notes.
+--- quiz
+Why is FTS faster than LIKE '%word%'? ¦ It has a list of texts for each word ¦ It searches only the first page ¦ It uses the internet ¦ LIKE with % at the front must read every text completely.
+--- start
+CREATE VIRTUAL TABLE recipes USING fts5(title, body);
+INSERT INTO recipes VALUES
+  ('Lemon rice', 'Cook rice, add lemon and salt.'),
+  ('Milk rice', 'Cook rice in milk with sugar.'),
+  ('Lime juice', 'Water, lime and sugar.');
+
+SELECT title FROM recipes WHERE recipes MATCH 'rice';
+--- task
+Find recipes with rice but <strong>without</strong> milk: <code>'rice NOT milk'</code>. Only Lemon rice is left.
+--- swap
+MATCH 'rice';
+==>
+MATCH 'rice NOT milk';
+--- expect code
+/match\s+'rice not milk'/i
+=== make-it-fast | Make it fast | Indexes, WAL and one transaction for many rows. | m
+SQLite is fast by itself, if you know four things.
+
+~~~
+CREATE INDEX by_city ON students (city);
+EXPLAIN QUERY PLAN SELECT * FROM students WHERE city = 'Salem';
+PRAGMA journal_mode = WAL;
+PRAGMA busy_timeout = 5000;
+~~~
+
+@@steps
+1,000 INSERTs, each alone | Each one waits until the disk says "safe". Several seconds.
+BEGIN; 1,000 INSERTs; COMMIT; | Only once "safe". A few milliseconds.
+SCAN students | The plan: everything is read. Fine for 100 rows, not for a million.
+SEARCH ... USING INDEX | The plan with an index: directly to the right rows.
+@@end
+
+**WAL** (write-ahead log): others can read while somebody writes. Without it, everybody waits. For a website always switch it on. It is remembered in the file.
+
+**Only one can write at a time.** If a second one comes: [[database is locked]]. [[busy_timeout]] says: wait up to five seconds before you complain. Keep write transactions short, and it will hardly ever happen.
+
+- An index makes reading faster and writing a bit slower.
+- An index on [[(city, marks)]] also sorts within the city.
+- [[ANALYZE;]] now and then, so that the planner knows your data.
+- [[VACUUM;]] makes the file small again after much was deleted.
+--- quiz
+You insert 10,000 rows, and it takes minutes. What helps? ¦ One transaction around all of them ¦ An index ¦ VACUUM ¦ Otherwise the disk must confirm every single row.
+--- start
+EXPLAIN QUERY PLAN
+SELECT * FROM students WHERE city = 'Chennai';
+--- task
+The plan says SCAN. Before it, make an index <code>by_city</code> on <code>students (city)</code>. Then it says <strong>SEARCH ... USING INDEX by_city</strong>.
+--- solve
+CREATE INDEX by_city ON students (city);
+EXPLAIN QUERY PLAN
+SELECT * FROM students WHERE city = 'Chennai';
+--- expect out
+/SEARCH[\s\S]*INDEX by_city/
+=== generated-and-partial | Clever columns and indexes | Generated columns, partial indexes and RETURNING. | a
+Three small things that save much code:
+
+**Generated columns** calculate themselves and are never out of date:
+
+~~~
+CREATE TABLE lines (
+  price INTEGER, number INTEGER,
+  total INTEGER GENERATED ALWAYS AS (price * number) STORED
+);
+~~~
+
+**Partial index**: only for the rows that matter. Small and fast, and it can guard a rule:
+
+~~~
+CREATE UNIQUE INDEX one_active ON subscriptions (user_id) WHERE active = 1;
+~~~
+
+@@steps
+user 7, active 0 | An old subscription. Not in the index.
+user 7, active 0 | Another old one. No problem.
+user 7, active 1 | The current one: goes into the index.
+user 7, active 1 again | UNIQUE constraint failed. The rule "only one active" holds, no matter which program writes.
+@@end
+
+**RETURNING** gives you what was just written, without a second question:
+
+~~~
+INSERT INTO items (name) VALUES ('Pen') RETURNING id;
+~~~
+
+Copy a database that is in use: not with the file manager, half of it could be missing. Use [[VACUUM INTO 'backup.db';]] or the command [[.backup]].
+
+And the pretty side of one file: you can open a second one next to it and join across both: [[ATTACH 'old.db' AS old;]] and then [[SELECT * FROM old.items]].
+--- quiz
+What does WHERE in CREATE INDEX do? ¦ Only these rows go into the index ¦ It deletes the others ¦ It filters the query ¦ The index stays small, and a UNIQUE counts only for these rows.
+--- start
+CREATE TABLE lines (item TEXT, price INTEGER, number INTEGER);
+INSERT INTO lines (item, price, number) VALUES ('Pen', 20, 3), ('Lamp', 450, 2);
+UPDATE lines SET number = 5 WHERE item = 'Pen';
+
+SELECT * FROM lines;
+--- task
+Add a fourth column to the table: <code>total INTEGER GENERATED ALWAYS AS (price * number)</code>. After the update, Pen has <strong>100</strong> by itself.
+--- swap
+number INTEGER);
+==>
+number INTEGER, total INTEGER GENERATED ALWAYS AS (price * number));
+--- expect out
+/Pen\s*\|\s*20\s*\|\s*5\s*\|\s*100[\s\S]*Lamp\s*\|\s*450\s*\|\s*2\s*\|\s*900/
+=== project-notes | Project: a notes app | Notes, tags and search in one small file. | a
+A notes app for the phone. Everything in one file, also without internet. What do we need?
+
+@@steps
+notes(id, text, changed) | One row per note.
+tags(note_id, tag) | One note can have many tags. So an own table, key (note_id, tag).
+ON DELETE CASCADE | If the note goes, its tags go too.
+trigger | "changed" is set at every change, no matter who writes.
+fts5 | The search over all texts.
+@@end
+
+~~~
+CREATE TRIGGER touch AFTER UPDATE OF text ON notes
+BEGIN
+  UPDATE notes SET changed = DATETIME('now') WHERE id = NEW.id;
+END;
+~~~
+
+**The version of the tables.** Your app is on a thousand phones, and with version 2 you need a new column. SQLite has a place for a number: [[PRAGMA user_version]]. At the start the app reads it, runs all missing steps in order, and sets the new number. So every phone gets there, also one that was asleep for a year.
+
+**Deleting**: for syncing with other devices do not delete, but set [[deleted = 1]]. Otherwise the other phone thinks you have never seen the note, and sends it back.
+
+All tags of a note in one line: [[GROUP_CONCAT(tag, ', ')]].
+--- quiz
+What is PRAGMA user_version good for? ¦ The app knows which changes to the tables are still missing ¦ It counts the users ¦ It shows the version of SQLite ¦ A free number in the file, made for this purpose.
+--- start
+CREATE TABLE notes (id INTEGER PRIMARY KEY, text TEXT);
+CREATE TABLE tags (note_id INTEGER, tag TEXT, PRIMARY KEY (note_id, tag));
+INSERT INTO notes VALUES (1, 'Buy rice'), (2, 'Learn joins');
+INSERT INTO tags VALUES (1, 'home'), (2, 'sql'), (2, 'study');
+
+SELECT n.text, t.tag
+FROM notes n LEFT JOIN tags t ON t.note_id = n.id;
+--- task
+Note 2 appears twice. Show each note once with all its tags: <code>GROUP_CONCAT(t.tag, ', ')</code> and <code>GROUP BY n.id</code>.
+--- swap
+SELECT n.text, t.tag
+==>
+SELECT n.text, GROUP_CONCAT(t.tag, ', ') AS tags
+====
+ON t.note_id = n.id;
+==>
+ON t.note_id = n.id
+GROUP BY n.id;
+--- expect out
+/Buy rice\s*\|\s*home[\s\S]*Learn joins\s*\|\s*(?:sql, study|study, sql)/

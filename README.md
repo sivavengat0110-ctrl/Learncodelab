@@ -1,6 +1,6 @@
 # LearnCodeLab
 
-A coding school that runs in the browser: 116 courses from basics to advanced, 1,191 lessons in small levels, badges to share, 93 career pages, study plans, comparisons, guides and 13 online compilers.
+A coding school that runs in the browser: 125 courses from basics to advanced, 1,424 lessons in small levels, badges to share, 93 career pages, study plans, comparisons, guides and 13 online compilers.
 It is a static website. The finished website is in the `site/` folder.
 
 ## 1. See it on your computer

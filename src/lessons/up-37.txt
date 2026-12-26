@@ -1,0 +1,1261 @@
+@@@ python | - |
+=== what-is-python | What Python is | Install it, understand the spaces at the beginning of a line, read an error. | b | after=-
+Python is a language that reads almost like English. It is used for websites, for data, for artificial intelligence, for tests, and for boring jobs on your computer.
+
+~~~
+age = 19
+if age >= 18:
+    print("You may vote.")
+    print("Welcome!")
+print("End")
+~~~
+
+There are no curly brackets. The **spaces** at the beginning say what belongs together:
+
+@@steps
+if age >= 18: | The colon says: now comes a block.
+    print("You may vote.") | Four spaces: this belongs to the if.
+    print("Welcome!") | Four spaces: this too.
+print("End") | No spaces: the block is over. This line always runs.
+IndentationError | You mixed three and four spaces, or forgot them. Python tells you the line.
+@@end
+
+- Comments begin with [[#]]. Python skips them.
+- Capital and small letters are different: [[Age]] is not [[age]].
+- Names are written with small letters and underscores: [[total_price]].
+
+**On your computer**: get it from [[python.org]] (on Windows tick "Add python.exe to PATH"). Write [[hello.py]] in VS Code and start it with [[python hello.py]]. If you type only [[python]], you can try single lines.
+
+**An error** is no disaster. Read the **last** line first: it says what is wrong. Above it stands the line number.
+--- quiz
+How does Python know what belongs to the if? ¦ By the spaces at the beginning of the line ¦ By curly brackets ¦ By the word end ¦ All lines with the same indentation form a block.
+--- start
+rain = False
+
+if rain:
+    print("Take an umbrella.")
+    print("Have a nice day!")
+--- task
+It is not raining, so nothing appears. But <strong>Have a nice day!</strong> should always be printed. Move this line out of the block.
+--- swap
+    print("Have a nice day!")
+==>
+print("Have a nice day!")
+--- expect out
+/^\s*Have a nice day!\s*$/
+=== text-tools | Split, join and clean text | The five text methods that you need every day. | b | after=strings
+~~~
+"a,b,c".split(",")          # ['a', 'b', 'c']   a text becomes a list
+"-".join(["a", "b", "c"])   # 'a-b-c'           a list becomes a text
+"  Asha ".strip()           # 'Asha'
+"banana".count("a")         # 3
+"report.pdf".endswith(".pdf")   # True
+~~~
+
+@@trace
+line = "  Asha ; 19 ; Salem "
+parts = line.split(";")
+clean = [p.strip() for p in parts]
+print("|".join(clean))
+---
+1 | line="  Asha ; 19 ; Salem " | A line from a file, with spaces everywhere.
+2 | parts=["  Asha ", " 19 ", " Salem "] | Cut at every semicolon. The spaces are still there.
+3 | parts=["  Asha ", " 19 ", " Salem "], clean=["Asha", "19", "Salem"] | Clean each part.
+4 | parts=["  Asha ", " 19 ", " Salem "], clean=["Asha", "19", "Salem"] | Put it together again. | Asha|19|Salem
+@@end
+
+- [[split()]] without anything cuts at every space, also at several in a row. Best for words.
+- [[join]] looks turned around: the **glue** comes first, then the list. All entries must be texts.
+- [[find("x")]] gives the place, or -1. For "is it in there?" take [["x" in text]].
+- Cut out parts: [[text[0:3]]] the first three, [[text[-3:]]] the last three, [[text[::-1]]] backwards.
+
+A text **never changes**. [[name.strip()]] gives a new one. Save it: [[name = name.strip()]].
+--- quiz
+name.upper() has no effect. Why? ¦ The result must be saved: name = name.upper() ¦ upper is spelled wrong ¦ name is too short ¦ Text never changes. Every method gives back a new one.
+--- start
+sentence = "  learn python   step by step "
+
+words = sentence
+
+print(words)
+--- task
+Turn it into <strong>learn-python-step-by-step</strong>: cut it into words with <code>split()</code>, and glue them with <code>"-".join(...)</code>.
+--- swap
+words = sentence
+==>
+words = "-".join(sentence.split())
+--- expect out
+/^\s*learn-python-step-by-step\s*$/
+=== true-false-none | True, False and None | What counts as empty, and why "is None" is right. | b | after=elif-and-logic
+A comparison gives [[True]] or [[False]]. You can save it like any value:
+
+~~~
+passed = marks >= 40
+if passed:
+    ...
+~~~
+
+An [[if]] also accepts other values. As **False** count: [[0]], [[""]], [[[]]], [[{}]], [[None]]. Everything else is True. So you write it short:
+
+~~~
+if names:          # is there anything in the list?
+if not text:       # is the text empty?
+~~~
+
+@@steps
+city = "" | The person has written nothing.
+city = None | We do not know it. Nobody has asked.
+if not city: | Fits both.
+if city is None: | Fits only the second one.
+@@end
+
+[[None]] means "nothing there". A function without [[return]] gives back None. Always ask with [[is None]], not with [[== None]].
+
+**The trap with 0**:
+
+~~~
+def show(points=None):
+    if not points:            # wrong: 0 points is a real value
+        return "no result"
+~~~
+
+Right is [[if points is None]].
+
+Short choices: [[name or "Guest"]] takes the first one that is not empty. [[1 <= x <= 10]] works in Python just as in maths.
+--- quiz
+Which value counts as True? ¦ "False" (a text) ¦ 0 ¦ [] ¦ Every text that is not empty is True, whatever is written in it.
+--- start
+def result(points):
+    if not points:
+        return "not here"
+    return f"{points} points"
+
+print(result(12))
+print(result(0))
+print(result(None))
+--- task
+Somebody with 0 points <strong>was</strong> here. It should print <em>12 points, 0 points, not here</em>. Ask exactly for <code>None</code>.
+--- swap
+if not points:
+==>
+if points is None:
+--- expect out
+/12 points\s+0 points\s+not here/
+=== loops-in-loops | Leave, skip and nest loops | break, continue, else and patterns with two loops. | b | after=while-loops
+~~~
+for n in numbers:
+    if n < 0:
+        continue      # skip this one
+    if n > 100:
+        break         # stop completely
+    print(n)
+else:
+    print("no break happened")
+~~~
+
+The [[else]] at a loop is special: it runs only if the loop was **not** left by [[break]]. Good for searching: "not found".
+
+@@trace
+for row in range(1, 4):
+    line = ""
+    for col in range(row):
+        line += "*"
+    print(line)
+---
+1 | row=1 | The outer loop: first row.
+4 | row=1, col=0, line="*" | The inner loop runs once.
+5 | row=1, line="*" | Print the row. | *
+4 | row=2, col=1, line="**" | Second row: the inner loop runs twice.
+5 | row=2, line="**" | | * / **
+5 | row=3, line="***" | Third row: three times. | * / ** / ***
+@@end
+
+For every round outside, the inner loop runs **completely**. 10 rows and 10 columns are 100 rounds. 1,000 and 1,000 are a million: then it gets slow.
+
+[[print("*", end="")]] stays in the line. [[print()]] begins a new one. With text you can multiply: [["*" * 3]].
+
+[[break]] leaves only the inner loop. If you want out of both, put them in a function and use [[return]].
+--- quiz
+When does the else of a loop run? ¦ If the loop ended without break ¦ If the list is empty only ¦ Always at the beginning ¦ break skips the else as well.
+--- start
+for row in range(1, 6):
+    print(row)
+--- task
+Print the small table of 3 rows: row 1 is <strong>1 2 3</strong>, row 2 is <strong>2 4 6</strong>, row 3 is <strong>3 6 9</strong>. Use a second loop with <code>col</code> from 1 to 3, <code>print(row * col, end=" ")</code>, and an empty <code>print()</code> after it.
+--- solve
+for row in range(1, 4):
+    for col in range(1, 4):
+        print(row * col, end=" ")
+    print()
+--- expect out
+/^\s*1 2 3\s*\n\s*2 4 6\s*\n\s*3 6 9\s*$/
+=== lists-of-lists | Tables and copies | Lists in lists, and why a change appears in two places. | b | after=list-methods-and-slicing
+A table is a list of rows, and each row is a list:
+
+~~~
+seats = [
+    ["A", "B", "C"],
+    ["D", "E", "F"],
+]
+seats[1][2]          # 'F'   row 1, place 2 (counting from 0)
+for row in seats:
+    print(" ".join(row))
+~~~
+
+Now the trap that costs everybody an evening:
+
+@@trace
+a = [1, 2]
+b = a
+b.append(3)
+c = a.copy()
+c.append(4)
+print(a, c)
+---
+1 | a=[1, 2] | A list. a is its name.
+2 | a=[1, 2], b=[1, 2] | b is no copy! It is a second name for the same list.
+3 | a=[1, 2, 3], b=[1, 2, 3] | Change it through b, and a has changed too.
+4 | a=[1, 2, 3], b=[1, 2, 3], c=[1, 2, 3] | copy() makes a real second list.
+5 | a=[1, 2, 3], b=[1, 2, 3], c=[1, 2, 3, 4] | Only c changes.
+6 | a=[1, 2, 3], c=[1, 2, 3, 4] | | [1, 2, 3] [1, 2, 3, 4]
+@@end
+
+- Copies: [[a.copy()]], [[a[:]]] or [[list(a)]]. With lists inside: [[copy.deepcopy(a)]].
+- [[[[0] * 3] * 2]] looks like a table with two rows. But both are the **same** row! Right: [[[[0] * 3 for _ in range(2)]]].
+- [[a = a.sort()]] makes a to None. [[sort]] changes the list itself and gives nothing back. For a new one: [[sorted(a)]].
+- Never remove something from a list while you loop over it. Make a new one: [[[x for x in a if x > 0]]].
+--- quiz
+b = a, then b.append(3). What about a? ¦ It has the 3 as well ¦ It stays the same ¦ It is empty ¦ Both names belong to one list.
+--- start
+board = [["."] * 3] * 3
+board[0][0] = "X"
+
+for row in board:
+    print(" ".join(row))
+--- task
+Only the first field should be an X, but it appears in every row: all three rows are the same list. Build the board with <code>[["."] * 3 for _ in range(3)]</code>.
+--- swap
+board = [["."] * 3] * 3
+==>
+board = [["."] * 3 for _ in range(3)]
+--- expect out
+/^\s*X \. \.\s*\n\s*\. \. \.\s*\n\s*\. \. \.\s*$/
+=== dictionaries-more | Dictionaries in depth | get, items, nested data and counting. | b | after=dictionaries
+~~~
+stock = {"pen": 12, "lamp": 3}
+
+stock["book"]              # KeyError: it is not there
+stock.get("book")          # None
+stock.get("book", 0)       # 0
+"pen" in stock             # True
+for name, n in stock.items():
+    print(name, n)
+stock.pop("lamp")          # take it out
+{**stock, "pen": 5}        # a changed copy
+~~~
+
+@@trace
+text = "abca"
+count = {}
+for c in text:
+    count[c] = count.get(c, 0) + 1
+print(count)
+---
+2 | count={} | An empty dictionary.
+4 | c="a", count={"a": 1} | "a" is new: get gives 0, plus 1.
+4 | c="b", count={"a": 1, "b": 1} | "b" is new.
+4 | c="c", count={"a": 1, "b": 1, "c": 1} | "c" as well.
+4 | c="a", count={"a": 2, "b": 1, "c": 1} | "a" was there: 1 plus 1.
+5 | count={"a": 2, "b": 1, "c": 1} | | {'a': 2, 'b': 1, 'c': 1}
+@@end
+
+This pattern, **count with get**, solves half of all interview questions about text.
+
+Data from the internet is nested. Go step by step:
+
+~~~
+user = {"name": "Asha", "address": {"city": "Salem"}, "marks": [80, 91]}
+user["address"]["city"]    # 'Salem'
+user["marks"][-1]          # 91
+~~~
+
+- A key must be something that cannot change: text, number, tuple. No list.
+- Since Python 3.7 a dictionary keeps the order in which you put things in.
+- The biggest value: [[max(stock, key=stock.get)]] gives the **name** of it.
+--- quiz
+What does d.get("x", 0) do if "x" is missing? ¦ It gives 0 ¦ It gives an error ¦ It writes 0 into d ¦ get only asks. The dictionary stays as it is.
+--- start
+sales = [("Salem", 300), ("Chennai", 500), ("Salem", 200)]
+
+total = {}
+for city, amount in sales:
+    total[city] = amount
+
+print(total)
+--- task
+The 300 of Salem are lost, because the second value overwrites the first. Add up with <code>total.get(city, 0) + amount</code>. Result: <strong>{'Salem': 500, 'Chennai': 500}</strong>.
+--- swap
+total[city] = amount
+==>
+total[city] = total.get(city, 0) + amount
+--- expect out
+/'Salem': 500, 'Chennai': 500/
+=== good-functions | Good functions | Return, several results and a line that explains. | b | after=function-parameters
+~~~
+def average(marks):
+    """Return the average, or 0 for an empty list."""
+    if not marks:
+        return 0
+    return sum(marks) / len(marks)
+~~~
+
+The most common mix-up: **print is not return.**
+
+@@steps
+def a(): print(5) | Shows 5 on the screen. But x = a() is None.
+def b(): return 5 | Shows nothing. But x = b() is 5, and you can go on calculating.
+b() + 1 | 6
+a() + 1 | TypeError: None + 1
+@@end
+
+[[return]] ends the function at once. So take the odd cases away first, then comes the normal way.
+
+Several results at once:
+
+~~~
+def smallest_and_biggest(numbers):
+    return min(numbers), max(numbers)
+
+low, high = smallest_and_biggest([4, 9, 2])
+~~~
+
+What makes a function good?
+
+- It does **one** thing. If you need "and" to describe it, make two.
+- The name is a verb: [[send_mail]], [[is_valid]].
+- It takes everything through its brackets and does not read variables from outside.
+- One line in three quotes says what it does. [[help(average)]] shows it.
+
+**The trap**: never a list as a default value. [[def add(x, box=[])]] uses the **same** list in every call. Write [[box=None]], and inside [[box = box or []]].
+--- quiz
+def f(x): print(x * 2). What is y after y = f(3)? ¦ None ¦ 6 ¦ An error ¦ It only prints. Without return a function gives back None.
+--- start
+def add_tax(price):
+    print(price * 1.18)
+
+total = add_tax(100) + add_tax(200)
+print("Total:", total)
+--- task
+It breaks, because <code>add_tax</code> only prints. Let it <strong>return</strong> the value, rounded with <code>round(..., 2)</code>. Then it prints <strong>Total: 354.0</strong>.
+--- swap
+    print(price * 1.18)
+==>
+    return round(price * 1.18, 2)
+--- expect out
+/^\s*Total: 354\.0\s*$/
+=== project-marks | Project: the marks of a class | Dictionaries, functions and f-strings in one small program. | b | after=good-functions
+A teacher has the marks in a dictionary. She wants: the average of each student, a grade, and the best one.
+
+@@steps
+{"Asha": [90, 85], "Ravi": [55, 48]} | The data: a name and a list of marks.
+average(marks) | One small function.
+grade(avg) | A second one: 85 is an A, 60 a B, otherwise C.
+for name, marks in ... .items() | One line for each student.
+max(..., key=...) | The best one, in a single line.
+@@end
+
+~~~
+Asha      87.5  A
+Ravi      51.5  C
+Best: Asha
+~~~
+
+Tidy columns with f-strings: [[f"{name:<8}{avg:>6.1f}"]]. [[<8]] is on the left in 8 places, [[>6]] on the right in 6, [[.1f]] one digit after the dot.
+
+How to build: first one single student with fixed numbers. Then the function. Then the loop. Run it after every step.
+
+Go on by yourself:
+
+- What happens with an empty list of marks?
+- Sort: the best first.
+- Which subject was the hardest?
+- Read the marks from a file.
+--- quiz
+What does f"{x:.1f}" do? ¦ One digit after the dot ¦ A number with one digit ¦ It rounds to 0.1 only ¦ f is a number with a dot, .1 says how many digits follow it.
+--- start
+marks = {"Asha": [90, 85], "Ravi": [55, 48], "Meena": [95, 88]}
+
+def average(numbers):
+    return sum(numbers) / len(numbers)
+
+def grade(avg):
+    if avg >= 85:
+        return "A"
+    return "C"
+
+for name, numbers in marks.items():
+    avg = average(numbers)
+    print(f"{name:<8}{avg:>6.1f}  {grade(avg)}")
+
+best = "?"
+print("Best:", best)
+--- task
+Find the best student: <code>max(marks, key=lambda n: average(marks[n]))</code>. The last line must say <strong>Best: Meena</strong>.
+--- swap
+best = "?"
+==>
+best = max(marks, key=lambda n: average(marks[n]))
+--- expect out
+/Best: Meena\b/
+=== unpacking | Unpack values | Swap, take apart, stars and the walrus. | m | after=-
+~~~
+a, b = b, a                       # swap, without a helper
+name, age = ("Asha", 19)
+first, *middle, last = [1, 2, 3, 4, 5]    # 1, [2, 3, 4], 5
+for i, (name, city) in enumerate(people):
+    ...
+_, size = get_size()              # _ means: I do not need this
+~~~
+
+@@trace
+data = ["Asha", 80, 91, 77]
+name, *marks = data
+best, *rest = sorted(marks, reverse=True)
+print(name, best, rest)
+---
+1 | data=["Asha", 80, 91, 77] | A name, then any number of marks.
+2 | name="Asha", marks=[80, 91, 77] | The star takes everything that is left. Always as a list.
+3 | name="Asha", marks=[80, 91, 77], best=91, rest=[80, 77] | Sort from big to small, take the first one off.
+4 | name="Asha", best=91, rest=[80, 77] | | Asha 91 [80, 77]
+@@end
+
+The star also works the other way round, it unpacks:
+
+~~~
+print(*[1, 2, 3])           # 1 2 3
+both = [*a, *b]             # join two lists
+settings = {**normal, **mine}   # mine wins
+~~~
+
+If the number does not fit: [[ValueError: too many values to unpack]]. This is good. You notice at once that the data looks different than you thought.
+
+The **walrus** [[:=]] saves and asks in one go:
+
+~~~
+if (n := len(text)) > 10:
+    print(f"too long: {n}")
+~~~
+
+Use it only when it saves a line that would otherwise be there twice.
+--- quiz
+first, *rest = [7] gives ...? ¦ first = 7, rest = [] ¦ An error ¦ rest = None ¦ The star may also take nothing. It is always a list.
+--- start
+row = "Asha,Salem,80,91,77"
+
+name = row
+total = 0
+
+print(f"{name}: {total}")
+--- task
+Split the row at the commas and unpack it into <code>name, city, *marks</code>. The marks are texts: <code>total = sum(int(m) for m in marks)</code>. It should print <strong>Asha: 248</strong>.
+--- swap
+name = row
+total = 0
+==>
+name, city, *marks = row.split(",")
+total = sum(int(m) for m in marks)
+--- expect out
+/^\s*Asha: 248\s*$/
+=== args-and-kwargs | Any number of values | *args, **kwargs and values that must be named. | m | after=unpacking
+[[print(1, 2, 3)]] takes as many values as you like. Your own function can do that too:
+
+~~~
+def total(*numbers):              # a tuple of all of them
+    return sum(numbers)
+
+def tag(name, **attributes):      # a dictionary of all named ones
+    print(name, attributes)
+
+total(1, 2, 3)                    # 6
+tag("img", src="a.png", alt="A")  # img {'src': 'a.png', 'alt': 'A'}
+~~~
+
+@@steps
+def f(a, *args, key=1, **more) | The order is fixed: normal, star, named, two stars.
+f(1, 2, 3, key=9, x=5) | The call.
+a = 1 | The first one.
+args = (2, 3) | All others without a name.
+key = 9, more = {"x": 5} | The named ones.
+@@end
+
+A star alone forces people to write the name:
+
+~~~
+def send(text, *, urgent=False): ...
+send("Hi", urgent=True)      # clear
+send("Hi", True)             # error. True what?
+~~~
+
+Do this for every True or False. The call explains itself then.
+
+Hand everything on, for example in a decorator:
+
+~~~
+def loud(fn):
+    def inner(*args, **kwargs):
+        print("calling", fn.__name__)
+        return fn(*args, **kwargs)
+    return inner
+~~~
+
+Do not use [[**kwargs]] out of laziness. If you know the names, write them. Then the editor can help, and typing mistakes are found.
+--- quiz
+What is args in def f(*args)? ¦ A tuple ¦ A dictionary ¦ A text ¦ One star collects into a tuple, two stars into a dictionary.
+--- start
+def average(a, b):
+    return (a + b) / 2
+
+print(average(80, 90))
+print(average(70, 80, 90, 100))
+--- task
+Let <code>average</code> take any number of values: <code>*numbers</code>, the sum divided by the number of them. It should print <strong>85.0</strong> twice.
+--- swap
+def average(a, b):
+    return (a + b) / 2
+==>
+def average(*numbers):
+    return sum(numbers) / len(numbers)
+--- expect out
+/^\s*85\.0\s+85\.0\s*$/
+=== scope-and-closures | Where a variable lives | Local, global, and functions that remember. | m | after=args-and-kwargs
+A variable that is made in a function lives only there:
+
+~~~
+total = 10
+
+def f():
+    total = 99      # a new, own variable
+    return total
+
+f()
+print(total)        # 10
+~~~
+
+@@steps
+Python looks for a name | In this order:
+1. Local | In this function.
+2. Enclosing | In the function around it.
+3. Global | In the file.
+4. Built-in | print, len, sum ...
+not found | NameError: name 'x' is not defined
+@@end
+
+You may **read** a variable from outside. As soon as you **write** to it anywhere in the function, it counts as local. Therefore this strange error: [[UnboundLocalError]].
+
+[[global total]] would allow it. But do not do it: then nobody knows any more who changes it. Give the value in, and return the new one.
+
+**Closures**: an inner function remembers the variables around it, even when the outer one is long finished:
+
+~~~
+def times(n):
+    def f(x):
+        return x * n
+    return f
+
+double = times(2)
+double(21)          # 42
+~~~
+
+If the inner one should change the variable, write [[nonlocal n]].
+
+And never call your own variable [[list]], [[sum]], [[str]] or [[input]]. The real one is hidden then, and later [[list(...)]] gives a strange error.
+--- quiz
+A function sets total = 5. There is also a total outside. What happens outside? ¦ Nothing ¦ It is 5 too ¦ An error ¦ Inside there is an own variable with the same name.
+--- start
+def counter():
+    n = 0
+    def step():
+        n = n + 1
+        return n
+    return step
+
+click = counter()
+click()
+click()
+print("clicks:", click())
+--- task
+It gives an <code>UnboundLocalError</code>. Say that <code>n</code> belongs to the outer function: <code>nonlocal n</code> as the first line of <code>step</code>. Then it prints <strong>clicks: 3</strong>.
+--- swap
+        n = n + 1
+==>
+        nonlocal n
+        n = n + 1
+--- expect out
+/clicks: 3\b/
+=== more-comprehensions | Dictionaries and sets in one line | dict, set and generator comprehensions, any and all. | m | after=list-comprehensions
+You know [[[x * 2 for x in numbers]]]. The same works with other brackets:
+
+~~~
+{w: len(w) for w in words}            # a dictionary
+{w[0] for w in words}                 # a set: each only once
+sum(x * x for x in numbers)           # nothing is stored, only added up
+~~~
+
+@@trace
+words = ["pen", "book", "cup"]
+size = {w: len(w) for w in words}
+big = {w: n for w, n in size.items() if n > 3}
+print(size, big)
+---
+1 | words=["pen", "book", "cup"] | Three words.
+2 | size={"pen": 3, "book": 4, "cup": 3} | For each word: the word is the key, its length the value.
+3 | size={"pen": 3, "book": 4, "cup": 3}, big={"book": 4} | Go through the pairs and keep only the long ones.
+4 | big={"book": 4} | | {'pen': 3, 'book': 4, 'cup': 3} {'book': 4}
+@@end
+
+Two friends: [[any(...)]] is at least one true? [[all(...)]] are all true?
+
+~~~
+any(m < 40 for m in marks)       # has somebody failed?
+all(m >= 40 for m in marks)      # have all passed?
+~~~
+
+They stop as soon as the answer is clear.
+
+Turn a dictionary around: [[{v: k for k, v in d.items()}]]. Careful: equal values lose all but the last one.
+
+The place of the [[if]]: at the **end** it filters ([[x for x in a if x > 0]]). At the **front** it chooses ([["even" if x % 2 == 0 else "odd" for x in a]]).
+
+If you have to read a comprehension twice, write a normal loop.
+--- quiz
+What does {x % 3 for x in range(10)} give? ¦ {0, 1, 2} ¦ [0, 1, 2, 0, ...] ¦ {0: 1, 2} ¦ Curly brackets without a colon make a set, and there each value is only once.
+--- start
+marks = {"Asha": 91, "Ravi": 35, "Meena": 85, "Divya": 38}
+
+failed = marks
+print(failed)
+print("all passed:", all(m >= 0 for m in marks.values()))
+--- task
+Make <code>failed</code> a dictionary with only those below 40: <strong>{'Ravi': 35, 'Divya': 38}</strong>. And repair the second question: 40 is the limit, not 0. It must say <strong>False</strong>.
+--- swap
+failed = marks
+==>
+failed = {n: m for n, m in marks.items() if m < 40}
+====
+m >= 0
+==>
+m >= 40
+--- expect out
+/\{'Ravi': 35, 'Divya': 38\}\s+all passed: False/
+=== patterns-in-text | Patterns with re | Find, check and replace text with regular expressions. | m | after=string-project
+[["cat" in text]] finds a fixed word. But a phone number? A date? For that you describe the **form**:
+
+~~~
+import re
+
+re.findall(r"\d+", "a12 b7")                  # ['12', '7']
+re.search(r"(\d{2})\.(\d{2})", "am 15.08.")   # a match, or None
+re.sub(r"\s+", " ", "too    many   spaces")   # 'too many spaces'
+re.fullmatch(r"\d{6}", "600001")              # the whole text must fit
+~~~
+
+@@steps
+r"..." | r in front: a raw text. The backslash stays a backslash.
+\d{2} | Two digits.
+\. | A real dot. Without the backslash the dot means "any sign".
+( ... ) | Remember this part. m.group(1) gives it to you.
+(?P<day>\d{2}) | Remember it with a name: m["day"].
+@@end
+
+Important signs: [[\d]] digit, [[\w]] letter or digit, [[\s]] space, [[+]] one or more, [[*]] none or more, [[?]] maybe, [[[a-z]]] one of these, [[^]] beginning, [[$]] end.
+
+- [[search]] looks anywhere, [[match]] only at the beginning, [[fullmatch]] checks everything. For checking a field take [[fullmatch]].
+- Nothing found gives [[None]]. So first [[if m:]], and only then [[m.group()]].
+- Plus and star are **greedy**: they take as much as possible. With a [[?]] behind they take little: [["<.+?>"]].
+
+For HTML and JSON do not use patterns. There are proper tools for them.
+--- quiz
+How do you check that a text is exactly six digits? ¦ re.fullmatch(r"\d{6}", t) ¦ re.search(r"\d{6}", t) ¦ re.findall("6", t) ¦ search would also accept "abc1234567".
+--- start
+import re
+
+text = "Order 17 on 2026-03-05, order 18 on 2026-04-11."
+
+dates = re.findall(r"\d+", text)
+print(dates)
+--- task
+It finds every number. Find only the dates, with four digits, a line, two digits, a line, two digits. Result: <strong>['2026-03-05', '2026-04-11']</strong>.
+--- swap
+r"\d+"
+==>
+r"\d{4}-\d{2}-\d{2}"
+--- expect out
+/^\s*\['2026-03-05', '2026-04-11'\]\s*$/
+=== talk-to-apis | Get data from the internet | Requests, status codes and errors that always come one day. | m | after=json-data
+Weather, exchange rates, maps: other computers give you data as JSON. You ask with a web address.
+
+~~~
+import requests
+
+r = requests.get("https://api.example.com/weather", params={"city": "Salem"}, timeout=10)
+r.raise_for_status()       # an error if it went wrong
+data = r.json()            # JSON becomes dictionaries and lists
+print(data["temp"])
+~~~
+
+@@talk Your program, Server
+Your program > Server | GET /weather?city=Salem | The question. params builds the address for you.
+Server > Your program | 200 + {"temp": 31} | 200: all good. json() turns the text into a dictionary.
+Your program > Server | GET /weather?city=Xyz | Another question.
+Server > Your program | 404 | Not found. raise_for_status() makes a Python error out of it.
+@@end
+
+The numbers: **2xx** good, **4xx** your mistake (401 not signed in, 404 not found, 429 too often), **5xx** the server has a problem.
+
+Four habits:
+
+1. **Always a [[timeout]].** Otherwise your program may wait for ever.
+2. **Expect errors**: [[except requests.RequestException]].
+3. **Keys not in the code.** [[os.environ["API_KEY"]]], and the file [[.env]] never on GitHub.
+4. **Read carefully**: [[data.get("temp")]]. A field may be missing one day.
+
+Send something: [[requests.post(url, json={...})]].
+
+There is no internet in this small window. So the task plays the server, and you write the careful part.
+--- quiz
+What does the status 404 mean? ¦ Not found ¦ All good ¦ The server is broken ¦ 4 at the front: the question was wrong. 404 means this address does not exist.
+--- start
+def ask_server(city):          # plays the server
+    if city == "Salem":
+        return {"temp": 31}
+    if city == "Ooty":
+        return {"error": "sensor broken"}
+    raise ConnectionError("no answer")
+
+def weather(city):
+    data = ask_server(city)
+    return f"{city}: {data['temp']} degrees"
+
+for c in ["Salem", "Ooty", "Madurai"]:
+    print(weather(c))
+--- task
+Make <code>weather</code> careful. If <code>"temp"</code> is missing or a <code>ConnectionError</code> comes, return <strong>f"{city}: not known"</strong>. Catch both with <code>except (KeyError, ConnectionError)</code>.
+--- swap
+    data = ask_server(city)
+    return f"{city}: {data['temp']} degrees"
+==>
+    try:
+        data = ask_server(city)
+        return f"{city}: {data['temp']} degrees"
+    except (KeyError, ConnectionError):
+        return f"{city}: not known"
+--- expect out
+/Salem: 31 degrees\s+Ooty: not known\s+Madurai: not known/
+=== test-your-code | Test your code | assert, pytest and the tests that really help. | m | after=modules-and-pip
+A test is a function that calls your code and checks the answer:
+
+~~~
+# test_price.py
+from price import price
+
+def test_students_pay_half():
+    assert price(200, student=True) == 100
+
+def test_no_negative_price():
+    assert price(-5) == 0
+~~~
+
+Then in the terminal: [[pip install pytest]] and [[pytest]]. It finds all files that begin with [[test_]].
+
+@@steps
+assert price(200, student=True) == 100 | assert means: this must be true.
+. | A dot: passed.
+F | Failed. pytest shows both values: "assert 200 == 100".
+you repair it | And run all tests again. In one second you know if something else broke.
+@@end
+
+What should be tested?
+
+1. The normal case.
+2. The edges: empty, 0, one, very many.
+3. Wrong values: [[with pytest.raises(ValueError): price("x")]].
+4. Every mistake that has ever happened.
+
+Many cases, one test:
+
+~~~
+@pytest.mark.parametrize("text, want", [("level", True), ("java", False), ("", True)])
+def test_palindrome(text, want):
+    assert is_palindrome(text) == want
+~~~
+
+Numbers with a dot are not exact: [[assert x == pytest.approx(0.3)]].
+
+If something is hard to test, it mostly does too much. Separate calculating from printing, and the test becomes one line.
+--- quiz
+What does assert do if the condition is false? ¦ It stops with an AssertionError ¦ It prints False ¦ Nothing ¦ So pytest notices that something is wrong.
+--- start
+def is_palindrome(text):
+    return text == text[::-1]
+
+def test_word():
+    assert is_palindrome("level")
+
+def test_capitals():
+    assert is_palindrome("Level")
+
+def test_spaces():
+    assert is_palindrome("never odd or even")
+
+for t in (test_word, test_capitals, test_spaces):
+    try:
+        t()
+        print("passed", t.__name__)
+    except AssertionError:
+        print("FAILED", t.__name__)
+--- task
+Two tests fail. Repair <code>is_palindrome</code>: first <code>text = text.lower().replace(" ", "")</code>, then compare. All three must pass.
+--- swap
+    return text == text[::-1]
+==>
+    text = text.lower().replace(" ", "")
+    return text == text[::-1]
+--- expect out
+/^\s*passed test_word\s+passed test_capitals\s+passed test_spaces\s*$/
+=== enums-and-errors | Fixed choices and own errors | Enum, raise and exceptions with your own name. | m | after=magic-methods
+A status can only be "new", "paid" or "sent". As a text, one typing mistake is enough: [["payed"]]. Nobody notices. An **Enum** names all choices:
+
+~~~
+from enum import Enum
+
+class Status(Enum):
+    NEW = "new"
+    PAID = "paid"
+    SENT = "sent"
+
+order.status = Status.PAID
+Status("paid")          # from text: Status.PAID
+Status("payed")         # ValueError, at once
+~~~
+
+@@talk Caller, pay(), Order
+Caller > pay() | pay(order) | The order is already paid.
+pay() > pay() | raise AlreadyPaid(order.id) | Do not go on silently. Say what is wrong.
+pay() > Caller | AlreadyPaid: order 7 | The caller decides: tell the user, or ignore it.
+pay() > Order | nothing changed | The most important thing: no half-finished state.
+@@end
+
+An own error is two lines:
+
+~~~
+class AlreadyPaid(Exception):
+    """The order was paid before."""
+~~~
+
+The rules for errors:
+
+- [[raise]] early, close to the mistake: [[if n <= 0: raise ValueError("n must be more than 0")]].
+- Catch only what you can solve. [[except Exception: pass]] hides everything, also your own typing mistakes.
+- Keep the reason: [[raise OrderError("no payment") from e]].
+- [[else]] runs without an error, [[finally]] always.
+--- quiz
+Why is "except: pass" dangerous? ¦ It hides every mistake, also ones you do not know ¦ It is slow ¦ It does not work ¦ The program goes on with wrong data, and nobody notices.
+--- start
+class NotEnough(Exception):
+    pass
+
+def withdraw(balance, amount):
+    return balance - amount
+
+try:
+    print(withdraw(500, 200))
+    print(withdraw(300, 900))
+except NotEnough as e:
+    print("Stopped:", e)
+--- task
+Nobody may take more than there is. In <code>withdraw</code>: if <code>amount &gt; balance</code>, <code>raise NotEnough(f"{amount - balance} missing")</code>. It should print <strong>300</strong> and <strong>Stopped: 600 missing</strong>.
+--- swap
+    return balance - amount
+==>
+    if amount > balance:
+        raise NotEnough(f"{amount - balance} missing")
+    return balance - amount
+--- expect out
+/^\s*300\s+Stopped: 600 missing\s*$/
+=== project-contacts | Project: a phone book | Classes, search and saving as JSON. | m
+A phone book that can add, search and remember. The plan: **one class** that takes care of the data, and a few lines that use it.
+
+~~~
+class PhoneBook:
+    def __init__(self):
+        self.people = {}
+    def add(self, name, number): ...
+    def search(self, text): ...
+    def to_json(self): ...
+~~~
+
+@@talk Program, PhoneBook, File
+Program > PhoneBook | add("Asha", "98765 43210") | The class checks and cleans the number.
+Program > PhoneBook | search("as") | Capitals do not matter: Asha, Vasanth.
+PhoneBook > File | json.dumps(self.people) | A dictionary becomes text and goes into a file.
+File > PhoneBook | json.loads(text) | At the next start everything is back.
+@@end
+
+Decide before you write:
+
+- What if the name is already there? Overwrite, or say no?
+- What is a good number? Only digits, ten of them. So clean first: [["".join(c for c in number if c.isdigit())]].
+- Is "asha" the same as "Asha"? For searching yes, for showing no.
+
+These questions are the real work of a programmer. The code is the easy part.
+
+Go on by yourself: delete, a birthday, sort by name, a list of birthdays in this month.
+--- quiz
+Where does the check of the number belong? ¦ Into the method add ¦ Into every place that calls add ¦ Into the file ¦ There it is written once, and nobody can go around it.
+--- start
+import json
+
+class PhoneBook:
+    def __init__(self):
+        self.people = {}
+
+    def add(self, name, number):
+        digits = "".join(c for c in number if c.isdigit())
+        if len(digits) != 10:
+            raise ValueError(f"{name}: not a good number")
+        self.people[name] = digits
+
+    def search(self, text):
+        return [n for n in self.people if text in n]
+
+book = PhoneBook()
+book.add("Asha", "98765 43210")
+book.add("Vasanth", "90000-11111")
+book.add("Ravi", "9123456780")
+print(book.search("as"))
+print(json.dumps(book.people))
+--- task
+The search finds only "Vasanth", because it looks at capitals. Compare both in small letters with <code>lower()</code>. It should find <strong>['Asha', 'Vasanth']</strong>.
+--- swap
+if text in n]
+==>
+if text.lower() in n.lower()]
+--- expect out
+/^\s*\['Asha', 'Vasanth'\]\s+\{"Asha": "9876543210"/
+=== how-fast | How fast is your code? | Big O in plain words, with lists, sets and sorting. | a | after=itertools
+With 10 entries everything is fast. What happens with a million? You do not need a clock for that, only a look at the loops.
+
+@@steps
+d["asha"] or x in my_set | O(1): always one step, however many there are.
+binary search in a sorted list | O(log n): a million needs only 20 steps.
+x in my_list, sum, one loop | O(n): twice as many entries, twice the time.
+sorted(...) | O(n log n): nearly as good as one loop.
+a loop inside a loop | O(n²): 10 times more entries, 100 times more time.
+@@end
+
+The most common brake in Python is a hidden loop:
+
+~~~
+for x in a:              # n rounds
+    if x in b:           # b is a list: again n steps!
+        ...
+~~~
+
+One word repairs it: [[b = set(b)]]. From 40 minutes to a second.
+
+More hidden loops: [[list.insert(0, x)]] and [[list.pop(0)]] move everything (take [[collections.deque]]), [[text += part]] in a loop copies again and again (take [["".join(parts)]]), [[a.count(x)]] inside a loop.
+
+~~~
+from bisect import bisect_left
+i = bisect_left(sorted_list, x)      # where does x belong?
+~~~
+
+And yet: first write it so that it is right and easy to read. Then measure with real data. Only then make the one slow place faster.
+--- quiz
+You ask 100,000 times "is x in there?" What is the best container? ¦ A set ¦ A list ¦ A tuple ¦ A set answers in one step. A list looks through everything.
+--- start
+steps = 0
+
+def pair_with_sum(numbers, goal):
+    global steps
+    for i, a in enumerate(numbers):
+        for b in numbers[i + 1:]:
+            steps += 1
+            if a + b == goal:
+                return a, b
+
+print(pair_with_sum(list(range(1, 1001)), 1999), "steps:", steps)
+--- task
+Almost 500,000 steps. Do it in one loop: keep the numbers you have seen in a <code>set</code>. For each <code>b</code>, count one step, ask if <code>goal - b</code> is in the set, and if so return <code>(goal - b, b)</code>. Otherwise add <code>b</code>. It needs only <strong>1000</strong> steps.
+--- swap
+    for i, a in enumerate(numbers):
+        for b in numbers[i + 1:]:
+            steps += 1
+            if a + b == goal:
+                return a, b
+==>
+    seen = set()
+    for b in numbers:
+        steps += 1
+        if goal - b in seen:
+            return goal - b, b
+        seen.add(b)
+--- expect out
+/\(999, 1000\) steps: 1000\b/
+=== command-line | Tools for the terminal | Arguments, files and a program that others can use. | a | after=logging
+A good script does not have the file name in the code. It takes it from the command line:
+
+~~~
+python count.py notes.txt --top 5
+~~~
+
+~~~
+import argparse
+
+p = argparse.ArgumentParser(description="Count words in a file.")
+p.add_argument("file")
+p.add_argument("--top", type=int, default=10, help="how many words")
+p.add_argument("-v", "--verbose", action="store_true")
+args = p.parse_args()
+print(args.file, args.top)
+~~~
+
+@@steps
+python count.py --help | You get a finished help page, for free.
+python count.py | error: the following arguments are required: file
+python count.py a.txt --top x | error: argument --top: invalid int value: 'x'
+python count.py a.txt --top 5 | args.file = "a.txt", args.top = 5
+@@end
+
+Files and folders with [[pathlib]]:
+
+~~~
+from pathlib import Path
+for f in Path("photos").glob("**/*.jpg"):
+    print(f.name, f.stat().st_size)
+new = f.with_suffix(".png")
+folder / "2026" / "a.txt"        # works on Windows and Linux
+~~~
+
+And this line, which you see everywhere:
+
+~~~
+if __name__ == "__main__":
+    main()
+~~~
+
+It means: run [[main()]] only when the file is started directly, not when somebody imports it.
+
+Such small tools make you known in every office: rename 500 files, join 30 Excel sheets, tidy up a folder. **Try it first with a copy.**
+--- quiz
+What does if __name__ == "__main__" do? ¦ The code runs only when the file is started directly ¦ It makes the program faster ¦ It imports main ¦ When imported, __name__ is the name of the file.
+--- start
+import argparse
+
+p = argparse.ArgumentParser()
+p.add_argument("text")
+args = p.parse_args(["to be or not to be"])      # plays the command line
+
+words = args.text.split()
+for w in sorted(set(words), key=lambda w: (-words.count(w), w)):
+    print(w, words.count(w))
+--- task
+Add an argument <code>--top</code> (<code>type=int</code>, <code>default=2</code>), and show only that many words with <code>[:args.top]</code> behind <code>sorted(...)</code>. It should print <strong>be 2</strong> and <strong>to 2</strong>.
+--- swap
+p.add_argument("text")
+==>
+p.add_argument("text")
+p.add_argument("--top", type=int, default=2)
+====
+(-words.count(w), w)):
+==>
+(-words.count(w), w))[:args.top]:
+--- expect out
+/^\s*be 2\s+to 2\s*$/
+=== abstract-and-protocols | Promises between classes | Abstract classes, protocols and why Python likes ducks. | a | after=type-hints
+"If it walks like a duck and quacks like a duck, it is a duck." Python does not ask **what** an object is. It only tries whether it can do it:
+
+~~~
+def save_all(things, target):
+    for t in things:
+        target.write(t)         # a file? a network? a test? It does not matter
+~~~
+
+If you want to say clearly what is needed, there are two ways.
+
+**Abstract class**: I am the parent, and all children must have this method.
+
+~~~
+from abc import ABC, abstractmethod
+
+class Payment(ABC):
+    @abstractmethod
+    def pay(self, amount): ...
+~~~
+
+**Protocol**: whoever has this method fits, without being a child.
+
+~~~
+from typing import Protocol
+
+class CanPay(Protocol):
+    def pay(self, amount: int) -> bool: ...
+~~~
+
+@@steps
+class Card(Payment): pass | You forget the method pay.
+Card() | TypeError: Can't instantiate abstract class Card without an implementation for abstract method 'pay'
+the mistake comes at once | While making the object. Not only when a customer wants to pay.
+def shop(p: CanPay) | With a protocol the checker (mypy) finds it even before you start the program.
+@@end
+
+What is it good for? **Exchange.** Today you pay by card, tomorrow with UPI. The shop knows only [[pay]]. In a test you give it a false one that writes down everything.
+
+Do not build this in advance. With only one way to pay you need no abstract class. When the second one comes, it is still early enough.
+--- quiz
+What happens with an abstract class without the needed method? ¦ You cannot make an object of it ¦ The method does nothing ¦ Python invents it ¦ You notice the gap immediately.
+--- start
+from abc import ABC, abstractmethod
+
+class Payment(ABC):
+    @abstractmethod
+    def pay(self, amount): ...
+
+class Card(Payment):
+    def pay(self, amount):
+        return f"Card: {amount}"
+
+class Upi(Payment):
+    pass
+
+for p in (Card(), Upi()):
+    print(p.pay(300))
+--- task
+<code>Upi</code> cannot be built. Give it the method <code>pay</code> that returns <strong>f"UPI: {amount}"</strong>.
+--- swap
+class Upi(Payment):
+    pass
+==>
+class Upi(Payment):
+    def pay(self, amount):
+        return f"UPI: {amount}"
+--- expect out
+/Card: 300\s+UPI: 300/
+=== interview-patterns | Patterns for interviews | Two pointers, sliding window, counting and stack. | a | after=async
+Thousands of interview questions, but only about ten ideas behind them. Four that carry you a long way:
+
+@@steps
+Counting | "Do both words have the same letters?" Counter(a) == Counter(b)
+Two pointers | "A sorted list: which two add up to 10?" One from the left, one from the right. Too small: left goes on. Too big: right goes back.
+Sliding window | "The best sum of 3 neighbours." Move the window: add the new one, take away the old one.
+Stack | "Are all brackets closed?" Open: put on top. Close: does it fit the one on top?
+@@end
+
+~~~
+def best_window(a, k):
+    now = best = sum(a[:k])
+    for i in range(k, len(a)):
+        now += a[i] - a[i - k]        # one in, one out
+        best = max(best, now)
+    return best
+~~~
+
+Without the window you would add k numbers in every step. With it only two operations.
+
+In the interview:
+
+1. Say the question in your own words. Ask about the edges: empty? equal values? negative numbers?
+2. First name the simple way and its speed. Then look for the better one.
+3. Think aloud. They want to hear how you think, not only see the end.
+4. At the end go through one example by hand.
+
+Under **Interviews** you find hundreds of tasks sorted by exactly these patterns, with tips and hidden tests.
+--- quiz
+A sorted list, find two numbers with a given sum. Which pattern? ¦ Two pointers ¦ Stack ¦ Sliding window ¦ Sorted means: you always know which side has to move.
+--- start
+def closed(text):
+    pairs = {")": "(", "]": "[", "}": "{"}
+    stack = []
+    for c in text:
+        if c in "([{":
+            stack.append(c)
+        elif c in pairs:
+            if not stack:
+                return False
+            stack.pop()
+    return not stack
+
+print(closed("(a[b]{c})"), closed("(a]"), closed("(("))
+--- task
+<code>(a]</code> is wrong, but it says True. When closing, the one on top must fit: return <code>False</code> also if <code>stack.pop() != pairs[c]</code>. Result: <strong>True False False</strong>.
+--- swap
+            if not stack:
+                return False
+            stack.pop()
+==>
+            if not stack or stack.pop() != pairs[c]:
+                return False
+--- expect out
+/^\s*True False False\s*$/
+=== project-log-report | Project: read a log file | Find errors in thousands of lines with generators and Counter. | a
+A server writes a line for each visit. Thousands a day. Your job: how many errors were there, on which page, and when?
+
+~~~
+2026-03-01 10:02:11 GET /home 200 35ms
+2026-03-01 10:02:14 GET /shop 500 812ms
+~~~
+
+@@steps
+read line by line | A generator. Even 10 GB need almost no memory.
+parse(line) | One line becomes a dictionary: page, status, milliseconds. Broken lines are skipped and counted.
+Counter | How often each page, how often each error.
+sorted | The five slowest pages.
+the report | Ten lines that a person understands.
+@@end
+
+~~~
+def parse(lines):
+    for line in lines:
+        parts = line.split()
+        if len(parts) != 6:
+            continue
+        yield {"page": parts[3], "status": int(parts[4]), "ms": int(parts[5][:-2])}
+~~~
+
+Cut into three parts: **read, understand, summarise**. Each part can be tested alone. If the log looks different one day, you change only [[parse]].
+
+An average hides much. 99 fast visits and one of ten seconds look good on average. Better say: "95 of 100 visits were faster than x". This is the 95th percentile, [[sorted(ms)[int(len(ms) * 0.95)]]].
+
+Go on by yourself: errors per hour, the slowest page, a warning from 5% errors on, everything as a tool with [[argparse]].
+--- quiz
+Why a generator for reading? ¦ Only one line at a time is in the memory ¦ It sorts the lines ¦ It repairs broken lines ¦ So the size of the file does not matter.
+--- start
+from collections import Counter
+
+LOG = """2026-03-01 10:02:11 GET /home 200 35ms
+2026-03-01 10:02:14 GET /shop 500 812ms
+broken line
+2026-03-01 10:03:01 GET /shop 500 790ms
+2026-03-01 10:03:09 GET /cart 404 20ms
+2026-03-01 10:04:00 GET /shop 200 60ms"""
+
+def parse(lines):
+    for line in lines:
+        parts = line.split()
+        if len(parts) != 6:
+            continue
+        yield {"page": parts[3], "status": int(parts[4]), "ms": int(parts[5][:-2])}
+
+visits = list(parse(LOG.splitlines()))
+errors = Counter(v["page"] for v in visits)
+
+print(len(visits), "visits")
+print("errors:", errors.most_common(1))
+--- task
+<code>errors</code> counts all visits. Count only those with a status of 500 or more: add an <code>if</code> inside <code>Counter(...)</code>. It should print <strong>errors: [('/shop', 2)]</strong>.
+--- swap
+for v in visits)
+==>
+for v in visits if v["status"] >= 500)
+--- expect out
+/5 visits\s+errors: \[\('\/shop', 2\)\]/

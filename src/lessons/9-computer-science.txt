@@ -1,0 +1,1495 @@
+@@@ os | Operating Systems | OS | python | python | main.py | What happens between your program and the machine | Learn operating systems the easy way: processes, threads, scheduling, deadlocks, memory, paging and files. Small Python programs play each part, so you can watch it.
+=== what-an-os-does | What an operating system does | See the layers between your program and the hardware. | b
+You click on "Save". Your program does not know if there is a hard disk, a USB stick or a network behind it. It asks the **operating system**: Windows, Linux, macOS, Android.
+
+@@talk Program, Operating system, Hardware
+Program > Operating system | please write "Hello" to notes.txt | A program may not touch the disk itself. It asks. This is a system call.
+Operating system > Operating system | allowed? is there space? | It checks the rights and finds a free place.
+Operating system > Hardware | write to block 5,120 | Only the system speaks with the disk.
+Hardware > Operating system | done | The disk reports when it is ready.
+Operating system > Program | ok | The program goes on. It knows nothing about blocks.
+@@end
+
+Its four big jobs:
+
+1. **Processes**: who may use the processor, and how long?
+2. **Memory**: who gets which part, and nobody reads that of another.
+3. **Files**: names and folders instead of numbers of blocks.
+4. **Devices**: screen, keyboard, network, through drivers.
+
+The processor has two modes. In **kernel mode** everything is allowed; there runs the core of the system. Your programs run in **user mode**. If they try something forbidden, the processor stops them. So one crashed program does not take the others with it.
+--- quiz
+How does a program get data from the disk? ¦ With a system call to the operating system ¦ Directly ¦ Over the internet ¦ Only the kernel may speak with the hardware.
+--- start
+allowed = {"notes": ["read", "write"], "passwords": []}
+
+def system_call(program, action, file):
+    return "ok"
+
+print(system_call("editor", "read", "notes"))
+print(system_call("editor", "read", "passwords"))
+--- task
+This kernel allows everything. Check: return <strong>"ok"</strong> only if <code>action in allowed[file]</code>, otherwise <strong>"denied"</strong>.
+--- swap
+    return "ok"
+==>
+    if action in allowed[file]:
+        return "ok"
+    return "denied"
+--- expect out
+/^\s*ok\s+denied\s*$/
+=== processes | Processes and their states | From new to finished: what happens to a program that runs. | b
+A program is a file. A **process** is a program that is running. Open the browser twice, and you have one program and two processes.
+
+Each process has its own memory, a number (**PID**) and a state:
+
+@@steps
+new | It is being made: memory, number, first line of code.
+ready | It could run, but another one has the processor. It waits in the queue.
+running | Now it has the processor.
+waiting | It needs something from the disk or the network. The processor is given to the next one.
+ready again | The data is here. Back to the queue, not directly to running.
+terminated | Finished. The memory is given back.
+@@end
+
+One core can run only **one** process at a time. It changes hundreds of times a second, so it looks like everything at once. This change is a **context switch**: save the numbers of the old one, load those of the new one. It costs a little time, and in this time nobody does real work.
+
+The system keeps a card for each process, the **PCB** (process control block): PID, state, where it stopped, its memory, its open files.
+
+On your computer: Task Manager in Windows, [[ps aux]] or [[top]] on Linux.
+--- quiz
+A process waits for the disk. The data arrives. Which state comes next? ¦ ready ¦ running ¦ terminated ¦ It has to stand in the queue again. Somebody else may be running.
+--- start
+moves = {
+    "new": ["ready"],
+    "ready": ["running"],
+    "running": ["ready", "terminated"],
+    "waiting": ["running"],
+}
+
+def possible(way):
+    return all(b in moves.get(a, []) for a, b in zip(way, way[1:]))
+
+print(possible(["new", "ready", "running", "terminated"]))
+print(possible(["new", "ready", "running", "waiting", "ready", "running", "terminated"]))
+--- task
+The table has two mistakes: a running process can also go to <strong>"waiting"</strong>, and from waiting it goes to <strong>"ready"</strong>, not to running. Both lines should then say <strong>True</strong>.
+--- swap
+"running": ["ready", "terminated"],
+==>
+"running": ["ready", "waiting", "terminated"],
+====
+"waiting": ["running"],
+==>
+"waiting": ["ready"],
+--- expect out
+/^\s*True\s+True\s*$/
+=== threads | Threads | Several workers in one process, and what they share. | b
+A process can have several **threads**: workers in the same house. A browser draws the page with one, loads pictures with another, and a third listens to your clicks.
+
+@@steps
+Process | A house: own address, own memory, own files.
+Thread 1, Thread 2 | Workers in this house. They share the kitchen: the same memory.
+own to each thread | Only its place in the code, its registers and its stack.
+one house burns | The others are not touched. But if one thread breaks everything, all threads of this house are gone.
+@@end
+
+Threads are cheap: making one costs far less than a new process, and they can exchange data directly. But sharing is also the danger:
+
+~~~
+balance = 100
+Thread A: read 100
+Thread B: read 100
+Thread A: write 100 + 50
+Thread B: write 100 - 30      -> 70. The 50 are lost!
+~~~
+
+This is a **race condition**: the result depends on who is faster. It happens once in ten thousand times, never while you test, always at the customer.
+
+**Concurrent** means: several things are under way, taking turns. **Parallel** means: truly at the same moment, on several cores.
+--- quiz
+What do the threads of one process share? ¦ The memory ¦ The stack ¦ Nothing ¦ Global data and the heap belong to all of them. Each has only its own stack.
+--- start
+balance = 100
+
+# two threads, one after another in small steps
+a = balance          # A reads
+b = balance          # B reads
+balance = a + 50     # A writes
+balance = b - 30     # B writes
+
+print("balance:", balance)
+--- task
+Right would be 120. Put the lines in an order in which A finishes completely before B begins: A reads, A writes, B reads, B writes.
+--- solve
+balance = 100
+
+# two threads, one after another in small steps
+a = balance          # A reads
+balance = a + 50     # A writes
+b = balance          # B reads
+balance = b - 30     # B writes
+
+print("balance:", balance)
+--- expect out
+/^\s*balance: 120\s*$/
+=== scheduling | Who gets the processor? | FCFS, shortest job first and round robin, with waiting times. | m
+Five processes are ready, one core. Who may run? The **scheduler** decides, and there are several ways:
+
+- **FCFS** (first come, first served): like at the bakery. Simple. But if a long one is at the front, all others wait.
+- **SJF** (shortest job first): the short ones first. Gives the smallest average waiting time. But who knows how long something takes? And long ones may never get their turn (**starvation**).
+- **Round robin**: everybody gets a small time slice, then goes to the back of the queue. Fair, and good for people at a screen.
+- **Priority**: the important ones first. Against starvation: whoever waits long becomes more important (**aging**).
+
+@@steps
+A needs 24, B 3, C 3 | All arrive at the same time.
+FCFS: A, B, C | B waits 24, C waits 27. Average (0 + 24 + 27) / 3 = 17.
+SJF: B, C, A | B waits 0, C waits 3, A waits 6. Average 3!
+Round robin, slice 4 | A 4, B 3, C 3, A 4, A 4 ... Everybody begins soon.
+@@end
+
+The words for the exam:
+
+- **Waiting time**: how long in the ready queue.
+- **Turnaround time**: from arriving to finished = waiting + working.
+- **Response time**: until it runs for the first time.
+
+How long should a slice be? Too long: it becomes FCFS. Too short: the computer only changes and does no work. Real systems take some milliseconds.
+--- quiz
+Which way gives the smallest average waiting time? ¦ Shortest job first ¦ First come, first served ¦ Round robin ¦ Each short job at the front makes only a few others wait a little.
+--- start
+jobs = {"A": 24, "B": 3, "C": 3}
+
+def average_wait(order):
+    now, total = 0, 0
+    for name in order:
+        total += now          # this one has waited until now
+        now += jobs[name]
+    return total / len(order)
+
+order = list(jobs)
+print(order, average_wait(order))
+--- task
+This is first come, first served: 17.0. Make it <strong>shortest job first</strong>: sort the names by their time with <code>sorted(jobs, key=jobs.get)</code>. The average falls to <strong>3.0</strong>.
+--- swap
+order = list(jobs)
+==>
+order = sorted(jobs, key=jobs.get)
+--- expect out
+/\['B', 'C', 'A'\] 3\.0/
+=== round-robin | Round robin, step by step | Build the scheduler of a real system with a queue. | m
+Everybody gets the same small slice. Who is not finished goes to the back. This is how your computer stays usable while a video is being converted.
+
+@@trace
+queue = [A:5, B:2, C:4], slice = 2
+take the first, let it run, put it back
+---
+2 | time=2, queue=[B:2, C:4, A:3] | A runs 2, needs 3 more, goes to the back.
+2 | time=4, queue=[C:4, A:3] | B runs 2 and is finished at time 4.
+2 | time=6, queue=[A:3, C:2] | C runs 2, needs 2 more.
+2 | time=8, queue=[C:2, A:1] | A again.
+2 | time=10, queue=[A:1] | C is finished at time 10.
+2 | time=11, queue=[] | A needs only 1. Finished at 11.
+@@end
+
+In Python the queue is a [[deque]]: [[popleft()]] takes the first, [[append()]] puts at the back.
+
+What real systems add:
+
+- **Several queues**: things that people see (mouse, music) go before calculations in the background.
+- A process that gives back the processor early, because it waits for a key, gets more priority. So your typing never stutters.
+- Several cores: each has its own queue, and now and then work is moved over.
+
+Linux used a tree that always chooses the process with the least time so far (CFS), and since 2023 a newer way (EEVDF) with the same goal: fair, and quick for those who need it.
+--- quiz
+A process is not finished after its slice. What happens? ¦ It goes to the back of the queue ¦ It is ended ¦ It runs on ¦ The timer takes the processor away, and the next one gets its turn.
+--- start
+from collections import deque
+
+def round_robin(jobs, slice_):
+    queue, now, done = deque(jobs.items()), 0, []
+    while queue:
+        name, left = queue.popleft()
+        run = min(left, slice_)
+        now += run
+        # finished? if not, back to the queue
+        done.append((name, now))
+    return done
+
+print(round_robin({"A": 5, "B": 2, "C": 4}, 2))
+--- task
+Here everybody counts as finished after one slice. Replace the comment and the line below it: if <code>left - run &gt; 0</code>, put <code>(name, left - run)</code> back into the queue, <strong>else</strong> add <code>(name, now)</code> to <code>done</code>. Result: B at 4, C at 10, A at 11.
+--- swap
+        # finished? if not, back to the queue
+        done.append((name, now))
+==>
+        if left - run > 0:
+            queue.append((name, left - run))
+        else:
+            done.append((name, now))
+--- expect out
+/\[\('B', 4\), \('C', 10\), \('A', 11\)\]/
+=== locks | Locks and semaphores | One at a time in the critical section. | m
+The part of the code in which shared data is changed is the **critical section**. Only one may be in there at a time. The tool is a **lock** (mutex), like the key of a toilet: who has it, goes in, the others wait.
+
+~~~
+lock.acquire()
+balance = balance + 50       # critical section
+lock.release()
+
+with lock:                   # the same, and the key is always given back
+    balance = balance + 50
+~~~
+
+@@talk Thread A, Lock, Thread B
+Thread A > Lock | acquire() | The lock is free. A gets it.
+Thread B > Lock | acquire() | Taken. B sleeps and costs no time.
+Thread A > Lock | release() | A has finished changing.
+Lock > Thread B | your turn | Now B wakes up and goes in. Nothing gets lost.
+@@end
+
+A **semaphore** counts: "three parking places". [[wait]] takes one ([[count - 1]]), [[signal]] gives it back. At 0 the next one waits. A lock is a semaphore with one place.
+
+The classic exam question: **producer and consumer** with a box of limited size. Three things are needed: a lock for the box, a semaphore "free places", a semaphore "full places". So the producer waits when the box is full, and the consumer when it is empty.
+
+Hold a lock as short as possible. Never do something slow with it in your hand, such as loading from the internet. Everybody else is standing outside.
+--- quiz
+A semaphore has the value 3. How many may go in at the same time? ¦ 3 ¦ 1 ¦ As many as want ¦ Each one takes a place. The fourth has to wait.
+--- start
+import threading
+
+balance = 0
+lock = threading.Lock()
+order = []
+
+def pay(name):
+    global balance
+    order.append(name + " in")
+    old = balance
+    balance = old + 50
+    order.append(name + " out")
+
+pay("A")
+pay("B")
+print(balance, "used the lock:", lock.acquire.__name__ in pay.__code__.co_names or "lock" in pay.__code__.co_names)
+--- task
+Protect the critical section: put the four lines after <code>global balance</code> into <code>with lock:</code>. It should print <strong>100 used the lock: True</strong>.
+--- swap
+    order.append(name + " in")
+    old = balance
+    balance = old + 50
+    order.append(name + " out")
+==>
+    with lock:
+        order.append(name + " in")
+        old = balance
+        balance = old + 50
+        order.append(name + " out")
+--- expect out
+/^\s*100 used the lock: True\s*$/
+=== deadlock | Deadlock | Two wait for each other for ever, and four ways out. | m
+A has the pen and needs the paper. B has the paper and needs the pen. Nobody lets go. That is a **deadlock**.
+
+@@talk A, Pen, Paper, B
+A > Pen | take | A holds the pen.
+B > Paper | take | B holds the paper.
+A > Paper | wait | A needs the paper as well.
+B > Pen | wait | B needs the pen. Now both wait, for ever.
+@@end
+
+Four things must come together (learn them, every exam asks for them):
+
+1. **Mutual exclusion**: only one can have the thing.
+2. **Hold and wait**: somebody holds one thing and waits for another.
+3. **No preemption**: nobody takes it away from him.
+4. **Circular wait**: a circle of waiting.
+
+Take away **one**, and there is no deadlock. The simplest in practice is number 4: **everybody takes the things in the same order.** First the pen, then the paper. Then no circle can form.
+
+Other ways: try to take it only for a limited time and give everything back otherwise. Take all at once or nothing. Or the **banker's algorithm**: the system gives something only if afterwards there is still a way in which all can finish.
+
+Most systems do nothing at all against it (the "ostrich"). It is rare, and people restart the program. Databases do look for circles, and stop one of the two.
+--- quiz
+All programs take their locks in the same order. Which condition falls away? ¦ Circular wait ¦ Mutual exclusion ¦ No preemption ¦ Without a circle nobody can wait for somebody who waits for him.
+--- start
+def circle(waits):
+    """waits: who waits for whom. Is there a circle?"""
+    for start in waits:
+        seen, now = set(), start
+        while now in waits:
+            seen.add(now)
+            now = waits[now]
+            if len(seen) > 100:
+                break
+    return False
+
+print(circle({"A": "B", "B": "C"}))
+print(circle({"A": "B", "B": "C", "C": "A"}))
+--- task
+The search never says True. In the loop, after going one step on: if <code>now in seen</code>, return <code>True</code>. (Replace the two lines with <code>len(seen)</code>.) Result: <strong>False True</strong>.
+--- swap
+            if len(seen) > 100:
+                break
+==>
+            if now in seen:
+                return True
+--- expect out
+/^\s*False\s+True\s*$/
+=== paging | Memory in pages | Virtual addresses, page tables and page faults. | a
+Every program believes that it has the whole memory for itself, from address 0 on. This is a trick. The addresses are **virtual**, and the system translates them.
+
+The memory is cut into equal pieces, mostly 4,096 bytes: **pages** in the program, **frames** in the real memory. The **page table** says which page lies in which frame.
+
+@@steps
+address 8,200 | The program wants to read here.
+8200 // 4096 = 2, rest 8 | Page 2, place 8 in it.
+page table: page 2 → frame 7 | Look up where page 2 really lies.
+7 * 4096 + 8 = 28,680 | The real address. The place within the page stays the same.
+page 2 is not in the memory? | Page fault: the system fetches it from the disk, and the program does not notice anything, only that it took long.
+@@end
+
+What this gives you:
+
+- **Protection**: a program has no table entry for foreign memory. It cannot even name it. If it tries: segmentation fault.
+- **More than is there**: pages that are not used lie on the disk (**swap**).
+- **Sharing**: two programs use the same library, it lies in the memory only once.
+
+Looking up the table for every access would make everything twice as slow. So the processor remembers the last ones in the **TLB**, a very fast small table. In more than 99 of 100 cases it is in there.
+
+If there is too little memory, the system only moves pages back and forth and does no work: **thrashing**. You hear the disk, and nothing moves.
+--- quiz
+Pages have 4,096 bytes. On which page is the address 5,000? ¦ Page 1 ¦ Page 0 ¦ Page 5 ¦ 5000 // 4096 = 1. Page 0 goes from 0 to 4,095.
+--- start
+PAGE = 4096
+table = {0: 3, 1: 9, 2: 7}
+
+def real(address):
+    page = address // PAGE
+    place = address % PAGE
+    return page * PAGE + place
+
+print(real(8200))
+--- task
+The function forgets to look into the table. Use the <strong>frame</strong> <code>table[page]</code> instead of the page. Result: <strong>28680</strong>.
+--- swap
+    return page * PAGE + place
+==>
+    return table[page] * PAGE + place
+--- expect out
+/^\s*28680\s*$/
+=== page-replacement | Which page has to go? | FIFO, LRU and the best way that nobody can use. | a
+The memory is full, and a new page is needed. One must go. Which one? If you choose badly, it is needed again right away, and that means the slow disk.
+
+- **FIFO**: the one that has been here longest. Simple, but it often throws out something important.
+- **LRU** (least recently used): the one that has not been used for the longest time. The idea: what was not needed lately will not be needed soon.
+- **Optimal**: the one that is needed again latest. The best possible, but you would have to see the future. It is the ruler for the others.
+
+@@trace
+frames = 3, pages: 1 2 3 1 4 1
+LRU: who was not used for the longest time?
+---
+1 | memory=[1, 2, 3], faults=3 | The first three all have to be loaded.
+1 | memory=[2, 3, 1], faults=3 | 1 is there: a hit. Now 1 is the newest.
+2 | memory=[3, 1, 4], faults=4 | 4 is new. 2 was not used for the longest time: it goes.
+1 | memory=[3, 4, 1], faults=4 | 1 is still there. FIFO would have thrown it out!
+@@end
+
+With FIFO something strange can happen: **more** memory gives **more** faults. This is Belady's anomaly. With LRU this is impossible.
+
+True LRU would need a note at every access. So systems use a cheap copy: every page has one bit, "used lately". A hand goes round like on a clock. If the bit is 1, it is set to 0 and the page gets a second chance. If it is 0, the page goes. This is the **clock algorithm**.
+--- quiz
+Which page does LRU throw out? ¦ The one not used for the longest time ¦ The one that came first ¦ The biggest one ¦ LRU means: least recently used.
+--- start
+def lru(pages, frames):
+    memory, faults = [], 0
+    for p in pages:
+        if p in memory:
+            pass                  # a hit
+        else:
+            faults += 1
+            if len(memory) == frames:
+                memory.pop(0)
+            memory.append(p)
+    return faults
+
+print(lru([1, 2, 3, 1, 4, 1, 2], 3))
+--- task
+This is FIFO, because a hit changes nothing. For LRU a used page must go to the end: replace <code>pass</code> by <code>memory.remove(p)</code> and <code>memory.append(p)</code>. The faults fall from 6 to <strong>5</strong>.
+--- swap
+            pass                  # a hit
+==>
+            memory.remove(p)
+            memory.append(p)
+--- expect out
+/^\s*5\s*$/
+=== file-systems | How files are kept | Blocks, inodes, links and why deleting is so fast. | a
+A disk knows only numbered blocks, for example 4 KB each. Names, folders and dates are the work of the **file system**: NTFS on Windows, ext4 on Linux, APFS on the Mac.
+
+@@steps
+/home/asha/notes.txt | You give a name.
+folder /home/asha | A folder is a small table: name → number. notes.txt → 812.
+inode 812 | The card of the file: size, owner, rights, times, and the list of its blocks. The name is not in it!
+blocks 40, 41, 97 | Here is the content. They need not lie next to each other.
+@@end
+
+From this follow many things that seem strange at first:
+
+- **Moving** within a disk is immediate, even with 50 GB: only the entry in the folder changes.
+- **Deleting** as well: the entry is removed, the blocks are marked as free. The content stays until something is written over it. That is why deleted files can often be saved, and why you must really wipe a disk before selling it.
+- Two names for one file: a **hard link**. The file is gone only when the last name is gone.
+- A small file of 1 byte takes a whole block: 4 KB.
+
+What if the power fails in the middle of writing? A **journal** helps: first write down what you are going to do, then do it, then cross it out. At the next start the system reads the journal and finishes or forgets.
+
+Rights in Linux: [[rwx]] for owner, group and others. [[chmod 640 file]]: the owner reads and writes, the group reads, others nothing.
+--- quiz
+Why is moving a 50 GB file on the same disk so fast? ¦ Only the entry in the folder changes ¦ The disk is new ¦ It is copied in the background ¦ The blocks stay where they are.
+--- start
+folder = {"notes.txt": 812}
+inodes = {812: {"links": 1, "blocks": [40, 41, 97]}}
+
+def hard_link(old, new):
+    folder[new] = folder[old]
+
+def delete(name):
+    n = folder.pop(name)
+    inodes[n]["links"] -= 1
+    if inodes[n]["links"] == 0:
+        del inodes[n]
+
+hard_link("notes.txt", "copy.txt")
+delete("notes.txt")
+print("copy.txt" in folder, 812 in inodes)
+--- task
+The second name still exists, but the file is gone. <code>hard_link</code> forgets to count: add <code>inodes[folder[old]]["links"] += 1</code>. Result: <strong>True True</strong>.
+--- swap
+    folder[new] = folder[old]
+==>
+    folder[new] = folder[old]
+    inodes[folder[old]]["links"] += 1
+--- expect out
+/^\s*True True\s*$/
+@@@ dbms | Database Systems (DBMS) | DB | sql | sql | main.sql | The theory behind every database, with real tables | Learn DBMS for college and interviews: ER models, keys, normal forms, relational algebra, ACID, locks, indexes and recovery. Every idea is shown with SQL that you can run.
+=== why-a-dbms | Why not just files? | What a database system does that Excel and text files cannot. | b
+You could keep everything in files. Until the third person joins:
+
+- Asha changes her address in one file. In the other two stands the old one. (**Redundancy** and **inconsistency**)
+- Two people save at the same time. The first change is lost.
+- The power fails in the middle of a transfer. The money is gone here, but not yet there.
+- Everybody can read everything, also the salaries.
+
+A **DBMS** (database management system) solves these four.
+
+@@talk Program, DBMS, Data
+Program > DBMS | give me all students from Salem | The program says what, not where and how.
+DBMS > DBMS | rights, plan, locks | May it do that? What is the fastest way? Is somebody writing just now?
+DBMS > Data | read 2 blocks | Only the DBMS touches the files.
+Data > DBMS | rows | -
+DBMS > Program | 3 students | Files can move, an index can be added: the program does not notice.
+@@end
+
+This last point is called **data independence**, and there are three levels:
+
+1. **External** (view): what one group of users sees.
+2. **Conceptual** (logical): all tables and how they belong together.
+3. **Internal** (physical): files, blocks, indexes.
+
+If the lower level changes, the one above stays as it is. **Schema** is the plan (which columns), **instance** is the content at this moment.
+--- quiz
+You add an index, and no program has to change. What is this called? ¦ Physical data independence ¦ Redundancy ¦ Normalisation ¦ The inner level changes, the logical one stays the same.
+--- start
+CREATE TABLE orders (id INTEGER, customer TEXT, address TEXT);
+INSERT INTO orders VALUES (1, 'Asha', 'Lake Street'), (2, 'Asha', 'Lake Street');
+
+-- Asha moves
+UPDATE orders SET address = 'Hill Road' WHERE id = 1;
+SELECT DISTINCT customer, address FROM orders;
+--- task
+Now Asha has two addresses: the data contradicts itself. Change <strong>all</strong> her rows: <code>WHERE customer = 'Asha'</code>. Only one line is left.
+--- swap
+WHERE id = 1;
+==>
+WHERE customer = 'Asha';
+--- expect out
+/^(?![\s\S]*Lake)[\s\S]*Asha\s*\|\s*Hill Road/
+=== er-model | The ER model | Draw things and connections before you make tables. | b
+First think, then type. The **entity-relationship model** is a drawing with three kinds of parts:
+
+- **Entity**: a thing. Student, course, teacher. (a box)
+- **Attribute**: what you know about it. Name, date of birth. (an oval)
+- **Relationship**: what they have to do with each other. A student **takes** a course. (a diamond)
+
+@@steps
+"Students take courses. Each course has one teacher." | A sentence from the customer.
+nouns: student, course, teacher | These become entities.
+verbs: take, has | These become relationships.
+how many? | One teacher has many courses: 1 to N. Students and courses: M to N.
+what do we know? | name, title, date. And the key: which value is there only once?
+@@end
+
+The numbers (**cardinality**) decide about the tables:
+
+- **1 : 1** (person and passport): the key of one goes into the other table.
+- **1 : N** (teacher and courses): the key goes to the **N side**. The course gets [[teacher_id]].
+- **M : N** (students and courses): a table of its own in between.
+
+Special cases for the exam:
+
+- **Weak entity**: cannot exist without another. A room needs its building. Its key is made of both.
+- **Multivalued attribute**: several phone numbers. Gets its own table.
+- **Derived attribute**: the age follows from the date of birth. Do not store it.
+- **Total participation** (double line): every course **must** have a teacher, so [[NOT NULL]].
+--- quiz
+One teacher has many courses, each course has one teacher. Where does the key go? ¦ teacher_id into the table of courses ¦ course_id into the table of teachers ¦ Into a third table ¦ In a 1 to N relationship the key stands on the side of the many.
+--- start
+CREATE TABLE teachers (id INTEGER PRIMARY KEY, name TEXT);
+INSERT INTO teachers VALUES (1, 'Meena'), (2, 'Kumar');
+
+CREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT);
+INSERT INTO courses VALUES (1, 'Python'), (2, 'SQL'), (3, 'Java');
+
+SELECT * FROM courses;
+--- task
+Connect them: give <code>courses</code> a third column <code>teacher_id INTEGER REFERENCES teachers(id)</code>. Python and SQL belong to teacher 1, Java to teacher 2.
+--- solve
+CREATE TABLE teachers (id INTEGER PRIMARY KEY, name TEXT);
+INSERT INTO teachers VALUES (1, 'Meena'), (2, 'Kumar');
+
+CREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT, teacher_id INTEGER REFERENCES teachers(id));
+INSERT INTO courses VALUES (1, 'Python', 1), (2, 'SQL', 1), (3, 'Java', 2);
+
+SELECT * FROM courses;
+--- expect out
+/Python\s*\|\s*1[\s\S]*SQL\s*\|\s*1[\s\S]*Java\s*\|\s*2/
+=== keys | All the keys | Super, candidate, primary, foreign and composite keys. | b
+Which columns name exactly one row? Many names, but simple once you see them in order:
+
+@@steps
+(roll_no, email, name) | Super key: any set of columns that is unique. May contain too much.
+(roll_no) and (email) | Candidate keys: unique, and nothing can be left out.
+roll_no | Primary key: the candidate that you choose. Never empty, never changes.
+email | Alternate key: the candidate that was not chosen. Gets UNIQUE.
+(student_id, course_id) | Composite key: only both together are unique.
+teacher_id | Foreign key: points to the primary key of another table.
+@@end
+
+**Natural or artificial?** An email is unique today, but people change it. Then all tables that point to it must change. So most people take a number without any meaning ([[id]], a **surrogate key**) and put a [[UNIQUE]] on the email as well.
+
+The **foreign key** guards the connection (**referential integrity**):
+
+- An order for a customer who does not exist is refused.
+- A customer with orders cannot simply be deleted. Or you say what should happen: [[ON DELETE CASCADE]] (delete the orders too), [[SET NULL]], [[RESTRICT]].
+
+Careful with CASCADE. One delete can clear half of the database.
+
+SQLite checks foreign keys only after [[PRAGMA foreign_keys = ON;]]. MySQL (InnoDB) and Postgres always do.
+--- quiz
+What is the difference between a super key and a candidate key? ¦ From a candidate key nothing can be left out ¦ A super key is faster ¦ None ¦ A candidate key is a super key without anything needless.
+--- start
+PRAGMA foreign_keys = ON;
+CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);
+INSERT INTO customers VALUES (1, 'Asha');
+CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(id));
+INSERT INTO orders VALUES (10, 1);
+
+DELETE FROM customers WHERE id = 1;
+SELECT COUNT(*) AS orders_left FROM orders;
+--- task
+The database refuses, because Asha has an order. Let the orders go along: write <code>ON DELETE CASCADE</code> behind <code>REFERENCES customers(id)</code>. Then <strong>0</strong> orders are left.
+--- swap
+REFERENCES customers(id));
+==>
+REFERENCES customers(id) ON DELETE CASCADE);
+--- expect out
+/orders_left[\s\S]*\b0\b/
+=== relational-algebra | Relational algebra | The six operations behind every SQL query. | m
+SQL looks like English, but behind it is mathematics with tables. Six basic operations, and each takes tables and gives a table:
+
+- **Selection** σ: choose rows. [[σ marks>80 (students)]] is [[WHERE]].
+- **Projection** π: choose columns. [[π name]] is [[SELECT DISTINCT name]].
+- **Union** ∪, **Difference** −: rows from both, rows only in the first.
+- **Product** ×: every row with every row.
+- **Rename** ρ: a new name.
+
+From these the others are built. The most important one:
+
+@@steps
+students × enrol | All pairs: 6 students × 4 lines = 24 rows. Mostly nonsense.
+σ students.id = enrol.student_id | Keep only those that belong together: 4 rows.
+that is the join ⋈ | Join = product + selection.
+π name, title | Now only the two columns that you want.
+@@end
+
+**Why should you care?** The database turns your SQL into such a formula, and then **calculates with it**. It knows: selecting first and joining then gives the same, but with far fewer rows. This is called "pushing the selection down", and it makes a query a thousand times faster, without you doing anything.
+
+A difference to SQL: in algebra a table is a **set**, there are no doubles. SQL keeps them until you write [[DISTINCT]].
+
+**Division** ÷ is the exam favourite: "Which students take **all** courses?" In SQL: count the courses of each student and compare with the number of all courses.
+--- quiz
+What is a join made of? ¦ A product and a selection ¦ A union and a projection ¦ Two projections ¦ First all pairs, then only those that belong together.
+--- start
+CREATE TABLE courses (id INTEGER, title TEXT);
+INSERT INTO courses VALUES (1, 'Python'), (2, 'SQL');
+CREATE TABLE enrol (student_id INTEGER, course_id INTEGER);
+INSERT INTO enrol VALUES (1, 1), (1, 2), (2, 1), (3, 2), (3, 1);
+
+-- division: who takes ALL courses?
+SELECT s.name, COUNT(*) AS n
+FROM students s JOIN enrol e ON e.student_id = s.id
+GROUP BY s.id, s.name;
+--- task
+Keep only those who take all courses: <code>HAVING COUNT(*) = (SELECT COUNT(*) FROM courses)</code>. Asha and Meena are left.
+--- swap
+GROUP BY s.id, s.name;
+==>
+GROUP BY s.id, s.name
+HAVING COUNT(*) = (SELECT COUNT(*) FROM courses);
+--- expect out
+/^(?![\s\S]*Ravi)[\s\S]*Asha[\s\S]*Meena/
+=== functional-dependencies | What depends on what? | Functional dependencies and finding the key. | m
+**A → B** means: if you know A, then B is fixed. "Roll number → name": to every roll number belongs exactly one name. The other way round it is not true: two people can have the same name.
+
+These arrows are the tool for good tables. With them you find the keys:
+
+@@steps
+R(A, B, C, D), A → B, B → C | Four columns and two rules. What is the key?
+A+ | The closure of A: everything that you get if you know A.
+A+ = {A} | To begin with, only A itself.
+A → B: {A, B} | The first rule adds B.
+B → C: {A, B, C} | The second one adds C.
+D is missing | So A alone is no key.
+(A, D)+ = {A, B, C, D} | Everything is there: (A, D) is the key.
+@@end
+
+A trick: a column that never stands on the **right** side of an arrow must be in every key. Nobody can derive it. Here: A and D.
+
+The rules of Armstrong, with which you can derive all others:
+
+1. **Reflexive**: from (A, B) follows A.
+2. **Augmentation**: if A → B, then (A, C) → (B, C).
+3. **Transitive**: if A → B and B → C, then A → C.
+
+Words you will need next: a **partial dependency** hangs on only a part of the key. A **transitive dependency** goes a detour through something that is no key. Both are the reason why data stands in a table twice.
+
+In SQL you can test an arrow: does one city have two different states?
+--- quiz
+A → B and B → C. What follows? ¦ A → C ¦ C → A ¦ B → A ¦ If A fixes B, and B fixes C, then A fixes C as well.
+--- start
+CREATE TABLE places (person TEXT, city TEXT, state TEXT);
+INSERT INTO places VALUES ('Asha', 'Salem', 'Tamil Nadu'), ('Ravi', 'Salem', 'Kerala'), ('Meena', 'Kochi', 'Kerala');
+
+-- does city -> state hold?
+SELECT city, COUNT(*) AS n
+FROM places
+GROUP BY city;
+--- task
+Find the cities that break the rule: count the <strong>different</strong> states with <code>COUNT(DISTINCT state)</code>, and keep those with more than 1 (<code>HAVING</code>). Only Salem appears.
+--- swap
+COUNT(*) AS n
+==>
+COUNT(DISTINCT state) AS n
+====
+GROUP BY city;
+==>
+GROUP BY city
+HAVING COUNT(DISTINCT state) > 1;
+--- expect out
+/^(?![\s\S]*Kochi)[\s\S]*Salem\s*\|\s*2/
+=== normalisation | 1NF, 2NF, 3NF and BCNF | Cut a bad table into good ones, step by step. | m
+A bad table says the same thing several times. Then three accidents happen: you must change it in many places (**update anomaly**), you cannot store something without something else (**insert anomaly**), and deleting one thing takes another one with it (**delete anomaly**).
+
+@@steps
+1NF | One value per cell. No "Python, SQL" in one field.
+2NF | 1NF + every column needs the WHOLE key. Only matters with a key of several columns.
+3NF | 2NF + no column hangs on another normal column. No detours.
+BCNF | Every arrow begins at a key. A bit stricter than 3NF.
+@@end
+
+An example with the key (student, course):
+
+~~~
+enrol(student, course, student_city, teacher, teacher_room)
+~~~
+
+- [[student → student_city]]: hangs on half of the key. Breaks **2NF**. Out with it: [[students(student, city)]].
+- [[course → teacher]]: half of the key as well: [[courses(course, teacher)]].
+- [[teacher → teacher_room]]: a detour. Breaks **3NF**: [[teachers(teacher, room)]].
+- What is left: [[enrol(student, course)]].
+
+The sentence to remember: every column depends on **the key, the whole key, and nothing but the key**.
+
+When cutting, two things must hold: a join brings back exactly the old table (**lossless**), and all rules can still be checked (**dependency preserving**). 3NF can always do both, BCNF not always. So 3NF is the usual goal.
+
+For reports people sometimes go back on purpose (**denormalisation**) to save joins. That is fine, if you know why.
+--- quiz
+Key (student, course). The column student_city depends only on student. Which form is broken? ¦ 2NF ¦ 1NF ¦ BCNF only ¦ It hangs on a part of the key and not on the whole.
+--- start
+CREATE TABLE enrol (student TEXT, course TEXT, teacher TEXT, room TEXT);
+INSERT INTO enrol VALUES
+  ('Asha', 'SQL', 'Meena', 'R1'), ('Ravi', 'SQL', 'Meena', 'R1'), ('Asha', 'Java', 'Kumar', 'R7');
+
+-- the room of a teacher stands there many times
+SELECT teacher, room FROM enrol;
+--- task
+Cut it out: <code>CREATE TABLE teachers AS SELECT DISTINCT teacher, room FROM enrol;</code>, and then show <code>SELECT * FROM teachers ORDER BY teacher;</code>. Each teacher is there once.
+--- swap
+SELECT teacher, room FROM enrol;
+==>
+CREATE TABLE teachers AS SELECT DISTINCT teacher, room FROM enrol;
+SELECT * FROM teachers ORDER BY teacher;
+--- expect out
+/^[^\n]*teacher[^\n]*\n(?:[-+\s]*\n)?\s*Kumar\s*\|\s*R7\s*\n\s*Meena\s*\|\s*R1\s*$/
+=== acid | ACID and schedules | What a transaction promises, and when a mix is safe. | m
+A transaction is a group of commands that belong together. It promises four things:
+
+- **A**tomicity: all or nothing.
+- **C**onsistency: the rules hold before and after.
+- **I**solation: as if you were alone.
+- **D**urability: after COMMIT it stays, even if the power fails.
+
+@@steps
+active | It is working.
+partially committed | The last command is done, but not yet safe on the disk.
+committed | Safe. From here on nothing takes it back.
+failed | Something went wrong.
+aborted | Everything is undone, as if it had never begun.
+@@end
+
+Several transactions run mixed. Such an order is a **schedule**. When is it all right? If the result is the same as if they had run **one after another**: then it is **serializable**.
+
+How to test it (**conflict serializability**): two commands are in conflict if they touch the same data, belong to different transactions, and at least one of them **writes**. Draw an arrow from the earlier to the later one. **A circle in the graph: not serializable.**
+
+~~~
+T1: read(A)
+T2: read(A)
+T1: write(A)      T2 -> T1
+T2: write(A)      T1 -> T2     a circle: the change of T1 is lost
+~~~
+
+Two reads are never in conflict. That is why many people can read at the same time without any trouble.
+--- quiz
+Which two commands are in conflict? ¦ read(A) in T1 and write(A) in T2 ¦ read(A) in T1 and read(A) in T2 ¦ write(A) in T1 and write(B) in T2 ¦ Same data, different transactions, at least one writes.
+--- start
+CREATE TABLE accounts (name TEXT, money INTEGER CHECK (money >= 0));
+INSERT INTO accounts VALUES ('Asha', 500), ('Ravi', 100);
+
+BEGIN;
+UPDATE accounts SET money = money - 300 WHERE name = 'Asha';
+-- the power fails here, before Ravi gets anything
+COMMIT;
+SELECT * FROM accounts;
+--- task
+300 rupees have disappeared. Half of a transaction must never stay: replace <code>COMMIT</code> by <code>ROLLBACK</code>. Asha has <strong>500</strong> again.
+--- swap
+COMMIT;
+==>
+ROLLBACK;
+--- expect out
+/Asha\s*\|\s*500[\s\S]*Ravi\s*\|\s*100/
+=== concurrency | Many at the same time | Dirty reads, isolation levels, 2PL and MVCC. | a
+If everybody ran alone, it would be safe, but slow. So databases allow some mixing. The more they allow, the more can go wrong:
+
+@@steps
+Dirty read | You read something that another one has not committed. He takes it back. You have seen something that never existed.
+Non-repeatable read | You read the same row twice and get two different values.
+Phantom | You count twice. In between a new row has appeared.
+Lost update | Two read 100, both add 1, and in the end it is 101.
+@@end
+
+The **isolation levels** say what is impossible:
+
+- READ UNCOMMITTED: nothing is forbidden.
+- READ COMMITTED: no dirty reads. (The default in Postgres and Oracle.)
+- REPEATABLE READ: also no changed rows. (The default in MySQL.)
+- SERIALIZABLE: as if one after another.
+
+How do databases do this?
+
+**Two-phase locking (2PL)**: in the first phase you only take locks, in the second you only give them back. This guarantees serializable schedules. Shared locks for reading, exclusive ones for writing. The price: people wait, and deadlocks are possible.
+
+**MVCC**: writing makes a **new version** of the row, the old one stays for those who are reading. So readers and writers do not block each other. Postgres, MySQL and Oracle work like this.
+
+Against the lost update in practice: [[SET n = n + 1]] in one command, or [[SELECT ... FOR UPDATE]], or a column [[version]] that you check when writing (**optimistic locking**).
+--- quiz
+What does READ COMMITTED prevent? ¦ Dirty reads ¦ Phantoms ¦ All problems ¦ You see only what others have really saved. The same row may still change between two reads.
+--- start
+CREATE TABLE seats (id INTEGER, taken_by TEXT, version INTEGER);
+INSERT INTO seats VALUES (1, NULL, 1);
+
+-- Asha and Ravi both saw version 1
+UPDATE seats SET taken_by = 'Asha', version = 2 WHERE id = 1 AND version = 1;
+UPDATE seats SET taken_by = 'Ravi', version = 2 WHERE id = 1;
+SELECT * FROM seats;
+--- task
+Ravi takes the seat away from Asha. He must check the version as well: add <code>AND version = 1</code> to his command. Then Asha keeps it.
+--- swap
+SET taken_by = 'Ravi', version = 2 WHERE id = 1;
+==>
+SET taken_by = 'Ravi', version = 2 WHERE id = 1 AND version = 1;
+--- expect out
+/1\s*\|\s*Asha\s*\|\s*2/
+=== b-trees | How an index works | B+ trees, hash indexes and why the order of columns matters. | a
+A table with ten million rows lies in many blocks on the disk. Reading all takes seconds. An **index** needs three or four looks. It is mostly a **B+ tree**:
+
+@@steps
+root: 1 ... 5,000,000 ... 10,000,000 | We look for 7,250,000. It is on the right.
+inner node: 7,000,000 ... 7,500,000 | One node has hundreds of entries. So the tree stays flat.
+leaf: 7,249,998 ... 7,250,000 | Here is the number, and where the row lies.
+leaf → next leaf | The leaves are chained. For "between 5 and 9" simply go on to the right.
+@@end
+
+Why not a binary tree? It would be 24 levels deep, and each level is a visit to the disk. A B+ tree with 300 children per node needs only 3 for ten million rows. It is **wide instead of deep**.
+
+- **Hash index**: only for [[=]]. No [[<]], no sorting.
+- **Clustered index**: the rows themselves lie in this order. There can be only one. In MySQL this is the primary key.
+- **Composite index** on [[(city, name)]]: works like a phone book. Good for city, and for city + name. Useless for name alone (**leftmost prefix**).
+- **Covering index**: contains all columns that the query needs. Then the table is not opened at all.
+
+The price: every INSERT must also change all indexes. An index that nobody uses only costs. And if a value fits half of all rows (yes or no), the index does not help: reading everything is faster.
+--- quiz
+There is an index on (city, name). Which query does it help? ¦ WHERE city = 'Salem' ¦ WHERE name = 'Asha' ¦ WHERE marks &gt; 80 ¦ Like in a phone book: you must know the first column.
+--- start
+CREATE TABLE people (id INTEGER, city TEXT, name TEXT);
+CREATE INDEX by_city_name ON people (city, name);
+
+EXPLAIN QUERY PLAN
+SELECT * FROM people WHERE name = 'Asha';
+--- task
+The plan says <em>SCAN</em>: it reads everything. Ask so that the index helps: <code>WHERE city = 'Salem' AND name = 'Asha'</code>. Then it says <strong>SEARCH ... USING INDEX</strong>.
+--- swap
+WHERE name = 'Asha';
+==>
+WHERE city = 'Salem' AND name = 'Asha';
+--- expect out
+/SEARCH[\s\S]*USING[\s\S]*INDEX by_city_name/
+=== recovery | After the crash | Write-ahead log, checkpoints, redo and undo. | a
+"Your money is safe", says the database, and one second later the power fails. How can it promise that? It does not write the data first, but the **log**:
+
+@@talk Transaction, Log, Table on disk
+Transaction > Log | A: 500 → 200 | First the plan goes into the log, with the old and the new value.
+Transaction > Log | COMMIT | When this line is safely on the disk, you get "ok".
+Log > Table on disk | later, when there is time | The table itself is written calmly, many changes together.
+Table on disk > Log | crash! | The table is half old, half new. But the log knows everything.
+@@end
+
+This rule is the **write-ahead log (WAL)**: first the log, then the data. The log is written at the end of one file, that is much faster than jumping through the table.
+
+After the crash it reads the log:
+
+- Transactions **with** a COMMIT: do them again (**redo**).
+- Transactions **without** a COMMIT: take them back (**undo**), with the old values.
+
+So that it does not have to read the log of a whole year, there are **checkpoints**: "up to here everything is in the table". Only the part after it matters.
+
+More safety outside of the machine:
+
+- **Backup** plus the logs since then: you can go back to every minute (point in time recovery).
+- **Replication**: a second server reads the log along. If the first one dies, it takes over.
+- **Sharding**: the data is split over several servers. This is for size, not for safety.
+
+CAP, the sentence for interviews: when the connection between the servers breaks, you can have either always the newest data (**C**) or always an answer (**A**), not both.
+--- quiz
+After a crash the log contains a transaction without COMMIT. What happens to it? ¦ Undo: it is taken back ¦ Redo: it is done again ¦ Nothing ¦ It was never finished, so nothing of it may stay.
+--- start
+CREATE TABLE log (tx INTEGER, what TEXT, old INTEGER, new INTEGER);
+INSERT INTO log VALUES
+  (1, 'A', 500, 200), (1, 'B', 100, 400), (1, 'COMMIT', NULL, NULL),
+  (2, 'A', 200, 0);
+
+-- which transactions must be taken back?
+SELECT DISTINCT tx FROM log;
+--- task
+Show only the transactions <strong>without</strong> a COMMIT: <code>WHERE tx NOT IN (SELECT tx FROM log WHERE what = 'COMMIT')</code>. Only number 2 is left.
+--- swap
+SELECT DISTINCT tx FROM log;
+==>
+SELECT DISTINCT tx FROM log
+WHERE tx NOT IN (SELECT tx FROM log WHERE what = 'COMMIT');
+--- expect out
+/^[^\n]*tx[^\n]*\n(?:[-+\s]*\n)?\s*2\s*$/
+=== dbms-exam | Project: from the text to the tables | One exam question from beginning to end. | a
+"A hospital has doctors and patients. A patient can visit several doctors, with a date and a fee each time. Every doctor belongs to exactly one department, which has a floor."
+
+@@steps
+nouns | doctor, patient, department. Three entities.
+"several" on both sides | visits: M to N, with attributes date and fee. A table of its own.
+"exactly one" | department 1 to N doctor: dept_id goes to the doctor, NOT NULL.
+key of visits | (patient, doctor)? Then a second visit is impossible. So the date belongs to it too.
+floor | hangs on the department, not on the doctor. Otherwise 3NF would be broken.
+@@end
+
+~~~
+departments(id, name, floor)
+doctors(id, name, dept_id → departments)
+patients(id, name)
+visits(patient_id → patients, doctor_id → doctors, day, fee)   key: the first three
+~~~
+
+Then check it like an examiner:
+
+1. **1NF**: one value per cell? Yes.
+2. **2NF**: does the fee depend on the whole key? Yes, it is per visit.
+3. **3NF**: any detours? The floor is with the department. Yes.
+4. Can I answer all questions? "How much has each department earned?" needs three joins. It works.
+
+In the exam, write down your assumptions: "A patient visits a doctor at most once a day." The text does not say it, and this shows that you were thinking.
+--- quiz
+Why does the date belong to the key of visits? ¦ So that a patient can visit the same doctor again ¦ Because dates are always keys ¦ To sort ¦ Without it, the pair of patient and doctor could appear only once.
+--- start
+CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT, floor INTEGER);
+CREATE TABLE doctors (id INTEGER PRIMARY KEY, name TEXT, dept_id INTEGER NOT NULL);
+CREATE TABLE visits (patient TEXT, doctor_id INTEGER, day TEXT, fee INTEGER, PRIMARY KEY (patient, doctor_id, day));
+INSERT INTO departments VALUES (1, 'Eyes', 2), (2, 'Heart', 3);
+INSERT INTO doctors VALUES (1, 'Meena', 1), (2, 'Kumar', 2), (3, 'Divya', 2);
+INSERT INTO visits VALUES ('Asha', 1, '2026-03-01', 300), ('Ravi', 2, '2026-03-01', 900), ('Asha', 3, '2026-03-02', 700);
+
+-- how much has each department earned?
+SELECT d.name, SUM(v.fee) AS total
+FROM visits v
+JOIN doctors d ON d.id = v.doctor_id
+GROUP BY d.name;
+--- task
+This is per <strong>doctor</strong>. Join also <code>departments p ON p.id = d.dept_id</code>, and show and group by <code>p.name</code>. Heart has <strong>1600</strong>, Eyes <strong>300</strong>.
+--- swap
+SELECT d.name, SUM(v.fee) AS total
+==>
+SELECT p.name, SUM(v.fee) AS total
+====
+JOIN doctors d ON d.id = v.doctor_id
+GROUP BY d.name;
+==>
+JOIN doctors d ON d.id = v.doctor_id
+JOIN departments p ON p.id = d.dept_id
+GROUP BY p.name;
+--- expect out
+/^(?=[\s\S]*Heart\s*\|\s*1600)(?=[\s\S]*Eyes\s*\|\s*300)/
+@@@ compiler-design | Compiler Design | CD | python | python | main.py | Build a tiny language and see how compilers think | Learn compiler design by building one: words, grammar, trees, meaning, code and optimisation. Every step is a small Python program that you can run and change.
+=== phases | The way from text to machine | The six phases of a compiler with one line of code. | b
+A compiler translates. Not word by word like a dictionary, but in phases, and each one hands its result to the next:
+
+@@steps
+total = price * 2 + 5 | The text that you write.
+Lexer | Words (tokens): NAME total, =, NAME price, *, NUMBER 2, +, NUMBER 5
+Parser | A tree: + at the top, below it (price * 2) and 5. So the order of calculating is clear.
+Semantic check | Does price exist? Is it a number?
+Intermediate code | t1 = price * 2, t2 = t1 + 5, total = t2
+Optimiser | t1 = price + price is cheaper, and t2 is not needed.
+Code generator | mov, add, mov: for exactly this processor.
+@@end
+
+The first four are the **front end**: they know the language. The last two are the **back end**: they know the machine. If you have 10 languages and 5 processors, you need 10 front ends and 5 back ends, and not 50 compilers. **LLVM** works like that: C++, Rust and Swift share one back end.
+
+Two helpers go along all the way: the **symbol table** (which names exist, of which type?) and the **error handling**.
+
+**Compiler or interpreter?** A compiler translates everything first, then the program runs. An interpreter runs line by line. In truth there is much in between: Python makes bytecode first. Java and JavaScript translate the hot parts while running (**JIT**).
+--- quiz
+Which phase finds that a variable does not exist? ¦ The semantic check ¦ The lexer ¦ The optimiser ¦ The grammar is right, only the meaning is not. This is what semantics is for.
+--- start
+phases = ["parser", "lexer", "code generator", "semantic check", "optimiser", "intermediate code"]
+
+print(" > ".join(phases))
+--- task
+The phases are mixed up. Put the list into the right order: lexer, parser, semantic check, intermediate code, optimiser, code generator.
+--- solve
+phases = ["lexer", "parser", "semantic check", "intermediate code", "optimiser", "code generator"]
+
+print(" > ".join(phases))
+--- expect out
+/^\s*lexer > parser > semantic check > intermediate code > optimiser > code generator\s*$/
+=== lexer | The lexer: from letters to words | Tokens with regular expressions. | b
+The first phase sees only letters: [[x1=42+y]]. It makes **tokens** out of them, pairs of kind and text:
+
+~~~
+NAME x1    OP =    NUMBER 42    OP +    NAME y
+~~~
+
+@@steps
+x | A letter: a name begins.
+x1 | A digit is allowed inside a name. Go on as long as it fits (longest match).
+= | Does not belong to a name. So the name is finished: NAME x1.
+42 | Digit after digit: NUMBER 42.
+space, comment | Is thrown away. The parser never sees it.
+$ | Fits no pattern: error, "unexpected sign $ in line 1".
+@@end
+
+Every kind of token is described by a **regular expression**: a number is [[\d+]], a name is [[[A-Za-z_]\w*]].
+
+The words for the exam:
+
+- **Lexeme**: the text itself, [[42]].
+- **Token**: the kind with its value, [[(NUMBER, 42)]].
+- **Pattern**: the rule, [[\d+]].
+
+**Reserved words**: [[if]] also looks like a name. So first read it as a name, then look into a small list.
+
+The rule "take as much as possible" is why [[a+++b]] is read as [[a++ + b]].
+--- quiz
+Which token does a lexer make from "count2"? ¦ One NAME ¦ NAME count and NUMBER 2 ¦ An error ¦ It takes the longest piece that fits, and names may contain digits.
+--- start
+import re
+
+RULES = [("NUMBER", r"\d+"), ("OP", r"[+*=()-]"), ("SPACE", r"\s+")]
+
+def tokens(text):
+    pattern = "|".join(f"(?P<{n}>{p})" for n, p in RULES)
+    at, out = 0, []
+    while at < len(text):
+        m = re.compile(pattern).match(text, at)
+        if not m:
+            return f"unexpected sign {text[at]!r}"
+        if m.lastgroup != "SPACE":
+            out.append((m.lastgroup, m.group()))
+        at = m.end()
+    return out
+
+print(tokens("x1 = 42 + y"))
+--- task
+Names are not known yet. Add the rule <code>("NAME", r"[A-Za-z_]\w*")</code> to the list. Then five tokens appear.
+--- swap
+RULES = [("NUMBER", r"\d+"),
+==>
+RULES = [("NAME", r"[A-Za-z_]\w*"), ("NUMBER", r"\d+"),
+--- expect out
+/\('NAME', 'x1'\), \('OP', '='\), \('NUMBER', '42'\), \('OP', '\+'\), \('NAME', 'y'\)/
+=== automata | Automata: the machine in the lexer | States and arrows, DFA and NFA. | b
+How does a computer check a pattern? With a **finite automaton**: circles (states) and arrows (what comes next). It always stands on exactly one circle.
+
+A number with a dot, such as [[3.14]]:
+
+@@steps
+state start | Waiting for the first sign.
+digit → state whole | "3". This would already be a finished number.
+"." → state dot | "3." is not finished. After the dot a digit must follow.
+digit → state part | "3.1", "3.14". Finished again.
+no arrow for this sign | Then the text does not fit.
+@@end
+
+States in which the text is all right are **accepting** states: [[whole]] and [[part]], but not [[dot]].
+
+- **DFA** (deterministic): for each sign exactly one arrow. Fast: one step per sign.
+- **NFA** (nondeterministic): several arrows for the same sign, or arrows without any sign (ε). Easier to build from a regular expression, but you stand on several circles at once.
+
+The way in every textbook and every tool: **regular expression → NFA** (Thompson) **→ DFA** (subset construction) **→ smallest DFA** (minimisation).
+
+What an automaton **cannot** do: count. "As many closing brackets as opening ones" is impossible, because it has only a fixed number of states. For that you need a stack, and that is the job of the parser.
+--- quiz
+Why can no automaton check nested brackets? ¦ It cannot count without a limit ¦ Brackets are forbidden ¦ It is too slow ¦ It has a fixed number of states, but the depth has no limit.
+--- start
+ARROWS = {
+    ("start", "digit"): "whole",
+    ("whole", "digit"): "whole",
+    ("whole", "."): "dot",
+    ("dot", "digit"): "part",
+}
+ACCEPT = {"whole", "part"}
+
+def fits(text):
+    state = "start"
+    for c in text:
+        kind = "digit" if c.isdigit() else c
+        state = ARROWS.get((state, kind))
+        if state is None:
+            return False
+    return state in ACCEPT
+
+print(fits("42"), fits("3.14"), fits("3."), fits("1.2.3"))
+--- task
+3.14 is refused, because after the first digit behind the dot no arrow goes on. Add the arrow from <strong>"part"</strong> with a digit to <strong>"part"</strong>. Result: <strong>True True False False</strong>.
+--- swap
+    ("dot", "digit"): "part",
+==>
+    ("dot", "digit"): "part",
+    ("part", "digit"): "part",
+--- expect out
+/^\s*True True False False\s*$/
+=== grammars | Grammars | Rules, derivations, ambiguity and left recursion. | m
+What is a correct expression? A **context-free grammar** says it with rules:
+
+~~~
+expr   → expr + term  |  term
+term   → term * factor  |  factor
+factor → ( expr )  |  NUMBER
+~~~
+
+Capital words are **terminals** (tokens), the others **nonterminals** (will be replaced). You begin with [[expr]] and replace until only tokens are left: that is a **derivation**.
+
+@@steps
+expr | We want 1 + 2 * 3.
+expr + term | The first rule.
+1 + term | expr becomes term, factor, 1.
+1 + term * factor | term becomes term * factor.
+1 + 2 * 3 | The times stands deeper in the tree, so it is calculated first.
+@@end
+
+**Ambiguous** is a grammar if one text has two trees. [[expr → expr + expr | expr * expr | NUMBER]] is short, but nobody knows whether 1 + 2 * 3 is 7 or 9. The way out are **levels**: one rule for plus, below it one for times. This gives the **precedence**. Left or right of the sign decides the **associativity**: [[8 - 3 - 2]] must be 3, not 7.
+
+**Left recursion** ([[expr → expr + term]]) is a trap for parsers that work from the top: they call themselves for ever. Rewrite it:
+
+~~~
+expr → term { + term }          { } means: any number of times
+~~~
+
+Two alternatives that begin in the same way? Take the common part out (**left factoring**).
+--- quiz
+What does ambiguous mean? ¦ A text has two different trees ¦ A rule is missing ¦ The grammar is too long ¦ Then the meaning is not clear, for example for 1 + 2 * 3.
+--- start
+import re
+
+def calculate(text, order):
+    parts = re.findall(r"\d+|[+*]", text)
+    for level in order:                     # which signs first?
+        i = 1
+        while i < len(parts):
+            if parts[i] in level:
+                a, b = int(parts[i - 1]), int(parts[i + 1])
+                parts[i - 1:i + 2] = [a * b if parts[i] == "*" else a + b]
+            else:
+                i += 2
+    return parts[0]
+
+print(calculate("1 + 2 * 3", ["+*"]))
+--- task
+With one level for both signs it calculates from left to right: 9. Give it two levels, times before plus: <code>["*", "+"]</code>. Result: <strong>7</strong>.
+--- swap
+["+*"]
+==>
+["*", "+"]
+--- expect out
+/^\s*7\s*$/
+=== recursive-descent | Write a parser | One function for each rule: recursive descent. | m
+The most beautiful way to write a parser by hand: **each rule becomes a function**. GCC and Clang do it like this too.
+
+~~~
+expr   → term { + term }
+term   → factor { * factor }
+factor → NUMBER | ( expr )
+~~~
+
+@@talk expr, term, factor
+expr > term | give me the first part | expr knows only plus.
+term > factor | give me a factor | term knows only times.
+factor > term | 2 | A number is read.
+term > factor | there is a *, one more | It stays here as long as * follows.
+factor > term | 3 | -
+term > expr | 6 | 2 * 3 is finished. Only now expr looks for a +.
+@@end
+
+Because [[term]] finishes its work before [[expr]] goes on, times comes before plus, all by itself. And [[factor]] calls [[expr]] again for a bracket. So any depth is possible: the call stack of Python is the stack that an automaton does not have.
+
+This is a **top-down** parser, **LL(1)**: read from the **L**eft, **L**eftmost derivation, look **1** token ahead.
+
+**Bottom-up** parsers (**LR**, LALR) go the other way: they put tokens on a stack (**shift**), and when the right side of a rule lies on top, they replace it by the left side (**reduce**). They understand more grammars, but nobody writes their tables by hand. Tools such as Bison do this.
+
+**FIRST** and **FOLLOW** tell an LL parser which rule to take: with which tokens can a rule begin, and what may come after it?
+--- quiz
+Why is times calculated before plus here? ¦ term finishes before expr goes on ¦ Because * comes before + in the alphabet ¦ By chance ¦ The rule for times is one level deeper.
+--- start
+import re
+
+def parse(text):
+    t, at = re.findall(r"\d+|[+*()]", text) + ["end"], 0
+    def take():
+        nonlocal at
+        at += 1
+        return t[at - 1]
+    def factor():
+        x = take()
+        if x == "(":
+            value = expr()
+            take()                    # the closing bracket
+            return value
+        return int(x)
+    def term():
+        value = factor()
+        # as long as a * follows: multiply
+        return value
+    def expr():
+        value = term()
+        while t[at] == "+":
+            take()
+            value += term()
+        return value
+    return expr()
+
+print(parse("2 * (3 + 4) + 1"))
+--- task
+The parser stops at the first <code>*</code>. Write the loop in <code>term</code> just as in <code>expr</code>: while <code>t[at] == "*"</code>, <code>take()</code> and <code>value *= factor()</code>. Result: <strong>15</strong>.
+--- swap
+        # as long as a * follows: multiply
+==>
+        while t[at] == "*":
+            take()
+            value *= factor()
+--- expect out
+/^\s*15\s*$/
+=== syntax-trees | Trees and meaning | AST, symbol table and type checking. | m
+The parser gives a tree. The **parse tree** contains everything, each bracket and each rule. The **abstract syntax tree (AST)** keeps only what matters:
+
+~~~
+("+", ("*", ("name", "price"), ("num", 2)), ("num", 5))
+~~~
+
+Now you walk through the tree, from below to the top, and ask for the **meaning**:
+
+@@steps
+("num", 2) | A number: type int.
+("name", "price") | Look into the symbol table: price is an int. Not in there? Error: unknown name.
+("*", int, int) | int times int is int.
+("+", int, text) | An int plus a text? Error: the types do not fit.
+the top | The whole has the type int.
+@@end
+
+The **symbol table** is a dictionary: name, type, where it was made. With blocks you need a **stack** of tables: at [[{]] a new one is put on, at [[}]] it is thrown away. You search from the top to the bottom. So an inner [[x]] hides an outer one.
+
+**Static** typing (Java, C, Rust): the check is made before running. **Dynamic** (Python, JavaScript): only when the line runs.
+
+**Type inference**: from [[let n = 5]] the compiler knows by itself that n is a number.
+
+In your own Python: [[import ast; print(ast.dump(ast.parse("a = 1 + 2")))]] shows the real tree. Tools such as formatters and linters live from it.
+--- quiz
+What does the compiler look up in the symbol table? ¦ Which names exist and of which type they are ¦ The colours of the editor ¦ The machine code ¦ Without it, it could not say "unknown name".
+--- start
+table = {"price": "int", "title": "text"}
+
+def type_of(node):
+    kind = node[0]
+    if kind == "num":
+        return "int"
+    if kind == "name":
+        return table.get(node[1], f"error: unknown name {node[1]}")
+    left, right = type_of(node[1]), type_of(node[2])
+    return left
+
+print(type_of(("+", ("name", "price"), ("num", 5))))
+print(type_of(("+", ("name", "price"), ("name", "title"))))
+--- task
+<code>int + text</code> is accepted. Before the last return: if <code>left != right</code>, return <strong>f"error: {left} and {right}"</strong>. The second line then says <strong>error: int and text</strong>.
+--- swap
+    return left
+
+==>
+    if left != right:
+        return f"error: {left} and {right}"
+    return left
+
+--- expect out
+/^\s*int\s+error: int and text\s*$/
+=== intermediate-code | Three-address code | Cut a tree into small steps for a simple machine. | m
+Between the tree and the machine there is a middle language. It is simple: in each line at most one operation, with three names. **Three-address code**:
+
+~~~
+total = price * 2 + 5
+
+t1 = price * 2
+t2 = t1 + 5
+total = t2
+~~~
+
+@@steps
+walk through the tree | From below to the top (postorder).
+the node (price * 2) | Invent a new name: t1. Write the line. Give t1 back to the parent.
+the node (... + 5) | A new name: t2 = t1 + 5.
+if a < b goto L1 | Also if and loops become only comparisons and jumps.
+@@end
+
+Written as a table, each line is a **quadruple**: operation, first value, second value, result.
+
+Why the middle step?
+
+- It is the same for all languages and all processors.
+- Optimising is easy, because every line does only one thing.
+
+**Basic blocks**: pieces of code without a jump in and without a jump out, only straight on. Blocks and jumps together form the **control flow graph**. On it all optimisers work.
+
+The best known middle language today is that of **LLVM**. There every name gets a value only once (**SSA**). Instead of [[x = x + 1]] it says [[x2 = x1 + 1]]. So it is always clear which x is meant.
+
+A **stack machine** is the other way: put values on a pile, operations take the top two. Python and the JVM work like this. [[2 3 * 4 +]] needs no brackets and no names.
+--- quiz
+How many operations may stand in one line of three-address code? ¦ One ¦ Three ¦ As many as you like ¦ Three addresses: two values and a result, with one operation between them.
+--- start
+lines = []
+
+def code(node):
+    if node[0] in ("num", "name"):
+        return str(node[1])
+    a, b = code(node[1]), code(node[2])
+    name = f"t{len(lines) + 1}"
+    # write the line
+    return name
+
+tree = ("+", ("*", ("name", "price"), ("num", 2)), ("num", 5))
+print("total =", code(tree))
+print("\n".join(lines))
+--- task
+No line is written. Add <code>lines.append(f"{name} = {a} {node[0]} {b}")</code>. It should show <strong>t1 = price * 2</strong> and <strong>t2 = t1 + 5</strong>.
+--- swap
+    # write the line
+==>
+    lines.append(f"{name} = {a} {node[0]} {b}")
+--- expect out
+/total = t2\s+t1 = price \* 2\s+t2 = t1 \+ 5/
+=== optimisation | Make the code better | Folding, dead code, common parts and loops. | a
+An optimiser changes the code, but never the result. Many small ideas one after another:
+
+@@steps
+x = 60 * 60 * 24 | Constant folding: calculate it now. x = 86400
+y = x + 0 | Algebra: y = x
+a = b * c, d = b * c | Common subexpression: calculate once. d = a
+if false: ... | Dead code: nobody ever comes here. Away with it.
+for ...: k = n * 2 | Does not change in the loop? Calculate it once before the loop.
+i * 8 in a loop | Strength reduction: plus 8 in each round instead of times.
+@@end
+
+One makes the next possible. After folding, a condition is suddenly always false, and a whole block becomes dead code. So the passes run several times.
+
+**Peephole**: look at only two or three lines at a time through a small window, and replace known patterns. Simple and surprisingly strong.
+
+**Inlining**: put the body of a small function directly in the place of the call. This saves the jump, and above all it opens the view for all other ideas.
+
+The compiler must be careful. Could two pointers mean the same place? Can the division fail? If it is not **sure**, it leaves everything as it is.
+
+[[gcc -O0]] does nothing (for finding mistakes), [[-O2]] is the usual level for finished programs. On **godbolt.org** you see next to your code what the compiler makes of it. An afternoon there teaches more than a chapter in a book.
+--- quiz
+2 * 3 + x becomes 6 + x while compiling. What is this called? ¦ Constant folding ¦ Dead code elimination ¦ Inlining ¦ Everything that is known already is calculated once, by the compiler.
+--- start
+def fold(node):
+    if node[0] in ("num", "name"):
+        return node
+    op, a, b = node[0], fold(node[1]), fold(node[2])
+    # both are numbers? then calculate now
+    return (op, a, b)
+
+tree = ("+", ("name", "x"), ("*", ("num", 60), ("num", 24)))
+print(fold(tree))
+--- task
+In place of the comment: if <code>a[0] == b[0] == "num"</code>, return <code>("num", a[1] * b[1] if op == "*" else a[1] + b[1])</code>. Result: <strong>('+', ('name', 'x'), ('num', 1440))</strong>.
+--- swap
+    # both are numbers? then calculate now
+==>
+    if a[0] == b[0] == "num":
+        return ("num", a[1] * b[1] if op == "*" else a[1] + b[1])
+--- expect out
+/\('\+', \('name', 'x'\), \('num', 1440\)\)/
+=== code-generation | From steps to machine code | Registers, instructions and what to do when they run out. | a
+At the end stand real instructions. A processor has only a few very fast places, the **registers** (16 or 32). Memory is a hundred times slower.
+
+~~~
+t1 = price * 2          mov  r1, [price]
+t2 = t1 + 5             add  r1, r1          ; times 2 is plus itself
+total = t2              add  r1, 5
+                        mov  [total], r1
+~~~
+
+@@steps
+choose instructions | For one step there are often several: mul, shift, or add with itself.
+choose the order | While one waits for the memory, another can already run.
+choose registers | Which value lies in which register, and how long is it needed?
+too few registers | Put one value into the memory for a while (spilling). As rarely as possible.
+@@end
+
+Choosing registers is like **colouring a map**: each value is a country. Two values that are needed at the same time are neighbours and must not have the same colour. The colours are the registers. Finding the best solution is very hard in general, so compilers use good rules of thumb.
+
+A **function call** follows fixed rules (calling convention): which registers carry the parameters, who saves the old values, where the result is. On the stack lies one **activation record** for each call: parameters, local variables, the address to go back to.
+
+After that comes the **linker**: it puts your file and the libraries together and fills in the missing addresses.
+--- quiz
+Two values are needed at the same time. What about their registers? ¦ They need two different ones ¦ They share one ¦ Both go into the memory ¦ Otherwise one would overwrite the other.
+--- start
+def run(program):
+    stack = []
+    for step in program:
+        if step[0] == "push":
+            stack.append(step[1])
+        elif step[0] == "add":
+            b, a = stack.pop(), stack.pop()
+            stack.append(a + b)
+        else:
+            raise ValueError("unknown instruction " + step[0])
+    return stack.pop()
+
+# 2 * 3 + 4
+program = [("push", 2), ("push", 3), ("mul",), ("push", 4), ("add",)]
+try:
+    print(run(program))
+except ValueError as e:
+    print(e)
+--- task
+This small machine does not know <code>mul</code>. Add it just like <code>add</code>: take two, put back their product. Result: <strong>10</strong>.
+--- swap
+        else:
+            raise
+==>
+        elif step[0] == "mul":
+            b, a = stack.pop(), stack.pop()
+            stack.append(a * b)
+        else:
+            raise
+--- expect out
+/^\s*10\s*$/
+=== project-language | Project: your own small language | Lexer, parser and a runner in forty lines. | a
+Put it all together: a language with variables and [[print]]. In forty lines.
+
+~~~
+a = 6
+b = a * 7
+print b
+~~~
+
+@@steps
+"b = a * 7" | One line of your language.
+lexer | ['b', '=', 'a', '*', '7']
+parser | The second token is =, so it is an assignment. The rest is an expression.
+runner | Calculate a * 7. a is in the memory (a dictionary): 6. So 42.
+memory | {'a': 6, 'b': 42}
+@@end
+
+This runner calculates while it reads. This is an **interpreter**. If it wrote instructions instead of calculating, it would be a compiler. The front part is the same.
+
+What makes a language good is not only what it can do, but how it **complains**. "Error" helps nobody. "Line 3: I do not know the name 'pirce'. Did you mean 'price'?" does. Python and Rust have become much better at this in the last years.
+
+Go on by yourself, each a nice evening:
+
+- minus and divided by,
+- [[if]] and [[while]] (you need blocks for this),
+- functions (each call gets its own memory),
+- output as Python or JavaScript instead of running it: then you have a real compiler.
+
+A good book, free to read on the web: **Crafting Interpreters** by Robert Nystrom.
+--- quiz
+What would turn this interpreter into a compiler? ¦ Writing instructions instead of calculating at once ¦ More variables ¦ A nicer name ¦ Lexer and parser stay the same. Only the last step is different.
+--- start
+import re
+
+def run(source):
+    memory = {}
+    def value(tokens):
+        def one(t):
+            return int(t) if t.isdigit() else memory[t]
+        result = one(tokens[0])
+        for op, t in zip(tokens[1::2], tokens[2::2]):
+            result = result * one(t) if op == "*" else result + one(t)
+        return result
+    for n, line in enumerate(source.strip().splitlines(), 1):
+        t = re.findall(r"\w+|[=+*]", line)
+        try:
+            if t[0] == "print":
+                print(value(t[1:]))
+            elif t[1] == "=":
+                memory[t[0]] = value(t[2:])
+        except KeyError as e:
+            print("error")
+
+run("""
+a = 6
+b = a * 7
+print b
+print c + 1
+""")
+--- task
+It says only "error". Make it helpful: <code>print(f"line {n}: I do not know the name {e}")</code>. The last line must be <strong>line 4: I do not know the name 'c'</strong>.
+--- swap
+            print("error")
+==>
+            print(f"line {n}: I do not know the name {e}")
+--- expect out
+/^\s*42\s+line 4: I do not know the name 'c'\s*$/

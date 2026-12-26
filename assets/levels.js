@@ -16,8 +16,10 @@
   function find(id) { return ALL.filter(function (l) { return l.id === id; })[0]; }
   function next() { var d = P.get(); return ALL.filter(function (l) { return !d[l.id]; })[0] || null; }
   function boss() { var p = P.plan && P.plan(); return !!(p && p.owner); }   // the owner of the site may look at every lesson
-  function isOpen(id) { if (boss()) return true; var n = next(); return !!P.get()[id] || !!(n && n.id === id); }
-  function level(n) { var d = P.get(), some = ALL.filter(function (l) { return l.lv === n; }), k = some.filter(function (l) { return d[l.id]; }).length, nx = next(); return { n: n, total: some.length, done: k, first: some[0], state: k === some.length ? 'done' : (!nx || nx.lv >= n || boss() ? 'now' : 'locked') }; }
+  // new lessons can come into a course later. Whoever was already further keeps the place
+  function reach() { var d = P.get(), k = -1; ALL.forEach(function (l) { if (d[l.id]) k = l.i; }); return ALL[k + 1] || null; }
+  function isOpen(id) { if (boss()) return true; var n = next(), f = reach(); return !!P.get()[id] || !!(n && n.id === id) || !!(f && f.id === id); }
+  function level(n) { var d = P.get(), some = ALL.filter(function (l) { return l.lv === n; }), k = some.filter(function (l) { return d[l.id]; }).length, nx = next(), far = reach(); return { n: n, total: some.length, done: k, first: some[0], state: k === some.length ? 'done' : (!nx || nx.lv >= n || (far && far.lv >= n) || boss() ? 'now' : 'locked') }; }
   function stones() { var h = ''; for (var i = 1; i <= O.levels; i++) { var v = level(i); h += '<li class="' + v.state + '"><span><b>' + i + '</b>' + TICK + LOCK + '</span><i>Level ' + i + ({ done: ', finished', now: ', open', locked: ', locked' })[v.state] + '</i></li>'; } return '<ol class="stones" aria-label="Levels of this course">' + h + '</ol>'; }
 
   /* ---- which kind of visitor is this? ---- */

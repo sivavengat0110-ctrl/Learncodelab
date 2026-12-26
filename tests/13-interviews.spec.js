@@ -23,7 +23,7 @@ test('Ask for a plan: checks the fields and sends the message', async ({ page })
   const db = await accounts(page); await page.goto('/index.html'); const f = page.locator('#plan-form'); await f.getByRole('button', { name: 'Send' }).click(); await expect(f.locator('.msg')).toContainText('your name'); await f.locator('[name=name]').fill('Dean Rao'); await f.locator('[name=college]').fill('PSG'); await f.locator('[name=email]').fill('dean@psg.in'); await f.getByRole('button', { name: 'Send' }).click(); await expect(f.locator('.msg')).toContainText('Thank you, Dean'); expect(db.mail[0].college).toBe('PSG');
 });
 test('Owner page: only for the owner, and every lesson is open for the owner', async ({ page }) => {
-  const db = await accounts(page); await signedIn(page); await page.goto('/owner.html'); await expect(page.locator('#ow-say')).toContainText('only for the owner'); await expect(page.locator('#ow')).toBeHidden();
+  const db = await accounts(page); await signedIn(page); await page.goto('/owner.html'); await expect(page).toHaveURL(/index\.html$|\/$/); await expect(page.locator('.toast')).toContainText('not open for your account');
   db.plan = { owner: true, access: true }; await page.goto('/owner.html'); await expect(page.locator('#o-list')).toContainText('KCT'); await page.locator('.ow-tabs').getByRole('button', { name: 'Colleges' }).click(); await page.getByRole('button', { name: 'Manage KCT' }).click(); await expect(page.locator('.ow-det')).toContainText('KCTT EST2'); await page.locator('.acct-menu summary').click(); await expect(page.locator('.acct-pop')).toContainText('Owner page'); await page.goto('/docker/index.html'); await expect(page.locator('.path a.locked')).toHaveCount(0);
 });
 test('Doubts below a lesson: ask, and a phone number is refused', async ({ page }) => {
@@ -102,4 +102,9 @@ test('Topic lessons: the examples open step by step, and every topic of the ques
 });
 test('Course map: green from the first moment, with places, before any script', async ({ page }) => {
   await page.route(/levels\.js|map3d/, (r) => r.abort()); await page.goto('/react/index.html'); await expect(page.locator('#level-map li').first()).toBeVisible(); await expect(page.locator('.lvl.show')).toHaveCount(1); const y = await page.evaluate(() => [...document.querySelectorAll('#level-map li')].map((x) => Math.round(x.getBoundingClientRect().left))); expect(new Set(y).size).toBeGreaterThan(2);
+});
+test('Owner page: a visitor lands on the home page, signs in there, and signing out leaves the page', async ({ page }) => {
+  const db = await accounts(page, { plan: { owner: true, access: true } }); await page.goto('/owner.html#questions'); await expect(page).toHaveURL(/index\.html$/); await expect(page.getByRole('heading', { name: 'Owner page' })).toHaveCount(0); const d = page.locator('.si[open]'); await expect(d).toBeVisible();
+  await d.locator('[name=email]').fill('asha@example.com'); await d.locator('[name=pass]').fill('secret12'); await d.locator('[type=submit]').click(); await expect(page).toHaveURL(/owner(\.html)?#questions/, { timeout: 15000 }); await expect(page.locator('.ow-tabs')).toBeVisible(); await expect(page.getByRole('heading', { name: 'Owner page' })).toBeVisible();
+  await page.locator('.acct-menu summary').click(); await page.locator('#acct-out').click(); await expect(page).toHaveURL(/index\.html$/); await expect(page.locator('.si[open]')).toHaveCount(0); await page.goto('/college.html'); await expect(page).toHaveURL(/index\.html$/); await expect(page.locator('.si[open]')).toBeVisible(); await page.keyboard.press('Escape'); await page.reload(); await expect(page.locator('.si[open]')).toHaveCount(0);
 });

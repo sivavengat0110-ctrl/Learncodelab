@@ -1,0 +1,1336 @@
+@@@ javascript | - |
+=== what-is-javascript | What JavaScript can do | See where JavaScript runs, where to write it and how to read an error. | b | after=- | mode=js | lang=javascript
+HTML is what is there. CSS is how it looks. **JavaScript is what happens**: a menu opens, a price is calculated, new messages appear.
+
+It runs in every browser. With **Node.js** it also runs on servers, and there it does the same job as Python or Java. It has nothing to do with Java, only the names are alike.
+
+Where to write it:
+
+~~~
+<script src="app.js" defer></script>     <!-- best: its own file -->
+<script> alert("Hi"); </script>          <!-- or directly in the page -->
+~~~
+
+@@steps
+You press Run | The browser reads your code from top to bottom, line by line.
+console.log("Hi") | It writes a line into the console. This is how you look inside your program.
+a mistake in line 3 | It stops there. Everything below line 3 does not run any more.
+Uncaught ReferenceError: nme is not defined (line 3) | The red text helps you: what is wrong, and in which line.
+@@end
+
+Small rules at the beginning:
+
+- [[;]] ends a line. JavaScript often guesses it, but write it.
+- Capital and small letters are different: [[Name]] is not [[name]].
+- [[// a note]] for one line, [[/* ... */]] for several.
+- Text needs quotes: [["Hi"]]. Without them, JavaScript looks for a variable with this name.
+
+In your own browser press **F12** and choose "Console". There you can try any line at once.
+--- quiz
+What happens after an error in line 3? ¦ The lines below it do not run ¦ Only line 3 is skipped ¦ The page is deleted ¦ The program stops at the error.
+--- start
+console.log("Start");
+console.log(Hello);
+console.log("End");
+--- task
+Line 2 has an error, so "End" never appears. Put <strong>Hello</strong> into quotes.
+--- solve
+console.log("Start");
+console.log("Hello");
+console.log("End");
+--- expect out
+/Start\s+Hello\s+End/
+=== operators | Calculate and compare | Plus, rest, power, and the short forms that everybody uses. | b | after=variables-and-console | mode=js | lang=javascript
+~~~
+7 + 2    // 9
+7 / 2    // 3.5
+7 % 2    // 1    the rest after dividing
+2 ** 5   // 32   2 to the power of 5
+"7" + 2  // "72" careful: text!
+~~~
+
+@@trace
+let points = 10;
+points += 5;
+points *= 2;
+points++;
+const even = points % 2 === 0;
+console.log(points, even);
+---
+1 | points=10 | points begins with 10.
+2 | points=15 | += means: points = points + 5.
+3 | points=30 | *= multiplies and saves.
+4 | points=31 | ++ adds 1.
+5 | points=31, even=false | 31 divided by 2 leaves the rest 1. So it is not even.
+6 | points=31, even=false | The console shows both. | 31 false
+@@end
+
+The rest [[%]] looks useless and is used everywhere: is a number even, is it Sunday again (every 7), which column comes next.
+
+Logic:
+
+- [[&&]] and: both must be true
+- [[||]] or: one is enough
+- [[!]] not: turns it around
+
+Two newer ones that you will love:
+
+- [[name ?? "Guest"]]: take the right side only if the left one is **missing** (null or undefined). A 0 stays 0.
+- [[user?.address?.city]]: stops quietly when something is missing. No error.
+
+As in maths: [[*]] comes before [[+]]. If you are not sure, use brackets. They cost nothing.
+--- quiz
+What is 17 % 5? ¦ 2 ¦ 3 ¦ 3.4 ¦ 5 fits three times into 17, and 2 is left.
+--- start
+const minutes = 135;
+
+const hours = minutes / 60;
+const rest = 0;
+
+console.log(hours + " h " + rest + " min");
+--- task
+It prints <em>2.25 h 0 min</em>. Make it <strong>2 h 15 min</strong>: put <code>Math.floor(...)</code> around the division, and calculate <code>rest</code> with <code>%</code>.
+--- swap
+const hours = minutes / 60;
+==>
+const hours = Math.floor(minutes / 60);
+====
+const rest = 0;
+==>
+const rest = minutes % 60;
+--- expect out
+/^\s*2 h 15 min\s*$/
+=== change-types | Turn one kind into another | Text to number, number to text, and what counts as false. | b | after=numbers-and-random | mode=js | lang=javascript
+Everything that comes from a field is **text**. This is the reason for the most famous mistake of beginners:
+
+~~~
+"5" + 3           // "53"
+Number("5") + 3   // 8
+~~~
+
+@@trace
+const input = "5";
+const wrong = input + 3;
+const right = Number(input) + 3;
+const bad = Number("five");
+console.log(wrong, right, bad);
+---
+1 | input="5" | From a field. It looks like a number, but it is text.
+2 | input="5", wrong="53" | + with a text glues them together.
+3 | input="5", wrong="53", right=8 | First make a number, then calculate.
+4 | input="5", wrong="53", right=8, bad=NaN | "five" cannot be read. The result is NaN: not a number.
+5 | input="5", wrong="53", right=8, bad=NaN | The console shows all three. | 53 8 NaN
+@@end
+
+- [[Number("12.5")]]: strict. [[Number("12px")]] is NaN.
+- [[parseInt("12px", 10)]]: reads as far as it can, gives 12.
+- [[Number.isNaN(x)]]: is it NaN? Careful: [[NaN === NaN]] is false!
+- [[String(5)]] or [[5 + ""]]: a text.
+- [[Number("")]] is 0, not NaN. So check for empty fields first.
+
+**What counts as false?** Only these six: [[false]], [[0]], [[""]], [[null]], [[undefined]], [[NaN]]. Everything else is true, also [["0"]], [["false"]] and an empty list [[[]]].
+--- quiz
+What is "2" * "3"? ¦ 6 ¦ "23" ¦ NaN ¦ With * JavaScript makes numbers by itself. Only + glues text.
+--- start
+const price = "250";
+const amount = "2";
+const delivery = "40";
+
+console.log("Total: " + (price * amount + delivery));
+--- task
+It prints <em>Total: 50040</em>. The delivery is still text. Use <code>Number(delivery)</code> so that the total is <strong>540</strong>.
+--- swap
+amount + delivery
+==>
+amount + Number(delivery)
+--- expect out
+/Total: 540\b/
+=== templates-and-text | Texts with values | Backticks, new lines and building text the easy way. | b | after=string-methods | mode=js | lang=javascript
+Gluing texts with [[+]] gets ugly fast. With **backticks** (the key above Tab) you write the text as it should look:
+
+~~~
+const text = `Hello ${name}, you have ${count} new messages.`;
+~~~
+
+@@steps
+`Hello ${name}` | The backticks begin a template.
+${ ... } | A window to JavaScript. Any calculation may stand in it.
+`${price * 2} rupees` | "500 rupees"
+`${count === 1 ? "message" : "messages"}` | Even a choice.
+@@end
+
+They can do two more things:
+
+- They may go over **several lines**. Good for HTML and long texts.
+- Quotes inside are no problem: [[`She said "it's fine"`]].
+
+~~~
+list.innerHTML = names.map((n) => `<li>${n}</li>`).join("");
+~~~
+
+Careful with this one: if [[n]] comes from other people, it could contain HTML. Then use [[textContent]], as you will see later.
+
+Useful for tidy lists: [["7".padStart(2, "0")]] gives "07", [["ab".repeat(3)]] gives "ababab".
+
+And numbers as people write them: [[(1234567).toLocaleString("en-IN")]] gives 12,34,567.
+--- quiz
+Which signs begin a template? ¦ Backticks ` ¦ Double quotes " ¦ Single quotes ' ¦ Only between backticks does ${ } work.
+--- start
+const name = "Asha";
+const marks = 91;
+
+console.log("Name has marks points");
+--- task
+Print <strong>Asha has 91 points</strong>. Use backticks with <code>${name}</code> and <code>${marks}</code>.
+--- swap
+"Name has marks points"
+==>
+`${name} has ${marks} points`
+--- expect out
+/^\s*Asha has 91 points\s*$/
+=== loops-in-practice | break, continue and loops in loops | Leave a loop early, skip a round and print patterns. | b | after=loops | mode=js | lang=javascript
+Which loop when?
+
+~~~
+for (const x of list) { }          // each item of a list: the normal case
+for (let i = 0; i < 10; i++) { }   // you need the number
+while (condition) { }              // you do not know how often
+for (const key in object) { }      // the names in an object
+~~~
+
+[[break]] leaves the loop at once. [[continue]] skips only this round.
+
+@@trace
+for (const n of [3, 8, 5, 12, 7]) {
+  if (n % 2 === 1) continue;
+  if (n > 10) break;
+  console.log(n);
+}
+---
+1 | n=3 | The first round.
+2 | n=3 | 3 is odd: continue. The rest of this round is skipped.
+4 | n=8 | 8 is even and not above 10. It is printed. | 8
+2 | n=5 | 5 is odd: skipped.
+3 | n=12 | 12 is above 10: break. The loop is over, 7 is never looked at.
+@@end
+
+A loop **inside** a loop: for every round outside, the inner one runs completely. 3 rows and 4 columns are 12 rounds.
+
+~~~
+for (let row = 1; row <= 3; row++) {
+  let line = "";
+  for (let col = 1; col <= row; col++) line += "*";
+  console.log(line);
+}
+~~~
+
+The usual mistakes: [[<=]] instead of [[<]] with a list (one step too far, you get undefined), and a [[while]] in which nothing changes. That one runs for ever. Here the editor stops it for you, at home the tab hangs.
+--- quiz
+What does continue do? ¦ It goes on with the next round ¦ It leaves the loop ¦ It begins again from the start ¦ break leaves, continue skips.
+--- start
+for (let row = 1; row <= 4; row++) {
+  let line = "";
+  line += "*";
+  console.log(line);
+}
+--- task
+Print a staircase: 1 star, 2 stars, 3 stars, 4 stars. Put a second loop with <code>col</code> from 1 to <code>row</code> around <code>line += "*";</code>.
+--- swap
+  line += "*";
+==>
+  for (let col = 1; col <= row; col++) {
+    line += "*";
+  }
+--- expect out
+/^\s*\*\n\*\*\n\*\*\*\n\*\*\*\*\s*$/
+=== functions-more | More about functions | Default values, any number of values and leaving early. | b | after=functions | mode=js | lang=javascript
+~~~
+function greet(name = "friend") {          // a default value
+  return `Hello ${name}`;
+}
+greet();          // "Hello friend"
+
+function sum(...numbers) {                 // as many as you like, they become a list
+  let total = 0;
+  for (const n of numbers) total += n;
+  return total;
+}
+sum(1, 2, 3);     // 6
+~~~
+
+@@trace
+function price(amount, student) {
+  if (amount <= 0) return 0;
+  if (student) return amount / 2;
+  return amount;
+}
+const a = price(200, true);
+const b = price(-5, true);
+console.log(a, b);
+---
+6 | amount=200, student=true | The call jumps into the function.
+2 | amount=200, student=true | 200 is not below 0. Go on.
+3 | a=100 | A student: give back the half. return ends the function, line 4 is never reached.
+2 | a=100, amount=-5, student=true | The second call. This time the first line answers at once.
+8 | a=100, b=0 | The console shows both. | 100 0
+@@end
+
+**Leave early.** First the odd cases with [[return]], then the normal way. So you do not have to put one [[if]] into another.
+
+What makes a function good:
+
+- It does **one** thing, and its name says which: [[getTotal]], [[isValid]], [[sendMail]].
+- It takes what it needs in its brackets, and gives the result with [[return]]. It does not secretly change things outside.
+- More than three values? Give one object: [[createUser({ name, age, city })]]. Then nobody mixes up the order.
+
+A function without [[return]] gives back [[undefined]].
+--- quiz
+What does a function without return give back? ¦ undefined ¦ 0 ¦ null ¦ There is always an answer. Without return it is undefined.
+--- start
+function average(...marks) {
+  let total = 0;
+  for (const m of marks) total += m;
+  return total;
+}
+
+console.log(average(80, 90, 100));
+--- task
+It gives the sum 270. Divide by the number of marks, so that it prints <strong>90</strong>. The number is <code>marks.length</code>.
+--- swap
+return total;
+==>
+return total / marks.length;
+--- expect out
+/^\s*90\s*$/
+=== array-tools | Search, sort and cut lists | includes, find, slice, splice and sort without its trap. | b | after=arrays | mode=js | lang=javascript
+~~~
+list.includes("pen")        // is it in there?  true or false
+list.indexOf("pen")         // at which place?  -1 means no
+list.find((x) => x.price < 50)      // the first one that fits
+list.some(...)  list.every(...)     // at least one?  all?
+list.slice(0, 3)            // a copy of the first three
+list.splice(1, 1)           // cuts 1 out at place 1, changes the list!
+list.join(", ")             // a text
+[...a, ...b]                // both lists together
+~~~
+
+**sort has a trap.** Without help it sorts as text, and then 100 comes before 20:
+
+@@trace
+const n = [100, 20, 3];
+n.sort();
+n.sort((a, b) => a - b);
+console.log(n);
+---
+1 | n=[100, 20, 3] | Three numbers.
+2 | n=[100, 20, 3] | As text: "1" comes before "2", and "2" before "3". So nothing changes. Wrong!
+3 | n=[3, 20, 100] | With a - b it compares numbers. Smaller than 0 means: a comes first.
+4 | n=[3, 20, 100] | Right. | 3,20,100
+@@end
+
+- From large to small: [[(a, b) => b - a]].
+- Names: [[names.sort((a, b) => a.localeCompare(b))]]. It also knows Tamil and Hindi.
+- Objects by one value: [[students.sort((a, b) => b.marks - a.marks)]].
+- [[sort]] and [[reverse]] change the list itself. [[toSorted]] and [[toReversed]] give a new one.
+
+Changes the old list: push, pop, shift, unshift, splice, sort, reverse. Gives a new one: slice, concat, map, filter, toSorted.
+--- quiz
+[10, 9, 1].sort() gives ...? ¦ [1, 10, 9] ¦ [1, 9, 10] ¦ [10, 9, 1] ¦ Without a function it compares texts, and "10" comes before "9".
+--- start
+const students = [
+  { name: "Ravi", marks: 64 },
+  { name: "Asha", marks: 91 },
+  { name: "Meena", marks: 85 }
+];
+
+const best = students;
+
+console.log(best.map((s) => s.name).join(", "));
+--- task
+Sort by marks, the best first, and keep only the first two. It should print <strong>Asha, Meena</strong>. Use <code>toSorted</code> (or <code>[...students].sort</code>) and <code>slice(0, 2)</code>.
+--- swap
+const best = students;
+==>
+const best = [...students].sort((a, b) => b.marks - a.marks).slice(0, 2);
+--- expect out
+/^\s*Asha, Meena\s*$/
+=== number-guess | Project: guess the number | Put conditions, loops and functions into a small game. | b | after=array-tools | mode=js | lang=javascript
+A small game: the computer thinks of a number from 1 to 100. You guess, it says "higher" or "lower". Here you write the part that answers, and a clever player.
+
+@@steps
+1 to 100: guess 50 | The clever player always takes the middle.
+"higher" | So it is in 51 to 100. Half of all numbers are gone with one question.
+guess 75: "lower" | Now 51 to 74.
+guess 62 ... | Always the middle of what is left.
+7 guesses | More are never needed for 100 numbers. This way of searching is called binary search.
+@@end
+
+~~~
+let low = 1, high = 100;
+const guess = Math.floor((low + high) / 2);
+~~~
+
+- "higher" means: [[low = guess + 1]]
+- "lower" means: [[high = guess - 1]]
+
+How to begin with a bigger program? Not with everything. First the function that answers. Try it with three numbers. Then the player. Then the loop around it. After **every** step press Run.
+
+This is not only a game. A phone book, a dictionary, a database index: they all search like this. A million entries need only 20 steps.
+--- quiz
+How many guesses are enough for 1 to 100? ¦ 7 ¦ 50 ¦ 100 ¦ 100, 50, 25, 13, 7, 4, 2, 1: after seven halvings only one is left.
+--- start
+const secret = 42;
+
+function answer(guess) {
+  if (guess === secret) return "right";
+  return "lower";
+}
+
+let low = 1, high = 100, tries = 0, reply = "";
+while (reply !== "right" && tries < 20) {
+  const guess = Math.floor((low + high) / 2);
+  reply = answer(guess);
+  tries++;
+  if (reply === "higher") low = guess + 1;
+  if (reply === "lower") high = guess - 1;
+}
+console.log(reply + " after " + tries + " tries");
+--- task
+The player never finds 42, because <code>answer</code> says "lower" even if the guess is too small. Add a line: if <code>guess &lt; secret</code>, give back <strong>"higher"</strong>.
+--- swap
+  return "lower";
+==>
+  if (guess < secret) return "higher";
+  return "lower";
+--- expect out
+/right after 7 tries/
+=== objects-more | Work with objects | Go through all entries, change copies and compare two objects. | m | after=objects | mode=js | lang=javascript
+~~~
+const stock = { pen: 12, lamp: 3 };
+
+stock.pen                 // 12
+stock["pen"]              // the same, with a name from a variable: stock[key]
+stock.book = 7;           // add
+delete stock.lamp;        // remove
+"pen" in stock            // true
+Object.keys(stock)        // ["pen", "book"]
+Object.values(stock)      // [12, 7]
+Object.entries(stock)     // [["pen", 12], ["book", 7]]
+~~~
+
+@@trace
+const a = { n: 1 };
+const b = a;
+b.n = 5;
+const c = { ...a };
+c.n = 9;
+console.log(a.n, b.n, c.n, a === b);
+---
+1 | a={n: 1} | An object somewhere in memory. a points to it.
+2 | a={n: 1}, b={n: 1} | b is not a copy! It points to the same object.
+3 | a={n: 5}, b={n: 5} | Change it through b, and a has changed as well.
+4 | a={n: 5}, b={n: 5}, c={n: 5} | Three dots make a real copy.
+5 | a={n: 5}, b={n: 5}, c={n: 9} | The copy goes its own way.
+6 | a={n: 5}, b={n: 5}, c={n: 9} | a and b are the same object. | 5 5 9 true
+@@end
+
+- [[{ n: 1 } === { n: 1 }]] is **false**. Two objects are never equal, even with the same content.
+- [[{ ...a }]] copies only the first level. For everything inside too: [[structuredClone(a)]].
+- [[Object.freeze(a)]]: nobody can change it any more.
+- Go through it: [[for (const [name, n] of Object.entries(stock)) { ... }]].
+- Make an object from pairs: [[Object.fromEntries(pairs)]].
+--- quiz
+const b = a; b.n = 5; What is a.n now? ¦ 5 ¦ The old value ¦ undefined ¦ a and b are two names for one object.
+--- start
+const stock = { pen: 12, lamp: 0, book: 7, cup: 0 };
+
+const empty = Object.keys(stock);
+
+console.log("Order again: " + empty.join(", "));
+--- task
+Show only what is used up: filter the entries whose amount is 0. It should print <strong>Order again: lamp, cup</strong>.
+--- swap
+const empty = Object.keys(stock);
+==>
+const empty = Object.keys(stock).filter((name) => stock[name] === 0);
+--- expect out
+/^\s*Order again: lamp, cup\s*$/
+=== reduce-and-group | reduce, flat and grouping | Turn a list into a sum, an object or groups. | m | after=array-methods | mode=js | lang=javascript
+[[reduce]] goes through a list and carries something along: a sum, a text, an object. Think of a person with a basket.
+
+~~~
+list.reduce((basket, item) => newBasket, startBasket)
+~~~
+
+@@trace
+const words = ["a", "b", "a"];
+const count = words.reduce((box, w) => {
+  box[w] = (box[w] || 0) + 1;
+  return box;
+}, {});
+console.log(count.a, count.b);
+---
+2 | box={} | The basket begins empty.
+3 | w="a", box={a: 1} | "a" is new: 0 + 1.
+3 | w="b", box={a: 1, b: 1} | "b" is new too.
+3 | w="a", box={a: 2, b: 1} | "a" was there already: 1 + 1.
+6 | count={a: 2, b: 1} | The last basket is the result. | 2 1
+@@end
+
+The two usual mistakes: the [[return box]] is missing, or the start value [[{}]] is missing.
+
+For groups there is something ready since 2024:
+
+~~~
+Object.groupBy(students, (s) => s.city)
+// { Chennai: [...], Salem: [...] }
+~~~
+
+- [[flat()]]: a list of lists becomes one list. [[[[1, 2], [3]].flat()]] is [[[1, 2, 3]]].
+- [[flatMap(f)]]: first map, then flat. Good if one item gives several.
+
+If you have to look at a [[reduce]] for longer than ten seconds, write a [[for]] loop. It is not worse. Clear code beats clever code.
+--- quiz
+What is the last value in reduce, after the function? ¦ The start value ¦ The length ¦ The end value ¦ With this the basket begins: 0 for a sum, {} for an object.
+--- start
+const orders = [
+  { city: "Salem", amount: 300 },
+  { city: "Chennai", amount: 500 },
+  { city: "Salem", amount: 200 }
+];
+
+const perCity = orders.reduce((box, o) => {
+  // add the amount to its city
+  return box;
+}, {});
+
+console.log(perCity.Salem, perCity.Chennai);
+--- task
+Add up the amounts for each city. It should print <strong>500 500</strong>.
+--- swap
+// add the amount to its city
+==>
+box[o.city] = (box[o.city] || 0) + o.amount;
+--- expect out
+/^\s*500 500\s*$/
+=== make-and-remove | Create and remove elements | Build new parts of the page safely. | m | after=dom-changing
+~~~
+const li = document.createElement("li");   // 1. make it
+li.textContent = "Milk";                   // 2. fill it
+li.className = "item";
+list.append(li);                           // 3. put it on the page
+
+li.remove();                               // take it away
+list.replaceChildren();                    // empty the whole list
+~~~
+
+@@talk Your code, Memory, Page
+Your code > Memory | createElement("li") | The element exists, but nobody sees it yet.
+Your code > Memory | textContent = "Milk" | You fill it while it is still invisible.
+Memory > Page | list.append(li) | Now it appears, all at once.
+Your code > Page | li.remove() | And it is gone again.
+@@end
+
+Where exactly?
+
+- [[append]]: at the end, [[prepend]]: at the beginning.
+- [[before]], [[after]]: next to another element.
+- [[insertAdjacentHTML("beforeend", html)]]: HTML text at one place, the rest stays.
+
+Classes: [[el.classList.add("open")]], [[remove]], [[toggle]], [[contains]]. Better than writing styles by hand: CSS says how "open" looks, JavaScript only says **that** it is open.
+
+**[[textContent]] or [[innerHTML]]?** Never put text from other people into [[innerHTML]]. Somebody could write [[<img src=x onerror=...>]] as their name, and their code would run for all your visitors.
+
+A thousand new rows? Collect them first: [[list.append(...rows)]] draws only once.
+--- quiz
+A name comes from a user. How do you show it? ¦ With textContent ¦ With innerHTML ¦ With document.write ¦ textContent never runs anything, it only shows.
+--- start
+<input id="text" placeholder="What do you need?"> <button id="add">Add</button>
+<ul id="list"></ul>
+
+<script>
+  const text = document.getElementById("text"), list = document.getElementById("list");
+  document.getElementById("add").addEventListener("click", () => {
+    const li = document.createElement("li");
+    text.value = "";
+  });
+</script>
+--- task
+The new element stays empty and invisible. Give <code>li</code> the text of the field (<code>text.value</code>) with <code>textContent</code>, and put it at the end of the list with <code>append</code>. Both before the field is emptied.
+--- swap
+const li = document.createElement("li");
+==>
+const li = document.createElement("li");
+    li.textContent = text.value;
+    list.append(li);
+--- expect code
+/li\.textContent\s*=\s*text\.value\s*;?[\s\S]*list\.append(?:Child)?\(\s*li\s*\)[\s\S]*text\.value\s*=\s*""/
+=== find-and-walk | Find your way in the page | querySelector, closest and data attributes. | m | after=make-and-remove
+~~~
+document.querySelector(".card")        // the first that fits
+document.querySelectorAll(".card")     // all: a list for for...of
+card.querySelector("h3")               // only inside this card
+button.closest(".card")                // upwards, to the nearest one
+card.dataset.id                        // the value of data-id
+~~~
+
+You can use every CSS selector: [["#menu > li:last-child"]], [["input:checked"]].
+
+@@steps
+<article class="card" data-id="7"> | The card knows its number.
+<button>Delete</button> | Inside there is a button. Somebody clicks on it.
+e.target | The button.
+e.target.closest(".card") | Go up until you find the card.
+.dataset.id | "7". Now you know which one is meant. Careful: it is text.
+@@end
+
+- Nothing found? Then you get [[null]], and the next dot gives the most common error of all: **Cannot read properties of null**. Reasons: a typing mistake, or the script runs before the HTML is there (use [[defer]]).
+- [[querySelectorAll]] gives a photo of this moment. New elements are not in it.
+- Neighbours: [[nextElementSibling]], [[previousElementSibling]]. Parent: [[parentElement]]. Children: [[children]].
+- Do not walk with [[parentElement.parentElement.children[2]]]. One more [[div]], and it is broken. Use [[closest]].
+--- quiz
+"Cannot read properties of null (reading 'textContent')". What happened? ¦ The element was not found ¦ The text is empty ¦ textContent is spelled wrong ¦ querySelector gave null, and null has no textContent.
+--- start
+<article class="card" data-id="7"><h3>Lamp</h3><button>Buy</button></article>
+<article class="card" data-id="8"><h3>Pen</h3><button>Buy</button></article>
+<p id="out"></p>
+
+<script>
+  document.querySelectorAll("button").forEach((b) => b.addEventListener("click", (e) => {
+    const card = e.target;
+    document.getElementById("out").textContent = "You buy number " + card.dataset.id;
+  }));
+</script>
+--- task
+It says "You buy number undefined". The number belongs to the card, not to the button. Go up with <code>closest(".card")</code>.
+--- swap
+const card = e.target;
+==>
+const card = e.target.closest(".card");
+--- expect code
+/card\s*=\s*e\.(?:target|currentTarget)\.closest\(\s*["'](?:\.card|article|\[data-id\])["']\s*\)/
+=== keys-and-mouse | Keyboard and pointer | React to keys, move a figure and use mouse and finger alike. | m | after=input-events
+~~~
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight") x += 20;
+  if (e.key === "Escape") close();
+  if (e.ctrlKey && e.key === "s") { e.preventDefault(); save(); }
+});
+~~~
+
+@@talk You, Browser, Your code, Page
+You > Browser | press → | The keyboard sends a signal.
+Browser > Your code | keydown, e.key = "ArrowRight" | Your function runs. If you hold the key, it runs again and again.
+Your code > Your code | x = x + 20 | You change only a number.
+Your code > Page | style.translate = x + "px" | And the page follows the number.
+@@end
+
+- [[e.key]] is the sign that comes out: "a", "A", "Enter". [[e.code]] is the place on the keyboard: "KeyA". For games take code, otherwise a French keyboard plays another game.
+- [[keydown]]: pressed. [[keyup]]: let go.
+- Do not take keys away from people who are typing in a field: [[if (e.target.matches("input, textarea")) return;]].
+
+For the mouse and the finger together there are **pointer** events: [[pointerdown]], [[pointermove]], [[pointerup]]. One code for mouse, finger and pen. The place is [[e.clientX]] and [[e.clientY]].
+
+For dragging, add [[el.setPointerCapture(e.pointerId)]]. Then the element does not lose the finger when it goes too fast. And in CSS [[touch-action: none]], or the phone scrolls the page instead.
+--- quiz
+Which events work for mouse and finger? ¦ pointer events ¦ mouse events only ¦ key events ¦ pointerdown, pointermove and pointerup cover both.
+--- start
+<div id="car" style="font-size:40px; width:50px">🚗</div>
+<p>Click here first, then press the arrow keys.</p>
+
+<script>
+  const car = document.getElementById("car");
+  let x = 0;
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") x += 20;
+    // to the left
+    car.style.translate = x + "px";
+  });
+</script>
+--- task
+The car only knows one direction. Add a line: with <strong>"ArrowLeft"</strong>, <code>x</code> becomes smaller by 20.
+--- swap
+// to the left
+==>
+if (e.key === "ArrowLeft") x -= 20;
+--- expect code
+/e\.key\s*===?\s*["']ArrowLeft["']\s*\)\s*\{?\s*x\s*(?:-=\s*20|=\s*x\s*-\s*20)/
+=== regular-expressions | Patterns in text | Find, check and replace with regular expressions. | m | after=form-checks | mode=js | lang=javascript
+A regular expression describes how a text looks. It stands between two slashes:
+
+~~~
+/^\d{6}$/.test("600001")               // true: exactly six digits
+"a1b22".match(/\d+/g)                  // ["1", "22"]
+"2026-08-15".replaceAll("-", "/")      // simple text needs no pattern
+"Rs 1,250".replace(/[^\d]/g, "")       // "1250": away with all that is no digit
+~~~
+
+@@steps
+^ | The beginning of the text.
+[6-9] | One sign out of this group: 6, 7, 8 or 9.
+\d{9} | Then exactly nine digits.
+$ | The end. Nothing may follow.
+/^[6-9]\d{9}$/ | Together: an Indian mobile number.
+@@end
+
+The most important signs:
+
+- [[\d]] a digit, [[\w]] a letter, digit or _, [[\s]] a space, [[.]] any sign
+- [[+]] one or more, [[*]] any number, also none, [[?]] maybe
+- [[(cat|dog)]] one of the two
+- [[\.]] a real dot
+- behind the slash: [[g]] all, not only the first. [[i]] capitals do not matter.
+
+Brackets with names take parts out:
+
+~~~
+const m = "15.08.2026".match(/(?<day>\d+)\.(?<month>\d+)\.(?<year>\d+)/);
+m.groups.year    // "2026"
+~~~
+
+Do not try to check an email exactly. [[/^\S+@\S+\.\S+$/]] catches typing mistakes, and only a mail tells you if the address is real. There is a whole course about this here: **Regular expressions**.
+--- quiz
+What does /^\d+$/ allow? ¦ Only digits, at least one ¦ A text with a digit in it ¦ Exactly one digit ¦ ^ and $ hold both ends, + means one or more.
+--- start
+const numbers = ["9876543210", "12345", "98765 43210", "5876543210"];
+
+const good = numbers.filter((n) => /\d/.test(n));
+
+console.log(good.length + ": " + good.join(", "));
+--- task
+The pattern is too weak. Allow only a first digit from 6 to 9, then exactly nine more digits, and nothing else. Only one number is right.
+--- swap
+/\d/
+==>
+/^[6-9]\d{9}$/
+--- expect out
+/^\s*1: 9876543210\s*$/
+=== project-calculator | Project: a calculator | Buttons, state and one function that draws everything. | m | after=quiz-game
+A calculator is small, but it has the same parts as every app: **state**, **actions**, **drawing**.
+
+~~~
+let text = "";                       // the state: what stands on the display
+function show() { display.textContent = text || "0"; }
+~~~
+
+@@talk Button, State, Display
+Button > State | "7" | A click changes only the state: "" becomes "7".
+State > Display | show() | One single function draws. It is called after every change.
+Button > State | "×", "6" | "7*6"
+Button > State | "=" | The state becomes "42".
+State > Display | show() | 42
+@@end
+
+**One** listener for all buttons, on the box around them. The button says in [[data-k]] what it is.
+
+Never use [[eval]] to calculate a text from people. It runs **every** code, not only sums. Here is a small safe way for two numbers:
+
+~~~
+const [, a, sign, b] = text.match(/^([\d.]+)([-+*\/])([\d.]+)$/) || [];
+~~~
+
+Ideas to go on with: keys on the keyboard, a key for %, a list of the last sums, dividing by zero says "Not possible".
+
+If you see a sum such as 0.1 + 0.2 = 0.30000000000000004: that is no mistake of yours. Computers cannot write 0.1 exactly. Round it: [[Number(x.toFixed(10))]].
+--- quiz
+Why not eval for the sum? ¦ It would run any code ¦ It is too slow ¦ It cannot calculate ¦ Whatever stands in the text is run as a program.
+--- start
+<div id="display" style="font-size:28px">0</div>
+<div id="keys">
+  <button data-k="7">7</button> <button data-k="6">6</button>
+  <button data-k="+">+</button> <button data-k="*">×</button>
+  <button data-k="=">=</button> <button data-k="C">C</button>
+</div>
+
+<script>
+  const display = document.getElementById("display");
+  let text = "";
+
+  function solve(t) {
+    const [, a, sign, b] = t.match(/^([\d.]+)([-+*\/])([\d.]+)$/) || [];
+    if (!sign) return t;
+    if (sign === "+") return String(Number(a) + Number(b));
+    return t;
+  }
+
+  document.getElementById("keys").addEventListener("click", (e) => {
+    const k = e.target.dataset.k;
+    if (!k) return;
+    if (k === "=") text = solve(text);
+    else if (k === "C") text = "";
+    else text += k;
+    display.textContent = text || "0";
+  });
+</script>
+--- task
+Plus works, times does not. Add a line in <code>solve</code>: if <code>sign</code> is <strong>"*"</strong>, give back the product as a text.
+--- swap
+if (sign === "+") return String(Number(a) + Number(b));
+==>
+if (sign === "+") return String(Number(a) + Number(b));
+    if (sign === "*") return String(Number(a) * Number(b));
+--- expect code
+/sign\s*===?\s*["']\*["']\s*\)\s*\{?\s*return\s+(?:String\(\s*(?:Number\(\s*)?a\s*\)?\s*\*\s*(?:Number\(\s*)?b\s*\)?\s*\)|`)/
+=== recursion | A function that calls itself | Solve trees and folders with recursion. | a | after=- | mode=js | lang=javascript
+A folder contains files and folders. Those contain folders again. How deep? Nobody knows. A loop has trouble with this. A function that **calls itself** does not.
+
+~~~
+function countFiles(folder) {
+  let n = folder.files.length;
+  for (const sub of folder.folders) n += countFiles(sub);
+  return n;
+}
+~~~
+
+@@trace
+function f(n) {
+  if (n === 1) return 1;
+  return n * f(n - 1);
+}
+console.log(f(4));
+---
+3 | n=4 | f(4) needs f(3) first. It waits.
+3 | n=3 | f(3) needs f(2). It waits as well.
+3 | n=2 | f(2) needs f(1).
+2 | n=1 | Here is the end: f(1) is simply 1.
+3 | n=2, result=2 | Now back: 2 × 1 = 2.
+3 | n=3, result=6 | 3 × 2 = 6.
+5 | n=4, result=24 | 4 × 6 = 24. | 24
+@@end
+
+Every recursion needs two things:
+
+1. **An end** (base case): when does it answer without calling itself?
+2. **A smaller step**: each call must come nearer to the end.
+
+If the end is missing: [[RangeError: Maximum call stack size exceeded]]. Each waiting call needs a place in memory, and after about ten thousand it is full.
+
+When to use it? For everything that contains itself: folders, comments with answers, menus with sub-menus, HTML. For a simple list a loop is better.
+--- quiz
+What happens without a base case? ¦ The call stack runs full and you get an error ¦ It gives 0 ¦ Nothing ¦ It calls itself until the memory for waiting calls is used up.
+--- start
+const comments = [
+  { text: "Nice!", answers: [{ text: "Thanks", answers: [{ text: "Welcome", answers: [] }] }] },
+  { text: "How?", answers: [] }
+];
+
+function count(list) {
+  let n = 0;
+  for (const c of list) {
+    n += 1;
+  }
+  return n;
+}
+
+console.log("Comments: " + count(comments));
+--- task
+It counts only the first level (2). Count the answers too: add <code>count(c.answers)</code>. It should print <strong>Comments: 4</strong>.
+--- swap
+n += 1;
+==>
+n += 1 + count(c.answers);
+--- expect out
+/Comments: 4\b/
+=== functions-as-values | Functions that make functions | Pass functions along, wait before running and remember results. | a | after=closures | mode=js | lang=javascript
+In JavaScript a function is a value like a number. You can save it, pass it on and give it back. This makes small, strong tools:
+
+~~~
+function debounce(fn, ms) {
+  let t;
+  return (...args) => {
+    clearTimeout(t);
+    t = setTimeout(() => fn(...args), ms);
+  };
+}
+search.addEventListener("input", debounce(load, 300));
+~~~
+
+@@talk You, debounce, Server
+You > debounce | "r" | A timer starts: 300 ms.
+You > debounce | "re" | The next letter comes earlier. The old timer is thrown away, a new one starts.
+You > debounce | "react" | Again.
+debounce > Server | load("react") | You pause for 300 ms. Only now one question goes to the server, instead of five.
+@@end
+
+The three that you meet everywhere:
+
+- **debounce**: wait until it is quiet. For search fields and window size.
+- **throttle**: at most once every 100 ms. For scrolling and moving.
+- **memoize**: remember results, so the same question is calculated only once.
+
+~~~
+const memo = (fn) => {
+  const box = new Map();
+  return (x) => {
+    if (!box.has(x)) box.set(x, fn(x));
+    return box.get(x);
+  };
+};
+~~~
+
+All three work with a **closure**: the inner function remembers [[t]] or [[box]] although the outer one is long finished.
+--- quiz
+A search field asks the server at every letter. What helps? ¦ debounce ¦ throttle with 1 ms ¦ memoize ¦ It waits until the person has stopped typing.
+--- start
+let calls = 0;
+const slow = (n) => { calls++; return n * n; };
+
+function memo(fn) {
+  const box = new Map();
+  return (x) => {
+    return fn(x);
+  };
+}
+
+const fast = memo(slow);
+fast(12); fast(12); fast(12);
+console.log(fast(12), "calculated " + calls + " times");
+--- task
+It calculates 4 times. Use the box: if <code>x</code> is not in it, save <code>fn(x)</code>. Then give back <code>box.get(x)</code>. It should print <strong>144 calculated 1 times</strong>.
+--- swap
+    return fn(x);
+==>
+    if (!box.has(x)) box.set(x, fn(x));
+    return box.get(x);
+--- expect out
+/144 calculated 1 times/
+=== classes-more | Classes that build on each other | extends, super, private fields and when not to use them. | a | after=this-and-prototypes | mode=js | lang=javascript
+~~~
+class Account {
+  #money = 0;                       // private: only visible in here
+  static count = 0;                 // belongs to the class, not to one object
+  constructor(owner) { this.owner = owner; Account.count++; }
+  get money() { return this.#money; }
+  add(n) { if (n > 0) this.#money += n; }
+}
+
+class Savings extends Account {
+  constructor(owner, rate) { super(owner); this.rate = rate; }
+  add(n) { super.add(n + n * this.rate); }
+}
+~~~
+
+@@trace
+class A { hi() { return "A"; } }
+class B extends A { hi() { return "B+" + super.hi(); } }
+const b = new B();
+console.log(b.hi());
+---
+1 | - | A plan with one method.
+2 | - | B can do everything that A can, and says it in its own way.
+3 | b=B {} | An object from the plan B.
+4 | b=B {} | hi is found in B first. super.hi() goes one step up to A. | B+A
+@@end
+
+- [[extends]]: "is a kind of". A savings account **is an** account.
+- In the constructor, [[super(...)]] must come first, before [[this]].
+- [[#money]] is really private. [[account.#money]] from outside is an error already while reading the code.
+- [[get]] looks like a value, but is calculated.
+
+**Do you need a class?** Often not. For simple data an object is enough. For "has a" (a car has an engine) put one object into another, do not inherit. More than two levels of [[extends]] are hard to follow, and one change above breaks something below.
+--- quiz
+A car has an engine. How do you build it? ¦ The car object contains an engine object ¦ Car extends Engine ¦ Engine extends Car ¦ extends means "is a kind of". A car is no engine.
+--- start
+class Shape {
+  constructor(name) { this.name = name; }
+  area() { return 0; }
+  toString() { return this.name + " " + this.area(); }
+}
+
+class Square extends Shape {
+  constructor(side) { super("Square"); this.side = side; }
+}
+
+console.log(String(new Square(5)));
+--- task
+It prints <em>Square 0</em>. Give <code>Square</code> its own method <code>area()</code> that returns <code>side * side</code>. Then it prints <strong>Square 25</strong>.
+--- swap
+this.side = side; }
+==>
+this.side = side; }
+  area() { return this.side * this.side; }
+--- expect out
+/^\s*Square 25\s*$/
+=== promises-together | Many promises at once | all, allSettled, race, and stopping what nobody needs. | a | after=promises | mode=js | lang=javascript
+~~~
+await Promise.all([a, b, c])         // wait for all. One error: all is lost
+await Promise.allSettled([a, b, c])  // wait for all, and see each result
+await Promise.race([a, timeout])     // the first one, good or bad
+await Promise.any([a, b])            // the first good one
+~~~
+
+@@steps
+three await, one after another | 1 second + 1 second + 1 second = 3 seconds.
+Promise.all of the three | All start at the same time: 1 second.
+one of them fails | Promise.all stops with this error. The two good answers are gone.
+Promise.allSettled | You get a list: { status: "fulfilled", value } or { status: "rejected", reason }.
+@@end
+
+The trap with loops: [[forEach]] does not wait.
+
+~~~
+list.forEach(async (x) => { await save(x); });     // goes on at once!
+for (const x of list) await save(x);               // one after another
+await Promise.all(list.map((x) => save(x)));       // all at once
+~~~
+
+A thousand at once is too much for any server. Take groups of five or ten.
+
+**Stop** something that nobody needs any more: with an [[AbortController]].
+
+~~~
+const stop = new AbortController();
+fetch(url, { signal: stop.signal });
+stop.abort();                                       // the user has gone on
+fetch(url, { signal: AbortSignal.timeout(5000) });  // or by itself after 5 seconds
+~~~
+--- quiz
+Five downloads, some may fail, you want the rest. What do you take? ¦ Promise.allSettled ¦ Promise.all ¦ Promise.race ¦ allSettled waits for all and tells you about each one.
+--- start
+const load = (name) => new Promise((ok, no) =>
+  setTimeout(() => (name === "b" ? no(new Error("b is broken")) : ok(name + " ready")), 50));
+
+async function start() {
+  try {
+    const all = await Promise.all([load("a"), load("b"), load("c")]);
+    console.log(all.join(", "));
+  } catch (e) {
+    console.log("Everything lost: " + e.message);
+  }
+}
+start();
+--- task
+Save the two good ones. Use <code>Promise.allSettled</code>, filter the results with <code>status === "fulfilled"</code>, and print their <code>value</code>: <strong>a ready, c ready</strong>.
+--- swap
+const all = await Promise.all([load("a"), load("b"), load("c")]);
+==>
+const results = await Promise.allSettled([load("a"), load("b"), load("c")]);
+    const all = results.filter((r) => r.status === "fulfilled").map((r) => r.value);
+--- expect out
+/^\s*a ready, c ready\s*$/
+=== watch-the-page | Watch what appears | Load more on scrolling, count views and follow the size with observers. | a | after=fetch-and-show
+"Is this picture visible now?" In the past, people asked this hundreds of times a second while scrolling. Today the browser tells you:
+
+~~~
+const eye = new IntersectionObserver((entries) => {
+  for (const x of entries) if (x.isIntersecting) {
+    x.target.classList.add("seen");
+    eye.unobserve(x.target);          // once is enough
+  }
+}, { rootMargin: "200px" });          // 200 pixels before it is visible
+
+document.querySelectorAll(".card").forEach((c) => eye.observe(c));
+~~~
+
+@@talk Page, Observer, Your code
+Your code > Observer | observe(card) | Please tell me when this card becomes visible.
+Page > Observer | scrolling ... | The browser checks it by the way. It costs you nothing.
+Observer > Your code | isIntersecting: true | Now, exactly once. You load the picture or begin the animation.
+Your code > Observer | unobserve(card) | Done. No need to look at it any more.
+@@end
+
+Endless lists work like this: an empty element stands at the end. When it becomes visible, load the next 20.
+
+Its brothers:
+
+- **ResizeObserver**: this box has another size now. Good for charts.
+- **MutationObserver**: somebody has changed something in the page. For browser extensions, rarely for your own page.
+
+All three can be stopped with [[disconnect()]].
+
+And please: do not make people wait for text that has to fly in. Animations on scrolling should be small, happen once, and be switched off for people who do not want movement.
+--- quiz
+What is rootMargin: "200px" good for? ¦ It reports a little before the element is visible ¦ It makes the element bigger ¦ It waits 200 ms ¦ So the picture is already there when people arrive.
+--- start
+<style>.card { height: 160px; margin: 14px 0; background: #dfe6f7; transition: background 0.6s; } .seen { background: gold; }</style>
+<p>Scroll down. A card turns yellow when you see it.</p>
+<div class="card"></div><div class="card"></div><div class="card"></div><div class="card"></div>
+
+<script>
+  const eye = new IntersectionObserver((entries) => {
+    for (const x of entries) {
+      // your line
+    }
+  }, { threshold: 0.6 });
+  document.querySelectorAll(".card").forEach((c) => eye.observe(c));
+</script>
+--- task
+Add the line: if <code>x.isIntersecting</code>, give <code>x.target</code> the class <strong>seen</strong> with <code>classList.add</code>.
+--- swap
+// your line
+==>
+if (x.isIntersecting) x.target.classList.add("seen");
+--- expect code
+/x\.isIntersecting[\s\S]*x\.target\.classList\.(?:add\(\s*["']seen["']\s*\)|toggle\(\s*["']seen["']\s*,\s*x\.isIntersecting\s*\))|classList\.toggle\(\s*["']seen["']\s*,\s*x\.isIntersecting\s*\)/
+=== draw-on-canvas | Draw and animate | A canvas, a loop and a ball that jumps: the base of every game. | a | after=watch-the-page
+A canvas is an empty sheet. You paint on it with commands. For movement you wipe it and paint again, 60 times a second:
+
+~~~
+const g = canvas.getContext("2d");
+
+function frame() {
+  g.clearRect(0, 0, 300, 150);          // wipe
+  x += speed;                           // move
+  g.beginPath(); g.arc(x, 75, 12, 0, Math.PI * 2);
+  g.fillStyle = "tomato"; g.fill();     // paint
+  requestAnimationFrame(frame);         // again with the next picture
+}
+frame();
+~~~
+
+@@steps
+clearRect | Away with the old picture. Without it the ball leaves a trail.
+x += speed | Only the number changes.
+x > 288 ? | Has it reached the edge? Then speed = -speed. It turns around.
+arc + fill | Paint the ball at the new place.
+requestAnimationFrame | "Call me before the next picture." If the tab is hidden, it stops by itself. setInterval would go on.
+@@end
+
+Screens are different: some show 60, some 120 pictures a second. Then your game would run twice as fast there. So move by **time**:
+
+~~~
+let last = 0;
+function frame(now) {
+  const seconds = Math.min((now - last) / 1000, 0.05); last = now;
+  x += 200 * seconds;                   // 200 pixels per second, on every screen
+  ...
+~~~
+
+Is a picture on a canvas blurred on a phone? Make it [[devicePixelRatio]] times larger inside, and show it small with CSS.
+--- quiz
+Why requestAnimationFrame and not setInterval? ¦ It fits the screen and stops in a hidden tab ¦ It is older ¦ It draws by itself ¦ It runs exactly once per picture and saves the battery.
+--- start
+<canvas id="c" width="300" height="150" style="border:1px solid #99a"></canvas>
+
+<script>
+  const g = document.getElementById("c").getContext("2d");
+  let x = 20, speed = 3;
+
+  function frame() {
+    g.clearRect(0, 0, 300, 150);
+    x += speed;
+    // turn around at the edge
+    g.beginPath(); g.arc(x, 75, 12, 0, Math.PI * 2);
+    g.fillStyle = "tomato"; g.fill();
+    requestAnimationFrame(frame);
+  }
+  frame();
+</script>
+--- task
+The ball flies out and never comes back. Add: if <code>x &gt; 288</code> or <code>x &lt; 12</code>, then <code>speed = -speed</code>.
+--- swap
+// turn around at the edge
+==>
+if (x > 288 || x < 12) speed = -speed;
+--- expect code
+/if\s*\(\s*x\s*(?:>=?\s*\d+\s*\|\|\s*x\s*<=?\s*\d+|<=?\s*\d+\s*\|\|\s*x\s*>=?\s*\d+)\s*\)\s*\{?\s*speed\s*(?:=\s*-\s*speed|\*=\s*-1)/
+=== safe-code | JavaScript without holes | XSS, secrets and links: three mistakes that cost much. | a | after=draw-on-canvas
+Your code runs in the browser of other people. They can read it, stop it and change it. From this follow three rules.
+
+**1. Never trust text from people.**
+
+~~~
+el.innerHTML = comment;      // dangerous
+el.textContent = comment;    // safe
+~~~
+
+@@talk Attacker, Your page, Visitor
+Attacker > Your page | <img src=x onerror="..."> | Somebody writes this as a comment.
+Your page > Visitor | innerHTML = comment | You show it to everybody. The browser sees an image and runs the code.
+Visitor > Attacker | the session | The attacker's code can do everything that the visitor may do. This is called XSS.
+Your page > Visitor | textContent = comment | With this, only strange text would be visible.
+@@end
+
+**2. Nothing secret in the browser.** A key in your JavaScript can be read by anyone: F12, "Sources". Hiding it does not help. Secret keys live on a server. Your page asks your server, and the server asks the others.
+
+**3. Check on the server, always.** A price in a hidden field, a button that is only grey: with F12 it is changed in five seconds. Your checks in the browser are only for comfort.
+
+More good habits:
+
+- No [[eval]] and no [[new Function]] with text from outside.
+- Links from people: only allow [[https:]]. An address can also begin with [[javascript:]].
+- Keep packages up to date: [[npm audit]].
+- A **Content Security Policy** in the header forbids foreign scripts, even if you make a mistake somewhere.
+--- quiz
+Where does a secret API key belong? ¦ On the server ¦ In a hidden field ¦ In a JavaScript file with a strange name ¦ Everything that reaches the browser can be read there.
+--- start
+<div id="comments"></div>
+
+<script>
+  const comments = ["Great lesson!", "<img src=x onerror=\"document.body.style.background='tomato'\">"];
+  const box = document.getElementById("comments");
+  for (const c of comments) {
+    const p = document.createElement("p");
+    p.innerHTML = c;
+    box.append(p);
+  }
+</script>
+--- task
+The second comment is an attack: it paints the whole page red. Make it harmless with <code>textContent</code>.
+--- swap
+p.innerHTML = c;
+==>
+p.textContent = c;
+--- expect code
+/^(?![\s\S]*innerHTML)[\s\S]*p\.textContent\s*=\s*c/
+=== write-tests | Test your functions | Small checks that tell you at once when something breaks. | a | after=debugging | mode=js | lang=javascript
+You change one line, and something else breaks. Without tests, your users find it. With tests, you know after one second.
+
+~~~
+import { test, expect } from "vitest";
+import { price } from "./price.js";
+
+test("students pay half", () => {
+  expect(price(200, true)).toBe(100);
+});
+test("no negative prices", () => {
+  expect(price(-5, true)).toBe(0);
+});
+~~~
+
+@@steps
+write the test first | "students pay half": 200 must become 100.
+red | The function does not exist yet. Good: you know that the test really checks something.
+write the function | Just enough to make it pass.
+green | Now you may tidy up. The test watches over you.
+@@end
+
+What should you test? Not everything. Begin with:
+
+1. **The normal case.** 200 gives 100.
+2. **The edges.** 0, an empty list, one single item, the last day of the month.
+3. **Wrong values.** Negative, empty, text instead of a number.
+4. **Every mistake that you have found.** First a test that shows it, then repair it. It never comes back.
+
+Easy to test are functions that only calculate: the same values in, the same result out. Dates, random numbers and the network make it hard. Give them in from outside, then a test can give its own.
+--- quiz
+You have found a mistake. What do you do first? ¦ Write a test that shows it ¦ Repair it at once ¦ Hide it ¦ Then you see that the repair works, and the mistake cannot come back.
+--- start
+function test(name, ok) { console.log((ok ? "ok    " : "WRONG ") + name); }
+
+function initials(name) {
+  return name.split(" ").map((w) => w[0]).join("");
+}
+
+test("two words", initials("Asha Kumar") === "AK");
+test("small letters", initials("asha kumar") === "AK");
+test("two spaces", initials("Asha  Kumar") === "AK");
+--- task
+Two tests are wrong. Repair <code>initials</code>: split at one or more spaces (<code>/\s+/</code>), and make capitals with <code>toUpperCase()</code> at the end.
+--- swap
+return name.split(" ").map((w) => w[0]).join("");
+==>
+return name.trim().split(/\s+/).map((w) => w[0]).join("").toUpperCase();
+--- expect out
+/^\s*ok\s+two words\s+ok\s+small letters\s+ok\s+two spaces\s*$/
+=== npm-and-tools | Packages and build tools | npm, package.json and what Vite does for you. | a | after=modules | mode=js | lang=javascript
+Others have already solved your problem and given it away: about three million packages on **npm**.
+
+~~~
+npm init -y                 # makes package.json
+npm install dayjs           # get a package
+npm install -D vitest       # -D: only needed while developing
+npm run dev                 # run a command from package.json
+~~~
+
+@@steps
+package.json | The list: which packages, which versions, which commands.
+^1.11.0 | 1 is the big number: changes may break your code. ^ allows 1.12, but not 2.0.
+package-lock.json | The exact versions. Put it on GitHub, so everybody gets the same.
+node_modules | The packages themselves, thousands of files. Never put this on GitHub.
+@@end
+
+**Vite** does the rest: it shows your page while you work, changes it without a reload, and in the end builds a few small files out of hundreds of modules. What is never used is left out.
+
+Before you install something, look for a minute:
+
+- Can I write it in ten lines? Then write it.
+- When was the last update? How many people use it?
+- How big is it? The site **bundlephobia** tells you.
+- Is the name right? Bad people publish [[raect]] and wait for your typing mistake.
+
+Every package is code from strangers in your app. Few and good ones are better than many.
+--- quiz
+What does ^1.4.0 allow? ¦ 1.5.0, but not 2.0.0 ¦ Only 1.4.0 ¦ Everything ¦ The first number stays, because a new one may break things.
+--- start
+const wanted = "^1.4.0";
+const versions = ["1.3.9", "1.4.0", "1.9.2", "2.0.0"];
+
+function fits(v) {
+  const [big, middle] = v.split(".").map(Number);
+  return big === 1;
+}
+
+console.log(versions.filter(fits).join(", "));
+--- task
+Play npm: 1.3.9 is too old. The big number must be 1 <strong>and</strong> the middle one at least 4. It should print <strong>1.4.0, 1.9.2</strong>.
+--- swap
+return big === 1;
+==>
+return big === 1 && middle >= 4;
+--- expect out
+/^\s*1\.4\.0, 1\.9\.2\s*$/
+=== project-memory | Project: a memory game | Shuffle cards, compare pairs and block fast clicks. | a
+Find the pairs: eight cards, four pictures. It uses all you know: lists, state, one listener, timers.
+
+~~~
+const cards = shuffle([...signs, ...signs]).map((sign, id) => ({ id, sign, open: false, found: false }));
+~~~
+
+@@talk You, State, Page
+You > State | card 3 | open = [3]
+State > Page | draw() | Card 3 shows its picture.
+You > State | card 6 | open = [3, 6]. Two are open: compare them.
+State > State | not equal | locked = true. Wait 700 ms, so people can see both.
+State > Page | open = [], locked = false | Both are closed again.
+@@end
+
+The mistake that almost everybody makes: during the 700 ms somebody clicks on a third card, and the game gets mixed up. So [[if (locked) return;]] is the first line.
+
+**Shuffle** fairly (Fisher-Yates). Not with [[sort(() => Math.random() - 0.5)]], some orders would come too often:
+
+~~~
+for (let i = a.length - 1; i > 0; i--) {
+  const j = Math.floor(Math.random() * (i + 1));
+  [a[i], a[j]] = [a[j], a[i]];
+}
+~~~
+
+Go on by yourself: count the moves, save the best result, a clock, more cards, keys for people without a mouse.
+--- quiz
+What does locked = true prevent? ¦ A third card while two are being compared ¦ That the page reloads ¦ That cards are shuffled ¦ For 700 ms no click may change anything.
+--- start
+<style>#g { display: grid; grid-template-columns: repeat(4, 56px); gap: 8px; } #g button { height: 56px; font-size: 24px; }</style>
+<div id="g"></div><p id="m" role="status"></p>
+
+<script>
+  const signs = ["★", "♥", "♣", "♫"], a = [...signs, ...signs];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  let open = [], found = new Set(), locked = false;
+  const g = document.getElementById("g");
+
+  function draw() {
+    g.innerHTML = a.map((s, i) => `<button data-i="${i}">${open.includes(i) || found.has(i) ? s : "?"}</button>`).join("");
+    document.getElementById("m").textContent = found.size === a.length ? "All found!" : "";
+  }
+  g.addEventListener("click", (e) => {
+    const i = Number(e.target.dataset.i);
+    if (locked || Number.isNaN(i) || open.includes(i) || found.has(i)) return;
+    open.push(i);
+    if (open.length === 2) {
+      // equal: keep both
+      locked = true;
+      setTimeout(() => { open = []; locked = false; draw(); }, 700);
+    }
+    draw();
+  });
+  draw();
+</script>
+--- task
+Pairs are never kept. If the two open cards have the same sign (<code>a[open[0]] === a[open[1]]</code>), add both numbers to <code>found</code>.
+--- swap
+// equal: keep both
+==>
+if (a[open[0]] === a[open[1]]) open.forEach((x) => found.add(x));
+--- expect code
+/a\[open\[0\]\]\s*===?\s*a\[open\[1\]\][\s\S]*found\.add\(/
