@@ -93,7 +93,7 @@
   function lockPage(loading) {
     var n = next() || ALL[0];
     if (!panel) { panel = document.createElement('section'); panel.className = 'lock-page'; shell.parentNode.insertBefore(panel, shell); }
-    panel.innerHTML = loading ? '<p class="lock-wait" role="status">Loading your progress\u2026</p>' : '<span class="lock-big">' + LOCK + '</span><h1>This lesson is locked</h1><p>\u201c' + esc(me.title) + '\u201d is in level ' + me.lv + '. The levels open one after another, so you always know enough for the next step.</p>' + stones() +
+    panel.innerHTML = loading ? '<div class="ldr" data-text="Loading your progress"></div>' : '<span class="lock-big">' + LOCK + '</span><h1>This lesson is locked</h1><p>\u201c' + esc(me.title) + '\u201d is in level ' + me.lv + '. The levels open one after another, so you always know enough for the next step.</p>' + stones() +
       '<p class="row"><a class="btn primary" href="' + n.href + '">Go to my lesson: ' + esc(n.title) + '</a><a class="btn" href="index.html">See all levels</a></p>';
     shell.hidden = true; if (top) top.hidden = true;
   }

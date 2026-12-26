@@ -145,12 +145,15 @@
     var s = P.session();
     if (!s) { slot.innerHTML = '<a class="acct-in" href="' + root + 'dashboard.html#account">Sign in</a>'; return; }
     var name = s.name || (s.email || 'You').split('@')[0], pl = P.plan();
-    slot.innerHTML = '<details class="acct-menu"><summary aria-label="Account menu for ' + esc3(name) + '"><span class="avatar" aria-hidden="true">' + esc3(name.charAt(0).toUpperCase()) + '</span><span class="acct-name">' + esc3(name) + '</span></summary>' +
-      '<div class="acct-pop"><p><strong>' + esc3(name) + '</strong><br><small>' + esc3(s.email || '') + '</small></p><a href="' + root + 'dashboard.html">My progress</a>' + (pl && pl.owner ? '<a href="' + root + 'owner.html">Owner page</a>' : '') + (pl && pl.college ? '<a href="' + root + 'college.html">' + esc3(pl.college) + '</a>' : '') + '<button type="button" id="acct-out">Sign out</button></div></details>';
+    var tr = pl && (pl.owner || (pl.teacher && pl.college_on));
+    slot.innerHTML = (tr ? '<a class="tr-go" href="' + root + 'college.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/></svg><span>Trainer dashboard</span></a>' : '') + '<details class="acct-menu"><summary aria-label="Account menu for ' + esc3(name) + '"><span class="avatar" aria-hidden="true">' + esc3(name.charAt(0).toUpperCase()) + '</span><span class="acct-name">' + esc3(name) + '</span></summary>' +
+      '<div class="acct-pop"><p><strong>' + esc3(name) + '</strong><br><small>' + esc3(s.email || '') + '</small></p><a href="' + root + 'dashboard.html">My progress</a>' + (pl && pl.owner ? '<a href="' + root + 'owner.html">Owner page</a>' : '') + (tr ? '<a href="' + root + 'college.html">Trainer dashboard</a>' : pl && pl.college ? '<a href="' + root + 'college.html">' + esc3(pl.college) + '</a>' : '') + '<button type="button" id="acct-out">Sign out</button></div></details>';
     document.getElementById('acct-out').addEventListener('click', function () { P.signOut(); });
   }
   draw();
   document.addEventListener('cn:progress', draw); document.addEventListener('cn:plan', draw);
+  // the first time that an email opens the plan of a college
+  document.addEventListener('cn:plan', function (e) { var p = e.detail || {}; if (p.fresh && p.college) setTimeout(function () { document.dispatchEvent(new CustomEvent('cn:toast', { detail: p.teacher ? 'Welcome! You are a trainer of ' + p.college + '. Your dashboard is at the top right.' : 'You are in the plan of ' + p.college + ' now. Your college can see your progress.' })); }, 600); });
   document.addEventListener('click', function (e) { var m = slot.querySelector('details[open]'); if (m && !m.contains(e.target)) m.removeAttribute('open'); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var m = slot.querySelector('details[open]'); if (m) { m.removeAttribute('open'); m.querySelector('summary').focus(); } } });
 })();

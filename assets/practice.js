@@ -48,7 +48,7 @@
     var state = function () {
       var p = P.plan(), on = !!(p && p.access); document.getElementById('iv-in').hidden = !on; document.getElementById('iv-code-box').hidden = on || !P.enabled; gate(p); var ps = document.getElementById('plan'); if (ps) ps.hidden = !!(p && p.owner); $('.iv-hero').classList.toggle('in', on); $('.iv-about').hidden = on; $('.iv-comp').hidden = on; document.getElementById('projects').hidden = on;
       var a = $('.iv-hero .btn:not(.primary)'); a.textContent = on ? 'All questions' : 'Get a plan'; a.setAttribute('href', on ? '#all' : '#plan');
-      if (on && !list) { room.innerHTML = '<p class="db-wait" role="status">Loading the questions\u2026</p>'; P.ask('iv_list', {}).then(function (r) { all = r; pickAs(AS); }, function () { room.innerHTML = '<p class="db-wait">The questions could not be loaded. Please reload the page.</p>'; }); }
+      if (on && !list) { room.innerHTML = '<div class="ldr" data-text="Loading the questions"></div>'; if (window.CNLoad) window.CNLoad.fill(room.firstChild); P.ask('iv_list', {}).then(function (r) { all = r; pickAs(AS); }, function () { room.innerHTML = '<p class="db-wait">The questions could not be loaded. Please reload the page.</p>'; }); }
     };
     state(); if (P.session()) P.askPlan(true).then(state); document.addEventListener('cn:plan', state);
     try { var w = JSON.parse(get('cn:code-wait') || 'null'); if (w && P.session()) { set('cn:code-wait', null); if (Date.now() - w[1] < 36e5) { showCode(); ci.value = w[0]; cf.requestSubmit(); } } } catch (e) { /* ignore */ }
@@ -230,7 +230,7 @@
     }
     if (M && slug in M.res) { lock(); after.appendChild(el('p', 'sv-small', 'You have answered this one.')); }
   }
-  function status(t) { document.getElementById('sv-status').textContent = t; }
+  function status(t) { document.getElementById('sv-status').textContent = t; var o = document.getElementById('sv-out'), b = o.querySelector('.ldr'); if (/^(Loading|Getting|Preparing)/.test(t) && busy && window.CNLoad) { if (!b) { b = window.CNLoad.make(''); o.appendChild(b); } b.lastChild.textContent = t.split('. ')[0].replace(/\u2026$/, ''); } else if (b) b.remove(); }
   function choices() { if (Q.kind === 'sql') return [['sql', 'SQL']]; var a = [['python', 'Python']]; if (Q.py) return a; a.push(['js', 'JavaScript']); ['java', 'cpp', 'c'].forEach(function (l) { if (window.CNTyped && window.CNTyped.can(Q, l)) a.push([l, window.CNTyped.names[l]]); }); return a; }
   function langs() {
     var b = document.getElementById('sv-langs'); b.innerHTML = ''; choices().forEach(function (l) { b.appendChild(new Option(l[1], l[0])); }); b.value = lang; b.disabled = b.options.length < 2;
@@ -256,7 +256,7 @@
     (function tick() { var now = Date.now(); if (!document.hidden) n += now - last; last = now; if (M) { var left = (M.end - now) / 1000; $('time', box).textContent = show(left); $('time', box).classList.toggle('hot', left < 300); if (left <= 0) { finish(); return; } } else c.textContent = show(n / 1000); setTimeout(tick, 1000); })();
   }
   function finish() {
-    var m = mock() || M, ok = m.qs.filter(function (x) { return m.res[x]; }).length, min = Math.round((Math.min(Date.now(), m.end) - m.start) / 6e4); set('cn:mock', null); M = null;
+    var m = mock() || M, ok = m.qs.filter(function (x) { return m.res[x]; }).length, min = Math.round((Math.min(Date.now(), m.end) - m.start) / 6e4); set('cn:mock', null); M = null; var st = String(m.name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'mock'; P.mark('@mock/' + st + '/' + ok + '-' + m.qs.length + '/' + Math.max(1, min) + '/' + m.start.toString(36), true);
     var d = el('div', 'congrats'); d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.innerHTML = '<div class="cg-card"><h2>' + (ok === m.qs.length ? 'All solved!' : 'Test finished') + '</h2><p class="sv-res"><b>' + ok + '</b> of ' + m.qs.length + ' questions</p><p>' + min + ' minutes, in the style of ' + esc(m.name) + '. ' + (ok === m.qs.length ? 'You are ready for more.' : 'Look at the answers of the open ones now. That is where you learn most.') + '</p><p class="row"></p></div>'; m.qs.forEach(function (x, i) { if (!m.res[x]) { var a = el('a', 'btn', 'Question ' + (i + 1)); a.href = 'solve.html?question=' + x; $('.row', d).appendChild(a); } }); var z = el('a', 'btn primary', 'All questions'); z.href = 'index.html'; $('.row', d).appendChild(z); document.body.appendChild(d); z.focus();
   }
   function nav() {

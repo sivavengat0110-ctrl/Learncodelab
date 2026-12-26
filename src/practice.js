@@ -60,7 +60,7 @@ module.exports = function ({ layout, write, esc, ICON, NUDGE, SITE, crumbsLD, pr
   <div class="pl-dash"><div><h3>Everybody sees the right dashboard</h3><dl><div><dt>Student</dt><dd>Their own solved questions, levels and badges.</dd></div><div><dt>Trainer</dt><dd>Their own classes: who practised, who needs help.</dd></div><div><dt>Head of the college</dt><dd>All classes and all students in one place.</dd></div></dl></div>
     <div class="pd" aria-hidden="true"><p><b>Solved per student</b><span>Example</span></p>${[['CSE A', .92, 46], ['CSE B', .7, 35], ['IT A', .56, 28], ['ECE A', .38, 19]].map(([n, p, v], i) => `<div><span>${n}</span><i><u style="--p:${p};--i:${i}"></u></i><em>${v}</em></div>`).join('')}</div></div>
   <div class="plans">
-    <div class="pl-steps"><h3>How it works for a college</h3>${collegeFilm(short ? '' : '../')}</div>
+    <div class="pl-steps"><h3>How it works for a college</h3>${collegeFilm(short ? '' : '../')}<p class="pl-see"><a class="btn" href="${short ? '' : '../'}college.html#demo">See the trainer dashboard</a></p></div>
     <form class="pl-form" id="plan-form" novalidate><h3>Ask for a plan</h3><p>Colleges and single students can write to us. We answer by email.</p>
       <label>Plan<select name="plan"><option value="">I am not sure yet</option>${PLANS.map((p) => `<option value="${p.id}">${p.name}, up to ${p.seats} students</option>`).join('')}<option value="student">One student</option></select></label>
       <label>Your name<input name="name" autocomplete="name" maxlength="80"></label>
@@ -118,7 +118,7 @@ module.exports = function ({ layout, write, esc, ICON, NUDGE, SITE, crumbsLD, pr
       file: 'practice/solve.html', depth: 1, title: `Solve a question | ${SITE.name}`, desc: 'Write your answer, run the tests and watch the idea.', noindex: true, styles: ['practice.css'], ld: [],
       scripts: ['editor.js', 'runner.js', 'native.js', 'typed.js', 'judge.js', 'ideas.js', 'figure.js', 'doubts.js', 'preview.js', 'practice.js', 'app.js'],
       body: `<div class="wrap sv"><div class="sv-top"><a class="btn small" href="index.html">${ICON.back}<span>All questions</span></a><div class="sv-mock" id="sv-mock" hidden></div><div class="sv-nav"><button class="btn small" id="sv-prev" type="button" aria-label="The question before" hidden>${ICON.back}</button><button class="btn small" id="sv-next" type="button" hidden><span>Next question</span>${ICON.arrow}</button></div></div>
-  <div class="sv-wait" id="sv-wait" role="status">Loading the question\u2026</div>
+  <div class="sv-wait ldr" id="sv-wait" data-text="Loading the question"></div>
   <div class="sv-grid" id="sv" hidden><section class="sv-left"><h1 id="sv-t"></h1><p class="sv-chips" id="sv-chips"></p>
     <div class="sv-tabs" role="tablist" aria-label="About this question">${[['ask', 'Question'], ['idea', 'Watch the idea'], ['clue', 'Clues'], ['sol', 'Answer'], ['talk', 'Doubts']].map(([k, n], i) => `<button type="button" role="tab" id="t-${k}" aria-controls="p-${k}" aria-selected="${!i}"${i ? ' tabindex="-1"' : ''}>${n}</button>`).join('')}</div>
     ${['ask', 'idea', 'clue', 'sol', 'talk'].map((k, i) => `<div class="sv-panel" role="tabpanel" id="p-${k}" aria-labelledby="t-${k}"${i ? ' hidden' : ''}></div>`).join('')}</section>
@@ -129,12 +129,12 @@ module.exports = function ({ layout, write, esc, ICON, NUDGE, SITE, crumbsLD, pr
 <script id="iv-sample" type="application/json">${jsonScript({ sample: SAMPLE, 'sample-aptitude': SAMPLE2 })}</script>${DATA}`
     }));
     write('owner.html', layout({
-      file: 'owner.html', depth: 0, title: `Owner page | ${SITE.name}`, desc: 'Only for the owner of this site.', noindex: true, styles: ['practice.css'], ld: [], scripts: ['owner.js', 'app.js'],
-      body: `<div class="wrap ow shut"><div class="page-head"><h1>Owner page</h1><p class="lede" id="ow-say">Loading\u2026</p></div><div id="ow" hidden></div></div>`
+      file: 'owner.html', depth: 0, title: `Owner page | ${SITE.name}`, desc: 'Only for the owner of this site.', noindex: true, styles: ['practice.css', 'trainer.css'], ld: [], scripts: ['trainer.js', 'owner.js', 'app.js'],
+      body: `<div class="wrap ow shut"><div class="page-head"><h1>Owner page</h1><p class="lede" id="ow-say"></p></div><div class="ldr" id="ow-load" data-text="Opening your page"></div><div id="ow" hidden></div></div>`
     }));
     write('college.html', layout({
-      file: 'college.html', depth: 0, title: `My college | ${SITE.name}`, desc: 'Your college plan.', noindex: true, styles: ['practice.css'], ld: [], scripts: ['owner.js', 'app.js'],
-      body: `<div class="wrap ow"><div class="page-head"><h1>My college</h1><p class="lede" id="ow-say">Loading\u2026</p></div><div id="cl" hidden></div></div>`
+      file: 'college.html', depth: 0, title: `My college | ${SITE.name}`, desc: 'Your college plan.', noindex: true, styles: ['practice.css', 'trainer.css'], ld: [], scripts: ['trainer.js', 'owner.js', 'app.js'],
+      body: `<div class="wrap ow"><div class="page-head"><h1 id="ow-h">My college</h1><p class="lede" id="ow-say"></p></div><div class="ldr" id="ow-load" data-text="One moment"></div><div id="cl" hidden></div></div>`
     }));
   }
   return { run, plans, show, mind, SETS, PLANS };

@@ -9,7 +9,7 @@
     if (!P || !P.enabled) return; box.hidden = false; box.innerHTML = '';
     var head = el('h2', '', 'Doubts'), sub = el('p', 'db-sub', 'Ask when you are stuck, and answer when you can. Explaining is the best way to learn.'), body = el('div', 'db-body'); box.appendChild(head); box.appendChild(sub); box.appendChild(body);
     if (!P.session()) { var g = el('p', 'db-in'); g.appendChild(btn('btn small', 'Sign in to see and ask doubts', function () { if (window.CNSign) window.CNSign.open({ title: 'Sign in to see the doubts', text: 'It is free. Others see only your first name.', next: location.href }); })); body.appendChild(g); return; }
-    body.appendChild(el('p', 'db-wait', 'Loading\u2026'));
+    body.appendChild(window.CNLoad ? window.CNLoad.make('Loading the doubts') : el('p', 'db-wait', 'Loading\u2026'));
     P.ask('doubts_for', { p_lesson: lesson }).then(draw, function (e) { if (/could not find|not find the function|404/i.test(e.message)) { box.hidden = true; return; } body.innerHTML = ''; body.appendChild(el('p', 'db-wait', 'The doubts could not be loaded. Please try again later.')); });
     function act(id, what) { P.ask('doubt_do', { p_id: id, p_do: what }).then(draw, function () { toast('That did not work. Please try again.'); }); }
     function form(parent, label, done) {

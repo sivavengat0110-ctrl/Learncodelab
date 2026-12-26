@@ -167,6 +167,10 @@
     joinCollege: function (code) { return token().then(function (s) { if (!s) throw new Error('Please sign in first.'); return rpc('join_college', { p_code: code }, s.access_token).then(function (j) { if (j && j.error) throw new Error(j.error); return setPlan(j, s); }); }); },
     sync: sync
   };
+  // Members of a college plan: once a minute, while the page is open and used, the time is counted for the college dashboard. Nobody else is counted
+  var moved = Date.now(); ['pointerdown', 'pointermove', 'keydown', 'scroll'].forEach(function (x) { window.addEventListener(x, function () { moved = Date.now(); }, { passive: true, capture: true }); });
+  function here() { var p = plan(), r = (document.getElementById('acct-slot') || document.body).getAttribute('data-root') || './'; if (!p || !p.college || !p.college_on || p.teacher || document.hidden || Date.now() - moved > 24e4) return; token().then(function (s) { if (s) return rpc('here', { p_place: location.href.split(/[?#]/)[0].slice(new URL(r, location.href).href.length).replace(/\.html$|\/$/, '').toLowerCase() }, s.access_token); }).catch(function () { /* the next minute */ }); }
+  if (enabled) { setTimeout(here, 4000); setInterval(here, 6e4); }
   window.CNProgress.ready = sync(); askPlan();
   document.addEventListener('cn:progress', function () { if (getSession() && !plan()) askPlan(); });
 })();

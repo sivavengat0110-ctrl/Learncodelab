@@ -147,6 +147,25 @@ var LAB = self.LAB || {}; self.LAB = LAB;
   assert.equal = assert.strictEqual = function (a, b, m) { if (a !== b) throw new Error(m || 'Expected ' + show(b, 0, true) + ' but got ' + show(a, 0, true)); };
   assert.deepEqual = assert.deepStrictEqual = function (a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(m || 'Expected ' + show(b, 0, true) + ' but got ' + show(a, 0, true)); };
   var MODULES = { express: function () { return express; }, supertest: function () { return supertest; }, graphql: function () { return LAB.graphql; }, assert: function () { return assert; }, crypto: function () { return { randomUUID: function () { return crypto.randomUUID(); } }; } };
+  // small stand-ins for the most used parts of Node. Files live in the memory and are gone after the run
+  function Emitter() { this._l = {}; }
+  Emitter.prototype = { on: function (n, f) { (this._l[n] = this._l[n] || []).push(f); return this; }, off: function (n, f) { this._l[n] = (this._l[n] || []).filter(function (g) { return g !== f && g.f !== f; }); return this; }, once: function (n, f) { var me = this; function g() { me.off(n, g); f.apply(me, arguments); } g.f = f; return me.on(n, g); }, listenerCount: function (n) { return (this._l[n] || []).length; },
+    emit: function (n) { var a = [].slice.call(arguments, 1), l = (this._l[n] || []).slice(), me = this; if (!l.length && n === 'error') throw a[0]; l.forEach(function (f) { f.apply(me, a); }); return !!l.length; } };
+  Emitter.EventEmitter = Emitter;
+  function clean(p) { var abs = p[0] === '/', out = []; p.split('/').forEach(function (x) { if (!x || x === '.') return; if (x === '..' && out.length && out[out.length - 1] !== '..') out.pop(); else if (x !== '..' || !abs) out.push(x); }); return (abs ? '/' : '') + out.join('/') || (abs ? '/' : '.'); }
+  var path = { sep: '/', join: function () { return clean([].filter.call(arguments, Boolean).join('/')); }, resolve: function () { var r = ''; [].forEach.call(arguments, function (x) { r = x[0] === '/' ? x : r + '/' + x; }); return clean(r[0] === '/' && [].some.call(arguments, function (x) { return x[0] === '/'; }) ? r : '/app/' + r); }, normalize: clean, isAbsolute: function (p) { return p[0] === '/'; },
+    extname: function (p) { var m = /[^/.][^/]*?(\.[^./]*)$/.exec(p); return m ? m[1] : ''; }, basename: function (p, e) { var b = p.replace(/\/+$/, '').split('/').pop(); return e && b.slice(-e.length) === e ? b.slice(0, -e.length) : b; }, dirname: function (p) { return p.indexOf('/') < 0 ? '.' : p.replace(/\/[^/]*$/, '') || '/'; } };
+  path.posix = path;
+  function files() {
+    var F = {}, at = function (p) { return path.resolve(String(p)); }, no = function (p, op) { var e = new Error("ENOENT: no such file or directory, " + op + " '" + p + "'"); e.code = 'ENOENT'; return e; };
+    var fs = { existsSync: function (p) { p = at(p); return p in F || Object.keys(F).some(function (k) { return k.indexOf(p + '/') === 0; }); }, readFileSync: function (p) { if (!(at(p) in F)) throw no(p, 'open'); return F[at(p)]; }, writeFileSync: function (p, t) { F[at(p)] = String(t); }, appendFileSync: function (p, t) { F[at(p)] = (F[at(p)] || '') + t; }, unlinkSync: function (p) { if (!(at(p) in F)) throw no(p, 'unlink'); delete F[at(p)]; }, mkdirSync: function () { /* folders come with their files */ },
+      readdirSync: function (p) { var b = at(p).replace(/\/$/, '') + '/', o = {}; Object.keys(F).forEach(function (k) { if (k.indexOf(b) === 0) o[k.slice(b.length).split('/')[0]] = 1; }); return Object.keys(o).sort(); }, promises: {} };
+    ['readFile', 'writeFile', 'appendFile', 'unlink', 'readdir', 'mkdir'].forEach(function (n) { fs.promises[n] = function () { var a = arguments; return Promise.resolve().then(function () { return fs[n + 'Sync'].apply(null, a); }); }; }); return fs;
+  }
+  var disk = null;
+  MODULES.events = function () { return Emitter; }; MODULES.path = function () { return path; }; MODULES.fs = function () { return disk = disk || files(); }; MODULES['fs/promises'] = function () { return MODULES.fs().promises; };
+  MODULES['timers/promises'] = function () { return { setTimeout: function (ms, v) { return new Promise(function (ok) { self.setTimeout(function () { ok(v); }, ms); }); } }; };
+  MODULES.util = function () { return { promisify: function (f) { return function () { var a = [].slice.call(arguments); return new Promise(function (ok, no) { f.apply(null, a.concat(function (e, v) { if (e) no(e); else ok(v); })); }); }; }, inspect: function (v) { return show(v, 0, true); } }; };
   function require(name) {
     var n = String(name).replace(/^node:/, '');
     if (!MODULES[n]) throw new Error("The practice lab does not have '" + name + "'. It works in Node.js on your computer after: npm install " + name);

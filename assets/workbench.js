@@ -6,6 +6,9 @@
   var cfg = JSON.parse(dataEl.textContent);
 
   var $ = function (id) { return document.getElementById(id); };
+  // the first run of a language loads its tools. Until they are here, the 3D loader stands over the result
+  var slowBox = null;
+  function slow(t) { var on = /^(Loading|Getting|Preparing)/.test(t), into = document.querySelector('.out-head'); if (!on || !window.CNLoad || !into) { if (slowBox) { slowBox.remove(); slowBox = null; } return; } if (!slowBox) { slowBox = window.CNLoad.make(''); slowBox.classList.add('ldr-run'); into.parentNode.appendChild(slowBox); } slowBox.lastChild.textContent = t.split('. ')[0].replace(/\u2026$/, ''); }
   var runBtn = $('run'), resetBtn = $('reset'), statusEl = $('status');
   var frame = $('preview'), consoleEl = $('console'), resultEl = $('result');
   var editor = null, running = false, outText = '', errText = '';
@@ -131,7 +134,7 @@
   function finish() {
     running = false;
     runBtn.disabled = false;
-    if (/could not be loaded/.test(outText)) { statusEl.textContent = 'Could not load'; return; }
+    slow(''); if (/could not be loaded/.test(outText)) { statusEl.textContent = 'Could not load'; return; }
     statusEl.textContent = 'Done';
     help(evaluate());
   }
@@ -152,9 +155,9 @@
     if (resultEl) resultEl.hidden = true;
     var code = editor.get();
     if (mine === null) store(false, 'cn:code:' + cfg.key, code);
-    statusEl.textContent = 'Running…';
+    statusEl.textContent = 'Running…'; slow('');
     if (textMode) {
-      window.CNRunner[cfg.mode](code, addOut, function (t) { statusEl.textContent = t; }, cfg).then(finish, finish);
+      window.CNRunner[cfg.mode](code, addOut, function (t) { statusEl.textContent = t; slow(t); }, cfg).then(finish, finish);
     } else {
       Promise.resolve(window.CNRunner.web(code, cfg.mode, frame, addOut)).then(function () { setTimeout(finish, 700); }, function () { setTimeout(finish, 50); });
     }

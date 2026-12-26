@@ -136,7 +136,7 @@
   });
 
   /* ---- a small card after someone has read half of the page, once a day ---- */
-  var card = null, wants = !/(dashboard|privacy|about|404)(\.html)?$/.test(location.pathname);
+  var card = null, wants = location.hash !== '#demo' && !/(dashboard|privacy|about|404)(\.html)?$/.test(location.pathname);
   function hideCard(later) { if (later) set('cn:si-later', String(Date.now())); if (card) { var c = card; card = null; c.classList.remove('show'); setTimeout(function () { c.remove(); }, 300); } }
   function showCard() {
     if (card || dlg || P.session() || document.querySelector('.search,.congrats') || Date.now() - (+get('cn:si-later') || 0) < DAY) return;
