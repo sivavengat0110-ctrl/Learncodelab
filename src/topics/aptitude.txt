@@ -1,0 +1,180 @@
+@ number system
+% Numbers have habits. If you know them, you can answer in seconds what others calculate for minutes: which digit comes last, what is the rest, can it be divided.
+- A number can be divided by 3 (or 9) if the sum of its digits can.
+- For 4, look only at the last two digits. For 8, the last three.
+- The last digit of a power repeats: 2, 4, 8, 6, 2, 4, 8, 6 ... So divide the power by 4 and look at the rest.
+- The rest of a sum is the sum of the rests.
+! With a rest of 0 in the pattern, you need the last one of the group, not the first.
+@ HCF and LCM
+% HCF is the biggest number that divides all of them: think of cutting. LCM is the smallest number that all of them divide: think of meeting again.
+- “Cut into equal pieces, as long as possible” means HCF.
+- “When do they ring together again?” means LCM.
+- For two numbers: HCF × LCM = first × second.
+- Same rest everywhere: take the LCM and add the rest.
+! Do not multiply the numbers for the LCM. 6 and 8 meet at 24, not at 48.
+@ simplification
+% Long lines of numbers look hard, but there is a fixed order: brackets, powers, × and /, then + and −.
+- × and / have the same rank. Go from left to right.
+- “Of” means ×: half of 30 is 1/2 × 30.
+- a² − b² = (a + b) × (a − b). Very fast for 52² − 48².
+- Round first and look at the answers. Often only one is near.
+! Never do the + before the ×. 2 + 3 × 4 is 14, not 20.
+@ percentages
+% Percent means “out of 100”. 25% is 25 of every 100, and that is 1/4. If you know a few percents as fractions, most questions are done in your head.
+- 50% = 1/2, 25% = 1/4, 20% = 1/5, 10% = 1/10, 12.5% = 1/8.
+- 10% is easy: move the point one place. 5% is half of it, 30% is three times.
+- Up by 20% means × 1.2. Down by 20% means × 0.8.
+- To go back to the old price, divide: new price / 1.2.
+! Up 20% and then down 20% does not bring you back. 100 → 120 → 96.
+@ ratio and proportion
+% A ratio says how to share: 2 : 3 means 2 parts for you, 3 parts for me, 5 parts in all. Find the size of one part and everything else is easy.
+- Add the parts, divide the whole by them: that is one part.
+- Make ratios small, like fractions: 12 : 18 = 2 : 3.
+- A : B and B : C: make B the same in both, then join them.
+- More workers, fewer days: here the products stay the same.
+! 2 : 3 does not mean 2/3 of the whole. The first one gets 2/5.
+@ averages
+% The average is what everybody gets when all is shared fairly. The secret is always the sum: average × how many.
+- Sum = average × number of things.
+- A new one comes and the average goes up by 2: the new one brings the average plus 2 for everybody.
+- Numbers in a row: the average is the middle one.
+- Two groups: add both sums, then divide by all people.
+! You cannot just take the middle of two averages if the groups have different sizes.
+@ profit and loss
+% Everything is measured from the cost price. Put the cost at ₹100 and the question becomes simple.
+- Profit % = profit / cost × 100. Not divided by the selling price.
+- Sold with 20% profit: the price is 120% of the cost.
+- A discount is taken from the price on the label, not from the cost.
+- Two discounts of 10% and 20%: 0.9 × 0.8 = 0.72, so 28% off, not 30%.
+! Two things sold at the same price, one with 10% profit and one with 10% loss: always a small loss.
+@ ages
+% The difference between two ages never changes. When you get older, everybody gets older too.
+- Write today as x. Then “5 years ago” is x − 5 and “in 5 years” is x + 5, for each person.
+- Ratio of ages 3 : 5: write 3k and 5k.
+- Check your answer with the first sentence. It takes five seconds.
+! “In 5 years” means 5 years for both people, not only for one.
+@ simple interest
+% Money that you lend brings rent: that is interest. Simple interest is the same amount every year.
+- Interest = money × rate × years / 100.
+- One year brings 100/rate of the way to double: at 10% it takes 10 years.
+- Two amounts after different years? The difference is the interest of the years in between.
+! The rate is for one year. 6 months are half a year.
+@ time and work
+% Do not think in days, think in work per day. If you need 6 days, you do 1/6 in one day.
+- Take a job with a number of parts that all days divide, for example 30 parts for 10 and 15 days.
+- Add the parts per day of all workers, then divide the job by it.
+- Men × days × hours stays the same for the same job.
+- Money is shared by work done, not by days alone.
+! Two people with 10 and 20 days do not need 15 days together. Together is always faster than the fastest one.
+@ speed and distance
+% Distance = speed × time. One triangle, three questions.
+- km/h to m/s: × 5/18. Back: × 18/5.
+- Driving to each other: add the speeds. Behind each other: subtract.
+- Same way there and back: average = 2ab / (a + b), not the middle.
+- Later by 10 minutes means 10/60 of an hour.
+! Never mix km with metres or hours with minutes. Change the units first.
+@ compound interest
+% Here the interest also earns interest. Each year you multiply again.
+- Amount = money × (1 + rate/100), once for every year.
+- Two years, compound minus simple = the interest on the first interest.
+- Twice a year: half the rate, two times as many steps.
+- Things that lose value work the same way, with a minus.
+! For the first year compound and simple are equal. The difference starts in year two.
+@ partnership
+% Friends start a shop. Who gives more money, or gives it for longer, gets more of the profit.
+- Money × months for each person. Then share in this ratio.
+- Same time for all: only the money counts.
+- Is somebody paid for the work? Take this away first, share the rest.
+! Look at the month when each person joined. Joining after 4 months means 8 months, not 4.
+@ mixtures
+% Mix something cheap with something expensive: the result lies in between. How near to which side? That is the whole question.
+- Cross rule: cheap : expensive = (expensive − mix) : (mix − cheap).
+- Taking out and filling with water: the milk is multiplied each time by the part that stays.
+- Look at the thing that does not change, for example the milk when only water is added.
+! The bigger part belongs to the side that the mix is nearer to.
+@ pipes and tanks
+% Pipes are workers. A pipe that fills does plus work, a pipe that empties does minus work.
+- Take a tank with an easy size, for example 60 litres for 12 and 15 minutes.
+- Litres per minute: add what comes in, subtract what goes out.
+- Time = size of the tank / litres per minute.
+! If more goes out than comes in, the tank never gets full.
+@ trains
+% A train is long, so passing takes time. Ask: how many metres must the front go until the end is through?
+- A pole or a man: only the length of the train.
+- A platform or bridge: train + platform.
+- Two trains: both lengths, and the speeds together (to each other) or the difference (same direction).
+! Lengths are in metres, so change km/h to m/s first.
+@ boats and streams
+% The river helps you or works against you. Down the river: boat + river. Up the river: boat − river.
+- Boat = (down + up) / 2.
+- River = (down − up) / 2.
+- There and back: calculate both times on their own, then add.
+! “Speed in still water” is the boat alone, without the river.
+@ linear equations
+% Give the unknown thing a name, x, and write the story as numbers. Then do the same on both sides until x stands alone.
+- Sum and difference known: bigger one = (sum + difference) / 2.
+- Two unknown things need two facts. Make one of them equal, then subtract.
+- “I think of a number” questions: go backwards from the end.
+! What you do on one side, you must do on the other side too.
+@ permutation and combination
+% Does the order count? Places in a race: yes. Choosing a team: no. That is the only difference.
+- One after the other: multiply the choices. 3 shirts and 4 trousers: 12.
+- Order counts: 5 people on 3 chairs = 5 × 4 × 3.
+- Order does not count: divide by the orders of the chosen ones. 5 × 4 × 3 / (3 × 2 × 1) = 10.
+- Must sit together? Tie them into one packet, then order the packet inside too.
+! For a round table with n people there are only (n − 1)! orders.
+@ probability
+% Chance = good results / all results. It is always between 0 and 1.
+- “And” means ×, “or” means +, but do not count anything twice.
+- “At least one”: 1 minus the chance of none. This is nearly always faster.
+- Two dice have 36 results, a pack has 52 cards, 13 of each kind.
+- Without putting back, the second number of all is one smaller.
+! After five heads in a row, the next coin is still 1/2.
+@ data interpretation
+% A chart is a table in a nice dress. First read the title, the units and what each colour means. Then look for the numbers that you need, and only those.
+- Read the question first, the chart second.
+- Percent change = difference / old value × 100.
+- In a circle, 1% is 3.6 degrees.
+- Estimate before you calculate. The answers are often far apart.
+! “How much more” and “how many percent more” are two different questions.
+@ areas and volumes
+% Area is how much floor, volume is how much water. Draw it, write the lengths on it, and choose the right rule.
+- Rectangle: length × width. Triangle: half of base × height. Circle: πr².
+- Box: length × width × height. Round tank: πr² × height.
+- All sides × 2: the area is × 4, the volume is × 8.
+- Melting and filling: the volume stays the same.
+! Do not mix cm and m. One square metre has 10,000 square centimetres.
+@ geometry
+% A few facts about angles and triangles answer most questions.
+- The angles of a triangle add up to 180°, of a shape with four sides to 360°.
+- Right angle: a² + b² = c². Know 3-4-5, 5-12-13 and 8-15-17.
+- Same shape, other size: all sides grow by the same factor.
+- Angle in half a circle: always 90°.
+! The longest side is always opposite the biggest angle. Check your drawing.
+@ quadratic equations
+% x² − 5x + 6 = 0 asks: which two numbers have the sum 5 and the product 6? Here they are 2 and 3.
+- Sum of the answers = −b/a, product = c/a.
+- Look for the pair that fits both. Start with the product.
+- Equal answers: it is a full square, like (x − 4)².
+! In x² − 5x + 6 the sum is +5. The sign turns around.
+@ AP and GP
+% In an AP you always add the same number. In a GP you always multiply by the same number.
+- AP: number n = first + (n − 1) × step.
+- Sum of an AP = how many × (first + last) / 2.
+- GP: number n = first × factor to the power (n − 1).
+- A GP that gets smaller for ever: sum = first / (1 − factor).
+! From number 1 to number 10 there are 9 steps, not 10.
+@ logarithms
+% log₂ 8 asks: 2 to which power is 8? The answer is 3. A log is only a question about a power.
+- log a + log b = log (a × b), log a − log b = log (a / b).
+- log of a power: pull the power to the front.
+- log 1 is always 0. The log of the base is always 1.
+- How many digits has a big number? The part of its log before the point, plus 1.
+! log (a + b) is not log a + log b.
+@ surds and powers
+% A power is a short way to write “times itself”. A root goes back.
+- Same base: × means add the powers, / means subtract them.
+- A power of a power: multiply. (2³)² = 2⁶.
+- a^(1/2) is the square root, a^(−1) is 1/a.
+- √72 = √36 × √2 = 6√2. Look for the square inside.
+! √9 + √16 is 7, but √25 is 5. You may not add under the root.

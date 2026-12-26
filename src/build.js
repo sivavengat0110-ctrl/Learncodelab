@@ -114,7 +114,7 @@ ${badge ? '' : `<meta property="og:url" content="${canonical}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400..600&family=Plus+Jakarta+Sans:wght@400..800&display=swap" rel="stylesheet">
-${['style.css'].concat(styles).map((f) => `<link rel="stylesheet" href="${root}assets/${stamped(f)}">`).join('\n')}
+${['style.css'].concat(styles).map((f) => `<link rel="stylesheet" href="${root}assets/${stamped(f)}">`).join('\n')}${body.includes('id="level-map"') ? `\n<link rel="preload" as="script" href="${root}assets/${stamped('map3d.js')}" fetchpriority="low">` : ''}
 <script>${S1}</script>
 ${ldTags}
 </head>
@@ -175,7 +175,7 @@ function workbench(mode, titleLabel) {
   <div class="wb-out">
     <div class="out-head"><span>Result</span><span id="status" role="status" aria-live="polite">Loading editor…</span></div>
     <div id="coach" class="coach" aria-live="polite" hidden></div>
-    <iframe id="preview" title="Preview of your code" sandbox="allow-scripts allow-modals"></iframe>
+    <iframe id="preview" title="Preview of your code" sandbox="allow-scripts allow-modals allow-forms" allow="clipboard-write"></iframe>
     <pre id="console" class="console" aria-live="polite" hidden></pre>
   </div>
 </section>`;
@@ -218,7 +218,7 @@ function home() {
         <div class="live-top"><div class="live-chips" role="group" aria-label="Pick an example"></div><button class="chip chip-more" type="button" data-more-demos aria-label="Show me other examples">${svg('shuffle')}Show me others</button></div>
         <div class="live-body">
           <div class="code-pad"><pre id="pg-hl" aria-hidden="true"></pre><textarea id="pg-code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code. Change it and the result updates."></textarea></div>
-          <div class="live-out"><iframe id="pg-frame" title="Result of the code" sandbox="allow-scripts allow-modals"></iframe></div>
+          <div class="live-out"><iframe id="pg-frame" title="Result of the code" sandbox="allow-scripts allow-modals allow-forms" allow="clipboard-write"></iframe></div>
         </div>
         <p class="live-hint">This is a real editor. Click in the code and change something.</p>
       </div></div>
@@ -351,16 +351,19 @@ function courses() {
     const LV = ['', 'Basics', 'Intermediate', 'Advanced'], LVE = ['Beginner', 'Beginner', 'Intermediate', 'Advanced'];
     const row = (l, i) => `
       <li><span class="n" aria-hidden="true">${i + 1}</span><a href="${l.slug}.html" data-lesson-id="${c.id}/${l.slug}"><b>${esc(l.title)}</b><small>${esc(l.desc)}</small>${ICON.check}${ICON.lock}</a></li>`;
-    const list = Array.from({ length: c.levels }, (_, n) => { const some = c.lessons.filter((l) => l.lv === n + 1), k = some.length; return `<section class="lvl" id="lvl-${n + 1}" data-lv="${n + 1}" aria-labelledby="lv-${n + 1}"><div class="lvl-h"><span class="lvl-n" aria-hidden="true"><b>${n + 1}</b>${ICON.check}${ICON.lock}</span><div><h2 id="lv-${n + 1}">Level ${n + 1}</h2><p>${LV[c.stage(n + 1)]} \u00b7 ${k} lesson${k === 1 ? '' : 's'}</p></div><span class="lvl-s"></span><button class="lvl-t" type="button" hidden aria-label="Show the lessons of level ${n + 1}">${ICON.down}</button></div><ol class="path">${some.map((l) => row(l, c.lessons.indexOf(l))).join('')}</ol></section>`; }).join('');
+    const list = Array.from({ length: c.levels }, (_, n) => { const some = c.lessons.filter((l) => l.lv === n + 1), k = some.length; return `<section class="lvl${n ? '' : ' show'}" id="lvl-${n + 1}" data-lv="${n + 1}" aria-labelledby="lv-${n + 1}"><div class="lvl-h"><span class="lvl-n" aria-hidden="true"><b>${n + 1}</b>${ICON.check}${ICON.lock}</span><div><h2 id="lv-${n + 1}">Level ${n + 1}</h2><p>${LV[c.stage(n + 1)]} \u00b7 ${k} lesson${k === 1 ? '' : 's'}</p></div><span class="lvl-s"></span><button class="lvl-t" type="button" hidden aria-label="Show the lessons of level ${n + 1}">${ICON.down}</button></div><ol class="path">${some.map((l) => row(l, c.lessons.indexOf(l))).join('')}</ol></section>`; }).join('');
     // the way through the course: one stop for each level, and the badge at the end. assets/levels.js draws the road
-    const map = `<div class="lm" id="level-map" hidden><svg class="lm-road" aria-hidden="true"><path class="a"/><path class="b"/><path class="c"/></svg><ol aria-label="Levels of this course">${Array.from({ length: c.levels }, (_, n) => { const first = c.lessons.filter((l) => l.lv === n + 1)[0]; return `<li class="st${c.stage(n + 1)}" data-lv="${n + 1}"><button type="button" aria-controls="lvl-${n + 1}"><span class="lm-t"><b>${n + 1}</b>${ICON.check}${ICON.lock}</span><strong>Level ${n + 1}</strong><small>${esc(first.title)}</small></button></li>`; }).join('')}<li class="lm-end"><a href="../badges/${c.id}.html"><span class="lm-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9.500" r="6"/><path d="M8.500 14.500L7 21.500l5-2.700 5 2.700-1.500-7M9.700 9.700l1.700 1.700 3-3.500"/></svg></span><strong>Badge</strong><small>Finish line</small></a></li></ol><span class="lm-me" aria-hidden="true"><i></i></span></div>`;
+    // the places of the stops for a wide and a narrow map, so the map is right from the first moment (levels.js uses the same rule)
+    const wide = c.levels + 1 === 5 ? 5 : Math.min(4, c.levels + 1), spot = (i) => [['w', wide], ['s', Math.min(3, c.levels + 1)]].map(([k, m]) => { const r = Math.floor(i / m), q = i % m; return `--${k}:${r + 1}/${(r % 2 ? m - 1 - q : q) + 1};--${k}y:${q % 2 ? 14 : 0}px`; }).join(';');
+    const map = `<div class="lm" id="level-map"><svg class="lm-road" aria-hidden="true"><path class="e"/><path class="a"/><path class="b"/><path class="c"/></svg><ol style="--k:${wide};--ks:${Math.min(3, c.levels + 1)}" aria-label="Levels of this course">${Array.from({ length: c.levels }, (_, n) => { const first = c.lessons.filter((l) => l.lv === n + 1)[0]; return `<li class="st${c.stage(n + 1)} ${n ? 'locked' : 'now'}" style="${spot(n)}" data-lv="${n + 1}"><button type="button" aria-controls="lvl-${n + 1}"><span class="lm-t"><b>${n + 1}</b>${ICON.check}${ICON.lock}</span><strong>Level ${n + 1}</strong><small>${esc(first.title)}</small></button></li>`; }).join('')}<li class="lm-end" style="${spot(c.levels)}"><a href="../badges/${c.id}.html"><span class="lm-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9.500" r="6"/><path d="M8.500 14.500L7 21.500l5-2.700 5 2.700-1.500-7M9.700 9.700l1.700 1.700 3-3.500"/></svg></span><strong>Badge</strong><small>Finish line</small></a></li></ol><span class="lm-me" aria-hidden="true"><i></i></span></div>`;
     const order = { id: c.id, name: c.name, levels: c.levels, lessons: c.lessons.map((l) => [l.slug, l.title, l.lv]) };
     const runs = { web: 'In your browser', js: 'In your browser', ts: 'In your browser', python: 'In your browser', sql: 'In your browser', pg: 'In your browser', lua: 'In your browser', ruby: 'In your browser', php: 'In your browser', scss: 'In your browser', c: 'In your browser', r: 'In your browser', mysql: 'In your browser', node: 'In your browser', mongo: 'In your browser', redis: 'In your browser' }[c.mode] || (['java', 'cpp'].includes(c.id) ? 'In your browser' : 'Your code is checked'), kind = c.soft ? 'Course' : 'Tutorial';
     const body = `
 <div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> / <span>${esc(c.name)}</span></nav>
+  <noscript><style>.lm, .lm-h { display: none !important; } .mapped .lvl { display: block !important; }</style></noscript>
   <div class="course-page">
-    <div>
+    <div class="mapped">
       <div class="course-head"><span class="ch-badge" aria-hidden="true">${esc(c.badge)}</span><h1>${esc(c.name)}${c.soft ? '' : ' Tutorial'}</h1>
       <p class="lede">${esc(c.desc)}</p><a class="btn primary head-go" data-start href="${c.lessons[0].slug}.html">Start lesson 1</a></div>
       ${map}
@@ -596,6 +599,7 @@ function searchIndex() {
   CAREER.search.forEach((r) => rows.push(r));
   rows.push(['AI Engineer roadmap', 4, 'ai-engineer.html', 'plan', 'Every AI course in five stages', 'plum', 'AI'], ['Learn AI', 4, 'learn-ai.html', 'machine learning', 'From your first line of Python to generative AI', 'plum', 'AI']);
   rows.push(['Interview practice', 4, 'practice/index.html', 'leetcode dsa coding aptitude reasoning questions tcs infosys wipro cognizant accenture capgemini zoho amazon placement campus interview crack', 'Coding, SQL, aptitude and reasoning', 'plum', 'IV']);
+  require('./topics').GROUPS.forEach((g) => { rows.push([g.name, 4, `${g.id}/index.html`, 'placement campus test exam interview', 'Short lessons with solved examples', 'plum', 'IV']); g.list.forEach((t) => rows.push([t.name.replace(/^./, (c) => c.toUpperCase()), 4, t.href, g.name + ' placement test tricks questions', cut(t.idea), 'plum', 'IV'])); });
   COMPILERS.forEach((t) => rows.push([t.h1, 3, `${t.slug}.html`, t.name + ' compiler editor', 'Write and run code in your browser', 'blue', '>_']));
   COURSES.forEach((c) => c.lessons.forEach((l) => rows.push([l.title, 1, `${c.id}/${l.slug}.html`, c.name, cut(l.desc), l.lv, c.badge].concat(LKEYS[`${c.id}/${l.slug}`] ? [LKEYS[`${c.id}/${l.slug}`]] : []))));
   rows.push(['Software Engineer: build your own path', 2, 'careers/software-engineer.html', 'full stack developer programmer backend frontend roadmap', 'Choose your language, database and tools', 'blue', 'SE']);
@@ -687,6 +691,7 @@ function legal() {
 const CAREER = require('./career/pages')({ layout, write, esc, ICON, NUDGE, byId, SITE, crumbsLD, provider, TODAY, COURSES, jsonScript });
 
 // ---------- Interview practice, owner page, college page ----------
+const TOPICS = require('./topics');
 const PRACTICE = require('./practice')({ layout, write, esc, ICON, NUDGE, SITE, crumbsLD, provider, jsonScript });
 
 // ---------- Run ----------
@@ -710,7 +715,7 @@ fs.mkdirSync(OUT, { recursive: true });
 fs.cpSync(path.join(ROOT, 'assets'), path.join(OUT, 'assets'), { recursive: true, filter: (f) => !f.endsWith('.example.js') });
 if (KEYS.SUPABASE_URL && KEYS.SUPABASE_KEY) fs.writeFileSync(path.join(OUT, 'assets', 'config.js'), `window.CN_CONFIG = {\n  SUPABASE_URL: '${KEYS.SUPABASE_URL}',\n  SUPABASE_KEY: '${KEYS.SUPABASE_KEY}',\n  RUNNER_URL: '${KEYS.RUNNER_URL}'\n};\n`);
 if (KEYS.GOOGLE_CLIENT_ID) fs.writeFileSync(path.join(OUT, 'assets', 'google-id.js'), `window.CN_GOOGLE_CLIENT_ID = '${KEYS.GOOGLE_CLIENT_ID}';\n`);
-home(); courses(); badges(); compilers(); learnAi(); aiEngineer(); CAREER.run(); PRACTICE.run(); dashboard(); legal(); searchIndex();
+home(); courses(); badges(); compilers(); learnAi(); aiEngineer(); CAREER.run(); PRACTICE.run(); TOPICS.pages({ layout, write, esc, ICON, NUDGE, SITE, crumbsLD }); dashboard(); legal(); searchIndex();
 
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
   urls.map((u) => `  <url><loc>${u.loc}</loc><lastmod>${TODAY}</lastmod><priority>${u.pri}</priority></url>`).join('\n') + `\n</urlset>\n`);

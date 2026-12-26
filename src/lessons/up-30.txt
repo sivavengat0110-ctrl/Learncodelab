@@ -1,0 +1,1188 @@
+@@@ react | - | mid=effects
+=== what-is-react | What React is | See why React exists and what it does for you. | b | after=-
+Think of a page with a basket. You add a book. Now three places must change: the number at the top, the list, the total. With plain JavaScript you must find and change each place yourself. Forget one, and the page tells two different stories.
+
+**React** turns this around. You write down **how the page looks for given data**. When the data changes, React finds out what is different and changes only that.
+
+~~~
+page = f(data)
+~~~
+
+@@talk You, Data, React, Page
+You > Data | add a book | You only change the data.
+Data > React | something is new | React calls your functions again and gets a new description of the page.
+React > React | compare old and new | It looks for the differences.
+React > Page | change 3 places | Only these three spots are touched. Everything else stays.
+@@end
+
+Some facts:
+
+- React is a **library**, made at Facebook in 2013. It is free and used by thousands of companies.
+- It is JavaScript. You need to know functions, arrays and objects. No new language.
+- It does one job: the things people see. For addresses, data loading and servers you add other tools. **Next.js** brings them all in one box.
+- With **React Native** the same ideas make phone apps.
+
+React is worth it when things on a page change often. For a page that only shows text, plain HTML is enough.
+--- quiz
+What do you write in React? ¦ How the page looks for given data ¦ Every single change to the page by hand ¦ Only colours ¦ You describe the result. React finds out which spots must change.
+--- start
+%%react
+<script type="text/babel">
+const books = 2;
+
+function Page() {
+  return (
+    <div>
+      <h1>My shop</h1>
+      <p>Books in the basket: {books}</p>
+      <p>Total: {books * 300} rupees</p>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<Page />);
+</script>
+--- task
+Change only the data: set <code>books</code> to <strong>5</strong>. Press Run and see that both lines are right.
+--- swap
+const books = 2;
+==>
+const books = 5;
+--- expect code
+/const books\s*=\s*5\s*;?/
+=== javascript-for-react | The JavaScript you need | Arrow functions, map, destructuring and spread, in the way React uses them. | b | after=what-is-react
+Six small pieces of JavaScript are in nearly every React file. Know them, and React is half as hard.
+
+~~~
+// 1. arrow function: a short way to write a function
+const double = (n) => n * 2;
+
+// 2. destructuring: take values out by name
+const { name, city } = student;
+const [first, second] = marks;
+
+// 3. spread: copy everything, then change a bit
+const older = { ...student, age: 21 };
+const more = [...marks, 90];
+
+// 4. map and filter: a new list from an old one
+const names = students.map((s) => s.name);
+const good = students.filter((s) => s.marks > 80);
+
+// 5. one of two values
+const text = open ? "Close" : "Open";
+
+// 6. modules: one file gives, another takes
+export default Card;
+import Card from "./Card";
+~~~
+
+@@trace
+const student = { name: "Asha", age: 20 };
+const older = { ...student, age: 21 };
+console.log(student.age, older.age);
+---
+1 | student = {name: "Asha", age: 20} | An object with two values.
+2 | older = {name: "Asha", age: 21} | Three dots copy everything. What comes after them wins, so age is 21.
+3 | - | The old object did not change. This is why React likes it: old and new can be compared. | 20 21
+@@end
+
+Notice that all of them make something **new** instead of changing the old thing. You will need this again and again.
+--- quiz
+What does [...list, 4] do? ¦ It makes a new list with 4 at the end ¦ It adds 4 to the old list ¦ It removes 4 ¦ Spread copies. The old list stays as it was.
+--- start
+<pre id="out"></pre>
+<script>
+const students = [
+  { name: "Asha", marks: 91 },
+  { name: "Ravi", marks: 64 },
+  { name: "Meena", marks: 85 }
+];
+
+const names = students;
+
+document.getElementById("out").textContent = JSON.stringify(names);
+</script>
+--- task
+Make <code>names</code> a list of only the names of students with more than 80 marks. Use <code>filter</code>, then <code>map</code>.
+--- swap
+const names = students;
+==>
+const names = students.filter((s) => s.marks > 80).map((s) => s.name);
+--- expect code
+/names\s*=\s*students\s*\.filter\([\s\S]*?marks\s*>=?\s*8\d[\s\S]*?\)\s*\.map\([\s\S]*?name/
+=== jsx-rules | The rules of JSX | Five small rules that explain most red error messages. | b | after=components-jsx
+JSX looks like HTML, but it becomes JavaScript. So a few things are different.
+
+1. **One parent.** A component gives back one element. Need two side by side? Put them in an empty tag: [[<>...</>]].
+2. **Close every tag.** [[<img />]], [[<br />]], [[<input />]].
+3. **className**, not class. And [[htmlFor]], not for. (The short words already mean something in JavaScript.)
+4. **Names in camelCase**: [[onClick]], [[tabIndex]], [[maxLength]]. Only [[aria-]] and [[data-]] keep their line.
+5. **Curly brackets** open a door to JavaScript: [[{price * 2}]], [[src={photo}]]. Inside you can use anything that **has a value**. An [[if]] or a [[for]] has none.
+
+~~~
+function Student() {
+  const photo = "asha.jpg";
+  return (
+    <>
+      <img src={photo} alt="Asha" className="round" />
+      <p>Marks: {40 + 45}</p>
+    </>
+  );
+}
+~~~
+
+@@steps
+<h1 className="big">Hi</h1> | You write this.
+Babel | A tool translates it before it runs.
+createElement("h1", { className: "big" }, "Hi") | This is what the browser gets: a normal function call.
+{ type: "h1", props: {...} } | It gives back a small object. React makes the real element from it.
+@@end
+
+A style is an object, so there are two pairs of brackets: [[style={{ color: "red", fontSize: 20 }}]]. The outer pair opens the door, the inner pair is the object.
+--- quiz
+Why className and not class? ¦ class already has a meaning in JavaScript ¦ It is shorter ¦ CSS needs it ¦ JSX becomes JavaScript, and there class starts a class.
+--- start
+%%react
+<style>.round { border-radius: 50%; background: #cde; padding: 20px; display: inline-block; }</style>
+<script type="text/babel">
+function Badge() {
+  const points = 40;
+  return (
+    <div>
+      <span class="round">points</span>
+      <br />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<Badge />);
+</script>
+--- task
+Two things are wrong. Use <code>className</code>, and show the <strong>value</strong> of <code>points</code> instead of the word.
+--- swap
+<span class="round">points</span>
+==>
+<span className="round">{points}</span>
+--- expect code
+/<span className="round">\s*\{\s*points\s*\}\s*<\/span>/
+=== props-more | More about props | Take props out by name, give defaults and pass them on. | b | after=props
+Most people take the props out right in the brackets. It is shorter, and you see at once what the component needs:
+
+~~~
+function Card({ name, city = "Chennai", vip = false }) {
+  return <p>{name} from {city} {vip && "★"}</p>;
+}
+
+<Card name="Asha" vip />
+<Card name="Ravi" city="Madurai" />
+~~~
+
+@@steps
+<Card name="Asha" vip /> | The parent writes two props.
+{ name: "Asha", vip: true } | React collects them in one object. A prop without a value is true.
+{ name, city = "Chennai", vip } | The brackets take them out. city is missing, so the default is used.
+Asha from Chennai ★ | The result.
+@@end
+
+What can a prop be? **Everything**: text in quotes, the rest in curly brackets.
+
+~~~
+<Card name="Asha" age={20} tags={["js", "css"]} onOpen={() => alert("Hi")} />
+~~~
+
+- [[age="20"]] is the **text** 20. [[age={20}]] is the number. With text, "20" + 1 is "201".
+- Many props in one object? [[<Card {...student} />]] gives all of them.
+- Never write [[props.name = "x"]]. A component only reads its props.
+--- quiz
+&lt;Card age="20" /&gt;: what type is age? ¦ Text ¦ Number ¦ true or false ¦ Quotes always give text. For a number write age={20}.
+--- start
+%%react
+<script type="text/babel">
+function Price({ amount, currency }) {
+  return <p>{amount} {currency}</p>;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <div>
+    <Price amount={250} />
+    <Price amount={10} currency="dollars" />
+  </div>
+);
+</script>
+--- task
+The first price has no currency. Give <code>currency</code> the default value <strong>"rupees"</strong> in the brackets of <code>Price</code>.
+--- swap
+{ amount, currency }
+==>
+{ amount, currency = "rupees" }
+--- expect code
+/\{\s*amount\s*,\s*currency\s*=\s*["']rupees["']\s*\}/
+=== events | Events | React to clicks, keys and forms, and give the right function. | b | after=props-more
+An event is something that happens: a click, a key, a sent form. You give React a **function**, and React calls it at the right moment.
+
+~~~
+function Bell() {
+  function ring() {
+    alert("Ding");
+  }
+  return <button onClick={ring}>Ring</button>;
+}
+~~~
+
+The mistake that everybody makes once:
+
+@@steps
+onClick={ring} | Right. You hand over the function. React calls it at the click.
+onClick={ring()} | Wrong. The brackets call it at once, while the page is drawn. Nobody has clicked yet.
+onClick={() => ring(5)} | Do you need to give a value? Wrap it in an arrow function.
+@@end
+
+React gives your function an **event object**. The most useful parts:
+
+- [[e.target.value]]: what stands in the field.
+- [[e.key]]: which key, for example "Enter".
+- [[e.preventDefault()]]: stop what the browser would do by itself. A form would load the page again.
+- [[e.stopPropagation()]]: do not tell the parents.
+
+Common names: [[onClick]], [[onChange]], [[onSubmit]], [[onKeyDown]], [[onFocus]], [[onBlur]], [[onMouseEnter]].
+
+Use a [[<button>]] for a click, not a [[<div>]]. A button also works with the keyboard and with a screen reader, for free.
+--- quiz
+The alert comes at once, without a click. Why? ¦ The function was called: onClick={ring()} ¦ The button is too small ¦ alert is always first ¦ With brackets you call it while drawing. Hand over only the name.
+--- start
+%%react
+<script type="text/babel">
+function Lights() {
+  function paint(colour) {
+    document.body.style.background = colour;
+  }
+  return (
+    <div>
+      <button onClick={() => paint("gold")}>Yellow</button>{" "}
+      <button>Blue</button>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<Lights />);
+</script>
+--- task
+Make the second button paint the page <strong>"skyblue"</strong>.
+--- swap
+<button>Blue</button>
+==>
+<button onClick={() => paint("skyblue")}>Blue</button>
+--- expect code
+/onClick=\{\s*\(\w*\)\s*=>\s*\{?\s*paint\(\s*["']skyblue["']\s*\)\s*;?\s*\}?\s*\}/
+=== styling | Colours and styles | Four ways to style React, and when to use each. | b
+React does not care how you style. These four ways are common:
+
+1. **A CSS file and className.** The normal way. Best for the start.
+2. **Style object**: [[style={{ width: percent + "%" }}]]. For values that you calculate.
+3. **CSS Modules**: a file [[Card.module.css]]. The names in it belong only to this component, so two people can both use [[.title]].
+4. **Tailwind**: small ready-made classes such as [[className="p-4 rounded"]].
+
+Often a class depends on something:
+
+~~~
+<button className={active ? "tab on" : "tab"}>Home</button>
+~~~
+
+@@look
+<button style="padding:8px 14px;border:1px solid #bbb;border-radius:8px;background:#fff">Home</button> | active is false: className is "tab".
+<button style="padding:8px 14px;border:1px solid #2f5bd8;border-radius:8px;background:#2f5bd8;color:#fff">Home</button> | active is true: className is "tab on". The CSS for .on adds the colour.
+@@end
+
+In a style object the names have no line: [[backgroundColor]], [[fontSize]]. A number means pixels: [[fontSize: 20]].
+
+Do not put everything into style objects. There is no [[:hover]] and no phone layout in them. Use CSS for the look, and style only for numbers that change.
+--- quiz
+A bar is as wide as a number in your data. What fits? ¦ A style object ¦ Only a CSS file ¦ A class for every number ¦ The width is calculated, so it cannot stand in a file.
+--- start
+%%react
+<style>.bar { background: #e5e9f5; border-radius: 8px; overflow: hidden; } .fill { background: #2f5bd8; height: 18px; }</style>
+<script type="text/babel">
+function Bar({ percent }) {
+  return (
+    <div className="bar">
+      <div className="fill"></div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <div><Bar percent={30} /><br /><Bar percent={80} /></div>
+);
+</script>
+--- task
+Give the inner <code>div</code> a style object with the width <code>percent + "%"</code>.
+--- swap
+<div className="fill"></div>
+==>
+<div className="fill" style={{ width: percent + "%" }}></div>
+--- expect code
+/className="fill"\s+style=\{\{\s*width:\s*(?:percent\s*\+\s*["']%["']|`\$\{\s*percent\s*\}%`)\s*\}\}|style=\{\{\s*width:\s*(?:percent\s*\+\s*["']%["']|`\$\{\s*percent\s*\}%`)\s*\}\}\s+className="fill"/
+=== start-a-project | A project on your computer | Set up React with Vite and know what every file is for. | b
+Here you write React in the browser. For a real app you want many files, and a page that changes the moment you save. For that you need **Node.js** and **Vite**.
+
+~~~
+npm create vite@latest my-app -- --template react
+cd my-app
+npm install
+npm run dev
+~~~
+
+Open the address that it shows (mostly [[http://localhost:5173]]).
+
+@@steps
+index.html | The only page. In it stands <div id="root"></div>.
+src/main.jsx | The start: it finds root and puts <App /> into it.
+src/App.jsx | Your first component. Begin here.
+src/Card.jsx | Make one file for each component. The file has the name of the component.
+package.json | The list of the packages you use, and the commands.
+@@end
+
+A component in its own file:
+
+~~~
+// src/Card.jsx
+export default function Card({ name }) {
+  return <p>Hi {name}</p>;
+}
+
+// src/App.jsx
+import Card from "./Card";
+
+export default function App() {
+  return <Card name="Asha" />;
+}
+~~~
+
+- [[npm run build]] makes the small, fast files for the internet. They land in the folder [[dist]].
+- Never put [[node_modules]] on GitHub. [[npm install]] makes it again.
+- You may read about **Create React App**. It is old and no longer cared for. Use Vite, or Next.js if you also need a server.
+--- quiz
+What does npm run build make? ¦ Small files for the internet, in dist ¦ A new project ¦ A database ¦ dev is for working, build is for publishing.
+--- start
+%%react
+<script type="text/babel">
+// src/Header.jsx
+function Header() {
+  return <h1>My app</h1>;
+}
+
+// src/App.jsx
+function App() {
+  return <p>Welcome</p>;
+}
+
+// src/main.jsx
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+--- task
+Three files, here one below the other. Let <code>App</code> show <code>&lt;Header /&gt;</code> above the paragraph. Remember: one parent, so use <code>&lt;&gt;...&lt;/&gt;</code> or a <code>div</code>.
+--- swap
+return <p>Welcome</p>;
+==>
+return (
+    <>
+      <Header />
+      <p>Welcome</p>
+    </>
+  );
+--- expect code
+/function App\(\)[\s\S]*<(?:div)?>\s*<Header\s*\/>\s*<p>Welcome<\/p>\s*<\/(?:div)?>/
+=== project-cards | Project: a team page | Put components, props, lists and conditions together. | b
+Time to build something with all you have learned. A page that shows a team:
+
+1. The data is a list of objects.
+2. [[map]] makes one [[<Person />]] for each.
+3. [[Person]] takes its props out and shows them.
+4. Who is away gets a small note.
+
+@@steps
+[{ id: 1, name: "Asha" }, ...] | Begin with the data. What do you know about a person?
+<Person /> | Draw one card, with fixed text. Make it look right.
+{ name, role, away } | Change the fixed text into props.
+people.map(p => <Person key={p.id} {...p} />) | Now one line makes all cards.
+@@end
+
+This order works for every page: **data, one piece, props, many pieces**. Do not begin with everything at once.
+
+Ideas to go on with: a photo, a link to write a mail, the number of people at the top, sort the list by name.
+--- quiz
+What comes first when you build a list page? ¦ The data and one single card ¦ All cards by hand ¦ The animation ¦ One good card, then map makes the rest.
+--- start
+%%react
+<style>.card { border: 1px solid #d5dbea; border-radius: 12px; padding: 12px 16px; margin: 8px 0; } .away { color: #b4552d; }</style>
+<script type="text/babel">
+const people = [
+  { id: 1, name: "Asha", role: "Designer", away: false },
+  { id: 2, name: "Ravi", role: "Developer", away: true },
+  { id: 3, name: "Meena", role: "Tester", away: false }
+];
+
+function Person({ name, role, away }) {
+  return (
+    <div className="card">
+      <b>{name}</b>, {role}
+    </div>
+  );
+}
+
+function Team() {
+  return (
+    <div>
+      <h2>Our team</h2>
+      <Person name="Asha" role="Designer" />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<Team />);
+</script>
+--- task
+Two steps. In <code>Team</code>, show all people with <code>people.map</code> and a <code>key</code>. In <code>Person</code>, add <code>{away && &lt;p className="away"&gt;Away today&lt;/p&gt;}</code> below the name.
+--- swap
+<b>{name}</b>, {role}
+==>
+<b>{name}</b>, {role}
+      {away && <p className="away">Away today</p>}
+====
+<Person name="Asha" role="Designer" />
+==>
+{people.map((p) => <Person key={p.id} {...p} />)}
+--- expect code
+/away\s*&&\s*\(?\s*<p[\s\S]*people\.map\([\s\S]*<Person\s[\s\S]*key=\{/
+=== state-rules | How state really works | See why the old value is still there, and count three times in one click. | m | after=-
+Two things surprise everybody:
+
+~~~
+const [count, setCount] = React.useState(0);
+
+function click() {
+  setCount(count + 1);
+  console.log(count);   // still 0!
+}
+~~~
+
+[[count]] is a normal constant. It belongs to **this one drawing** of the component. [[setCount]] does not change it. It asks React for a new drawing with a new value.
+
+So this adds only **one**:
+
+~~~
+setCount(count + 1);   // 0 + 1
+setCount(count + 1);   // 0 + 1 again
+setCount(count + 1);   // 0 + 1 again
+~~~
+
+Give a function instead. React calls it with the newest value:
+
+@@steps
+setCount((n) => n + 1) | React writes a list of wishes. Wish 1: take the value, add 1.
+setCount((n) => n + 1) | Wish 2.
+setCount((n) => n + 1) | Wish 3. Nothing is drawn yet.
+0 → 1 → 2 → 3 | The click is over. React works through the list.
+draw once | One new drawing with 3. Not three drawings. This is called batching.
+@@end
+
+The rule: does the new value depend on the old one? Then use the function form.
+
+One more: [[useState(slow())]] calls [[slow]] at every drawing. [[useState(() => slow())]] calls it once, at the start.
+--- quiz
+count is 0 and you call setCount(count + 1) twice. What comes out? ¦ 1 ¦ 2 ¦ 0 ¦ Both times count is the 0 of this drawing.
+--- start
+%%react
+<script type="text/babel">
+function Score() {
+  const [points, setPoints] = React.useState(0);
+
+  function goal() {
+    setPoints(points + 1);
+    setPoints(points + 1);
+    setPoints(points + 1);
+  }
+
+  return <button onClick={goal}>Points: {points}</button>;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<Score />);
+</script>
+--- task
+A goal should give 3 points, but it gives 1. Keep the three lines, and use the function form <code>(n) => n + 1</code> in each.
+--- solve
+%%react
+<script type="text/babel">
+function Score() {
+  const [points, setPoints] = React.useState(0);
+
+  function goal() {
+    setPoints((n) => n + 1);
+    setPoints((n) => n + 1);
+    setPoints((n) => n + 1);
+  }
+
+  return <button onClick={goal}>Points: {points}</button>;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<Score />);
+</script>
+--- expect code
+/(?:setPoints\(\s*\(?(\w+)\)?\s*=>\s*\1\s*\+\s*1\s*\)\s*;?\s*){3}/
+=== state-objects | Objects and lists in state | Change one field or one item without breaking anything. | m | after=state-rules
+React looks at state like this: is it **the same thing** as before? Then nothing is drawn. If you change something inside an object, it is still the same object.
+
+~~~
+user.name = "Ravi";            // wrong: same object, nothing happens
+setUser(user);
+
+setUser({ ...user, name: "Ravi" });   // right: a new object
+~~~
+
+For lists, use what gives a **new** list:
+
+~~~
+setItems([...items, item]);                     // add
+setItems(items.filter((x) => x.id !== id));     // remove
+setItems(items.map((x) =>                       // change one
+  x.id === id ? { ...x, done: true } : x
+));
+~~~
+
+@@steps
+[milk, rice, tea] | The old list. You want to tick "rice".
+map: milk is not it | Take milk as it is.
+map: rice is it | Make a copy with done: true.
+map: tea is not it | Take tea as it is.
+[milk, rice ✓, tea] | A new list. React sees it and draws.
+@@end
+
+Do not use: [[push]], [[splice]], [[sort]], [[items[0] = ...]]. They change the old list. Need to sort? Copy first: [[[...items].sort()]].
+
+Something deep inside? Copy each level on the way: [[{ ...user, address: { ...user.address, city: "Salem" } }]]. If you need this often, your state is too deep. Make it flat.
+--- quiz
+Which line removes an item correctly? ¦ setItems(items.filter(x => x.id !== id)) ¦ items.splice(0, 1) ¦ delete items[0] ¦ filter gives a new list, so React notices it.
+--- start
+%%react
+<script type="text/babel">
+function List() {
+  const [items, setItems] = React.useState([
+    { id: 1, text: "Milk", done: false },
+    { id: 2, text: "Rice", done: false }
+  ]);
+
+  function tick(id) {
+    const item = items.find((x) => x.id === id);
+    item.done = !item.done;
+    setItems(items);
+  }
+
+  return (
+    <ul>
+      {items.map((x) => (
+        <li key={x.id} onClick={() => tick(x.id)}>
+          {x.done ? "✓ " : "○ "}{x.text}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<List />);
+</script>
+--- task
+A click does nothing, because the old list is changed. Write <code>tick</code> with <code>items.map</code> and a copy: <code>{ ...x, done: !x.done }</code>.
+--- swap
+    const item = items.find((x) => x.id === id);
+    item.done = !item.done;
+    setItems(items);
+==>
+    setItems(items.map((x) => (x.id === id ? { ...x, done: !x.done } : x)));
+--- expect code
+/setItems\([\s\S]*?\.map\(\s*\(?(\w+)\)?\s*=>[\s\S]*?\{\s*\.\.\.\1\s*,\s*done:\s*!\1\.done\s*\}/
+=== think-in-react | How to plan a component tree | Cut a page into parts and find where the data lives. | m | after=state-objects
+You get a picture of a page: a search field, a list of products, "only in stock". Where do you begin? Five steps that always work:
+
+@@steps
+1. Draw boxes | Each box that has one job becomes a component: SearchBar, ProductList, ProductRow.
+2. Build it without state | Only props and fixed data. No clicks yet. It should look right.
+3. Find the state | What changes and cannot be calculated? The search text and the tick. Not the filtered list!
+4. Where does it live? | In the nearest parent of all who need it. Here: the page itself.
+5. Let it flow back | The field gets onChange from above, and calls it.
+@@end
+
+Step 3 is the hard one. Ask for each piece of data:
+
+- Does it stay the same? **Not state.**
+- Does it come from the parent as a prop? **Not state.**
+- Can you calculate it from other state or props? **Not state.**
+
+What is left is your state, and it is always less than you think.
+
+~~~
+const visible = products.filter((p) => p.name.includes(text));   // calculated, no state
+~~~
+
+How small should a component be? If you cannot find a good name, or if you scroll to read it, cut it. If the parts always change together and are used once, leave it in one.
+--- quiz
+You have a list and a search text in state. What about the filtered list? ¦ Calculate it while drawing ¦ Put it in state too ¦ Save it in a file ¦ Calculated values can never be out of step.
+--- start
+%%react
+<script type="text/babel">
+const products = ["Pen", "Paper", "Lamp", "Pencil"];
+
+function Shop() {
+  const [text, setText] = React.useState("");
+  const visible = products;
+
+  return (
+    <div>
+      <input placeholder="Search" value={text} onChange={(e) => setText(e.target.value)} />
+      <ul>{visible.map((p) => <li key={p}>{p}</li>)}</ul>
+      <p>{visible.length} found</p>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<Shop />);
+</script>
+--- task
+Calculate <code>visible</code>: all products whose name, in small letters, includes <code>text</code> in small letters.
+--- swap
+const visible = products;
+==>
+const visible = products.filter((p) => p.toLowerCase().includes(text.toLowerCase()));
+--- expect code
+/visible\s*=\s*products\.filter\(\s*\(?(\w+)\)?\s*=>\s*\1\.toLowerCase\(\)\.includes\(\s*text\.toLowerCase\(\)\s*\)\s*\)/
+=== effect-cleanup | Clean up after an effect | Stop timers and listeners, so nothing runs twice. | m | after=effects
+An effect starts something: a timer, a listener, a connection. Who stops it? You do, with a function that you **return**:
+
+~~~
+React.useEffect(() => {
+  const id = setInterval(tick, 1000);
+  return () => clearInterval(id);
+}, []);
+~~~
+
+@@talk Component, Effect, Timer
+Component > Effect | on the page | The component appears.
+Effect > Timer | setInterval | The clock starts.
+Component > Effect | goes away | The user opens another page.
+Effect > Timer | clearInterval | Your return function runs. Without it the clock would tick for ever.
+@@end
+
+The list at the end says when it runs again:
+
+- [[[]]]: once, at the start.
+- [[[room]]]: at the start and whenever [[room]] changes. Before each new round the old one is cleaned up.
+- **no list**: after every drawing. Rarely what you want.
+
+Put **everything** from the component that you use inside into the list. If the tools complain, listen to them.
+
+**Strict Mode** runs each effect twice while you develop: start, clean up, start. It wants to show you a missing clean-up. In the finished app it runs once.
+
+Do you need an effect at all? Not for calculating, and not for answering a click. An effect is only for things **outside** React.
+--- quiz
+A clock ticks twice as fast after coming back to the page. What is missing? ¦ The return function that stops the old timer ¦ A key ¦ A second state ¦ The old timer still runs, and now there are two.
+--- start
+%%react
+<script type="text/babel">
+function Clock() {
+  const [s, setS] = React.useState(0);
+  React.useEffect(() => {
+    const id = setInterval(() => setS((n) => n + 1), 1000);
+  }, []);
+  return <p>{s} seconds</p>;
+}
+
+function App() {
+  const [open, setOpen] = React.useState(true);
+  return (
+    <div>
+      <button onClick={() => setOpen(!open)}>{open ? "Hide" : "Show"}</button>
+      {open && <Clock />}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+--- task
+When the clock is hidden, its timer still runs. Return a function from the effect that calls <code>clearInterval(id)</code>.
+--- swap
+const id = setInterval(() => setS((n) => n + 1), 1000);
+==>
+const id = setInterval(() => setS((n) => n + 1), 1000);
+    return () => clearInterval(id);
+--- expect code
+/return\s*\(\)\s*=>\s*\{?\s*clearInterval\(\s*id\s*\)/
+=== form-fields | Every kind of field | Text area, list, tick and radio, all with one function. | m | after=forms
+Every field in React follows one idea: the **state** says what is in the field, and every change goes back into the state.
+
+~~~
+<textarea value={note} onChange={(e) => setNote(e.target.value)} />
+
+<select value={city} onChange={(e) => setCity(e.target.value)}>
+  <option value="chennai">Chennai</option>
+  <option value="salem">Salem</option>
+</select>
+
+<input type="checkbox" checked={news} onChange={(e) => setNews(e.target.checked)} />
+~~~
+
+The traps: a text area has a [[value]], not text between its tags. A tick uses [[checked]], not value. A number field gives **text**: write [[Number(e.target.value)]].
+
+Ten fields, ten states? No. One object, and one function for all:
+
+@@steps
+<input name="city" ...> | Each field has a name. It is the same as in the state.
+e.target.name | "city": which field was it?
+e.target.value | "Salem": what stands in it now?
+{ ...form, [name]: value } | Copy all, change only this one. The square brackets use the text as the name.
+@@end
+
+~~~
+function change(e) {
+  const { name, type, value, checked } = e.target;
+  setForm({ ...form, [name]: type === "checkbox" ? checked : value });
+}
+~~~
+--- quiz
+What does a tick use instead of value? ¦ checked ¦ on ¦ tick ¦ A tick is on or off, so it has checked with true or false.
+--- start
+%%react
+<script type="text/babel">
+function Order() {
+  const [form, setForm] = React.useState({ name: "", size: "m", gift: false });
+
+  function change(e) {
+    const { name, type, value, checked } = e.target;
+    setForm({ ...form });
+  }
+
+  return (
+    <form>
+      <p><input name="name" placeholder="Name" value={form.name} onChange={change} /></p>
+      <p><select name="size" value={form.size} onChange={change}>
+        <option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option>
+      </select></p>
+      <p><label><input name="gift" type="checkbox" checked={form.gift} onChange={change} /> A gift</label></p>
+      <pre>{JSON.stringify(form, null, 1)}</pre>
+    </form>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<Order />);
+</script>
+--- task
+No field can be changed yet. In <code>change</code>, add <code>[name]</code> to the new object: <code>checked</code> for a checkbox, otherwise <code>value</code>.
+--- swap
+setForm({ ...form });
+==>
+setForm({ ...form, [name]: type === "checkbox" ? checked : value });
+--- expect code
+/\{\s*\.\.\.\w+\s*,\s*\[\s*name\s*\]\s*:\s*type\s*===?\s*["']checkbox["']\s*\?\s*checked\s*:\s*value\s*\}/
+=== form-checks | Check a form and send it | Show helpful messages at the right moment and block double clicks. | m | after=form-fields
+A good form helps. It does not shout at people before they have written anything.
+
+~~~
+const errors = {};
+if (!form.name.trim()) errors.name = "Please write your name.";
+if (!/^\S+@\S+\.\S+$/.test(form.mail)) errors.mail = "This does not look like an email.";
+~~~
+
+[[errors]] is calculated at each drawing. It is not state. What **is** state: did the person try to send?
+
+@@steps
+idle | The form is fresh. Show no errors yet.
+tried | "Send" was pressed and something is wrong. Now show the messages, and they vanish while the person types.
+sending | Everything is fine. Lock the button, so nobody sends twice.
+sent, or failed | Say it clearly. If it failed, keep what was written!
+@@end
+
+~~~
+async function send(e) {
+  e.preventDefault();          // do not load the page again
+  setTried(true);
+  if (Object.keys(errors).length) return;
+  setBusy(true);
+  await fetch("/api/orders", { method: "POST", body: JSON.stringify(form) });
+  setBusy(false);
+}
+~~~
+
+- Connect message and field for screen readers: [[aria-invalid]] and [[aria-describedby]].
+- The server must check **again**. Anybody can send data without your form.
+- For very big forms there are helpers such as **React Hook Form** and **Zod**.
+--- quiz
+Why check on the server too? ¦ Anybody can send data without your form ¦ The browser is too slow ¦ React forgets the errors ¦ Checks in the browser are for comfort. Checks on the server are for safety.
+--- start
+%%react
+<script type="text/babel">
+function SignUp() {
+  const [mail, setMail] = React.useState("");
+  const [tried, setTried] = React.useState(false);
+  const [sent, setSent] = React.useState(false);
+  const error = /^\S+@\S+\.\S+$/.test(mail) ? "" : "This does not look like an email.";
+
+  function send(e) {
+    e.preventDefault();
+    setTried(true);
+    if (!error) setSent(true);
+  }
+
+  if (sent) return <p>Thank you, {mail}!</p>;
+  return (
+    <form onSubmit={send} noValidate>
+      <input type="email" value={mail} onChange={(e) => setMail(e.target.value)} />
+      <button>Send</button>
+      {error && <p role="alert">{error}</p>}
+    </form>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<SignUp />);
+</script>
+--- task
+The message is there before anybody has typed. Show it only if <code>tried</code> is true as well.
+--- swap
+{error && <p role="alert">
+==>
+{tried && error && <p role="alert">
+--- expect code
+/\{\s*(?:tried\s*&&\s*error|error\s*&&\s*tried)\s*&&\s*\(?\s*<p/
+=== keys-and-reset | Keys can also start over | Understand which state belongs to which element. | m | after=lifting-state
+Where does state live? Not in your function. React keeps it, by the **place in the tree**. The same component in the same place keeps its state, even if the props change:
+
+~~~
+<Chat person={person} />
+~~~
+
+You write to Asha, half a sentence. Then you click on Ravi, and your half sentence is still in the field. For React it is the same chat with another prop.
+
+Give it a **key**, and it is a new one:
+
+~~~
+<Chat key={person.id} person={person} />
+~~~
+
+@@steps
+key="asha" | A chat with its own state: "Hello Ash..."
+key changes to "ravi" | Another key means: this is somebody else.
+old one goes away | Its state goes with it.
+new one begins | An empty field. No effect, no clean-up code. One word did it.
+@@end
+
+This also explains why the **index** is a bad key in a list. You delete the first row. The second row now has the index 0, and gets the state of the deleted one: its tick, its text, its open menu.
+
+- Good keys: the id from the database.
+- No id? Make one when the item is **created**: [[crypto.randomUUID()]]. Not while drawing, otherwise each drawing has new keys and everything starts over.
+- The key is only for React. The component cannot read it as a prop.
+--- quiz
+How do you start a form again for another person? ¦ Give it key={person.id} ¦ Load the page again ¦ Change its colour ¦ A new key means a new component with fresh state.
+--- start
+%%react
+<script type="text/babel">
+function Chat({ to }) {
+  const [text, setText] = React.useState("");
+  return (
+    <p>To {to}: <input value={text} onChange={(e) => setText(e.target.value)} /></p>
+  );
+}
+
+function App() {
+  const [to, setTo] = React.useState("Asha");
+  return (
+    <div>
+      <button onClick={() => setTo("Asha")}>Asha</button>{" "}
+      <button onClick={() => setTo("Ravi")}>Ravi</button>
+      <Chat to={to} />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+--- task
+Write something, change the person: the text stays. Give <code>Chat</code> a <code>key</code> so that each person begins with an empty field.
+--- swap
+<Chat to={to} />
+==>
+<Chat key={to} to={to} />
+--- expect code
+/<Chat\s+(?:key=\{\s*to\s*\}\s+to=\{\s*to\s*\}|to=\{\s*to\s*\}\s+key=\{\s*to\s*\})\s*\/>/
+=== context | Context: send a value to everybody | Theme, language and user without passing them through ten levels. | m
+The colour theme is needed in a small button, ten levels deep. Must all ten pass it on? No. **Context** sends a value to everything below.
+
+~~~
+const Theme = React.createContext("light");     // 1. make it
+
+<Theme.Provider value="dark">                    // 2. fill it, at the top
+  <App />
+</Theme.Provider>
+
+const theme = React.useContext(Theme);           // 3. read it, anywhere below
+~~~
+
+@@talk Provider, Page, Menu, Button
+Provider > Page | - | Page does not know anything about a theme.
+Page > Menu | - | Menu also does not.
+Provider > Button | "dark" | The button asks useContext, and gets the value of the nearest Provider above it.
+Provider > Button | "light" | The value changes: everybody who reads it is drawn again. The others are not touched.
+@@end
+
+Good for: theme, language, the signed-in user, the basket.
+
+Not the first thing to try:
+
+- Only two or three levels? Pass props. You see where the value comes from.
+- A parent only hands something on? Give it [[children]] instead.
+- A value that changes many times a second draws all readers each time. Split it into several contexts, or use a small store such as **Zustand**.
+
+Hide it behind a hook with a good name: [[const useTheme = () => React.useContext(Theme)]].
+--- quiz
+What does useContext give? ¦ The value of the nearest Provider above ¦ The value of the first Provider in the file ¦ Always the default ¦ React looks upwards in the tree and takes the first one it finds.
+--- start
+%%react
+<script type="text/babel">
+const Lang = React.createContext("en");
+const WORDS = { en: "Good morning", ta: "காலை வணக்கம்" };
+
+function Greeting() {
+  const lang = "en";
+  return <h2>{WORDS[lang]}</h2>;
+}
+function Page() {
+  return <main><Greeting /></main>;
+}
+
+function App() {
+  const [lang, setLang] = React.useState("en");
+  return (
+    <Lang.Provider value={lang}>
+      <button onClick={() => setLang(lang === "en" ? "ta" : "en")}>Change language</button>
+      <Page />
+    </Lang.Provider>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+--- task
+<code>Greeting</code> always speaks English. Let it read the language with <code>React.useContext(Lang)</code>.
+--- swap
+const lang = "en";
+==>
+const lang = React.useContext(Lang);
+--- expect code
+/function Greeting\(\)\s*\{\s*const lang\s*=\s*(?:React\.)?useContext\(\s*Lang\s*\)/
+=== router | Many pages with React Router | Show another page without loading, with a real address. | m
+A React app has one HTML page. Still, people want addresses: to share a product, to go back, to open two tabs. **React Router** watches the address and shows the right component.
+
+~~~
+<BrowserRouter>
+  <Link to="/">Home</Link>
+  <Link to="/courses">Courses</Link>
+
+  <Routes>
+    <Route path="/" element={<Home />} />
+    <Route path="/courses" element={<Courses />} />
+    <Route path="/courses/:id" element={<Course />} />
+    <Route path="*" element={<p>Page not found</p>} />
+  </Routes>
+</BrowserRouter>
+~~~
+
+@@talk You, Link, Router, Page
+You > Link | click on Courses | A Link looks like a normal link.
+Link > Router | address is now /courses | It changes the address, but the browser does not load anything.
+Router > Page | <Courses /> | The router compares the address with the paths and shows the element that fits.
+You > Router | the back button | Works too, because every step is in the history.
+@@end
+
+- [[:id]] is a gap in the path. Read it with [[const { id } = useParams()]].
+- [[<NavLink>]] knows whether it is the open page. Good for menus.
+- Go somewhere in code: [[const go = useNavigate(); go("/thanks")]].
+- An [[<a href>]] would load everything again and lose the state. Use it only for other websites.
+- On the server, every address must give back [[index.html]]. Otherwise a reload shows "404".
+--- quiz
+Why Link and not a? ¦ The app stays loaded and keeps its state ¦ Links are prettier ¦ a is forbidden ¦ A normal link loads the whole page again.
+--- start
+%%react
+%%router
+<script type="text/babel">
+const { MemoryRouter, Routes, Route, Link, useParams } = ReactRouterDOM;
+const TITLES = { html: "HTML for everybody", css: "CSS with ease" };
+
+function Home() {
+  return <ul><li><Link to="/courses/html">HTML</Link></li><li><Link to="/courses/css">CSS</Link></li></ul>;
+}
+function Course() {
+  const { id } = useParams();
+  return <div><h2>{TITLES[id]}</h2><Link to="/">Back</Link></div>;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <MemoryRouter>
+    <Routes>
+      <Route path="/" element={<Home />} />
+    </Routes>
+  </MemoryRouter>
+);
+</script>
+--- task
+The links lead to nowhere. Add a <code>Route</code> with the path <strong>/courses/:id</strong> that shows <code>&lt;Course /&gt;</code>. (Here we use MemoryRouter, because this small window has no address of its own.)
+--- swap
+<Route path="/" element={<Home />} />
+==>
+<Route path="/" element={<Home />} />
+      <Route path="/courses/:id" element={<Course />} />
+--- expect code
+/<Route\s+path="\/courses\/:id"\s+element=\{\s*<Course\s*\/>\s*\}\s*\/>/
+=== nested-routes | Layouts and protected pages | Share a menu between pages and lock pages for guests. | m | after=router
+Every page has the same menu. Do not copy it. Put routes **inside** a route:
+
+~~~
+<Route element={<Layout />}>
+  <Route path="/" element={<Home />} />
+  <Route path="/courses" element={<Courses />} />
+</Route>
+
+function Layout() {
+  return (
+    <>
+      <Menu />
+      <Outlet />      {/* here comes the page */}
+    </>
+  );
+}
+~~~
+
+@@look
+<div style="border:1px solid #bbb;border-radius:8px"><p style="background:#2f5bd8;color:#fff;margin:0;padding:8px">Menu</p><p style="padding:8px">Home page</p></div> | The address is /. Layout draws the menu, Outlet shows Home.
+<div style="border:1px solid #bbb;border-radius:8px"><p style="background:#2f5bd8;color:#fff;margin:0;padding:8px">Menu</p><p style="padding:8px">All courses</p></div> | Now it is /courses. Only the part in the Outlet changed. The menu keeps its state.
+@@end
+
+The same trick locks pages:
+
+~~~
+function OnlyMembers({ user }) {
+  return user ? <Outlet /> : <Navigate to="/login" replace />;
+}
+~~~
+
+All routes inside it are for members only. [[replace]] means: do not remember this step, so the back button does not run in a circle.
+
+**Careful:** this only hides pages. The code of your app is in the browser of everybody. Secret data must be protected by the **server**, which checks who is asking.
+--- quiz
+What does Outlet show? ¦ The route inside that fits the address ¦ All routes at once ¦ The menu ¦ It is the gap in the layout where the page goes.
+--- start
+%%react
+%%router
+<script type="text/babel">
+const { MemoryRouter, Routes, Route, Link, Outlet } = ReactRouterDOM;
+
+function Layout() {
+  return (
+    <div>
+      <nav><Link to="/">Home</Link> | <Link to="/about">About</Link></nav>
+      <hr />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <MemoryRouter>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route path="/" element={<h2>Home</h2>} />
+        <Route path="/about" element={<h2>About us</h2>} />
+      </Route>
+    </Routes>
+  </MemoryRouter>
+);
+</script>
+--- task
+The menu is there, but no page. Put <code>&lt;Outlet /&gt;</code> below the line in <code>Layout</code>.
+--- swap
+<hr />
+==>
+<hr />
+      <Outlet />
+--- expect code
+/<hr\s*\/>\s*<Outlet\s*\/>/
+=== project-todo | Project: a to-do list that remembers | Add, tick, filter and save, in about forty lines. | m
+The classic, and for a good reason: it has everything. Add, tick, delete, filter, remember.
+
+Plan first, as you have learned:
+
+- **State**: the list, the text in the field, the filter. Nothing else.
+- **Calculated**: the visible items, how many are open.
+- **Outside React**: localStorage. So this is an effect.
+
+@@steps
+text → Enter | A new item: { id, text, done: false }. Then empty the field.
+click on an item | map with a copy: done is turned around.
+filter "open" | Only calculated. The list itself stays complete.
+useEffect(..., [items]) | Whenever the list changes, save it.
+reload | useState(() => read from localStorage): everything is back.
+@@end
+
+~~~
+const [items, setItems] = React.useState(
+  () => JSON.parse(localStorage.getItem("todo") || "[]")
+);
+React.useEffect(() => {
+  localStorage.setItem("todo", JSON.stringify(items));
+}, [items]);
+~~~
+
+Ideas to go on with: edit a text with a double click, a date for each item, "delete all done ones", drag to sort.
+--- quiz
+Which of these is state? ¦ The chosen filter ¦ The number of open items ¦ The filtered list ¦ The other two can be calculated from the list and the filter.
+--- start
+%%react
+<script type="text/babel">
+function Todo() {
+  const [items, setItems] = React.useState([{ id: 1, text: "Learn React", done: true }, { id: 2, text: "Build a list", done: false }]);
+  const [text, setText] = React.useState("");
+  const [only, setOnly] = React.useState(false);
+  const visible = items;
+
+  function add(e) {
+    e.preventDefault();
+    if (!text.trim()) return;
+    setItems([...items, { id: Date.now(), text: text.trim(), done: false }]);
+    setText("");
+  }
+  const tick = (id) => setItems(items.map((x) => (x.id === id ? { ...x, done: !x.done } : x)));
+
+  return (
+    <div>
+      <form onSubmit={add}><input value={text} onChange={(e) => setText(e.target.value)} placeholder="What is next?" /> <button>Add</button></form>
+      <label><input type="checkbox" checked={only} onChange={(e) => setOnly(e.target.checked)} /> Only open ones</label>
+      <ul>
+        {visible.map((x) => (
+          <li key={x.id}><label><input type="checkbox" checked={x.done} onChange={() => tick(x.id)} /> {x.text}</label></li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<Todo />);
+</script>
+--- task
+Two things are missing. Calculate <code>visible</code>: if <code>only</code> is true, filter the items that are not done, otherwise show all. And show <code>&lt;p&gt;{...} open&lt;/p&gt;</code> below the list with the number of open items.
+--- swap
+const visible = items;
+==>
+const visible = only ? items.filter((x) => !x.done) : items;
+====
+      </ul>
+==>
+      </ul>
+      <p>{items.filter((x) => !x.done).length} open</p>
+--- expect code
+/visible\s*=\s*(?:only\s*\?\s*items\.filter\([\s\S]*?!\s*\w+\.done\s*\)\s*:\s*items|items\.filter\()[\s\S]*<p>\s*\{[\s\S]*?\.length\s*\}\s*open\s*<\/p>/

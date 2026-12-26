@@ -16,7 +16,7 @@ function start(host) {
   const R = new T.WebGLRenderer({ canvas, antialias: !still || calm, alpha: false, powerPreference: 'low-power' }); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
   const scene = new T.Scene(), cam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 6000); cam.position.set(0, SIN * 2400, COS * 2400); cam.lookAt(0, 0, 0); scene.background = new T.Color('#c6e6b4');
   scene.add(new T.HemisphereLight('#ffffff', '#a9d79a', 1.9)); const sun = new T.DirectionalLight('#fff3dc', 2.3); sun.position.set(-500, 900, 420); sun.castShadow = true; sun.shadow.mapSize.setScalar(still && !calm ? 1024 : 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = 1.2; sun.shadow.radius = 5; scene.add(sun, sun.target);
-  let world = null, data = null, W = 0, H = 0, S = 1, curve = [], stops = [], total = 0, bus = null, live = [], pos = null, goal = 0, wheels = [], seen = true, raf = 0, last = 0, sig = '', tries = 0, slow = 0, vmax = 210;
+  let world = null, data = null, W = 0, H = 0, S = 1, curve = [], stops = [], total = 0, bus = null, live = [], pos = null, goal = 0, wheels = [], seen = true, raf = 0, last = 0, sig = '', tries = 0, slow = 0, vmax = 210, grown = false;
 
   const free = () => { if (!world) return; world.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); }); }); scene.remove(world); world = null; };
   const mesh = (g, m, x = 0, y = 0, z = 0, sh = 3) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.castShadow = !!(sh & 1); o.receiveShadow = !!(sh & 2); return o; };
@@ -47,7 +47,8 @@ function start(host) {
     const tree = (p, k) => { const c = greens[r() * 4 | 0]; push(new T.CylinderGeometry(2.200 * k, 3 * k, 14 * k, 10), '#9a6b46', new T.Vector3(p.x, 7 * k, p.z)); if (r() < .5) [[0, 24, 0, 12.500], [-7, 18, 3, 8], [7, 19, 2, 8.500]].forEach(([x, y, z, q], i) => push(new T.SphereGeometry(q * k, 20, 14), mix(c, '#d8f59a', i ? .06 : .16), new T.Vector3(p.x + x * k, y * k, p.z + z * k))); else [[15, 13, 18], [24, 10.500, 16], [32, 7.500, 13]].forEach(([y, q, h], i) => push(new T.ConeGeometry(q * k, h * k, 20), mix(c, '#d8f59a', i * .1), new T.Vector3(p.x, y * k, p.z))); };
     let made = 0; const want = Math.min(60, W * H / 9000); for (let i = 0; i < 2600 && made < want; i++) { const k = (.75 + r() * .75) * S, sx = r() * W, sy = 26 + r() * (H - 26); if (!ok(sx, sy, 15 * k)) continue; const g = ground(sx, sy); used.push([g.x, g.z, 15 * k]); tree(g, k); made++; }
     for (let i = 0; i < 260; i++) { const sx = r() * W, sy = r() * H; if (!ok(sx, sy, 7)) continue; const g = ground(sx, sy), t = r(); used.push([g.x, g.z, 5]); if (t < .34) { const s = new T.SphereGeometry(6 + r() * 4, 14, 10); s.scale(1.300, .75, 1); push(s, greens[r() * 4 | 0], new T.Vector3(g.x, 3, g.z)); } else if (t < .5) { const s = new T.IcosahedronGeometry(5 + r() * 4, 1); s.scale(1.300, .8, 1); push(s, '#c9cfdb', new T.Vector3(g.x, 2, g.z)); } else { const c = ['#ff8fa3', '#ffd34d', '#ffffff', '#b79bff'][r() * 4 | 0]; for (let j = 0; j < 4; j++) { const x = g.x + (r() - .5) * 16, z = g.z + (r() - .5) * 14; push(new T.SphereGeometry(2, 8, 6), c, new T.Vector3(x, 4, z)); push(new T.CylinderGeometry(.5, .5, 4, 5), '#4fae5c', new T.Vector3(x, 2, z)); } } }
-    if (parts.length) world.add(mesh(mergeGeometries(parts), mat('#ffffff', { vertexColors: true, roughness: .8 })));
+    // the first time the trees grow out of the grass, so the flat picture seems to come alive
+    if (parts.length) { const w = mesh(mergeGeometries(parts), mat('#ffffff', { vertexColors: true, roughness: .8 })); world.add(w); if (!still && !grown) { let u = 0; w.scale.y = .01; live.push((q, dt) => { if (u < 1) { u = Math.min(1, u + dt / .9); w.scale.y = Math.max(.01, 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2)); } }); } grown = true; }
   }
   function build() {
     free(); world = new T.Group(); scene.add(world); live = []; const d = data; S = W < 560 ? .8 : 1; curve = path(d.points, d.cols, d.far); total = curve.length - 1;
@@ -76,7 +77,8 @@ function start(host) {
     const ahead = curve[Math.min(total, i + 3)], prev = curve[Math.max(0, i - 2)]; bus.rotation.y = -Math.atan2(ahead.z - prev.z, ahead.x - prev.x); bus.rotation.z = dt ? T.MathUtils.clamp((y - back) * .09, -.35, .35) * (goal >= pos ? 1 : -1) : 0;
   }
   function frame(now) {
-    raf = 0; const real = Math.max(0, now - last || 0), dt = Math.min(.1, real / 1000), t = now / 1000; last = now; if (tries < 7 && ++tries > 2) { slow += real; if (tries === 7 && slow / 5 > 80) { still = true; kick(); return; } }   // a very weak device gets a picture that stands still live.forEach((f) => f(t, dt));
+    raf = 0; const real = Math.max(0, now - last || 0), dt = Math.min(.1, real / 1000), t = now / 1000; last = now; if (tries < 7 && ++tries > 2) { slow += real; if (tries === 7 && slow / 5 > 80) { still = true; kick(); return; } }   // a very weak device gets a picture that stands still
+    live.forEach((f) => f(t, dt));
     if (Math.abs(goal - pos) > .02) { const left = goal - pos, step = Math.sign(left) * Math.min(Math.abs(left), Math.min(vmax, 40 + Math.abs(left) * 9) * S * dt / len(pos)); pos += step; place(dt || .016); wheels.forEach((w) => { w.rotation.z -= step * len(pos) / 7; }); } else if (bus) { bus.rotation.z = 0; bus.scale.y = S * .82 * (1 + Math.sin(t * 9) * .008); }
     R.render(scene, cam); if (!still) run();
   }

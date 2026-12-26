@@ -1,6 +1,6 @@
 # LearnCodeLab
 
-A coding school that runs in the browser: 103 courses from basics to advanced, 1,065 lessons in small levels, badges to share, 93 career pages, study plans, comparisons, guides and 13 online compilers.
+A coding school that runs in the browser: 116 courses from basics to advanced, 1,191 lessons in small levels, badges to share, 93 career pages, study plans, comparisons, guides and 13 online compilers.
 It is a static website. The finished website is in the `site/` folder.
 
 ## 1. See it on your computer
@@ -107,7 +107,7 @@ The 13 courses are text files in `src/soft/`. Every course has 5 lessons (level 
 - **The questions are not in this project**, because this repository is public. They are in the file `interview-questions.json`. Keep it private. Load it on the owner page.
 - Make yourself the owner: sign in on the website once, then run this line in Supabase > SQL Editor, with your own email: `select public.make_owner('you@example.com');`
 - `owner.html`: add a college (name, students, last day), copy its codes, switch it on or off, see its students, read the messages, give one person access, load questions, approve trainers, check doubts.
-- **Three plans**: Basic (100 students, 1 class, 200+ coding questions easy to intermediate, aptitude for beginners), Essential (500 students, 10 classes, 500+ coding questions, all aptitude and reasoning, mock tests), Enterprise (10,000 students, 300 classes, 1000+ questions with 8 projects). Each question has a `tier` (1, 2 or 3): this decides which plan opens it. If you change the number of questions, also change the texts in `src/practice.js`, so they stay true. The limits are in `src/schema.template.sql`, function `plan_rule`.
+- **Three plans**: Basic (100 students, 1 class, 550+ questions and tasks, 26 topics of aptitude, reasoning and grammar, 8 small projects), Essential (500 students, 10 classes, 1,100+ questions, 55 topics, mock tests), Enterprise (10,000 students, 300 classes, 4,500+ questions, all 81 topics). One student without a college gets a plan with a first and a last day.
 - `college.html`: the dashboard. The **head** of a college (head code) sees all classes and students, makes classes and moves students. A **trainer** (trainer code of a class) sees only the own classes. A **student** sees the plan and the class.
 - A college gets in with a code (one code, with seats), or with its email ending. The ending works only for people who sign in **with Google**, because only Google proves the address.
 - After every change of `src/schema.template.sql`: build, then run `supabase/schema.sql` in the SQL Editor again. Nothing gets lost.

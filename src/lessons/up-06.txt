@@ -445,7 +445,7 @@ function App() {
       <BigList />
 --- expect code
 /function Search\(\)\s*\{[\s\S]*useState\([\s\S]*<input[\s\S]*function App\(\)\s*\{(?![\s\S]*useState)[\s\S]*<Search\s*\/>\s*<BigList\s*\/>/
-=== project-shop | Project: a small shop | Join a list, a basket and a total in one app. | a
+=== project-shop | Project: a small shop | Join a list, a basket and a total in one app. | a | after=put-online
 Plan before you type. This order works for every React app:
 
 @@steps

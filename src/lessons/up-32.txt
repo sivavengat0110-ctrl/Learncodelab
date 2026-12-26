@@ -1,0 +1,1113 @@
+@@@ html | - |
+=== block-and-inline | Block and inline | Why some elements begin a new line and others stay in the row. | b | after=text-formatting
+Two kinds of elements behave differently:
+
+- **Block**: takes the whole width and begins a new line. [[<h1>]], [[<p>]], [[<div>]], [[<ul>]], [[<section>]].
+- **Inline**: takes only the space it needs and stays in the text. [[<a>]], [[<strong>]], [[<em>]], [[<span>]], [[<img>]].
+
+@@look
+<span style="background:#cfe0ff">one</span> <span style="background:#ffe0b8">two</span> | Two inline elements stay side by side.
+<div style="background:#cfe0ff">one</div>\n<div style="background:#ffe0b8">two</div> | Two block elements go below each other, over the whole width.
+<p style="background:#eef">Text with a <span style="background:#ffe0b8">marked</span> word.</p> | An inline element inside a block. This is the normal way.
+@@end
+
+The rule for nesting: an inline element may stand inside a block. A block inside an inline element is wrong, with one exception: a link may wrap a whole card.
+
+And one trap: **a paragraph cannot contain another block**. If you write a list inside [[<p>]], the browser closes the paragraph before it, without telling you.
+
+The line between the two is not fixed for ever. With CSS you can change it: [[display: block]] or [[display: inline]].
+--- quiz
+What does a block element do? ¦ It begins a new line and takes the whole width ¦ It is always blue ¦ It stays in the text ¦ Inline elements stay in the row, block elements do not.
+--- start
+<p>My favourite colours:</p>
+<div style="background:tomato">Red</div>
+<div style="background:gold">Yellow</div>
+<div style="background:skyblue">Blue</div>
+--- task
+The three colours stand below each other. Make them stay in one row: change each <code>div</code> into a <code>span</code>.
+--- solve
+<p>My favourite colours:</p>
+<span style="background:tomato">Red</span>
+<span style="background:gold">Yellow</span>
+<span style="background:skyblue">Blue</span>
+--- expect code
+/^(?![\s\S]*<div)(?:[\s\S]*?<span[^>]*>\s*\w+\s*<\/span>){3}/
+=== lines-and-spaces | Lines and spaces | Break a line, draw a line and keep spaces. | b | after=block-and-inline
+The browser does not care how you press Enter. Ten spaces and three empty lines become **one space**. This surprises everybody at first.
+
+~~~
+<p>Roses are red,
+   violets are blue.</p>
+~~~
+
+That is one line on the page. Three elements help:
+
+@@look
+<p>12 Lake Street<br>Chennai<br>600001</p> | br breaks the line. Good for an address or a poem.
+<p>First topic.</p>\n<hr>\n<p>Another topic.</p> | hr draws a line: here a new topic begins.
+<pre>Name    Marks\nAsha    91\nRavi    64</pre> | pre keeps every space and every line, exactly as you wrote it.
+@@end
+
+- [[<br>]] and [[<hr>]] have no content, so they have no closing tag.
+- Do not use many [[<br>]] to make space between two parts. That is the job of CSS ([[margin]]).
+- Two words must not be torn apart at the end of a line, like "10 km"? Write [[10&nbsp;km]].
+- A very long word may break here: [[<wbr>]].
+--- quiz
+You write five spaces between two words in a paragraph. What appears? ¦ One space ¦ Five spaces ¦ A new line ¦ The browser makes one space out of all of them. Only pre keeps them.
+--- start
+<h2>Our shop</h2>
+<p>LearnCodeLab
+12 Lake Street
+Chennai</p>
+--- task
+Everything stands in one line. Put <code>&lt;br&gt;</code> behind <strong>LearnCodeLab</strong> and behind <strong>Street</strong>.
+--- solve
+<h2>Our shop</h2>
+<p>LearnCodeLab<br>
+12 Lake Street<br>
+Chennai</p>
+--- expect code
+/LearnCodeLab\s*<br\s*\/?>\s*12 Lake Street\s*<br\s*\/?>\s*Chennai/i
+=== quotes-and-code | Quotes, code and small print | Use the right element for quotes, keys, dates and short forms. | b | after=lines-and-spaces
+HTML has many small elements that say **what a text is**. The browser gives each a simple look, and machines understand your page better.
+
+@@look
+<blockquote>Practice every day.</blockquote>\n<p>Asha, teacher</p> | A long quote, moved in a little.
+<p>She said <q>I did it</q> and smiled.</p> | A short quote in the text. The browser adds the quote marks.
+<p>Press <kbd>Ctrl</kbd> + <kbd>S</kbd> and type <code>npm start</code>.</p> | kbd: a key. code: something for the computer.
+<p>H<sub>2</sub>O and 5 m<sup>2</sup></p> | sub goes down, sup goes up.
+<p><del>500</del> <ins>399</ins> rupees</p> | del: no longer true. ins: new.
+@@end
+
+A few more:
+
+- [[<abbr title="HyperText Markup Language">HTML</abbr>]]: the long form appears when the mouse rests on it.
+- [[<time datetime="2026-08-15">15 August</time>]]: people read the text, machines read the date.
+- [[<small>]]: small print.
+- [[<cite>]]: the name of a book or film.
+- [[<address>]]: how to reach the person who made the page.
+
+For several lines of code use both: [[<pre><code>...</code></pre>]]. [[pre]] keeps the lines, [[code]] says what it is.
+--- quiz
+How do you write the small 2 in H₂O? ¦ &lt;sub&gt;2&lt;/sub&gt; ¦ &lt;sup&gt;2&lt;/sup&gt; ¦ &lt;small&gt;2&lt;/small&gt; ¦ sub goes below the line, sup goes above it.
+--- start
+<p>To save, press Ctrl + S.</p>
+<p>The room has 20 m2.</p>
+--- task
+Put <strong>Ctrl</strong> and <strong>S</strong> each into <code>&lt;kbd&gt;</code>, and lift the <strong>2</strong> in m2 with <code>&lt;sup&gt;</code>.
+--- solve
+<p>To save, press <kbd>Ctrl</kbd> + <kbd>S</kbd>.</p>
+<p>The room has 20 m<sup>2</sup>.</p>
+--- expect code
+/<kbd>\s*Ctrl\s*<\/kbd>[\s\S]*<kbd>\s*S\s*<\/kbd>[\s\S]*m<sup>2<\/sup>/
+=== kinds-of-links | All kinds of links | Mail, phone, download and jumping to a place on the page. | b | after=links-and-images
+[[href]] can do more than open a website:
+
+~~~
+<a href="mailto:hello@example.com">Write to us</a>
+<a href="tel:+919876543210">Call us</a>
+<a href="timetable.pdf" download>Get the timetable</a>
+<a href="#prices">Go to the prices</a>
+<a href="https://wa.me/919876543210">WhatsApp</a>
+~~~
+
+The [[#]] jumps to the element with this [[id]]:
+
+@@steps
+<a href="#prices">Prices</a> | The link says: go to the element with the id "prices".
+<h2 id="prices">Prices</h2> | The browser looks for this id and scrolls there.
+page.html#prices | It also works from another page. The part behind # names the place.
+<a href="#">Top</a> | Only # goes to the top.
+@@end
+
+Good link text says where it goes. People with a screen reader often jump from link to link, and hear only the words of the links:
+
+- bad: "Click **here** for the timetable"
+- good: "Get the **timetable (PDF, 2 pages)**"
+
+A link to another website that opens in a new tab: [[target="_blank"]]. Use it rarely, because the back button does not work there. A picture can be a link too: put the [[<img>]] between [[<a>]] and [[</a>]].
+--- quiz
+What does href="#team" do? ¦ It jumps to the element with id="team" ¦ It opens team.html ¦ It writes a mail ¦ # stands for a place on the same page.
+--- start
+<nav>
+  <a href="#">Contact</a>
+</nav>
+<p style="height:300px">A long text ...</p>
+<h2>Contact</h2>
+<p>Write to us.</p>
+--- task
+Make the link work. Give the heading <code>id="contact"</code>, and let the link go to <code>#contact</code>. Then make "Write to us." a mail link to <code>mailto:hello@example.com</code>.
+--- solve
+<nav>
+  <a href="#contact">Contact</a>
+</nav>
+<p style="height:300px">A long text ...</p>
+<h2 id="contact">Contact</h2>
+<p><a href="mailto:hello@example.com">Write to us.</a></p>
+--- expect code
+/<a href="#contact">[\s\S]*<h2 id="contact">[\s\S]*<a href="mailto:hello@example\.com">/
+=== pictures-well | Pictures done well | Size, description and caption, so nothing jumps. | b | after=kinds-of-links
+A picture without a size makes the page jump: first there is no space, then the picture arrives and pushes the text down. You lose the line that you were reading. So always write the size:
+
+~~~
+<img src="kite.jpg" alt="A red kite over the beach" width="600" height="400">
+~~~
+
+@@look
+<p>Text above</p>\n<p>Text below</p> | The picture is not here yet. No space is kept.
+<p>Text above</p>\n<div style="background:#cfd8ea;height:90px"></div>\n<p>Text below</p> | Now it comes, and everything below jumps down.
+<p>Text above</p>\n<div style="border:1px dashed #99a;height:90px"></div>\n<p>Text below</p> | With width and height the space is kept from the start. Nothing jumps.
+@@end
+
+A picture with a caption:
+
+~~~
+<figure>
+  <img src="chart.png" alt="Sales grew from 20 to 80" width="600" height="300">
+  <figcaption>Our sales in 2026</figcaption>
+</figure>
+~~~
+
+What to write in [[alt]]:
+
+- What you would say on the phone: "A red kite over the beach".
+- Not "picture of ...". Everybody knows that it is a picture.
+- Only decoration? Write [[alt=""]] (empty, but there). Then it is skipped.
+
+Which file? **SVG** for logos and drawings, **WebP** or **AVIF** for photos (small), **JPG** for photos everywhere, **PNG** for screenshots. Do not put a 5 MB photo from your phone on a page. Make it 1200 pixels wide first.
+
+[[loading="lazy"]] loads a picture only when people scroll near it. Not for the first picture on the page.
+--- quiz
+A picture is pure decoration. What about alt? ¦ alt="" (empty) ¦ Leave alt out ¦ alt="picture" ¦ Empty means: nothing important. If alt is missing, some readers read the file name.
+--- start
+<h2>Our trip</h2>
+<img src="https://placehold.co/300x120?text=Beach">
+<p>We were in Pondicherry.</p>
+--- task
+Put the picture into a <code>&lt;figure&gt;</code>. Give it an <code>alt</code> text, <code>width="300"</code> and <code>height="120"</code>, and write a <code>&lt;figcaption&gt;</code> below it.
+--- solve
+<h2>Our trip</h2>
+<figure>
+  <img src="https://placehold.co/300x120?text=Beach" alt="The beach in the morning" width="300" height="120">
+  <figcaption>The beach at six in the morning</figcaption>
+</figure>
+<p>We were in Pondicherry.</p>
+--- expect code
+/<figure>\s*<img(?=[^>]*alt="[^"]{3,}")(?=[^>]*width="300")(?=[^>]*height="120")[^>]*>\s*<figcaption>[^<]{3,}<\/figcaption>\s*<\/figure>/
+=== more-lists | Lists inside lists | Second levels, other numbers and lists of explanations. | b | after=lists
+A list item may contain a whole list. Important: the inner list stands **inside** the [[<li>]], before it closes.
+
+~~~
+<ul>
+  <li>Fruit
+    <ul>
+      <li>Mango</li>
+      <li>Banana</li>
+    </ul>
+  </li>
+  <li>Milk</li>
+</ul>
+~~~
+
+@@look
+<ul><li>Fruit</li><li>Milk</li></ul> | One level.
+<ul><li>Fruit<ul><li>Mango</li><li>Banana</li></ul></li><li>Milk</li></ul> | A list inside the first item. It gets another sign and moves in.
+<ol type="A"><li>Read</li><li>Write</li></ol> | type="A" counts with letters. "I" counts with Roman numbers.
+<ol start="3"><li>Read</li><li>Write</li></ol> | start begins with another number. reversed counts down.
+<dl><dt>HTML</dt><dd>What is on the page</dd><dt>CSS</dt><dd>How it looks</dd></dl> | dl is a list of words and explanations.
+@@end
+
+The third kind, [[<dl>]], is for pairs: a word ([[<dt>]]) and what it means ([[<dd>]]). Good for a glossary, for questions and answers, or for data such as "Price: 300".
+
+A menu is a list as well: a [[<nav>]] with a [[<ul>]] of links. CSS takes the points away and puts it in a row.
+--- quiz
+Where does an inner list stand? ¦ Inside the li, before it closes ¦ Directly in the ul ¦ After the whole list ¦ In a ul only li are allowed. So the inner list belongs into an li.
+--- start
+<ol>
+  <li>Buy</li>
+  <li>Cook</li>
+  <li>Eat</li>
+</ol>
+--- task
+Add an inner <code>&lt;ul&gt;</code> to the item <strong>Buy</strong> with the two items <strong>Rice</strong> and <strong>Dal</strong>.
+--- solve
+<ol>
+  <li>Buy
+    <ul>
+      <li>Rice</li>
+      <li>Dal</li>
+    </ul>
+  </li>
+  <li>Cook</li>
+  <li>Eat</li>
+</ol>
+--- expect code
+/<li>\s*Buy\s*<ul>\s*<li>\s*Rice\s*<\/li>\s*<li>\s*Dal\s*<\/li>\s*<\/ul>\s*<\/li>/
+=== big-tables | Tables with joined cells | Join cells and give a table a head, a foot and a title. | b | after=tables
+Sometimes one cell should be as wide as two, or as high as two:
+
+~~~
+<td colspan="2">Lunch break</td>     <!-- 2 columns wide -->
+<td rowspan="2">Maths</td>           <!-- 2 rows high -->
+~~~
+
+@@look
+<table border="1"><tr><td>9</td><td>Maths</td><td>Art</td></tr><tr><td>10</td><td>-</td><td>-</td></tr></table> | Three cells in each row.
+<table border="1"><tr><td>9</td><td>Maths</td><td>Art</td></tr><tr><td>10</td><td colspan="2">Break</td></tr></table> | colspan="2": the break takes two places. So one td less in this row.
+<table border="1"><tr><td>9</td><td rowspan="2">Maths</td><td>Art</td></tr><tr><td>10</td><td>Music</td></tr></table> | rowspan="2": maths goes down into the next row. There, one td less.
+@@end
+
+Count the cells: with the joined ones, every row must fill the same number of places. If a cell sticks out at the right, you have forgotten to remove one.
+
+A bigger table gets an order:
+
+~~~
+<table>
+  <caption>Marks in March</caption>
+  <thead> <tr><th scope="col">Name</th><th scope="col">Marks</th></tr> </thead>
+  <tbody> ... </tbody>
+  <tfoot> <tr><th scope="row">Average</th><td>78</td></tr> </tfoot>
+</table>
+~~~
+
+- [[<caption>]] is the title of the table.
+- [[<thead>]] is printed again on each page of paper.
+- [[scope]] tells a screen reader which cells belong to this heading. It then reads "Name: Asha, Marks: 91".
+--- quiz
+A row has 3 columns. One cell has colspan="2". How many td do you write? ¦ 2 ¦ 3 ¦ 4 ¦ The wide cell takes two places, one more cell fills the third.
+--- start
+<table border="1">
+  <tr><th>Time</th><th>Monday</th><th>Tuesday</th></tr>
+  <tr><td>9:00</td><td>Maths</td><td>Art</td></tr>
+  <tr><td>12:00</td><td>Lunch</td><td>Lunch</td></tr>
+</table>
+--- task
+Write <strong>Lunch</strong> only once, in a cell with <code>colspan="2"</code>. Then add a <code>&lt;caption&gt;</code> with the text <strong>My week</strong> directly after <code>&lt;table&gt;</code>.
+--- solve
+<table border="1">
+  <caption>My week</caption>
+  <tr><th>Time</th><th>Monday</th><th>Tuesday</th></tr>
+  <tr><td>9:00</td><td>Maths</td><td>Art</td></tr>
+  <tr><td>12:00</td><td colspan="2">Lunch</td></tr>
+</table>
+--- expect code
+/<caption>\s*My week\s*<\/caption>[\s\S]*<td colspan="2">\s*Lunch\s*<\/td>\s*<\/tr>/
+=== buttons | Buttons | What a button does in a form and outside of it. | b | after=forms
+A button starts something. A link goes somewhere. If you keep these two apart, half of the work is done.
+
+~~~
+<button type="submit">Send</button>    <!-- sends the form -->
+<button type="button">Show more</button> <!-- does nothing by itself, JavaScript does -->
+<button type="reset">Clear</button>    <!-- empties the form: rarely a good idea -->
+~~~
+
+@@steps
+<button>Show more</button> in a form | You forget the type.
+type is "submit" | Without a type, a button in a form always sends the form.
+the page loads again | Everything that was typed is gone.
+type="button" | Write the type, and nothing is sent.
+@@end
+
+A button can contain more than text: an icon, a picture, bold words. If there is only an icon, give it a name for people who cannot see it:
+
+~~~
+<button type="button" aria-label="Close">✕</button>
+~~~
+
+[[disabled]] switches it off: no click, no focus, grey. Tell people **why** it is off, otherwise they try again and again.
+
+[[<input type="submit" value="Send">]] is the old way. It works, but [[<button>]] can do more.
+--- quiz
+Which element opens the page "Prices"? ¦ A link ¦ A button ¦ A div ¦ Going somewhere is a link. Doing something is a button.
+--- start
+<form>
+  <label>Name <input name="n"></label>
+  <button>Show tips</button>
+  <button>Send</button>
+</form>
+--- task
+"Show tips" would send the form. Give it <code>type="button"</code>, and give "Send" <code>type="submit"</code>.
+--- solve
+<form>
+  <label>Name <input name="n"></label>
+  <button type="button">Show tips</button>
+  <button type="submit">Send</button>
+</form>
+--- expect code
+/<button type="button">\s*Show tips\s*<\/button>\s*<button type="submit">\s*Send\s*<\/button>/
+=== style-in-html | A little colour | Style a page in three ways and know which one to keep. | b | after=div-span-classes
+HTML says what something **is**. CSS says how it **looks**. There are three places for CSS:
+
+@@look
+<p style="color:#2f5bd8">Hello</p> | 1. In the tag. Quick, but only for this one element.
+<style>p { color: #2f5bd8; }</style>\n<p>Hello</p>\n<p>Again</p> | 2. In a style element in the head. It works for all paragraphs of this page.
+<!-- <link rel="stylesheet" href="style.css"> -->\n<p style="color:#2f5bd8">Hello</p> | 3. In its own file. One line in the head of each page, and one file changes the whole website.
+@@end
+
+The third is the right one for real websites. The first is fine for a quick try.
+
+Colours can be written in several ways:
+
+- by name: [[tomato]], [[gold]], [[navy]]. There are about 140.
+- as a hex number: [[#2f5bd8]]. Two signs each for red, green and blue.
+- as [[rgb(47, 91, 216)]].
+
+The words [[<font>]], [[<center>]] and [[bgcolor]] are from the last century. If you find them in an example, look for a newer example.
+
+You will learn all of this properly in the **CSS course**. Finish HTML first, then go there.
+--- quiz
+You have 20 pages with the same look. Where does the CSS go? ¦ Into one file that all pages link to ¦ Into every tag ¦ Into the title ¦ Then you change one file, and all 20 pages change.
+--- start
+<style>
+  h1 { color: black; }
+</style>
+<h1>My page</h1>
+<p>Welcome!</p>
+<p>Nice to see you.</p>
+--- task
+In the <code>&lt;style&gt;</code> element, change the colour of <code>h1</code> to <strong>#2f5bd8</strong>, and add a rule that gives all <code>p</code> the colour <strong>gray</strong>.
+--- solve
+<style>
+  h1 { color: #2f5bd8; }
+  p { color: gray; }
+</style>
+<h1>My page</h1>
+<p>Welcome!</p>
+<p>Nice to see you.</p>
+--- expect code
+/h1\s*\{\s*color:\s*#2f5bd8;?\s*\}[\s\S]*p\s*\{\s*color:\s*gr[ae]y;?\s*\}/i
+=== project-recipe | Project: a recipe page | Build a real page with headings, a picture, lists and a table. | b | after=style-in-html
+You know enough for a real page. Build a recipe, step by step:
+
+@@look
+<h1>Lemon rice</h1> | One main heading.
+<h1>Lemon rice</h1>\n<p>Ready in <strong>20 minutes</strong>, for 2 people.</p> | The most important facts first.
+<h1>Lemon rice</h1>\n<p>Ready in <strong>20 minutes</strong>, for 2 people.</p>\n<h2>You need</h2>\n<ul><li>2 cups of rice</li><li>1 lemon</li></ul> | What you need: the order does not matter, so ul.
+<h1>Lemon rice</h1>\n<p>Ready in <strong>20 minutes</strong>, for 2 people.</p>\n<h2>You need</h2>\n<ul><li>2 cups of rice</li><li>1 lemon</li></ul>\n<h2>Steps</h2>\n<ol><li>Cook the rice.</li><li>Mix in the lemon.</li></ol> | The steps: now the order matters, so ol.
+@@end
+
+Ask at each part: **what is it?** Not: how should it look? A list is a list, even if you would like it without points.
+
+Check your page before you show it to others:
+
+1. Is there exactly one [[<h1>]]?
+2. Is every tag closed?
+3. Does each picture have an [[alt]]?
+4. Does it look right on a phone?
+
+Then make it yours: a photo, a table with the energy, a link to the shop.
+--- quiz
+Which list fits the cooking steps? ¦ ol, because the order matters ¦ ul ¦ dl ¦ First cook, then mix. Numbers show the order.
+--- start
+<h1>Lemon rice</h1>
+<p>Ready in 20 minutes, for 2 people.</p>
+
+<h2>You need</h2>
+<p>2 cups of rice, 1 lemon, salt</p>
+
+<h2>Steps</h2>
+<p>Cook the rice. Mix in the lemon. Add salt.</p>
+--- task
+Turn the first text into a <code>&lt;ul&gt;</code> with three items, and the second one into an <code>&lt;ol&gt;</code> with three items.
+--- solve
+<h1>Lemon rice</h1>
+<p>Ready in 20 minutes, for 2 people.</p>
+
+<h2>You need</h2>
+<ul>
+  <li>2 cups of rice</li>
+  <li>1 lemon</li>
+  <li>salt</li>
+</ul>
+
+<h2>Steps</h2>
+<ol>
+  <li>Cook the rice.</li>
+  <li>Mix in the lemon.</li>
+  <li>Add salt.</li>
+</ol>
+--- expect code
+/<ul>(?:\s*<li>[\s\S]*?<\/li>){3}\s*<\/ul>[\s\S]*<ol>(?:\s*<li>[\s\S]*?<\/li>){3}\s*<\/ol>/
+=== global-attributes | Attributes for every element | id, hidden, lang, title, data- and more. | m | after=-
+Most attributes belong to one element: [[href]] to a link, [[src]] to a picture. Some work **everywhere**:
+
+- [[id]]: a name that is there only once on the page.
+- [[class]]: a name for many elements.
+- [[hidden]]: not shown at all.
+- [[lang="ta"]]: this part is in Tamil. The screen reader changes its voice.
+- [[dir="rtl"]]: from right to left, for Arabic or Urdu.
+- [[tabindex="0"]]: can be reached with the Tab key.
+- [[contenteditable]]: people can write into it.
+- [[translate="no"]]: do not translate, for example a brand name.
+- [[data-...]]: your own values.
+
+@@look
+<p>Buy now</p> | A normal paragraph.
+<p contenteditable style="border:1px dashed #889">Buy now</p> | contenteditable: click into it and write.
+<p title="Until Sunday">Buy now</p> | title: a small text when the mouse rests on it. On a phone nobody sees it.
+<p hidden>Buy now</p> | hidden: it is gone, but still in the code.
+@@end
+
+[[data-]] is very useful together with JavaScript. You keep a value right at the element:
+
+~~~
+<button data-id="42" data-price="300">Add</button>
+
+<script>
+  const b = document.querySelector("button");
+  console.log(b.dataset.id, b.dataset.price);   // 42 300
+</script>
+~~~
+
+Everybody can read these values in the page. So nothing secret in there, and the server must know the real price itself.
+--- quiz
+How do you read data-price in JavaScript? ¦ element.dataset.price ¦ element.price ¦ element.data ¦ Everything after data- is in dataset.
+--- start
+<ul id="list">
+  <li data-price="300">Book</li>
+  <li>Pen</li>
+</ul>
+<p id="sum"></p>
+<script>
+  let sum = 0;
+  document.querySelectorAll("li").forEach((x) => { sum += Number(x.dataset.price || 0); });
+  document.getElementById("sum").textContent = "Total: " + sum;
+</script>
+--- task
+The pen costs nothing yet. Give it <code>data-price="20"</code>.
+--- swap
+<li>Pen</li>
+==>
+<li data-price="20">Pen</li>
+--- expect code
+/<li data-price="20">\s*Pen\s*<\/li>/
+=== more-field-types | Suggestions, bars and results | datalist, output, progress and meter without JavaScript libraries. | m | after=select-and-fieldset
+Four elements that few people know, and that save you much code.
+
+@@look
+<input list="cities" placeholder="City">\n<datalist id="cities"><option>Chennai</option><option>Salem</option></datalist> | datalist: suggestions, but people may also write something else.
+<progress value="6" max="10"></progress> 6 of 10 | progress: how far are we?
+<progress></progress> | Without a value it moves: "something is happening".
+<meter value="0.9" low="0.3" high="0.8" optimum="0.2"></meter> 90% full | meter: how much is it, on a scale? It turns yellow or red by itself.
+@@end
+
+[[<output>]] is for a result. A slider without a number is hard to use, so show its value:
+
+~~~
+<form oninput="show.value = age.value">
+  <input type="range" name="age" min="10" max="60" value="20">
+  <output name="show">20</output>
+</form>
+~~~
+
+[[oninput]] runs with every small move. In a form you can use the names of the fields directly.
+
+The difference between the two bars: **progress** is on the way to an end (a file, a course). **meter** is a state (battery, disk, marks).
+--- quiz
+A battery is 40% full. Which element? ¦ meter ¦ progress ¦ output ¦ It is a state on a scale, not a job that is getting finished.
+--- start
+<form>
+  <label>Books <input type="range" name="n" min="1" max="10" value="3"></label>
+  <output name="show">3</output>
+</form>
+--- task
+The number does not change when you move the slider. Add <code>oninput="show.value = n.value"</code> to the <code>&lt;form&gt;</code>.
+--- swap
+<form>
+==>
+<form oninput="show.value = n.value">
+--- expect code
+/<form oninput="\s*show\.value\s*=\s*n\.value\s*;?\s*">/
+=== how-forms-travel | Where the form goes | action, method, names and files: follow the data to the server. | m | after=more-field-types
+You press Send. What happens now?
+
+~~~
+<form action="/search" method="get">
+  <input name="word" value="html">
+  <input name="page" value="2">
+  <button>Search</button>
+</form>
+~~~
+
+@@talk You, Browser, Server
+You > Browser | Send | The browser checks the rules, for example required.
+Browser > Browser | collect name=value | Every field with a name is taken. A field without a name is left out!
+Browser > Server | /search?word=html&page=2 | method="get": the values stand in the address.
+Server > Browser | a new page | The answer replaces the page.
+@@end
+
+Two ways to send:
+
+- **get**: visible in the address, can be shared and saved. For searching and filtering.
+- **post**: in the body of the request. For everything that changes something, for passwords and for long texts.
+
+[[post]] is not secret by itself. Only **https** makes it safe on the way.
+
+Files need an extra word, otherwise only the file name arrives:
+
+~~~
+<form action="/upload" method="post" enctype="multipart/form-data">
+  <input type="file" name="photo" accept="image/*" multiple>
+</form>
+~~~
+
+[[accept]] shows only matching files, [[multiple]] allows several. [[<input type="hidden" name="course" value="7">]] sends something along that people do not see (but can find).
+--- quiz
+A field has no name. What arrives at the server? ¦ Nothing of this field ¦ Its label ¦ Its id ¦ Only fields with a name are sent.
+--- start
+<form action="/login">
+  <label>User <input type="text"></label>
+  <label>Password <input type="password"></label>
+  <button>Sign in</button>
+</form>
+--- task
+Two serious mistakes: the password would stand in the address, and the fields have no names. Add <code>method="post"</code>, <code>name="user"</code> and <code>name="password"</code>.
+--- solve
+<form action="/login" method="post">
+  <label>User <input type="text" name="user"></label>
+  <label>Password <input type="password" name="password"></label>
+  <button>Sign in</button>
+</form>
+--- expect code
+/<form(?=[^>]*method="post")[^>]*>[\s\S]*<input(?=[^>]*name="user")[^>]*>[\s\S]*<input(?=[^>]*type="password")(?=[^>]*name="password")[^>]*>/i
+=== favicon-and-sharing | Icon and preview picture | The small icon in the tab and the card in WhatsApp. | m | after=head-and-meta
+Two small things make a page look finished.
+
+**The icon in the tab** (favicon). Without it, people see an empty sheet, and the browser asks the server for [[favicon.ico]] in vain:
+
+~~~
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+~~~
+
+**The card** that WhatsApp, LinkedIn and others show when somebody shares your link:
+
+~~~
+<meta property="og:title" content="Learn HTML">
+<meta property="og:description" content="Short lessons with exercises">
+<meta property="og:image" content="https://example.com/card.png">
+<meta property="og:url" content="https://example.com/html">
+~~~
+
+@@look
+<p style="color:#2f5bd8">example.com/html</p> | Without these lines: only a naked link.
+<div style="border:1px solid #ccd;border-radius:10px;overflow:hidden;width:230px"><div style="background:#2f5bd8;color:#fff;padding:26px 12px">Card picture</div><p style="margin:8px 12px"><b>Learn HTML</b><br>Short lessons with exercises</p></div> | With them: a card. Many more people click on it.
+@@end
+
+- The picture should be 1200 by 630 pixels, and its address must be **complete**, with https.
+- You have changed the picture, but WhatsApp still shows the old one? It keeps it for a while. Add [[?v=2]] to the address of the picture.
+- All of this goes into the [[<head>]].
+--- quiz
+What must the address in og:image look like? ¦ Complete, with https:// ¦ Only the file name ¦ Short, without a domain ¦ Other servers load the picture. They do not know your folder.
+--- start
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>My shop</title>
+</head>
+<body>
+  <h1>My shop</h1>
+</body>
+</html>
+--- task
+Add three lines to the head: the icon <code>&lt;link rel="icon" href="/icon.svg"&gt;</code>, a <code>&lt;meta property="og:title"&gt;</code> with the content <strong>My shop</strong>, and a <code>&lt;meta property="og:image"&gt;</code> with a complete address that begins with https.
+--- swap
+<title>My shop</title>
+==>
+<title>My shop</title>
+  <link rel="icon" href="/icon.svg">
+  <meta property="og:title" content="My shop">
+  <meta property="og:image" content="https://example.com/card.png">
+--- expect code
+/^(?=[\s\S]*<link rel="icon" href="\/icon\.svg"[^>]*>)(?=[\s\S]*<meta property="og:title" content="My shop"[^>]*>)(?=[\s\S]*<meta property="og:image" content="https:\/\/[^"]+"[^>]*>)/
+=== show-other-pages | Maps and videos from others | Put a map or a YouTube video on your page, safely. | m | after=media
+An [[<iframe>]] is a window to another website. YouTube and Google Maps give you the finished code under "Share" and "Embed".
+
+~~~
+<iframe
+  src="https://www.youtube-nocookie.com/embed/VIDEO_ID"
+  title="How a kite flies"
+  width="560" height="315"
+  loading="lazy"
+  allowfullscreen></iframe>
+~~~
+
+@@steps
+title | A name for people who cannot see the window. Never leave it out.
+loading="lazy" | A video window loads more than one megabyte. Wait until people scroll there.
+sandbox | Locks the window: no scripts, no forms, no new windows. Open only what it needs: sandbox="allow-scripts".
+allow | What may it use? allow="fullscreen; camera". Without it, no camera and no microphone.
+@@end
+
+Why does an iframe sometimes stay empty? The other website can forbid it. Banks do, so that nobody builds a false page around them. Do the same for your own login page (the server sends a line for it: [[X-Frame-Options]] or [[frame-ancestors]]).
+
+[[srcdoc="<p>Hello</p>"]] puts HTML into the window directly. This is how the editor on this page shows your result: your code runs in a locked window and cannot touch the rest.
+--- quiz
+What does sandbox do? ¦ It locks what the inner page may do ¦ It makes the window bigger ¦ It loads faster ¦ With sandbox alone, almost everything is forbidden. You open single things.
+--- start
+<h2>Preview</h2>
+<iframe srcdoc="<h3>Hello from inside</h3><script>document.body.append('A script has run!')</script>" width="300" height="120"></iframe>
+--- task
+Give the window <code>title="Preview"</code>, and lock it with the word <code>sandbox</code>. After that, the script inside no longer runs.
+--- swap
+width="300" height="120"
+==>
+title="Preview" sandbox width="300" height="120"
+--- expect code
+/<iframe(?=[\s\S]*?\stitle="Preview")(?=[\s\S]*?\ssandbox(?:=""|\s|>))/
+=== accessible-html | HTML that everybody can use | Small habits that help people with a screen reader or without a mouse. | m | after=details-and-dialog
+Some people hear your page. Some use only the keyboard. Some see little or no colour. Most of what they need is **good HTML**, and it costs you nothing.
+
+@@talk Page, Screen reader, Person
+Page > Screen reader | <h2>Prices</h2> | A real heading.
+Screen reader > Person | "Heading level 2: Prices" | With one key people jump from heading to heading.
+Page > Screen reader | <div class="big">Prices</div> | Looks the same, but it is only a div.
+Screen reader > Person | "Prices" | Nobody knows that a new part begins here.
+@@end
+
+The seven habits:
+
+1. The language: [[<html lang="en">]].
+2. Headings in order: h1, h2, h3. No jumps because of the size.
+3. Areas: [[<header>]], [[<nav>]], [[<main>]], [[<footer>]].
+4. Every field has a [[<label>]]. A [[placeholder]] is not a label. It disappears while you type.
+5. Pictures have an [[alt]].
+6. Buttons are [[<button>]], links are [[<a href>]].
+7. Never only colour: not just a red border, but also a word such as "Missing".
+
+What is **ARIA**? Extra attributes such as [[aria-label]] for things that HTML has no element for. The first rule of ARIA: do not use it if there is a normal element. Wrong ARIA is worse than none.
+
+As the first thing on the page, a hidden link "Skip to the content" helps keyboard users. They do not have to go through 30 menu items on every page.
+--- quiz
+What is wrong with a placeholder as the only label? ¦ It disappears while typing ¦ It is too colourful ¦ It is only for passwords ¦ After the first letter nobody knows any more what belongs there.
+--- start
+<div class="top">My shop</div>
+<img src="https://placehold.co/200x80?text=Lamp">
+<input type="email" placeholder="Email">
+<div onclick="alert('Sent')">Send</div>
+--- task
+Repair four things: <code>&lt;h1&gt;</code> for the title, an <code>alt</code> text for the picture, a <code>&lt;label&gt;</code> around the field, and a real <code>&lt;button&gt;</code>.
+--- solve
+<h1>My shop</h1>
+<img src="https://placehold.co/200x80?text=Lamp" alt="A yellow desk lamp">
+<label>Email <input type="email"></label>
+<button onclick="alert('Sent')">Send</button>
+--- expect code
+/<h1[^>]*>\s*My shop\s*<\/h1>[\s\S]*<img(?=[^>]*alt="[^"]{3,}")[^>]*>[\s\S]*<label[\s\S]*<input[\s\S]*<button[^>]*>\s*Send\s*<\/button>/
+=== clean-html | Clean HTML | Write code that others like to read, and let a tool find mistakes. | m | after=accessible-html
+The browser forgives nearly everything. A forgotten [[</div>]]? It guesses. That is nice, until it guesses wrong, and your footer lands in the menu.
+
+Habits of good developers:
+
+- [[<!doctype html>]] in the first line. Without it the browser plays a page from 1998.
+- Small letters: [[<p>]], not [[<P>]].
+- Quotes around every value: [[class="box"]].
+- Move in by two spaces for each level.
+- Do not cross tags: [[<b><i>x</i></b>]], never [[<b><i>x</b></i>]].
+- Names that say what it is: [[class="price"]], not [[class="red-big"]].
+
+@@look
+<b>bold <i>both</b> italic</i> | Crossed tags. The browser repairs it, but every tool sees an error.
+<b>bold <i>both</i></b><i> italic</i> | What was opened last is closed first, like boxes in a box.
+@@end
+
+A tool finds the rest: the **validator** at [[validator.w3.org]]. Give it your address or your code, and it lists the mistakes with their line numbers. In VS Code, **Prettier** makes the lines tidy each time you save.
+
+And the best helper is already in your browser: press **F12**. Under "Elements" you see what the browser has made of your code. If it looks different from what you wrote, a tag is wrong.
+--- quiz
+&lt;b&gt;&lt;i&gt;x ... How must it be closed? ¦ &lt;/i&gt;&lt;/b&gt; ¦ &lt;/b&gt;&lt;/i&gt; ¦ Only &lt;/b&gt; ¦ What was opened last is closed first.
+--- start
+<DIV class=card>
+<H2>Lamp</h2>
+<p>A <strong>bright <em>lamp</strong></em> for your desk.
+</div>
+--- task
+Clean it up: small letters in all tags, quotes around <code>card</code>, <code>em</code> closed before <code>strong</code>, and the missing <code>&lt;/p&gt;</code>.
+--- solve
+<div class="card">
+  <h2>Lamp</h2>
+  <p>A <strong>bright <em>lamp</em></strong> for your desk.</p>
+</div>
+--- expect code
+/<div class="card">\s*<h2>Lamp<\/h2>\s*<p>A <strong>bright <em>lamp<\/em><\/strong> for your desk\.\s*<\/p>\s*<\/div>/
+=== project-signup | Project: a sign-up form | A complete form that helps people and checks what they write. | m | after=clean-html
+A form is where people leave a website. A good one asks little and helps much.
+
+@@steps
+What do I really need? | Every field costs you visitors. Name, email, course. Nothing else.
+Label + field | Each with the right type, so phones show the right keyboard.
+Groups | fieldset and legend around the choices that belong together.
+Rules | required, minlength, pattern. With a title that explains the rule.
+One clear button | "Create my account" says more than "Submit".
+@@end
+
+What people love:
+
+- [[autocomplete="name"]], [[autocomplete="email"]], [[autocomplete="new-password"]]: the browser fills it in or offers a safe password.
+- [[inputmode="numeric"]]: number keys on the phone for a PIN or a code.
+- [[enterkeyhint="next"]]: the Enter key on the phone says "Next".
+
+What people hate: a red message before they have written anything, "Password must contain 1 capital, 1 number, 1 sign" only after sending, and fields that are empty again after a mistake.
+
+Do not ask "Repeat your email". Nobody types it twice, everybody copies it.
+--- quiz
+What does autocomplete="new-password" do? ¦ The browser offers a safe new password ¦ It shows the old password ¦ It switches the field off ¦ It tells the browser that a new account is being made.
+--- start
+<h2>Create an account</h2>
+<form>
+  <p><label>Name <input type="text" name="name"></label></p>
+  <p><label>Email <input type="text" name="email"></label></p>
+  <p><label>Password <input type="text" name="password"></label></p>
+  <button>Submit</button>
+</form>
+--- task
+Make it a good form: all three fields <code>required</code>, the email with <code>type="email"</code>, the password with <code>type="password"</code> and <code>minlength="8"</code>, and the button says <strong>Create my account</strong>.
+--- solve
+<h2>Create an account</h2>
+<form>
+  <p><label>Name <input type="text" name="name" autocomplete="name" required></label></p>
+  <p><label>Email <input type="email" name="email" autocomplete="email" required></label></p>
+  <p><label>Password <input type="password" name="password" autocomplete="new-password" minlength="8" required></label></p>
+  <button>Create my account</button>
+</form>
+--- expect code
+/<input(?=[^>]*name="name")(?=[^>]*required)[^>]*>[\s\S]*<input(?=[^>]*type="email")(?=[^>]*required)[^>]*>[\s\S]*<input(?=[^>]*type="password")(?=[^>]*minlength="8")(?=[^>]*required)[^>]*>[\s\S]*<button[^>]*>\s*Create my account\s*<\/button>/
+=== popover | Small windows without JavaScript | popover opens menus and tips with two attributes. | a | after=-
+For many years a small menu needed a lot of JavaScript: open, close with Escape, close with a click next to it, always on top. Now two attributes do it:
+
+~~~
+<button popovertarget="menu">Menu</button>
+
+<div id="menu" popover>
+  <a href="/profile">Profile</a>
+  <a href="/logout">Sign out</a>
+</div>
+~~~
+
+@@talk You, Button, Menu
+You > Button | click | popovertarget says which element belongs to it.
+Button > Menu | open | The browser puts it above everything. No z-index needed.
+You > Menu | Escape, or a click next to it | It closes by itself.
+You > Button | click again | Open and close, always in turn.
+@@end
+
+- [[popover="manual"]] stays open until you close it. Good for messages.
+- [[popovertargetaction="hide"]] on a button inside makes it a close button.
+- In CSS, [[:popover-open]] is the open state, and [[::backdrop]] is everything behind it.
+
+Popover or dialog?
+
+- [[<dialog>]] with [[showModal()]]: the page behind is locked. For questions that need an answer.
+- [[popover]]: the page stays usable. For menus, tips and hints.
+- [[<details>]]: opens in the text and pushes the rest down.
+--- quiz
+"Do you really want to delete it?" What fits? ¦ dialog with showModal() ¦ popover ¦ details ¦ The rest of the page must wait until the question is answered.
+--- start
+<button>Help</button>
+<div id="help">
+  <p>Write your code on the left and press Run.</p>
+</div>
+--- task
+Make the text a popover: add <code>popover</code> to the <code>div</code>, and <code>popovertarget="help"</code> to the button.
+--- solve
+<button popovertarget="help">Help</button>
+<div id="help" popover>
+  <p>Write your code on the left and press Run.</p>
+</div>
+--- expect code
+/<button(?=[^>]*popovertarget="help")[^>]*>[\s\S]*<div(?=[^>]*id="help")(?=[^>]*\spopover)[^>]*>/
+=== fast-loading | Pages that load fast | Scripts, pictures and fonts in the right order. | a | after=responsive-images
+The browser reads your page from top to bottom. When it meets a [[<script>]], it stops, loads it, runs it, and only then goes on. For that time the page is white.
+
+@@talk HTML, Script, Page
+HTML > Script | <script src="app.js"> | Reading stops. Loading, running.
+Script > Page | - | People look at a white page until it is done.
+HTML > Script | <script src="app.js" defer> | Loads at the side, reading goes on.
+HTML > Page | everything is visible | The script runs after the whole page has been read, in the right order.
+@@end
+
+- [[defer]]: for nearly all scripts.
+- [[async]]: runs as soon as it is here, in any order. For counters and ads that need nothing else.
+- [[type="module"]]: waits by itself, like defer.
+
+Pictures:
+
+- the first big one: [[fetchpriority="high"]], and **not** lazy.
+- all others: [[loading="lazy"]].
+- always [[width]] and [[height]].
+
+Tell the browser early what you need:
+
+~~~
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" href="title.woff2" as="font" type="font/woff2" crossorigin>
+~~~
+
+Preload only one or two things. If everything is urgent, nothing is.
+
+Measure instead of guessing: F12, then **Lighthouse**. Look at "Largest Contentful Paint". Under 2.5 seconds is good.
+--- quiz
+Which script does not block the page and keeps its order? ¦ defer ¦ async ¦ A normal one ¦ async runs whenever it arrives, so the order can change.
+--- start
+<head>
+  <title>Shop</title>
+  <script src="menu.js"></script>
+  <script src="basket.js"></script>
+</head>
+<body>
+  <img src="https://placehold.co/600x200?text=Big+picture" alt="Our shop" width="600" height="200" loading="lazy">
+  <img src="https://placehold.co/300x200?text=Footer" alt="The street" width="300" height="200">
+</body>
+--- task
+Give both scripts <code>defer</code>. And turn it around with the pictures: the first one gets <code>fetchpriority="high"</code> instead of lazy, the second one gets <code>loading="lazy"</code>.
+--- solve
+<head>
+  <title>Shop</title>
+  <script src="menu.js" defer></script>
+  <script src="basket.js" defer></script>
+</head>
+<body>
+  <img src="https://placehold.co/600x200?text=Big+picture" alt="Our shop" width="600" height="200" fetchpriority="high">
+  <img src="https://placehold.co/300x200?text=Footer" alt="The street" width="300" height="200" loading="lazy">
+</body>
+--- expect code
+/menu\.js" defer[\s\S]*basket\.js" defer[\s\S]*<img(?=[^>]*Big)(?=[^>]*fetchpriority="high")(?![^>]*lazy)[^>]*>[\s\S]*<img(?=[^>]*Footer)(?=[^>]*loading="lazy")[^>]*>/
+=== drag-and-drop | Drag and drop | Move things with the mouse using what the browser brings along. | a | after=svg-and-canvas
+Any element can be dragged if you say [[draggable="true"]]. Then three events do the work:
+
+~~~
+<div id="card" draggable="true">Task</div>
+<div id="box">Drop here</div>
+
+<script>
+  card.addEventListener("dragstart", (e) => e.dataTransfer.setData("text", card.id));
+  box.addEventListener("dragover", (e) => e.preventDefault());
+  box.addEventListener("drop", (e) => {
+    e.preventDefault();
+    box.append(document.getElementById(e.dataTransfer.getData("text")));
+  });
+</script>
+~~~
+
+@@talk Card, Mouse, Box
+Card > Mouse | dragstart | The card gives the mouse a note: "I am card".
+Mouse > Box | dragover | The mouse is above the box. Normally dropping is forbidden.
+Box > Mouse | preventDefault() | The box says: you may drop here. This line is forgotten most often!
+Mouse > Box | drop | The box reads the note and takes the card.
+@@end
+
+The same way you get **files** from the desktop: [[e.dataTransfer.files]].
+
+Two honest warnings:
+
+- On **phones** this does not work with a finger. Use pointer events or a ready package there.
+- With the **keyboard** nobody can drag. Always offer a second way, for example a button "Move to Done".
+--- quiz
+Dropping does not work, although drop has a function. What is missing? ¦ preventDefault() in dragover ¦ A bigger box ¦ An id ¦ Without it the browser forbids dropping.
+--- start
+<style>#box { border: 2px dashed #889; padding: 30px; margin-top: 12px; } #card { background: gold; padding: 10px; width: 90px; }</style>
+<div id="card">Drag me</div>
+<div id="box">Drop here</div>
+<script>
+  const card = document.getElementById("card"), box = document.getElementById("box");
+  card.addEventListener("dragstart", (e) => e.dataTransfer.setData("text", "card"));
+  box.addEventListener("drop", (e) => { e.preventDefault(); box.append(card); });
+</script>
+--- task
+Two things are missing: <code>draggable="true"</code> on the card, and a <code>dragover</code> listener on the box that calls <code>e.preventDefault()</code>.
+--- swap
+<div id="card">
+==>
+<div id="card" draggable="true">
+====
+  box.addEventListener("drop",
+==>
+  box.addEventListener("dragover", (e) => e.preventDefault());
+  box.addEventListener("drop",
+--- expect code
+/<div(?=[^>]*id="card")(?=[^>]*draggable="true")[^>]*>[\s\S]*addEventListener\(\s*["']dragover["']\s*,\s*(?:\(?(\w+)\)?\s*=>\s*\{?\s*\1\.preventDefault\(\)|function\s*\(\s*(\w+)\s*\)\s*\{\s*\2\.preventDefault\(\))/
+=== browser-helpers | What the browser can do | Place, copying, sharing, saving and notifications from JavaScript. | a | after=drag-and-drop
+A web page can do much of what an app can do. The browser asks the user first, and most of it works only on **https**.
+
+~~~
+navigator.geolocation.getCurrentPosition((p) => show(p.coords.latitude));
+await navigator.clipboard.writeText("Copied!");
+await navigator.share({ title: "My page", url: location.href });
+localStorage.setItem("name", "Asha");
+document.documentElement.requestFullscreen();
+~~~
+
+@@talk Page, Browser, Person
+Page > Browser | where are we? | The page asks for the place.
+Browser > Person | May this page know your location? | Always the browser asks, never the page itself.
+Person > Browser | Allow | Or "Block". Then the page gets an error and must work without it.
+Browser > Page | 13.08, 80.27 | Only now the page gets the numbers.
+@@end
+
+Some rules of good manners:
+
+- Ask **only when it makes sense**: when somebody presses "Shops near me". Not when the page opens. Most people say no then, and the browser does not ask again.
+- Always have a second way: a field for the city.
+- Check if the browser knows it: [[if (navigator.share) { ... }]].
+
+**localStorage** keeps small texts, about 5 MB, only on this computer. No passwords in there: every script on the page can read it.
+
+**Web Workers** calculate in the background, so the page does not freeze. **Service Workers** let a page work without internet.
+--- quiz
+When do you ask for the location? ¦ When the person presses a button that needs it ¦ As soon as the page opens ¦ Every minute ¦ Then everybody understands why, and more people say yes.
+--- start
+<p id="code">SAVE20</p>
+<button id="copy">Copy the code</button>
+<p id="msg" role="status"></p>
+<script>
+  document.getElementById("copy").addEventListener("click", async () => {
+    // copy here
+    document.getElementById("msg").textContent = "Copied!";
+  });
+</script>
+--- task
+It says "Copied!", but nothing is copied. Add <code>await navigator.clipboard.writeText("SAVE20");</code> before the message.
+--- swap
+// copy here
+==>
+await navigator.clipboard.writeText("SAVE20");
+--- expect code
+/await navigator\.clipboard\.writeText\(\s*(?:["']SAVE20["']|document\.getElementById\(["']code["']\)\.textContent)\s*\)/
+=== install-as-app | A website as an app | Put your page on the home screen and let it work offline. | a | after=browser-helpers
+People can put your website on the home screen of their phone, with its own icon and without the browser bar. This is called a **PWA** (progressive web app). You need three things: https, a small file with the name and icons, and a script for offline.
+
+~~~
+<link rel="manifest" href="/app.webmanifest">
+~~~
+
+~~~
+{
+  "name": "My timetable",
+  "short_name": "Timetable",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#2f5bd8",
+  "icons": [{ "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }]
+}
+~~~
+
+@@talk Page, Service worker, Internet
+Page > Service worker | I need style.css | The worker sits between the page and the internet.
+Service worker > Page | here, from my box | It was saved at the first visit.
+Page > Service worker | I need /today | A page that changes.
+Service worker > Internet | get it, if possible | With internet: the new one.
+Internet > Service worker | no connection | In the train tunnel.
+Service worker > Page | the last one that I know | Better old than nothing.
+@@end
+
+- [[display: "standalone"]] takes the browser bar away.
+- The hard part is not saving, but **getting rid of the old**. Give your box a version, and delete the old boxes when a new worker starts.
+- It costs nothing, and you need no store. On iPhones people must use "Add to Home Screen" themselves.
+--- quiz
+Where does a service worker sit? ¦ Between the page and the internet ¦ On the server ¦ In the database ¦ So it can answer from its box when there is no connection.
+--- start
+{
+  "name": "My timetable",
+  "start_url": "/",
+  "display": "browser"
+}
+--- task
+This is the file <code>app.webmanifest</code>. Add <code>"short_name": "Timetable"</code>, and change <code>display</code> to <strong>"standalone"</strong>.
+--- solve
+{
+  "name": "My timetable",
+  "short_name": "Timetable",
+  "start_url": "/",
+  "display": "standalone"
+}
+--- expect code
+/^(?=[\s\S]*"short_name":\s*"Timetable")(?=[\s\S]*"display":\s*"standalone")/
+=== template-and-slots | Templates | Write a piece of HTML once and stamp it out for each entry. | a | after=web-components
+You have ten products and want ten equal cards. Building each with [[createElement]] is long, and gluing text into [[innerHTML]] is dangerous: a product with the name [[<img onerror=...>]] would run code.
+
+[[<template>]] is the clean way. What stands in it is **not shown**, it waits:
+
+~~~
+<template id="card">
+  <article><h3></h3><p></p></article>
+</template>
+
+<script>
+  for (const p of products) {
+    const copy = document.getElementById("card").content.cloneNode(true);
+    copy.querySelector("h3").textContent = p.name;
+    copy.querySelector("p").textContent = p.price + " rupees";
+    list.append(copy);
+  }
+</script>
+~~~
+
+@@steps
+<template> | The stamp. The browser reads it, but shows nothing and loads no pictures.
+.content.cloneNode(true) | One print of the stamp. true means: with everything inside.
+textContent = p.name | Fill in the text. As text, never as HTML. So nobody can sneak in code.
+list.append(copy) | Now it is on the page.
+@@end
+
+Remember it for life: **[[textContent]] for data, [[innerHTML]] only for HTML that you have written yourself.** The mistake has its own name, XSS, and it is one of the most common security holes on the web.
+--- quiz
+Why textContent for a product name? ¦ So that code in the name cannot run ¦ It is prettier ¦ innerHTML does not exist ¦ textContent shows everything as plain text, also tags.
+--- start
+<ul id="list"></ul>
+<template id="row"><li><b></b>, <span></span> rupees</li></template>
+<script>
+  const products = [{ name: "Lamp", price: 450 }, { name: "Pen <new>", price: 20 }];
+  const list = document.getElementById("list"), row = document.getElementById("row");
+  for (const p of products) {
+    const copy = row.content.cloneNode(true);
+    copy.querySelector("b").textContent = p.name;
+    list.append(copy);
+  }
+</script>
+--- task
+The price is missing. Put <code>p.price</code> into the <code>span</code> of the copy, with <code>textContent</code>.
+--- swap
+copy.querySelector("b").textContent = p.name;
+==>
+copy.querySelector("b").textContent = p.name;
+    copy.querySelector("span").textContent = p.price;
+--- expect code
+/copy\.querySelector\(\s*["']span["']\s*\)\.textContent\s*=\s*p\.price/
+=== html-for-mail | HTML in emails | Why mails look like pages from 1999, and what works everywhere. | a | after=seo-and-data
+A newsletter is HTML too. But mail programs are not browsers. Outlook on Windows long used the engine of **Word** to show mails. No flexbox, no grid, no scripts, no forms.
+
+So here the old rules hold:
+
+- **Tables** for the layout, with [[role="presentation"]], so that a screen reader does not read them as data.
+- **CSS in the tag**: [[style="..."]]. Many programs throw away the [[<style>]] element.
+- 600 pixels wide, in one column.
+- Pictures with a complete https address, [[alt]] and [[width]]. Many people do not load pictures at all: the mail must make sense without them.
+
+@@look
+<div style="display:flex;gap:10px"><b style="background:#cfe0ff;padding:10px">A</b><b style="background:#ffe0b8;padding:10px">B</b></div> | In the browser: flex, side by side.
+<div><p style="background:#cfe0ff;padding:10px;margin:0">A</p><p style="background:#ffe0b8;padding:10px;margin:0">B</p></div> | The same in an old mail program. It does not know flex.
+<table role="presentation" cellspacing="8"><tr><td style="background:#cfe0ff;padding:10px"><b>A</b></td><td style="background:#ffe0b8;padding:10px"><b>B</b></td></tr></table> | A table works everywhere.
+@@end
+
+You do not have to write this by hand. Tools such as **MJML** or **React Email** make the tables for you.
+
+And the law: every advertising mail needs a link to unsubscribe, with one click.
+--- quiz
+Where does the CSS go in a mail? ¦ Into the style attribute of each tag ¦ Into a file ¦ Into a script ¦ Many mail programs remove everything else.
+--- start
+<div style="display:flex">
+  <div>Lamp</div>
+  <div>450 rupees</div>
+</div>
+--- task
+Build it for a mail: a <code>&lt;table role="presentation" width="600"&gt;</code> with one row and two <code>&lt;td&gt;</code>. No flex any more.
+--- solve
+<table role="presentation" width="600">
+  <tr>
+    <td>Lamp</td>
+    <td>450 rupees</td>
+  </tr>
+</table>
+--- expect code
+/^(?![\s\S]*flex)[\s\S]*<table(?=[^>]*role="presentation")(?=[^>]*width="600")[^>]*>[\s\S]*<td[^>]*>\s*Lamp\s*<\/td>\s*<td[^>]*>\s*450 rupees\s*<\/td>/

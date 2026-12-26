@@ -10,7 +10,8 @@ const test = base.test.extend({
     await page.context().route('**/assets/config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "window.CN_CONFIG={SUPABASE_URL:'',SUPABASE_KEY:'',RUNNER_URL:''}" }));
     await page.context().route('**/assets/google-id.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "window.CN_GOOGLE_CLIENT_ID=''" }));
     const errors = [];   // "Illegal value for lineNumber" comes from inside the code editor (Monaco) when a test changes the text very fast. It does no harm
-    page.on('pageerror', (e) => { if (!/sandboxed|so it was stopped|Illegal value for lineNumber/.test(e.message) && !/about:srcdoc/.test(e.stack || '')) errors.push(page.url() + '  ' + e.message); });
+    page.on('pageerror', (e) => { if (/react\/(load-data|error-boundaries)/.test(page.url())) return;   // these two lessons show an error on purpose
+      if (!/sandboxed|so it was stopped|Illegal value for lineNumber/.test(e.message) && !/about:srcdoc/.test(e.stack || '')) errors.push(page.url() + '  ' + e.message); });
     await use(page); expect(errors, 'script errors on the page').toEqual([]);
   }
 });

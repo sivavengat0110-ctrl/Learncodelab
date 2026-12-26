@@ -1,0 +1,1061 @@
+@@@ react | - | mid=effects
+=== memo-and-callback | useMemo, useCallback and memo | Keep results and functions, but only where it helps. | a | after=performance
+When a component is drawn again, everything in it runs again. Mostly that is fine, it takes less than a millisecond. For the rare slow case there are three tools:
+
+- [[useMemo(() => slow(list), [list])]] keeps a **result** until [[list]] changes.
+- [[useCallback(fn, [id])]] keeps a **function**.
+- [[React.memo(Row)]] skips a **component** if its props are the same as before.
+
+Why keep a function? Each drawing makes a **new** one. For [[memo]], new means different, and the row is drawn again.
+
+@@steps
+Parent draws | The user types one letter in a field.
+onOpen = () => ... | A new function is born, although it does the same.
+memo(Row): same props? | text is the same, onOpen is not. So the row draws again. memo was useless.
+useCallback(..., []) | Now it is the same function as before.
+memo(Row): same props? | Yes. 1,000 rows are skipped.
+@@end
+
+~~~
+const Row = React.memo(function Row({ item, onOpen }) { ... });
+
+const sorted = React.useMemo(() => [...items].sort(byName), [items]);
+const open = React.useCallback((id) => setOpenId(id), []);
+~~~
+
+Do not wrap everything. Each of them costs memory and makes the code harder to read. First **measure** with the Profiler in the React DevTools.
+
+There is also the **React Compiler**. It is a tool that adds all this by itself when you build your app. In new projects with it you write simple code, and it finds the places.
+--- quiz
+memo does not help, the row still draws each time. A likely reason? ¦ A prop is a new function or object each time ¦ The row has a key ¦ The row is too small ¦ New function means different props. useCallback or useMemo keeps it the same.
+--- start
+%%react
+<script type="text/babel">
+let drawn = 0;
+const Row = React.memo(function Row({ onOpen }) {
+  drawn = drawn + 1;
+  return <button onClick={onOpen}>Open (drawn {drawn} times)</button>;
+});
+
+function App() {
+  const [text, setText] = React.useState("");
+  const [open, setOpen] = React.useState(false);
+  const show = () => setOpen(true);
+
+  return (
+    <div>
+      <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Type here" />
+      <Row onOpen={show} />
+      {open && <p>Open!</p>}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+--- task
+Type in the field: the button is drawn at each letter. Keep the function <code>show</code> with <code>React.useCallback</code> and an empty list.
+--- swap
+const show = () => setOpen(true);
+==>
+const show = React.useCallback(() => setOpen(true), []);
+--- expect code
+/show\s*=\s*(?:React\.)?useCallback\(\s*\(\)\s*=>\s*\{?\s*setOpen\(\s*true\s*\)\s*;?\s*\}?\s*,\s*\[\s*\]\s*\)/
+=== portals | Windows above everything | Draw a dialog outside of its box with a portal. | a
+A dialog sits deep inside a card. The card has [[overflow: hidden]], and half of the dialog is cut off. A **portal** draws it somewhere else on the page:
+
+~~~
+return ReactDOM.createPortal(
+  <div className="window">{children}</div>,
+  document.body
+);
+~~~
+
+@@steps
+<Card> <Dialog /> </Card> | In your code the dialog is still inside the card.
+createPortal(..., document.body) | On the real page it goes to the end of body.
+No box cuts it off | It lies above everything.
+Events still go to Card | For React nothing has moved: context, props and events work as if it were inside.
+@@end
+
+A good dialog can do more:
+
+- [[Escape]] and a click next to it close it.
+- The cursor goes into the window, and back to the button after closing.
+- While it is open, Tab does not leave it.
+
+That is much work. The browser can do it for you with the element [[<dialog>]] and [[ref.current.showModal()]]. It even lies on top without a portal. So for a normal dialog take [[<dialog>]], and portals for tips, menus and messages.
+--- quiz
+A click inside a portal: which parent gets it in React? ¦ The parent in your code ¦ Only document.body ¦ None ¦ React follows its own tree, not the place on the page.
+--- start
+%%react
+<style>.card { overflow: hidden; height: 90px; border: 1px solid #bbb; padding: 12px; position: relative; } .window { position: absolute; top: 60px; left: 30px; background: #1f2a44; color: #fff; padding: 30px; border-radius: 12px; }</style>
+<script type="text/babel">
+function Dialog({ children }) {
+  return (
+    <div className="window">{children}</div>
+  );
+}
+
+function App() {
+  const [open, setOpen] = React.useState(true);
+  return (
+    <div className="card">
+      <button onClick={() => setOpen(!open)}>Open or close</button>
+      {open && <Dialog>I want to be seen completely.</Dialog>}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+--- task
+The card cuts the window off. Give back <code>ReactDOM.createPortal(..., document.body)</code> from <code>Dialog</code>, with the same <code>div</code> in it.
+--- swap
+  return (
+    <div className="window">{children}</div>
+  );
+==>
+  return ReactDOM.createPortal(
+    <div className="window">{children}</div>,
+    document.body
+  );
+--- expect code
+/return\s+ReactDOM\.createPortal\(\s*<div className="window">[\s\S]*?<\/div>\s*,\s*document\.body\s*\)/
+=== lazy-and-suspense | Load parts later | Make the first page small with lazy and Suspense. | a
+Your app has an admin page with big charts. Only two people ever open it, but everybody downloads it. Load it when it is needed:
+
+~~~
+const Admin = React.lazy(() => import("./Admin"));
+
+<Suspense fallback={<p>Loading ...</p>}>
+  <Admin />
+</Suspense>
+~~~
+
+@@talk You, React, Server
+You > React | open the page | React meets <Admin />, but the code is not here yet.
+React > Server | get Admin.js | The file is asked for now, not before.
+React > You | fallback: Loading ... | Suspense shows its fallback while something below it waits.
+Server > React | here it is | A few hundred milliseconds later.
+React > You | <Admin /> | The real page takes the place.
+@@end
+
+- [[lazy]] stands at the top of the file, never inside a component.
+- The best places to cut: whole pages, editors, charts, maps.
+- One Suspense around everything makes the whole page disappear. Put it close around the part that waits.
+- The fallback should be **as big as** what comes. Otherwise the page jumps.
+
+Suspense also waits for data, if the tool that loads it supports it: Next.js, TanStack Query, and [[use()]] in React 19.
+--- quiz
+What belongs into lazy? ¦ A big part that is needed rarely ¦ Every small button ¦ The first thing people see ¦ Each part is a new download. It should be worth it.
+--- start
+%%react
+<script type="text/babel">
+// here a timer plays the slow network. In a project you write: lazy(() => import("./Chart"))
+const Chart = React.lazy(() => new Promise((done) =>
+  setTimeout(() => done({ default: () => <p>▁▃▅▇ Sales are going up</p> }), 1200)
+));
+
+function App() {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <div>
+      <button onClick={() => setOpen(true)}>Show the chart</button>
+      <React.Suspense fallback={null}>
+        {open && <Chart />}
+      </React.Suspense>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+--- task
+After the click nothing happens for a second. Give <code>Suspense</code> the fallback <code>&lt;p&gt;Loading ...&lt;/p&gt;</code>.
+--- swap
+fallback={null}
+==>
+fallback={<p>Loading ...</p>}
+--- expect code
+/<(?:React\.)?Suspense\s+fallback=\{\s*<p>\s*Loading[\s\S]*?<\/p>\s*\}/
+=== class-components | Class components | Read older React code and know what the hook for it is. | a
+Before 2019, state needed a **class**. New code uses functions, but you will meet classes in every older company project. Learn to read them.
+
+~~~
+class Counter extends React.Component {
+  state = { count: 0 };
+
+  componentDidMount()   { console.log("on the page"); }
+  componentDidUpdate()  { console.log("drawn again"); }
+  componentWillUnmount(){ console.log("goes away"); }
+
+  add = () => this.setState({ count: this.state.count + 1 });
+
+  render() {
+    return <button onClick={this.add}>{this.state.count}</button>;
+  }
+}
+~~~
+
+@@steps
+this.props.name | Today: the prop name in the brackets of the function.
+this.state / this.setState | Today: useState. Note: setState mixes the new fields into the old ones, the hook replaces everything.
+componentDidMount | Today: useEffect(..., []).
+componentDidUpdate | Today: useEffect(..., [value]).
+componentWillUnmount | Today: the function that your effect returns.
+@@end
+
+The classic mistake: [[onClick={this.add}]] with a normal method [[add() { ... }]]. Then [[this]] is undefined. An arrow function as above keeps it.
+
+Must you rewrite old classes? No. Both live together in one app. Rewrite one when you have to change much in it anyway.
+
+There is one job left that only a class can do: catch errors. That is the next lesson.
+--- quiz
+What is componentWillUnmount today? ¦ The function that an effect returns ¦ useRef ¦ useState ¦ Both run when the component goes away, for cleaning up.
+--- start
+%%react
+<script type="text/babel">
+class Counter extends React.Component {
+  state = { count: 0 };
+  add = () => this.setState({ count: this.state.count + 1 });
+  render() {
+    return <button onClick={this.add}>Clicks: {this.state.count}</button>;
+  }
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<Counter />);
+</script>
+--- task
+Write the same as a function component: <code>function Counter()</code> with <code>React.useState(0)</code>. No class any more.
+--- solve
+%%react
+<script type="text/babel">
+function Counter() {
+  const [count, setCount] = React.useState(0);
+  return <button onClick={() => setCount(count + 1)}>Clicks: {count}</button>;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<Counter />);
+</script>
+--- expect code
+/^(?![\s\S]*extends)[\s\S]*Counter\s*(?:\(|=)[\s\S]*useState\(\s*0\s*\)[\s\S]*onClick=/
+=== error-boundaries | Catch errors | Stop one broken part from making the whole page white. | a
+One component throws an error while drawing. What do people see? A **white page**. React removes everything, because half a page could show wrong things.
+
+An **error boundary** is a fence. What breaks inside, stays inside:
+
+~~~
+class Fence extends React.Component {
+  state = { broken: false };
+
+  static getDerivedStateFromError() {
+    return { broken: true };
+  }
+  componentDidCatch(error, info) {
+    // send it to your error list, for example Sentry
+  }
+  render() {
+    return this.state.broken ? <p>This part has a problem.</p> : this.props.children;
+  }
+}
+~~~
+
+@@look
+<p style="border:1px solid #bbb;padding:8px">Menu</p><p style="border:1px solid #bbb;padding:8px">Weather: 31°</p><p style="border:1px solid #bbb;padding:8px">Your orders</p> | Everything works.
+<p style="color:#999">&nbsp;</p> | The weather breaks, and there is no fence. All is gone.
+<p style="border:1px solid #bbb;padding:8px">Menu</p><p style="border:1px solid #b4552d;padding:8px;color:#b4552d">This part has a problem.</p><p style="border:1px solid #bbb;padding:8px">Your orders</p> | With a fence around the weather. People can still see their orders.
+@@end
+
+A fence does **not** catch:
+
+- errors in a click function (use [[try ... catch]] there),
+- errors in timers and after [[await]],
+- errors on the server.
+
+Put one around the whole app, and one around each part that lives on its own. Many people use the small package **react-error-boundary**, so they do not have to write a class.
+--- quiz
+An error happens in onClick. Does the fence catch it? ¦ No, use try and catch there ¦ Yes ¦ Only at the second click ¦ A fence looks only at errors while drawing.
+--- start
+%%react
+<script type="text/babel">
+class Fence extends React.Component {
+  state = { broken: false };
+  static getDerivedStateFromError() { return { broken: true }; }
+  render() {
+    return this.state.broken ? <p>This part has a problem.</p> : this.props.children;
+  }
+}
+
+function Weather() {
+  const answer = {};                       // the server sent nothing
+  return <p>{answer.today.temp} degrees</p>;   // error!
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <div>
+    <h2>Your orders</h2>
+    <Weather />
+    <p>2 books are on the way.</p>
+  </div>
+);
+</script>
+--- task
+The page is white because of the weather. Put <code>&lt;Weather /&gt;</code> inside a <code>&lt;Fence&gt;</code>.
+--- swap
+<Weather />
+==>
+<Fence><Weather /></Fence>
+--- expect code
+/<Fence>\s*<Weather\s*\/>\s*<\/Fence>/
+=== forward-ref | Hand a ref through | Let a parent reach the field inside your component. | a
+You have built a beautiful [[<Field />]]. A parent wants to put the cursor into it. But [[ref]] on your own component does not reach the [[<input>]] inside.
+
+In **React 19** a ref is a normal prop. Just pass it on:
+
+~~~
+function Field({ label, ref }) {
+  return <label>{label} <input ref={ref} /></label>;
+}
+~~~
+
+In **React 18** and in most code you find today, you need [[forwardRef]]:
+
+~~~
+const Field = React.forwardRef(function Field({ label }, ref) {
+  return <label>{label} <input ref={ref} /></label>;
+});
+~~~
+
+@@talk Parent, Field, input
+Parent > Field | ref={box} | The parent gives an empty drawer.
+Field > input | ref={ref} | Field does not use it, it hands it on to the real element.
+input > Parent | box.current = <input> | Now the parent can say box.current.focus().
+@@end
+
+Do you want to allow only a few things? [[useImperativeHandle]] gives the parent an object of your choice, for example only [[{ focus, clear }]].
+
+Use this rarely. "Open", "selected", "disabled" are **props**, not orders through a ref. Refs are for focus, scrolling, selecting text and playing media.
+--- quiz
+What is new about ref in React 19? ¦ It is a normal prop ¦ It is gone ¦ It works only in classes ¦ forwardRef is no longer needed, but old code still works.
+--- start
+%%react
+<script type="text/babel">
+const Field = function Field({ label }) {
+  return <label>{label} <input /></label>;
+};
+
+function Form() {
+  const box = React.useRef(null);
+  return (
+    <div>
+      <Field label="Name" ref={box} />{" "}
+      <button onClick={() => box.current.focus()}>Go to the field</button>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<Form />);
+</script>
+--- task
+This page uses React 18. Wrap <code>Field</code> in <code>React.forwardRef</code>, take <code>ref</code> as the second value, and give it to the <code>input</code>.
+--- swap
+const Field = function Field({ label }) {
+  return <label>{label} <input /></label>;
+};
+==>
+const Field = React.forwardRef(function Field({ label }, ref) {
+  return <label>{label} <input ref={ref} /></label>;
+});
+--- expect code
+/(?:React\.)?forwardRef\([\s\S]*?\}\s*,\s*(\w+)\s*\)[\s\S]*?<input\s+ref=\{\s*\1\s*\}/
+=== share-logic | Older ways to share logic | Understand higher-order components and render props when you meet them. | a
+Today you share logic with your own hooks. In older code and in some libraries you find two other patterns. You should be able to read them.
+
+**Higher-order component**: a function that takes a component and gives back a better one.
+
+~~~
+function withUser(Page) {
+  return function PageWithUser(props) {
+    const user = useUser();
+    if (!user) return <p>Please sign in.</p>;
+    return <Page {...props} user={user} />;
+  };
+}
+
+export default withUser(Orders);
+~~~
+
+@@steps
+Orders | A normal component. It wants a user.
+withUser(Orders) | The function puts a shell around it.
+no user | The shell shows "Please sign in". Orders is not drawn at all.
+a user | The shell passes everything on, plus the user.
+@@end
+
+**Render prop**: the component does the work, and you give a function that says how it looks.
+
+~~~
+<Mouse>{(pos) => <p>{pos.x}, {pos.y}</p>}</Mouse>
+~~~
+
+Why have hooks won? With three shells around a component you do not know any more where a prop comes from. With hooks you read it: [[const user = useUser()]].
+
+Names that begin with **with** are mostly such functions: [[withRouter]], [[withStyles]], [[withAuth]].
+--- quiz
+What does a higher-order component give back? ¦ A new component ¦ A piece of JSX ¦ A hook ¦ It takes a component and returns a component with something extra.
+--- start
+%%react
+<script type="text/babel">
+function withFrame(Part) {
+  return function Framed(props) {
+    return <div style={{ border: "2px solid #2f5bd8", padding: 12 }}><Part {...props} /></div>;
+  };
+}
+
+function Hello({ name }) {
+  return <p>Hello {name}</p>;
+}
+const Nice = Hello;
+
+ReactDOM.createRoot(document.getElementById("root")).render(<Nice name="Asha" />);
+</script>
+--- task
+Make <code>Nice</code> a <code>Hello</code> with a frame. Use <code>withFrame</code>.
+--- swap
+const Nice = Hello;
+==>
+const Nice = withFrame(Hello);
+--- expect code
+/const Nice\s*=\s*withFrame\(\s*Hello\s*\)/
+=== transitions | Stay fast while much is happening | useTransition and useDeferredValue for big lists. | a
+You type into a search field, and each letter draws a list of 5,000 rows. The letters appear late. It feels broken.
+
+Not everything is equally urgent. The letter in the field must appear **now**. The list may come a moment later. Tell React:
+
+~~~
+const [text, setText] = React.useState("");
+const slowText = React.useDeferredValue(text);
+
+<input value={text} onChange={(e) => setText(e.target.value)} />
+<BigList search={slowText} />
+~~~
+
+@@talk You, Field, List
+You > Field | "a" | The field is drawn at once.
+Field > List | slowText is still "" | React begins with the list in the background.
+You > Field | "as" | The next letter comes. React drops the unfinished list and draws the field first.
+Field > List | "as" | Now it is quiet. The list is drawn with the newest text.
+@@end
+
+The brother of it, when you change the state yourself:
+
+~~~
+const [waiting, startTransition] = React.useTransition();
+
+startTransition(() => setTab("photos"));
+{waiting && <Spinner />}
+~~~
+
+- [[BigList]] should be wrapped in [[React.memo]]. Otherwise it is drawn with every letter anyway.
+- This does not make anything **faster**. It only puts the urgent things first.
+- With 10,000 rows, draw only those that are on the screen. Packages such as **TanStack Virtual** do this.
+--- quiz
+What does useDeferredValue do? ¦ It lets the urgent drawing go first ¦ It makes the list shorter ¦ It waits exactly one second ¦ There is no fixed time. React comes back as soon as it has a free moment.
+--- start
+%%react
+<script type="text/babel">
+const words = Array.from({ length: 3000 }, (_, i) => "Item " + (i + 1));
+
+const BigList = React.memo(function BigList({ search }) {
+  const found = words.filter((w) => w.includes(search));
+  return <div><p>{found.length} found</p><ul>{found.slice(0, 300).map((w) => <li key={w}>{w}</li>)}</ul></div>;
+});
+
+function App() {
+  const [text, setText] = React.useState("");
+  const slowText = text;
+  return (
+    <div>
+      <input value={text} onChange={(e) => setText(e.target.value)} placeholder="A number" />
+      <BigList search={slowText} />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+--- task
+Make <code>slowText</code> a value that may come later: <code>React.useDeferredValue(text)</code>.
+--- swap
+const slowText = text;
+==>
+const slowText = React.useDeferredValue(text);
+--- expect code
+/slowText\s*=\s*(?:React\.)?useDeferredValue\(\s*text\s*\)/
+=== more-hooks | The small hooks | useId, useLayoutEffect, useSyncExternalStore: what they are for. | a
+Four hooks that you need rarely. It is enough to know that they exist.
+
+**useId** gives a name that is unique on the page. A label needs the id of its field, and your component may be there five times:
+
+~~~
+const id = React.useId();
+<label htmlFor={id}>Name</label>
+<input id={id} />
+~~~
+
+Not for keys in lists. Those come from your data.
+
+**useLayoutEffect** runs before the eye sees the page. Use it to measure something and move it:
+
+@@steps
+React changes the page | The tip is in the page, at the wrong place. Nobody has seen it yet.
+useLayoutEffect | Measure: it would go over the edge. Move it 40 pixels to the left.
+The browser paints | People see only the right place.
+useEffect | Runs now. If you had moved the tip here, it would have jumped.
+@@end
+
+**useSyncExternalStore** reads something that lives outside React and can change: is the browser online? How wide is the window?
+
+~~~
+const online = React.useSyncExternalStore(
+  (call) => {
+    addEventListener("online", call); addEventListener("offline", call);
+    return () => { removeEventListener("online", call); removeEventListener("offline", call); };
+  },
+  () => navigator.onLine
+);
+~~~
+
+**useDebugValue** shows a text next to your own hook in the React DevTools.
+--- quiz
+A tip jumps for a moment before it is in the right place. What helps? ¦ useLayoutEffect ¦ useId ¦ useMemo ¦ It runs before the browser paints, so nobody sees the wrong place.
+--- start
+%%react
+<script type="text/babel">
+function Field({ label }) {
+  const id = "field";
+  return (
+    <p>
+      <label htmlFor={id}>{label}</label>{" "}
+      <input id={id} />
+    </p>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <div><Field label="Name" /><Field label="City" /></div>
+);
+</script>
+--- task
+Click on the word "City": the cursor goes into the wrong field, because both have the same id. Use <code>React.useId()</code>.
+--- swap
+const id = "field";
+==>
+const id = React.useId();
+--- expect code
+/const id\s*=\s*(?:React\.)?useId\(\s*\)/
+=== fetch-tools | Tools for data from a server | Why TanStack Query saves you a hundred lines. | a | after=load-data
+You know how to load data with an effect. In a real app you soon want more: do not load the same twice, load again when people come back, try again after an error, show old data while new data comes. Everybody writes the same code. So take a tool: **TanStack Query** (or SWR).
+
+~~~
+const { data, isPending, error } = useQuery({
+  queryKey: ["courses", city],
+  queryFn: () => fetch("/api/courses?city=" + city).then((r) => r.json())
+});
+
+if (isPending) return <p>Loading ...</p>;
+if (error) return <p>That did not work.</p>;
+return <List items={data} />;
+~~~
+
+@@talk Page A, Box, Server, Page B
+Page A > Box | ["courses", "salem"] | The key is the name of the data.
+Box > Server | nothing here, please load | The first time.
+Server > Page A | 12 courses | The answer also stays in the box.
+Page B > Box | ["courses", "salem"] | Another page wants the same.
+Box > Page B | 12 courses, at once | No waiting. In the background it asks if there is something new.
+@@end
+
+After a change you say which data is old now:
+
+~~~
+const save = useMutation({
+  mutationFn: addCourse,
+  onSuccess: () => client.invalidateQueries({ queryKey: ["courses"] })
+});
+~~~
+
+The most important thought: data from the server is **not your state**. It is a copy, and copies get old. Keep it in the box, not in [[useState]].
+
+The task builds a tiny box, so you see that there is no magic in it.
+--- quiz
+What is the queryKey? ¦ The name under which the answer is kept ¦ A password ¦ The number of tries ¦ Same key, same data. Another city has another key.
+--- start
+%%react
+<script type="text/babel">
+let asked = 0;
+function server(city) {
+  asked = asked + 1;
+  return new Promise((done) => setTimeout(() => done("3 courses in " + city), 500));
+}
+
+const box = {};
+function load(city) {
+  return server(city);
+}
+
+function App() {
+  const [text, setText] = React.useState("Choose a city.");
+  const show = async (city) => { setText("Loading ..."); setText((await load(city)) + " (asked the server " + asked + " times)"); };
+  return (
+    <div>
+      <button onClick={() => show("Salem")}>Salem</button>{" "}
+      <button onClick={() => show("Madurai")}>Madurai</button>
+      <p>{text}</p>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+--- task
+Each click asks the server again. In <code>load</code>, keep the promise: if <code>box[city]</code> is empty, put <code>server(city)</code> into it. Then return <code>box[city]</code>.
+--- swap
+  return server(city);
+==>
+  if (!box[city]) box[city] = server(city);
+  return box[city];
+--- expect code
+/(?:if\s*\(\s*!box\[city\]\s*\)\s*\{?\s*box\[city\]\s*=\s*server\(city\)\s*;?\s*\}?\s*return box\[city\]|return\s*\(?\s*box\[city\]\s*(?:\?\?=|\|\|=)\s*server\(city\))/
+=== react-typescript | React with TypeScript | Describe props so that mistakes turn red while you type. | a
+Which props does [[<Card>]] need? With TypeScript the editor tells you, and a wrong one is red before you even save.
+
+~~~
+type CardProps = {
+  name: string;
+  marks: number;
+  city?: string;                       // may be missing
+  size?: "small" | "big";              // only these two
+  onOpen: (id: number) => void;
+  children?: React.ReactNode;          // anything that can be drawn
+};
+
+function Card({ name, marks, city = "Chennai", onOpen }: CardProps) { ... }
+~~~
+
+@@steps
+<Card name="Asha" /> | You forget marks.
+Property 'marks' is missing | The editor shows it at once. Not a user, three weeks later.
+<Card marks="85" ... /> | Text instead of a number.
+Type 'string' is not assignable to type 'number' | Caught as well.
+<Card size="huge" ... /> | Only "small" and "big" are allowed. The editor even offers you both.
+@@end
+
+The rest of the types you need:
+
+~~~
+const [user, setUser] = useState<User | null>(null);
+const box = useRef<HTMLInputElement>(null);
+function change(e: React.ChangeEvent<HTMLInputElement>) { ... }
+function send(e: React.FormEvent) { ... }
+~~~
+
+- [[useState(0)]] needs nothing. TypeScript sees that it is a number.
+- A file with JSX ends in [[.tsx]].
+- A new project: [[npm create vite@latest my-app -- --template react-ts]].
+
+Types are only for you. They are gone in the finished app. Data from a server is not checked by them, for that you need for example **Zod**.
+--- quiz
+What does city?: string mean? ¦ city may be missing ¦ city is a question ¦ city must be empty ¦ The question mark makes a prop optional.
+--- start
+%%react
+%%tsx
+<script type="text/babel" data-presets="tsx">
+type CardProps = {
+  name: string;
+};
+
+function Card({ name }: CardProps) {
+  return <p>{name}</p>;
+}
+
+ReactDOM.createRoot(document.getElementById("root")!).render(<Card name="Asha" />);
+</script>
+--- task
+Add a second prop <code>marks</code> of the type <code>number</code>: in <code>CardProps</code>, in the brackets, in the paragraph as <code>{name}: {marks}</code>, and give <code>marks={91}</code> at the bottom.
+--- swap
+  name: string;
+==>
+  name: string;
+  marks: number;
+====
+{ name }: CardProps
+==>
+{ name, marks }: CardProps
+====
+<p>{name}</p>
+==>
+<p>{name}: {marks}</p>
+====
+<Card name="Asha" />
+==>
+<Card name="Asha" marks={91} />
+--- expect code
+/marks:\s*number[\s\S]*\{\s*name\s*,\s*marks\s*\}\s*:\s*CardProps[\s\S]*\{name\}:\s*\{marks\}[\s\S]*<Card(?=[^>]*marks=\{\s*\d+\s*\})/
+=== react-testing | Test your components | Click like a user and check what is on the page. | a
+You change a component. Is everything still working? Clicking through the whole app every time takes long, and you forget something. A **test** does it in a second.
+
+The tools: **Vitest** runs the tests, **React Testing Library** draws your component and clicks.
+
+~~~
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+test("adds one", async () => {
+  render(<Counter />);
+  await userEvent.click(screen.getByRole("button", { name: "Add" }));
+  expect(screen.getByText("Count: 1")).toBeInTheDocument();
+});
+~~~
+
+@@steps
+render(<Counter />) | Draw it on a small test page.
+getByRole("button", { name: "Add" }) | Find it the way people do: a button with the word "Add".
+click | Do what a user does.
+expect(...) | Is "Count: 1" on the page? Yes: green. No: red, and you see the page.
+@@end
+
+The main idea: **test what people see, not how it is built**. Do not ask "is the state 1?". Ask "does the page show 1?". Then you can rebuild the inside, and the test still fits.
+
+Look for things in this order: [[getByRole]], [[getByLabelText]], [[getByText]]. If you cannot find your button by its role, a blind person cannot find it either.
+
+- [[getBy]] gives an error if there is nothing. [[queryBy]] gives null: good for "it is **not** there". [[findBy]] waits: good for loaded data.
+--- quiz
+What should a test look at? ¦ What people see on the page ¦ The names of the state ¦ The number of lines ¦ Then the inside may change without breaking the test.
+--- start
+%%react
+%%reacttest
+<pre id="log"></pre>
+<script type="text/babel">
+const { render, screen, fireEvent } = TestingLibraryReact;
+const log = (t) => { document.getElementById("log").textContent += t + "\n"; };
+
+function Counter() {
+  const [count, setCount] = React.useState(0);
+  return <div><p>Count: {count}</p><button onClick={() => setCount(count + 1)}>Add</button></div>;
+}
+
+render(<Counter />);
+log(screen.queryByText("Count: 0") ? "✓ starts at 0" : "✗ starts at 0");
+// your click
+log(screen.queryByText("Count: 1") ? "✓ adds one" : "✗ adds one");
+</script>
+--- task
+The second check is red because nobody clicks. Add a click before it: <code>fireEvent.click(screen.getByRole("button", { name: "Add" }));</code>
+--- swap
+// your click
+==>
+fireEvent.click(screen.getByRole("button", { name: "Add" }));
+--- expect code
+/fireEvent\.click\(\s*screen\.getBy(?:Role\(\s*["']button["'](?:\s*,\s*\{[^}]*\})?\s*\)|Text\(\s*["']Add["']\s*\))\s*\)/
+=== react-accessible | Apps that everybody can use | Keyboard, screen reader and focus in React. | a
+In a React app nothing is loaded again. A person who sees notices that the page has changed. A person with a screen reader hears **nothing**. So you must help a little.
+
+1. **Real elements.** [[<button>]], [[<a>]], [[<label>]], [[<dialog>]]. A [[<div onClick>]] cannot be reached with the keyboard.
+2. **Move the focus.** After a page change put it on the new heading ([[tabIndex={-1}]] and a ref). After closing a window, back to the button.
+3. **Say what happened.** A message in [[<p role="status">]] is read aloud as soon as its text changes.
+4. **Errors next to the field**, connected with [[aria-describedby]].
+
+@@talk Person, Screen reader, Your app
+Person > Your app | presses "Add to basket" | On the screen the small number at the top changes.
+Your app > Screen reader | nothing | Without help the person does not know if it worked.
+Your app > Screen reader | role="status": Book added, 3 items | Now the text changes in a status element.
+Screen reader > Person | "Book added, 3 items" | Said aloud, without moving the focus.
+@@end
+
+The status element must be on the page **before** its text changes. If you add both at the same time, many screen readers stay silent.
+
+Test it yourself in two minutes: put the mouse away. Can you do everything with Tab, Enter and Escape? Do you always see where you are? Then run Lighthouse or the axe extension. They find about a third of the problems. The rest you find by trying.
+--- quiz
+What is role="status" for? ¦ Its new text is read aloud ¦ It makes text green ¦ It hides the text ¦ So people hear that something happened, without moving the focus.
+--- start
+%%react
+<script type="text/babel">
+function Shop() {
+  const [n, setN] = React.useState(0);
+  return (
+    <div>
+      <span onClick={() => setN(n + 1)}>Add a book</span>
+      <p role="status">{n ? n + " books in the basket" : ""}</p>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<Shop />);
+</script>
+--- task
+The message is right, but the "button" is a <code>span</code>. Nobody can reach it with the Tab key. Make it a real <code>button</code>.
+--- swap
+<span onClick={() => setN(n + 1)}>Add a book</span>
+==>
+<button onClick={() => setN(n + 1)}>Add a book</button>
+--- expect code
+/<button(?:\s+type="button")?\s+onClick=[\s\S]*?>\s*Add a book\s*<\/button>/
+=== react-19 | What React 19 brought | Actions, use and other news, and how they work inside. | a
+React 19 came at the end of 2024. The biggest help is with **forms**. Before, you wrote three states for each form: waiting, error, result. Now one hook does it:
+
+~~~
+const [message, send, waiting] = useActionState(async (old, form) => {
+  const answer = await saveName(form.get("name"));
+  return answer.ok ? "Saved" : "That did not work";
+}, "");
+
+<form action={send}>
+  <input name="name" />
+  <button disabled={waiting}>Save</button>
+  <p>{message}</p>
+</form>
+~~~
+
+@@talk You, Form, Action, Server
+You > Form | Save | The form calls your function, without preventDefault.
+Form > Action | waiting = true | The button is locked by itself.
+Action > Server | saveName("Asha") | Your function may wait with await.
+Server > Action | ok | What you return becomes the new message.
+Action > You | "Saved", waiting = false | And the fields are emptied.
+@@end
+
+More news:
+
+- [[useOptimistic]]: show the result at once, and take it back if the server says no. A heart turns red before the answer is there.
+- [[use(promise)]] and [[use(Context)]]: read them while drawing, even inside an [[if]].
+- [[ref]] is a normal prop, [[<Context value={...}>]] works without [[.Provider]].
+- [[<title>]] and [[<meta>]] can stand in any component. React moves them to the head.
+
+Your old code still works. Moving from 18 to 19 is mostly a small job.
+
+This page runs React 18, so the task lets you build a small [[useAction]] yourself. After that the real one has no secrets.
+--- quiz
+What does useOptimistic do? ¦ It shows the result before the server has answered ¦ It makes the server faster ¦ It hides errors ¦ If the server says no, React goes back to the old value.
+--- start
+%%react
+<script type="text/babel">
+function useAction(work, start) {
+  const [result, setResult] = React.useState(start);
+  const [waiting, setWaiting] = React.useState(false);
+  async function send(e) {
+    e.preventDefault();
+    setResult(await work(new FormData(e.target)));
+  }
+  return [result, send, waiting];
+}
+
+function Form() {
+  const [message, send, waiting] = useAction(async (form) => {
+    await new Promise((done) => setTimeout(done, 900));   // plays the server
+    return "Saved: " + form.get("name");
+  }, "");
+  return (
+    <form onSubmit={send}>
+      <input name="name" defaultValue="Asha" /> <button disabled={waiting}>{waiting ? "Saving ..." : "Save"}</button>
+      <p>{message}</p>
+    </form>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<Form />);
+</script>
+--- task
+The button is never locked. In <code>send</code>, call <code>setWaiting(true)</code> before the work and <code>setWaiting(false)</code> after it.
+--- swap
+    setResult(await work(new FormData(e.target)));
+==>
+    setWaiting(true);
+    setResult(await work(new FormData(e.target)));
+    setWaiting(false);
+--- expect code
+/setWaiting\(\s*true\s*\)[\s\S]*await work\([\s\S]*setWaiting\(\s*false\s*\)/
+=== server-components | Components on the server | Know what runs where, and what "use client" means. | a
+A normal React app begins with an empty page. The browser loads the JavaScript, then the data, then you see something. On a slow phone this takes seconds.
+
+**Server components** run on the server. They can read the database directly, and they send only the finished result. Their code never reaches the browser.
+
+~~~
+// a server component: no hooks, no clicks
+export default async function Courses() {
+  const list = await db.course.findMany();
+  return list.map((c) => <Course key={c.id} {...c} />);
+}
+
+// Like.jsx
+"use client";               // this one goes to the browser
+export default function Like() {
+  const [on, setOn] = useState(false);
+  return <button onClick={() => setOn(!on)}>{on ? "♥" : "♡"}</button>;
+}
+~~~
+
+@@talk Browser, Server, Database
+Browser > Server | give me /courses | You open the page.
+Server > Database | find all courses | The server component asks directly, no API in between.
+Database > Server | 40 rows | Back in a few milliseconds.
+Server > Browser | finished page + code of Like | The page is visible at once. Only the small heart needs JavaScript.
+@@end
+
+Which one do I need?
+
+- Data from the database, secret keys, big packages: **server**.
+- State, effects, clicks, browser things such as localStorage: **client**.
+
+A server component can contain client components. The other way round it works only through [[children]].
+
+You need a framework for this, mostly **Next.js**. In a Vite project all components are client components. That is fine too.
+--- quiz
+Which part needs "use client"? ¦ A button with useState ¦ A list from the database ¦ A heading ¦ State and clicks exist only in the browser.
+--- start
+%%react
+<script type="text/babel">
+// Which kind is it? Write "server" or "client".
+const parts = [
+  { name: "List of courses from the database", kind: "server" },
+  { name: "Search field with useState", kind: "server" },
+  { name: "Footer with links", kind: "server" }
+];
+
+function App() {
+  return <ul>{parts.map((p) => <li key={p.name}>{p.name}: <b>{p.kind}</b></li>)}</ul>;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+--- task
+One of the three is wrong. Change its <code>kind</code> to <strong>"client"</strong>.
+--- swap
+{ name: "Search field with useState", kind: "server" }
+==>
+{ name: "Search field with useState", kind: "client" }
+--- expect code
+/database",\s*kind:\s*"server"[\s\S]*useState",\s*kind:\s*["']client["'][\s\S]*links",\s*kind:\s*"server"/
+=== put-online | Put your app on the internet | Build it, choose a free host and avoid the three usual problems. | a
+A finished React app is only a folder with files. Any host for simple files can show it, and many are free for small projects: Netlify, Vercel, Cloudflare Pages, GitHub Pages.
+
+~~~
+npm run build        # makes the folder dist
+npm run preview      # look at the finished app on your computer
+~~~
+
+@@talk You, GitHub, Host, Visitor
+You > GitHub | git push | Your code goes up.
+GitHub > Host | something is new | The host is connected with your repository.
+Host > Host | npm run build | It builds the app itself. If the build fails, the old version stays online.
+Host > Visitor | https://your-app... | One minute later everybody has the new version.
+@@end
+
+The three usual problems:
+
+1. **A reload on /courses shows 404.** The host looks for a file with this name. Tell it to give back [[index.html]] for all addresses. (On Netlify: a file [[public/_redirects]] with the line [[/* /index.html 200]].)
+2. **A white page on GitHub Pages.** Your app lives in a folder there. Write [[base: "/my-app/"]] into [[vite.config.js]].
+3. **It works at home, but not online.** Mostly [[localhost]] is still written in the code. Use a variable: [[import.meta.env.VITE_API_URL]].
+
+Everything that begins with [[VITE_]] can be read by every visitor. **Never** put a password or a secret key there. Secrets belong on a server.
+--- quiz
+Where may a secret key not stand? ¦ In a variable that begins with VITE_ ¦ On the server ¦ In a password manager ¦ These values are built into the files that every visitor downloads.
+--- start
+%%react
+<script type="text/babel">
+// Vite puts your variables here. We play it with an object.
+const env = { VITE_API_URL: "https://api.my-app.example" };
+
+function App() {
+  const url = "http://localhost:3000/courses";
+  return <p>I load from: {url}</p>;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+--- task
+Online there is no localhost. Build the address from <code>env.VITE_API_URL</code> and <code>"/courses"</code>.
+--- swap
+const url = "http://localhost:3000/courses";
+==>
+const url = env.VITE_API_URL + "/courses";
+--- expect code
+/url\s*=\s*(?:env\.VITE_API_URL\s*\+\s*["']\/courses["']|`\$\{\s*env\.VITE_API_URL\s*\}\/courses`)/
+=== project-board | Project: a task board | Three columns, cards that move, a reducer in the middle. | a | after=project-shop
+The last project: a board as in Trello. Columns "To do", "Doing", "Done", and cards that you move.
+
+How do you store it? Not three lists. One list, and each card knows its column:
+
+~~~
+{ id: 2, text: "Write tests", column: "doing" }
+~~~
+
+Then a move is one small change, and a card can never be in two columns or in none.
+
+@@steps
+{ type: "move", id: 2, step: 1 } | A button only says what happened.
+reducer(cards, action) | One function knows all rules. It gives back a new list.
+"doing" → "done" | For card 2 the next column. For all others: unchanged.
+draw | Each column filters its own cards.
+@@end
+
+Everything comes together here: list and key, calculated values, a reducer, props down and events up.
+
+Go on by yourself:
+
+- a field to add a card,
+- save in localStorage,
+- drag and drop (the package **dnd-kit**, it also works with the keyboard),
+- a test: move a card, and check that it stands in the next column.
+
+Put it on the internet and link it in your resume. One finished app says more than ten certificates.
+--- quiz
+Why one list and not three? ¦ A card can never be in two columns ¦ Three lists are forbidden ¦ It looks nicer ¦ With one value for the column, impossible states cannot exist.
+--- start
+%%react
+<style>.board { display: flex; gap: 10px; } .col { flex: 1; background: #eef1f8; border-radius: 10px; padding: 10px; } .card { background: #fff; border-radius: 8px; padding: 8px; margin: 8px 0; }</style>
+<script type="text/babel">
+const COLUMNS = ["To do", "Doing", "Done"];
+
+function reducer(cards, action) {
+  if (action.type === "move") {
+    return cards;
+  }
+  return cards;
+}
+
+function Board() {
+  const [cards, send] = React.useReducer(reducer, [
+    { id: 1, text: "Plan", column: 1 }, { id: 2, text: "Write tests", column: 0 }, { id: 3, text: "Draw the logo", column: 0 }
+  ]);
+  return (
+    <div className="board">
+      {COLUMNS.map((name, i) => (
+        <div className="col" key={name}>
+          <b>{name}</b>
+          {cards.filter((c) => c.column === i).map((c) => (
+            <div className="card" key={c.id}>
+              {c.text}<br />
+              {i > 0 && <button onClick={() => send({ type: "move", id: c.id, step: -1 })} aria-label={"Move " + c.text + " back"}>←</button>}
+              {i < 2 && <button onClick={() => send({ type: "move", id: c.id, step: 1 })} aria-label={"Move " + c.text + " on"}>→</button>}
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<Board />);
+</script>
+--- task
+The arrows do nothing. In the reducer, give back <code>cards.map(...)</code>: the card with <code>action.id</code> becomes a copy with <code>column: c.column + action.step</code>, all others stay.
+--- swap
+    return cards;
+  }
+==>
+    return cards.map((c) => (c.id === action.id ? { ...c, column: c.column + action.step } : c));
+  }
+--- expect code
+/cards\.map\(\s*\(?(\w+)\)?\s*=>[\s\S]*?\1\.id\s*===?\s*action\.id[\s\S]*?\{\s*\.\.\.\1\s*,\s*column:\s*\1\.column\s*\+\s*action\.step\s*\}/

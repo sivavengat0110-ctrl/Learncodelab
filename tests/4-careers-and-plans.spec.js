@@ -1,4 +1,4 @@
-const { test, expect, done } = require('./helpers');
+const { test, expect, order, done } = require('./helpers');
 
 test('Find a career by name, with a spelling mistake', async ({ page }) => {
   await page.goto('/careers/index.html'); await expect(page.locator('.role-cards li:visible')).toHaveCount(92); await page.locator('.role-find input').fill('devops'); await expect(page.locator('.role-cards li:visible').first()).toBeVisible(); expect(await page.locator('.role-cards li:visible').count()).toBeLessThan(40);
@@ -39,6 +39,6 @@ test('Software engineer: every choice changes the path, and it is remembered', a
   await page.locator('[name="se-fw"][value="django"]').check({ force: true }); await page.locator('[name="se-front"][value="angular"]').check({ force: true }); await page.locator('[name="se-db"][value="mongodb"]').check({ force: true }); await page.reload(); await expect(now).toHaveText('Python \u00b7 Django \u00b7 Angular \u00b7 MongoDB'); await expect(road).toContainText('Data with MongoDB');
 });
 test('Software engineer: "I know this" makes the way shorter, finished courses count too', async ({ page }) => {
-  await done(page, 'git'); await page.goto('/careers/software-engineer.html'); const left = async () => +(await page.locator('#se-sum div').nth(1).textContent()).match(/\d+/)[0], a = await left(); await expect(page.locator('[data-id=git]')).toHaveClass(/full/); await page.locator('[data-know=html]').check(); await expect(page.locator('#se-go')).toContainText('Start with CSS'); expect(await left()).toBe(a - 24); await page.reload(); await expect(page.locator('[data-know=html]')).toBeChecked();
+  await done(page, 'git'); await page.goto('/careers/software-engineer.html'); const left = async () => +(await page.locator('#se-sum div').nth(1).textContent()).match(/\d+/)[0], a = await left(); await expect(page.locator('[data-id=git]')).toHaveClass(/full/); await page.locator('[data-know=html]').check(); await expect(page.locator('#se-go')).toContainText('Start with CSS'); expect(await left()).toBe(a - order('html').length); await page.reload(); await expect(page.locator('[data-know=html]')).toBeChecked();
   await page.locator('#se-goal').click(); await page.goto('/dashboard.html'); await expect(page.locator('#goal')).toContainText('Software Engineer');
 });

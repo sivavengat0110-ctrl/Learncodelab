@@ -155,18 +155,6 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var m = slot.querySelector('details[open]'); if (m) { m.removeAttribute('open'); m.querySelector('summary').focus(); } } });
 })();
 
-// ---- Only for the owner: a line with the way to the dashboard on the main pages ----
-(function () {
-  var P = window.CNProgress, slot = document.getElementById('acct-slot'), main = document.querySelector('main'); if (!P || !P.enabled || !slot || !main || !/(^|\/)(index(\.html)?|dashboard(\.html)?|college(\.html)?)?$/.test(location.pathname)) return;
-  var root = slot.getAttribute('data-root') || '', bar = null;
-  function draw() {
-    var p = P.session() && P.plan(); if (!p || !p.owner) { if (bar) { bar.remove(); bar = null; } return; } if (bar) return;
-    bar = document.createElement('nav'); bar.className = 'own-bar'; bar.setAttribute('aria-label', 'Only for you, the owner'); bar.innerHTML = '<div class="wrap"><b>Owner</b>' + [['overview', 'Dashboard'], ['colleges', 'Colleges'], ['single', 'Single students'], ['messages', 'Inbox'], ['questions', 'Plans and questions'], ['courses', 'Courses']].map(function (x) { return '<a href="' + root + 'owner.html#' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</div>'; main.prepend(bar);
-    if (/owner(\.html)?$/.test(location.pathname)) return; P.ask('owner_overview', {}).then(function (o) { var n = o.requests.filter(function (r) { return !r.done; }).length; if (n && bar) { var e = document.createElement('em'); e.textContent = n; e.setAttribute('aria-label', n + ' open'); bar.querySelector('[href$="#messages"]').appendChild(e); } }, function () { /* the links are enough */ });
-  }
-  draw(); document.addEventListener('cn:plan', draw); document.addEventListener('cn:progress', draw);
-})();
-
 // ---- Toast and congratulations ----
 (function () {
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

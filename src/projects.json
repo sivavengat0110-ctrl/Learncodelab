@@ -1,0 +1,144 @@
+[
+ {
+  "slug": "build-expense-tracker",
+  "title": "Expense tracker with a chart",
+  "tier": 2,
+  "what": "A page where you write down what you spend. It keeps everything after a reload and shows where the money goes.",
+  "stack": [
+   "HTML",
+   "CSS",
+   "JavaScript"
+  ],
+  "hours": 4,
+  "steps": 5
+ },
+ {
+  "slug": "build-student-register",
+  "title": "Student register with MySQL",
+  "tier": 2,
+  "what": "Your first full app: a page, a server and a MySQL database that talk to each other. Add, change, search and delete students.",
+  "stack": [
+   "HTML",
+   "JavaScript",
+   "Node.js",
+   "MySQL"
+  ],
+  "hours": 6,
+  "steps": 6
+ },
+ {
+  "slug": "build-quiz-scores",
+  "title": "Quiz app with a high score list",
+  "tier": 2,
+  "what": "Questions with a clock, points for fast answers and a list of the best players. The right answers never leave the server.",
+  "stack": [
+   "Python",
+   "Flask",
+   "SQLite",
+   "HTML",
+   "CSS"
+  ],
+  "hours": 5,
+  "steps": 6
+ },
+ {
+  "slug": "build-library-desk",
+  "title": "Library desk: lend and return books",
+  "tier": 2,
+  "what": "The desk of a small library. Lend a book, take it back, see who is late. Two people can never get the same copy.",
+  "stack": [
+   "Python",
+   "Flask",
+   "MySQL",
+   "HTML"
+  ],
+  "hours": 7,
+  "steps": 5
+ },
+ {
+  "slug": "build-online-shop",
+  "title": "Online shop, from zero to live",
+  "tier": 3,
+  "what": "A real shop with accounts, a cart, orders and an admin page. At the end it has its own link on the internet.",
+  "stack": [
+   "Node.js",
+   "Express",
+   "PostgreSQL",
+   "HTML",
+   "CSS"
+  ],
+  "hours": 14,
+  "steps": 7
+ },
+ {
+  "slug": "build-job-board",
+  "title": "Job board for your college",
+  "tier": 3,
+  "what": "Companies write jobs, students search and apply, and the placement office checks everything first. Three roles, one website, online.",
+  "stack": [
+   "Python",
+   "Flask",
+   "PostgreSQL",
+   "HTML",
+   "CSS"
+  ],
+  "hours": 14,
+  "steps": 8
+ },
+ {
+  "slug": "build-short-links-api",
+  "title": "Short link service with an API",
+  "tier": 3,
+  "what": "Long addresses become short ones, with keys, limits, statistics and tests. This is what back-end teams build every day.",
+  "stack": [
+   "Python",
+   "FastAPI",
+   "SQLite",
+   "Docker"
+  ],
+  "hours": 8,
+  "steps": 7
+ },
+ {
+  "slug": "build-live-chat",
+  "title": "Live chat server",
+  "tier": 3,
+  "what": "Messages that appear at once on every screen, with rooms, history and limits. No reload, no waiting.",
+  "stack": [
+   "Node.js",
+   "WebSocket",
+   "SQLite",
+   "HTML"
+  ],
+  "hours": 8,
+  "steps": 7
+ },
+ {
+  "slug": "build-college-helper",
+  "title": "AI helper for a college website",
+  "tier": 3,
+  "what": "A chat box that answers questions about your college, only from your own texts. When it does not know, it says so. It costs nothing.",
+  "stack": [
+   "Node.js",
+   "Express",
+   "Gemini API",
+   "HTML"
+  ],
+  "hours": 8,
+  "steps": 7
+ },
+ {
+  "slug": "build-resume-match",
+  "title": "AI resume checker in the browser",
+  "tier": 3,
+  "what": "Paste a resume and a job. A small AI model in the browser says how well they fit and what is missing. No server, no key, no cost, and the resume never leaves the computer.",
+  "stack": [
+   "JavaScript",
+   "Transformers.js",
+   "HTML",
+   "CSS"
+  ],
+  "hours": 6,
+  "steps": 7
+ }
+]

@@ -1,0 +1,178 @@
+@ number series
+% A row of numbers follows a rule. Your job is to find it, and the fastest way is to look at the steps between the numbers.
+- Write the steps below the numbers. Are they equal? Do they grow by the same amount?
+- Big jumps: try times 2 or times 3, maybe plus a little.
+- Up and down: two rows are mixed. Look at every second number.
+- Know the squares up to 20 and the cubes up to 10.
+! Test your rule on all numbers, not only on the first three.
+@ letter series
+% Letters are numbers in disguise: A is 1, Z is 26. Turn them into numbers and it is a number series.
+- Remember E 5, J 10, O 15, T 20, Y 25. From there you count quickly.
+- With groups like BDF, look at the first letters alone, then the second ones, then the third ones.
+- After Z comes A again.
+! Do not count the letter where you start. From C, two forward is E.
+@ coding and decoding
+% Somebody has hidden a word. Compare the word with its code letter by letter and find out what happened.
+- Write the numbers of the letters. The same difference everywhere? Then it is a simple shift.
+- Differences +1, +2, +3: it grows.
+- A and Z, B and Y, C and X: the alphabet in a mirror. Both numbers add up to 27.
+- Words for words: find the word that is in both sentences.
+! Check if the word was turned around first.
+@ blood relations
+% Do not keep it in your head. Draw a small family tree, and the answer is on the paper.
+- Older people up, children down, husband and wife side by side.
+- Mark men with a square and women with a circle.
+- Start with the last person of the question and go back step by step.
+- “The only son of my father” is me, if I am a man.
+! A name does not tell you if it is a man or a woman. Only the word does: brother, mother, son.
+@ directions
+% Draw a small cross: north up, south down, east right, west left. Then walk the way with your pencil.
+- A left and a right turn cancel each other.
+- How far from the start? Often a right triangle: 3-4-5, 6-8-10, 5-12-13.
+- In the morning shadows fall to the west, in the evening to the east.
+! Left and right are seen by the person who walks, not by you.
+@ order and ranking
+% A row, a race, a list of marks. Draw a line and put the names on it.
+- People in the row = place from the left + place from the right − 1.
+- “Taller than” facts: write them as one long chain with >.
+- If two people change places, the place of one tells you the old place of the other.
+! Do not forget the −1. You count the person only once.
+@ analogies
+% “Pen is to write like knife is to ...” Say the first pair as a full sentence: “A pen is used to write.” Then use the same sentence for the second pair.
+- Look for: tool and use, part and whole, child and parent, opposite, person and place.
+- For numbers, try the square, the cube, and times the next number.
+- For letters, count the steps.
+! The right word must fit the sentence, not only the theme.
+@ odd one out
+% Three things share something. Find what it is, and the fourth one falls out by itself.
+- Say it aloud: “These are all ...”
+- Numbers: prime? square? even? divided by the same number?
+- Letters: is the step between them the same?
+! More than one answer seems right? Look for the strongest rule, the one that three of them share exactly.
+@ seating in a row
+% Draw five empty places and fill them. Start with the sentence that leaves only one way.
+- First the fixed ones: “sits in the middle”, “sits at the left end”.
+- Then the pairs: “directly to the left of”.
+- At last the soft ones: “not next to”, “somewhere to the right of”.
+- Two ways left? Draw both and look which one breaks.
+= Three friends sit in a row. Asha is not at an end. Ravi sits to the right of Asha. Who sits on the left? The third one is Meena. || Meena || Asha must be in the middle. Ravi is on her right. Only the left place is free.
+! Look which way the people look. If they look at you, their left is your right. Here we always say left and right as on the picture.
+@ round table
+% A round table has no start. So put one person anywhere, and go on from there.
+- Who looks at the middle has the left hand clockwise.
+- With six people, “opposite” means three places further.
+- Neighbours are the two people on both sides.
+! In a circle, the last place is next to the first one.
+@ puzzles
+% Floors, boxes, days: it is always a table with empty places. Draw it, then use the facts from strong to weak.
+- Strong: “on floor 3”. Middle: “directly above”. Weak: “lower than”.
+- Cross out what is not possible. Often only one place is left.
+- Read all facts again when you are stuck. One of them has become strong.
+! Do not guess. If you must, write down that it was a guess, so that you can go back.
+@ clocks
+% The big hand makes 6 degrees in a minute, the small one half a degree. So in one minute the big hand wins 5.5 degrees.
+- Small hand: 30 × hours + half of the minutes.
+- Big hand: 6 × minutes.
+- Angle: the difference. More than 180? Take it away from 360.
+- In a mirror: 11:60 minus the time.
+! At half past three, the small hand is not on the 3. It is in the middle between 3 and 4.
+@ calendars
+% Every 7 days the same day comes back. So only the rest after dividing by 7 counts.
+- 100 days = 14 weeks and 2 days: go 2 days on.
+- A normal year moves the day by 1, a leap year by 2.
+- Leap years can be divided by 4. Full hundreds only if they can be divided by 400.
+! The 29th of February counts only if it lies between your two dates.
+@ syllogism
+% All, some, no: draw circles. If you can draw one picture where the result is wrong, then it does not follow.
+- All cats are animals: one circle inside the other.
+- Some: the circles share a part. No: they do not touch.
+- “Some A are B” also means “some B are A”.
+- “All A are B” does not mean “all B are A”.
+! Forget what you know about the world. Only the two sentences count.
+@ data sufficiency
+% You do not have to find the answer. You only have to say if it can be found.
+- Look at fact I alone. Then forget it and look at fact II alone.
+- Only then look at both together.
+- One clear number means: enough. Two possible numbers mean: not enough.
+! Do not calculate to the end. It costs time and brings nothing.
+@ inequalities
+% A > B ≥ C is a path. You can walk along signs that show the same way, and only then you know something.
+- One sharp sign (> or <) on the way makes the result sharp.
+- Only ≥ and =: the result is ≥.
+- Signs in two directions: you know nothing.
+! A > B and C > B says nothing about A and C.
+@ conclusions
+% What follows for sure from the text? Not what is likely, not what you know from the news.
+- Ask: could the text be true and the result false? Then it does not follow.
+- “Some” is at least one. “Most” is not all.
+- New words that are not in the text are a warning sign.
+= All boxes in this room are locked. This box is open. I: This box is not from this room. II: Someone has the key. What follows? || Only I || A box from this room would be locked. About a key we know nothing.
+= Most shops here close at 9. The bakery is here. I: The bakery closes at 9. II: Some shops close at 9. || Only II || Most is not all, so the bakery can be different.
+! A clever guess is still a guess.
+@ assumptions
+% What must the speaker believe, so that the sentence makes sense?
+- Turn the idea around. Does the sentence fall apart? Then it was needed.
+- “Only”, “all” and “never” are mostly too strong.
+- An advice needs two things: that it can be done, and that it helps.
+= “Use this cream for soft hands.” I: People want soft hands. II: No other cream works. || Only I || Without I nobody would say it. II is more than the speaker needs.
+= “Come by bus, there is no parking.” I: A bus goes there. II: All guests have a car. || Only I || If no bus went there, the advice would be useless. Some guests with a car are enough.
+! It is not about what is true. It is about what the speaker takes for granted.
+@ arguments
+% A strong argument speaks about the question and shows a real effect. A weak one is about taste, luck or one single friend.
+- Strong: a real result that matters for many people.
+- Weak: “everybody says so”, “other countries do it”, “it is modern”.
+- Yes and no can both be strong.
+= Should schools start later? I: Yes, tired children learn less. II: No, my school starts at 7 too. || Only I is strong || Tired children are a real effect. One school proves nothing.
+= Should the town have more bins? I: Yes, less rubbish lies on the street. II: Yes, green bins look nice. || Only I is strong || Clean streets matter. The colour does not.
+! Your own opinion does not count here.
+@ letters and words
+% Dictionary order, letter pairs, words inside words. Slow and clean wins here.
+- Dictionary: compare letter by letter, from the left.
+- Short word first: CAR comes before CART.
+- Words from letters: check letters that you need two times.
+! With letter pairs, count forward and backward.
+@ input and output
+% A machine changes something in each step. Look at two steps that stand next to each other, and ask: what moved?
+- Often the smallest or biggest one goes to the front.
+- Write the rule in one sentence before you use it on the new line.
+- With numbers: try times, plus, and times itself.
+! If nothing has to move, the machine does not make a step.
+@ Venn circles
+% Circles show groups. Where they lie on top of each other, things belong to both.
+- All together = first + second − both.
+- Only the first = first − both.
+- Three groups: begin in the middle and go outside.
+! Who is in both was counted two times. Take it away once.
+@ mirror and water images
+% A mirror on the side changes left and right. Water changes up and down.
+- Mirror: the column next to the mirror stays next to it.
+- Water: the lowest line comes first.
+- A, H, I, M, O, T, U, V, W, X, Y look the same in a mirror.
+- Look at one strange corner only, and cross out answers.
+! In a mirror the order of the letters turns around too.
+@ figure series
+% Many things change at the same time. So look at one thing only, from picture to picture.
+- Turning: how far, and in which direction?
+- Moving: from corner to corner?
+- Counting: one more each time?
+- Black and white: in turn?
+! After each thing, cross out the answers that do not fit. Mostly two things are enough.
+@ paper folding
+% The hole goes through all layers. When you open the paper, each fold shows the hole again on the other side, like a mirror.
+- Open the last fold first.
+- Near the fold stays near the fold.
+- One fold: 2 holes. Two folds: 4 holes.
+! It is a mirror, not a copy. A hole at the edge does not move to the middle.
+@ cubes and dice
+% A die has three pairs of opposite sides. You never see opposite sides at the same time.
+- Two pictures with one number in common: the four others around it all touch it. The missing one is opposite.
+- In a paper cross, the first and the third in a row are opposite.
+- Painted cube of n × n × n: 8 corners, 12 × (n − 2) on the edges, 6 × (n − 2)² in the faces.
+! On a normal die opposite sides add up to 7, but only if the question says so.
+@ hidden figures
+% Count in a fixed order, or you count twice. Small ones first, then the bigger ones.
+- Squares in an n × n grid: 1 + 4 + 9 + ... + n².
+- Rectangles: choose 2 upright lines and 2 flat lines.
+- Triangles with one top: choose 2 points on the line below.
+- Looking for a shape: find one special corner first.
+! The biggest one, around everything, is often forgotten.

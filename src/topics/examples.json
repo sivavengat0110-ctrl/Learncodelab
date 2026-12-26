@@ -1,0 +1,3821 @@
+{
+"Aptitude: number system": [
+{
+"q": "What is the rest when 103 is divided by 19?",
+"a": "8",
+"w": "19 × 5 = 95. 103 − 95 = 8."
+},
+{
+"q": "The number 7▢99 can be divided by 9. Which digit is in the box?",
+"a": "2",
+"w": "For 9, the sum of the digits must be divisible by 9. 7 + 9 + 9 = 25. With 2 it is 27."
+},
+{
+"q": "A number has two digits. Their sum is 7. When the digits change places, the number is 45 smaller. What is the number?",
+"a": "61",
+"w": "Changing the places makes a difference of 9 × (first − second). So first − second = 5, first + second = 7. That gives 6 and 1."
+}
+],
+"Aptitude: HCF and LCM": [
+{
+"q": "Two numbers have the HCF 6 and the LCM 120. One number is 30. What is the other one?",
+"a": "24",
+"w": "HCF × LCM = first × second. 6 × 120 = 720. 720 / 30 = 24."
+},
+{
+"q": "Two ropes are 30 m and 24 m long. They are cut into equal pieces, as long as possible, and nothing is left. How long is each piece?",
+"a": "6 m",
+"w": "We need the greatest common divisor: 30 = 6 × 5 and 24 = 6 × 4."
+},
+{
+"q": "What is the smallest number that leaves the rests 2, 3 and 8 when you divide it by 4, 5 and 10?",
+"a": "18",
+"w": "In each case the number is 2 too small. The LCM of 4, 5 and 10 is 20. 20 − 2 = 18."
+}
+],
+"Aptitude: simplification": [
+{
+"q": "What is 1/4 of 2/3 of 48?",
+"a": "8",
+"w": "2/3 of 48 is 32. 1/4 of 32 is 8."
+},
+{
+"q": "49 + 3 × 4 − 6 / 2 = ?",
+"a": "58",
+"w": "First × and /: 3 × 4 = 12 and 6 / 2 = 3. Then 49 + 12 − 3 = 58."
+},
+{
+"q": "25% of 200 + 48 = 20% of ▢. Which number is in the box?",
+"a": "490",
+"w": "25% of 200 is 50. Plus 48 it is 98. This is 20% of the box, so the box is 98 × 100 / 20 = 490."
+}
+],
+"Aptitude: percentages": [
+{
+"q": "In a class of 40 students, 8 passed with a first class. How many percent is that?",
+"a": "20%",
+"w": "8 / 40 × 100 = 20."
+},
+{
+"q": "After a rise of 25%, a cycle repair costs ₹750. What did it cost before?",
+"a": "₹600",
+"w": "125% are ₹750. So 1% is ₹6, and 100% are ₹600."
+},
+{
+"q": "Fresh grapes have 85% water, dry ones have 25% water. How many kilos of dry grapes do you get from 40 kg of fresh grapes?",
+"a": "8 kg",
+"w": "The part without water stays the same: 15% of 40 = 6 kg. In the dry ones this is 75%. 6 × 100 / 75 = 8 kg."
+}
+],
+"Aptitude: ratio and proportion": [
+{
+"q": "₹180 are shared in the ratio 6 : 1 : 2. How much is the biggest share?",
+"a": "₹120",
+"w": "9 parts in all, so one part is ₹20. The biggest share has 6 parts."
+},
+{
+"q": "A box has coins of ₹1, ₹2 and ₹5 in the ratio 2 : 3 : 1. Together they are ₹65. How many ₹2 coins are there?",
+"a": "15 coins",
+"w": "Take one small group: 2 + 3 × 2 + 1 × 5 = ₹13. ₹65 / 13 = 5 groups. 5 × 3 = 15 coins."
+},
+{
+"q": "Two numbers are in the ratio 3 : 7. If you add 1 to both, the ratio is 5 : 11. What is the smaller number?",
+"a": "9",
+"w": "The numbers are 3k and 7k. (3k + 1) × 11 = (7k + 1) × 5. This gives k = 3. The smaller number is 3 × 3 = 9."
+}
+],
+"Aptitude: averages": [
+{
+"q": "In a team of 40 people, one who weighs 51 kg leaves and a new one comes. The average weight goes up by 1 kg. How heavy is the new one?",
+"a": "91 kg",
+"w": "The sum grew by 40 × 1 = 40 kg. 51 + 40 = 91."
+},
+{
+"q": "The sum of three numbers in a row (like 4, 5, 6) is 33. What is the biggest one?",
+"a": "12",
+"w": "The middle one is 33 / 3 = 11. The biggest is one more."
+},
+{
+"q": "The average of 40 students was 69 marks. Then the teacher saw that one mark of 91 was written as 31. What is the right average?",
+"a": "70.5",
+"w": "The sum changes by 91 − 31 = 60. Shared by 40 students this is 1.5. 69 + 1.5 = 70.5."
+}
+],
+"Aptitude: profit and loss": [
+{
+"q": "A shop gives 40% off, and then 50% off the new price. What is the discount in all?",
+"a": "70%",
+"w": "100 becomes 60, and then 30. So the discount is 70%."
+},
+{
+"q": "A phone cover is sold for ₹480 with a loss of 20%. What was the buying price?",
+"a": "₹600",
+"w": "₹480 is 80% of the buying price. 480 / 80 × 100 = 600."
+},
+{
+"q": "A shop says it sells at cost price, but gives 920 g in place of 1 kg. What is its profit in percent?",
+"a": "8 16/23%",
+"w": "The shop pays for 920 g and takes the money for 1000 g. It wins 80 g on every 920 g. 80 / 920 × 100 = 8 16/23%."
+}
+],
+"Aptitude: ages": [
+{
+"q": "A father is 3 times as old as his son. In 9 years he will be only 2 times as old. How old is the son today?",
+"a": "9 years",
+"w": "Father 27, son 9. In 9 years: 36 and 18, and 36 = 2 × 18."
+},
+{
+"q": "The ages of Mala and Dev are in the ratio 2 : 3. In 6 years the ratio will be 7 : 9. How old is Mala today?",
+"a": "8 years",
+"w": "Say 2x and 3x. (2x + 6) / (3x + 6) = 7/9 gives x = 4. Mala is 2 × 4 = 8."
+},
+{
+"q": "5 years ago a uncle was four times as old as Manoj. In 13 years the uncle will be twice as old as Manoj. How old is Manoj now?",
+"a": "14 years",
+"w": "Let Manoj be x now. 5 years ago: uncle = 4 × (x − 5). In 13 years: uncle + 13 = 2 × (x + 13). Both together give x = 14. Check: the uncle is 41 now."
+}
+],
+"Aptitude: simple interest": [
+{
+"q": "What is the simple interest on ₹2000 for 4 years at 6% a year?",
+"a": "₹480",
+"w": "Each year 6% of 2000 = 120. In 4 years: 480."
+},
+{
+"q": "₹8,500 bring ₹510 simple interest in 2 years. What is the rate for one year?",
+"a": "3%",
+"w": "One year brings 510 / 2 = ₹255. 255 of 8,500 is 3%."
+},
+{
+"q": "₹5,000 are put into two banks, one part at 5% and the rest at 6% simple interest. After one year they bring ₹280. How much was in the bank with 5%?",
+"a": "₹2000",
+"w": "If everything had 6%, it would bring ₹300. The difference to ₹280 is ₹20. Each rupee in the other bank changes it by 1%. 20 × 100 / 1 = ₹2,000."
+}
+],
+"Aptitude: time and work": [
+{
+"q": "20 workers need 9 days. How many days do 5 workers need for the same job?",
+"a": "36 days",
+"w": "The job is 20 × 9 = 180 days of work. 180 / 5 = 36."
+},
+{
+"q": "Lakshmi can do a job in 6 days, Deepa in 20 days and Farhan in 30 days. How long do they need together?",
+"a": "4 days",
+"w": "Think of a job with 60 parts. They do 10, 3 and 2 parts in a day, together 15. 60 / 15 = 4 days."
+},
+{
+"q": "Sara needs 10 days for a job, Manoj needs 8 days. They work one day each, one after the other. Sara starts. After how many days is the job done?",
+"a": "9 days",
+"w": "Think of 40 parts. Sara does 4 in a day, Manoj does 5. In two days they do 9. After 8 days 4 parts are left. Sara is next. The job is done after 9 days."
+}
+],
+"Aptitude: speed and distance": [
+{
+"q": "A bus drives 60 km/h. How far does it get in 20 minutes?",
+"a": "20 km",
+"w": "20 minutes are 1/3 of an hour. 60 × 1/3 = 20 km."
+},
+{
+"q": "With 4 km/h Nila is 15 minutes late. With 5 km/h she is just in time. How far is the way?",
+"a": "5 km",
+"w": "Way/4 − way/5 = 15/60 hours. So the way is 5 km."
+},
+{
+"q": "In a race of 100 m, Karthik beats Divya by 17 m, and Divya beats Asha by 20 m. By how many metres does Karthik beat Asha?",
+"a": "33.6 m",
+"w": "When Karthik is at 100 m, Divya is at 83 m. Asha runs 80 m while Divya runs 100 m, so now Asha is at 83 × 80 / 100 = 66.4 m. 100 − 66.4 = 33.6 m."
+}
+],
+"Aptitude: compound interest": [
+{
+"q": "₹2000 grow at 5% a year, compound interest. How much money is there after 2 years?",
+"a": "₹2205",
+"w": "After year 1: 2100. Year 2 counts 5% of this new amount: 2205."
+},
+{
+"q": "A machine costs ₹60,000. Every year it loses 20% of its value. What is it worth after 2 years?",
+"a": "₹38,400",
+"w": "Each year 80% stays. 60,000 × 0.8 × 0.8 = ₹38,400."
+},
+{
+"q": "With compound interest, some money is ₹6050 after 2 years and ₹6655 after 3 years. What is the rate?",
+"a": "10%",
+"w": "In the third year ₹6050 brought ₹605. 605 / 6050 × 100 = 10%."
+}
+],
+"Aptitude: partnership": [
+{
+"q": "Sara, Anu and Manoj put ₹6,000, ₹8,000 and ₹2,000 into a fruit shop. After a year the profit is ₹8,000. What is the share of Anu?",
+"a": "₹4000",
+"w": "The ratio is 6 : 8 : 2, together 16 parts. One part is 8,000 / 16 = 500. Anu gets 8 × 500 = ₹4,000."
+},
+{
+"q": "Farhan puts ₹8,000 into a shop for 12 months. Manoj puts in ₹6,000. They share the profit 2 : 1. For how many months was the money of Manoj inside?",
+"a": "8 months",
+"w": "(8,000 × 12) : (6,000 × m) = 2 : 1. So m = 4 × 12 × 1 / (3 × 2) = 8."
+},
+{
+"q": "Asha starts a bakery with ₹7,000. After 8 months Nila joins with ₹6,000. At the end of the year the profit is ₹1,800. How much does Nila get?",
+"a": "₹400",
+"w": "Money × months: Asha has 7,000 × 12, Nila has 6,000 × 4. The ratio is 7 : 2. One part is 1,800 / 9 = 200. Nila gets 2 × 200 = ₹400."
+}
+],
+"Aptitude: mixtures": [
+{
+"q": "You have tea for ₹50 and tea for ₹65. You want a mix for ₹60. In which ratio do you mix cheap and expensive?",
+"a": "1 : 2",
+"w": "The mix is ₹10 above the cheap one and ₹5 below the expensive one. Turn them around: cheap : expensive = 5 : 10 = 1 : 2."
+},
+{
+"q": "A can has 20 litres of milk. You take out 4 litres and fill up with water. You do this 2 times in all. How much milk is left?",
+"a": "12.8 litres",
+"w": "Each time 4/5 of the milk stays. 20 × 4/5 × 4/5 = 12.8 litres."
+},
+{
+"q": "10 litres of a drink have 10% sugar. How many kilos of sugar must go in, so that it has 50% sugar? Take 1 litre as 1 kg.",
+"a": "8 kg",
+"w": "The part without sugar stays: 90% of 10 = 9 kg. In the new drink this is 50%. So the new drink weighs 18 kg. 8 kg came on top."
+}
+],
+"Aptitude: pipes and tanks": [
+{
+"q": "A pipe fills a tank in 4 hours. Another pipe empties it in 8 hours. By mistake both are open. How long does it take to fill the tank?",
+"a": "8 hours",
+"w": "Take a tank of 8 parts. 2 come in every hour and 1 go out. 1 stay. 8 / 1 = 8 hours."
+},
+{
+"q": "One pipe fills a tank in 60 minutes, another one in 15 minutes. Both are open. When is the tank full?",
+"a": "12 minutes",
+"w": "Take a tank of 60 litres. The pipes bring 1 and 4 litres in a minute, together 5. 60 / 5 = 12 minutes."
+},
+{
+"q": "Pipe A fills a tank in 10 minutes, pipe B in 60 minutes. Both are open for 8 minutes, then A is closed. How many more minutes does B need?",
+"a": "4 minutes",
+"w": "Take 60 litres. In 8 minutes both bring 8 × 7 = 56. 4 are missing. B brings 1 in a minute: 4 minutes."
+}
+],
+"Aptitude: trains": [
+{
+"q": "A train is 240 m long and goes 36 km/h. How many seconds does it need to pass a pole?",
+"a": "24 seconds",
+"w": "36 km/h = 10 m/s. 240 / 10 = 24 seconds."
+},
+{
+"q": "A train of 150 m goes 36 km/h. How many seconds does it need to cross a bridge of 250 m?",
+"a": "40 seconds",
+"w": "It must go its own length and the bridge: 400 m. With 10 m/s that takes 40 seconds."
+},
+{
+"q": "A train drives 93 km/h. A man walks at 3 km/h in the same direction. The train passes him in 9 seconds. How long is the train?",
+"a": "225 m",
+"w": "For the man the train is only 93 − 3 = 90 km/h fast. This is 25 m/s. 25 × 9 = 225 m."
+}
+],
+"Aptitude: boats and streams": [
+{
+"q": "A boat goes 32 km down the river in 4 hours, and 20 km up the river in 5 hours. How fast is it on a lake?",
+"a": "6 km/h",
+"w": "Down: 32 / 4 = 8 km/h. Up: 20 / 5 = 4 km/h. On a lake it is the middle: 6 km/h."
+},
+{
+"q": "A boat goes 11 km/h with the river and 3 km/h against it. How fast is the river?",
+"a": "4 km/h",
+"w": "With the river: boat + river = 11. Against it: boat − river = 3. The difference 8 is two times the river. So the river has 4 km/h."
+},
+{
+"q": "Against the river a boat needs twice as long as with the river. The river has 5 km/h. How fast is the boat in still water?",
+"a": "15 km/h",
+"w": "Then the way with the river is 2 times as fast: b + 5 = 2 × (b − 5). So b = 15 km/h."
+}
+],
+"Aptitude: linear equations": [
+{
+"q": "I think of a number, multiply it by 2, add 4 and divide by 2. I get 17. What is my number?",
+"a": "15",
+"w": "Go backwards: 17 × 2 = 34. Minus 4 is 30. Divided by 2 is 15."
+},
+{
+"q": "2 pens and 1 notebook cost ₹43. 1 pen and 1 notebook cost ₹36. What does a notebook cost?",
+"a": "₹29",
+"w": "The difference is one pen: ₹7. So the notebook costs 36 − 7 = ₹29."
+},
+{
+"q": "7 samosas and 3 teas cost ₹281. 4 samosas and 6 teas cost ₹302. What does one samosa cost?",
+"a": "₹26",
+"w": "Make the number of teas the same: multiply the first by 6 and the second by 3. The difference gives 30 samosas for ₹780. So one costs ₹26."
+}
+],
+"Aptitude: permutation and combination": [
+{
+"q": "In how many different orders can you write all letters of the word CHAIR?",
+"a": "120",
+"w": "5 different letters: 5 × 4 × 3 × 2 × 1 = 120."
+},
+{
+"q": "Farhan has 4 shirts, 6 trousers and 3 pairs of shoes. How many different ways to dress are there?",
+"a": "72",
+"w": "Every shirt goes with every trouser and every pair of shoes. 4 × 6 × 3 = 72."
+},
+{
+"q": "There are 8 points. 4 of them lie on one line, no other three do. How many triangles can you draw with these points?",
+"a": "52",
+"w": "Choose 3 of 8 points: 56. But 3 points on one line make no triangle: 4. 56 − 4 = 52."
+}
+],
+"Aptitude: probability": [
+{
+"q": "A bag has 2 red, 3 blue and 4 green balls. You take one without looking. What is the chance that it is red?",
+"a": "2/9",
+"w": "2 good ones of 9 in all: 2/9 = 2/9."
+},
+{
+"q": "You take one card from a pack of 52. What is the chance to get a red king?",
+"a": "1/26",
+"w": "There are 2 red kings. 2/52 = 1/26."
+},
+{
+"q": "A bag has 5 white and 4 black balls. You take two at once. What is the chance that both have the same colour?",
+"a": "4/9",
+"w": "Pairs in all: 36. Two white: 10, two black: 6. (10 + 6) / 36 = 4/9."
+}
+],
+"Aptitude: data interpretation": [
+{
+"q": "The circle shows how a family uses its ₹24,000 in a month. How much goes for rent?",
+"a": "₹1200",
+"w": "Rent is 5% of the circle. 5% of 24,000 is 1,200.",
+"fig": {
+"w": 370,
+"h": 220,
+"s": [
+[
+"p",
+"110,110 110.0,10.0 111.3,10.0 112.6,10.0 113.9,10.1 115.2,10.1 116.5,10.2 117.8,10.3 119.2,10.4 120.5,10.5 121.8,10.7 123.1,10.9 124.3,11.0 125.6,11.2 126.9,11.4 128.2,11.7 129.5,11.9 130.8,12.2 132.1,12.5 133.3,12.8 134.6,13.1 135.9,13.4 137.1,13.8 138.4,14.1 139.7,14.5 140.9,14.9",
+"1"
+],
+[
+"t",
+120.3,
+48.8,
+"5%",
+13,
+"w"
+],
+[
+"r",
+236,
+24,
+16,
+16,
+"1"
+],
+[
+"t",
+260,
+37,
+"Rent",
+13,
+"s"
+],
+[
+"p",
+"110,110 140.9,14.9 145.8,16.6 150.7,18.6 155.4,20.9 160.0,23.4 164.5,26.1 168.8,29.1 172.9,32.3 176.9,35.7 180.7,39.3 184.3,43.1 187.7,47.1 190.9,51.2 193.9,55.5 196.6,60.0 199.1,64.6 201.4,69.3 203.4,74.2 205.1,79.1 206.6,84.1 207.8,89.2 208.8,94.4 209.5,99.5 209.9,104.8 210.0,110.0",
+"2"
+],
+[
+"t",
+163.4,
+75.2,
+"20%",
+13,
+"m"
+],
+[
+"r",
+236,
+54,
+16,
+16,
+"2"
+],
+[
+"t",
+260,
+67,
+"Food",
+13,
+"s"
+],
+[
+"p",
+"110,110 210.0,110.0 209.8,116.5 209.1,123.1 208.1,129.5 206.6,135.9 204.7,142.1 202.4,148.3 199.7,154.2 196.6,160.0 193.1,165.6 189.3,170.9 185.2,175.9 180.7,180.7 175.9,185.2 170.9,189.3 165.6,193.1 160.0,196.6 154.2,199.7 148.3,202.4 142.1,204.7 135.9,206.6 129.5,208.1 123.1,209.1 116.5,209.8 110.0,210.0",
+"3"
+],
+[
+"t",
+156.7,
+160.7,
+"25%",
+13,
+"m"
+],
+[
+"r",
+236,
+84,
+16,
+16,
+"3"
+],
+[
+"t",
+260,
+97,
+"Travel",
+13,
+"s"
+],
+[
+"p",
+"110,110 110.0,210.0 102.2,209.7 94.4,208.8 86.7,207.2 79.1,205.1 71.7,202.4 64.6,199.1 57.8,195.3 51.2,190.9 45.1,186.0 39.3,180.7 34.0,174.9 29.1,168.8 24.7,162.2 20.9,155.4 17.6,148.3 14.9,140.9 12.8,133.3 11.2,125.6 10.3,117.8 10.0,110.0 10.3,102.2 11.2,94.4 12.8,86.7 14.9,79.1",
+"4"
+],
+[
+"t",
+56.6,
+152.8,
+"30%",
+13,
+"w"
+],
+[
+"r",
+236,
+114,
+16,
+16,
+"4"
+],
+[
+"t",
+260,
+127,
+"Savings",
+13,
+"s"
+],
+[
+"p",
+"110,110 14.9,79.1 16.6,74.2 18.6,69.3 20.9,64.6 23.4,60.0 26.1,55.5 29.1,51.2 32.3,47.1 35.7,43.1 39.3,39.3 43.1,35.7 47.1,32.3 51.2,29.1 55.5,26.1 60.0,23.4 64.6,20.9 69.3,18.6 74.2,16.6 79.1,14.9 84.1,13.4 89.2,12.2 94.4,11.2 99.5,10.5 104.8,10.1 110.0,10.0",
+"5"
+],
+[
+"t",
+71.2,
+60.6,
+"20%",
+13,
+"m"
+],
+[
+"r",
+236,
+144,
+16,
+16,
+"5"
+],
+[
+"t",
+260,
+157,
+"Other",
+13,
+"s"
+]
+]
+}
+},
+{
+"q": "The bars show how many cups of tea a stall sold on each day. What is the average for one day?",
+"a": "48 cups",
+"w": "All five days: 32 + 28 + 76 + 64 + 40 = 240. 240 / 5 = 48 cups.",
+"fig": {
+"w": 370,
+"h": 216,
+"s": [
+[
+"l",
+44,
+190.0,
+360,
+190.0,
+"g"
+],
+[
+"t",
+38,
+194.0,
+"0",
+12,
+"e"
+],
+[
+"l",
+44,
+147.5,
+360,
+147.5,
+"g"
+],
+[
+"t",
+38,
+151.5,
+"20",
+12,
+"e"
+],
+[
+"l",
+44,
+105.0,
+360,
+105.0,
+"g"
+],
+[
+"t",
+38,
+109.0,
+"40",
+12,
+"e"
+],
+[
+"l",
+44,
+62.5,
+360,
+62.5,
+"g"
+],
+[
+"t",
+38,
+66.5,
+"60",
+12,
+"e"
+],
+[
+"l",
+44,
+20.0,
+360,
+20.0,
+"g"
+],
+[
+"t",
+38,
+24.0,
+"80",
+12,
+"e"
+],
+[
+"r",
+61.0,
+122.0,
+39.2,
+68.0,
+"a"
+],
+[
+"t",
+80.6,
+116.0,
+"32",
+12,
+"m"
+],
+[
+"t",
+80.6,
+208,
+"Mon",
+12,
+"m"
+],
+[
+"r",
+122.2,
+130.5,
+39.2,
+59.5,
+"a"
+],
+[
+"t",
+141.8,
+124.5,
+"28",
+12,
+"m"
+],
+[
+"t",
+141.8,
+208,
+"Tue",
+12,
+"m"
+],
+[
+"r",
+183.4,
+28.5,
+39.2,
+161.5,
+"a"
+],
+[
+"t",
+203.0,
+22.5,
+"76",
+12,
+"m"
+],
+[
+"t",
+203.0,
+208,
+"Wed",
+12,
+"m"
+],
+[
+"r",
+244.6,
+54.0,
+39.2,
+136.0,
+"a"
+],
+[
+"t",
+264.2,
+48.0,
+"64",
+12,
+"m"
+],
+[
+"t",
+264.2,
+208,
+"Thu",
+12,
+"m"
+],
+[
+"r",
+305.8,
+105.0,
+39.2,
+85.0,
+"a"
+],
+[
+"t",
+325.4,
+99.0,
+"40",
+12,
+"m"
+],
+[
+"t",
+325.4,
+208,
+"Fri",
+12,
+"m"
+]
+]
+}
+},
+{
+"q": "The table shows a college test. Which class has the best result in percent?",
+"a": "CSE",
+"w": "CSE: 37/40 = 92%, ECE: 40/60 = 67%, EEE: 46/80 = 58%, Civil: 55/80 = 69%. The best is CSE. The biggest number alone is the trap.",
+"fig": {
+"tab": [
+[
+"Class",
+"Students",
+"Passed"
+],
+[
+"CSE",
+"40",
+"37"
+],
+[
+"ECE",
+"60",
+"40"
+],
+[
+"EEE",
+"80",
+"46"
+],
+[
+"Civil",
+"80",
+"55"
+]
+]
+}
+}
+],
+"Aptitude: areas and volumes": [
+{
+"q": "A circle has a radius of 42 cm. How long is the line around it? Take π as 22/7.",
+"a": "264 cm",
+"w": "2 × π × r = 2 × 22/7 × 42 = 264 cm."
+},
+{
+"q": "A garden is 2 times as long as it is wide. The fence around it is 24 m long. What is the area?",
+"a": "32 m²",
+"w": "Width w: 2 × (2w + w) = 24, so w = 4 and the length is 8. Area: 32."
+},
+{
+"q": "A metal cube with a side of 6 cm is melted. How many cubes with a side of 3 cm can you make from it?",
+"a": "8",
+"w": "The side is 2 times as long. The volume is then 2 × 2 × 2 = 8 times as big. So 8 small cubes."
+}
+],
+"Aptitude: geometry": [
+{
+"q": "Two angles of a triangle are 84° and 63°. How big is the third one?",
+"a": "33°",
+"w": "All three together are 180°. 180 − 84 − 63 = 33."
+},
+{
+"q": "A ladder of 10 m leans on a wall. Its foot is 6 m away from the wall. How high does it reach?",
+"a": "8 m",
+"w": "Wall, ground and ladder make a right angle. 10² − 6² = 100 − 36 = 64. The root is 8 m."
+},
+{
+"q": "How many diagonals does a shape with 6 corners have?",
+"a": "9",
+"w": "From each corner you can go to 3 others: not to itself and not to its two neighbours. 6 × 3 = 18, but every line is counted twice. So 9."
+}
+],
+"Aptitude: quadratic equations": [
+{
+"q": "Which two numbers make x² − 4x + 3 = 0 true?",
+"a": "1 and 3",
+"w": "Look for two numbers with the sum 4 and the product 3. They are 1 and 3."
+},
+{
+"q": "x² − 14x + c = 0 has two equal answers. What is c?",
+"a": "49",
+"w": "Then it is a full square: (x − 7)² = x² − 14x + 49. So c = 49."
+},
+{
+"q": "x² − 14x + 49 = 0 and y² − 10y + 24 = 0. What is true?",
+"a": "x is always bigger than y",
+"w": "x is 7. y is 4 or 6. Every x is bigger than every y."
+}
+],
+"Aptitude: AP and GP": [
+{
+"q": "What is 6 + 10 + 14 + ... + 66?",
+"a": "576",
+"w": "There are 16 numbers. First + last = 72. 16 × 72 / 2 = 576."
+},
+{
+"q": "A list goes 17, 19, 21, ... What is number 54 of this list?",
+"a": "123",
+"w": "Each step is +2. To number 54 there are 53 steps. 17 + 53 × 2 = 123."
+},
+{
+"q": "In a list with equal steps, number 11 is 39 and number 13 is 45. What is number 22?",
+"a": "72",
+"w": "2 steps are 6, so one step is 3. From number 13 to number 22 there are 9 steps: 45 + 27 = 72."
+}
+],
+"Aptitude: logarithms": [
+{
+"q": "What is log of 25 to the base 5?",
+"a": "2",
+"w": "The question means: 5 to which power is 25? 5 × 5 = 25. So 2."
+},
+{
+"q": "The log of (x + 3) to the base 2 is 3. What is x?",
+"a": "5",
+"w": "It means 2^3 = x + 3. 2^3 = 8. So x = 8 − 3 = 5."
+},
+{
+"q": "log 2 = 0.3010. How many digits does 2^18 have?",
+"a": "6",
+"w": "18 × 0.3010 = 5.42. The part before the point is 5. One more is the number of digits: 6."
+}
+],
+"Aptitude: surds and powers": [
+{
+"q": "3^9 × 3^3 / 3^10 = ?",
+"a": "9",
+"w": "Same base: add for ×, take away for /. 9 + 3 − 10 = 2. 3^2 = 9."
+},
+{
+"q": "What is 8^(4/3)?",
+"a": "16",
+"w": "First the root number 3: 8 = 2^3, so it gives 2. Then the power 4: 2^4 = 16."
+},
+{
+"q": "Which one is the same as 8 / (√14 − √6)?",
+"a": "√14 + √6",
+"w": "Multiply top and bottom by (√14 + √6). Below the line you get 14 − 6 = 8. 8 / 8 = 1. So (√14 + √6)."
+}
+],
+"Reasoning: number series": [
+{
+"q": "Which number comes next? 27, 33, 39, 45, 51, …",
+"a": "57",
+"w": "Always 6 more."
+},
+{
+"q": "Which number comes next? 5, 15, 45, 135, 405, …",
+"a": "1215",
+"w": "Always times 3."
+},
+{
+"q": "What comes next? 8, 11, 17, 27, 42, 63",
+"a": "91",
+"w": "Steps: 3, 6, 10, 15, 21. Steps of the steps: 3, 4, 5, 6, always +1. So the next ones are 7 and 28. 63 + 28 = 91."
+}
+],
+"Reasoning: letter series": [
+{
+"q": "Which letter comes next? I, F, C, Z, W",
+"a": "T",
+"w": "Each time 3 letters back. After W comes T."
+},
+{
+"q": "What comes next? R9, T14, V19, X24",
+"a": "Z29",
+"w": "The letter goes 2 forward, the number goes up by 5. So Z29."
+},
+{
+"q": "Which group comes next? HZI, FBJ, DDK, BFL",
+"a": "ZHM",
+"w": "Look at each place alone: first letter −2, second +2, third +1. So ZHM."
+}
+],
+"Reasoning: coding and decoding": [
+{
+"q": "In a secret language BOOK is written ZMMI. How is PLANT written?",
+"a": "NJYLR",
+"w": "Every letter goes 2 back in the alphabet."
+},
+{
+"q": "In a game, fire is called sky, sky is called road, road is called stone, stone is called tree. What is hot and burns wood?",
+"a": "sky",
+"w": "The real answer is fire. In the game fire is called sky."
+},
+{
+"q": "In a secret language SMILE is RKFHZ. What is NIGHT?",
+"a": "MGDDO",
+"w": "The first letter moves −1, the second −2, the third −3 and so on. So NIGHT becomes MGDDO."
+}
+],
+"Reasoning: blood relations": [
+{
+"q": "Asha is the mother of Manoj. Manoj is the brother of Anu. How is Asha related to Anu?",
+"a": "mother",
+"w": "Go step by step from Anu. Manoj is the brother of Anu. Asha is the mother of this person. So Asha is the mother of Anu."
+},
+{
+"q": "Nila is the wife of Rahul. Rahul is the brother of Ravi. Ravi is the father of Farhan. How is Nila related to Farhan?",
+"a": "aunt",
+"w": "Draw it, starting with Farhan. First comes Ravi (father), then Rahul (brother of Ravi), then Nila (wife of Rahul). So Nila is the aunt of Farhan."
+},
+{
+"q": "“A + B” means A is the father of B. “A − B” means A is the mother of B. “A × B” means A is the brother of B. “A ÷ B” means A is the sister of B. What is P to R in “P + Q ÷ R”?",
+"a": "father",
+"w": "P is the father of Q. Q is the sister of R. So P is the father of R."
+}
+],
+"Reasoning: directions": [
+{
+"q": "Tara looks west. She turns right, then left, then right. Where does she look now?",
+"a": "North",
+"w": "Turn step by step: west → north → west → north."
+},
+{
+"q": "Uma walks 3 km south and then 4 km east. How far is she from the start, in a straight line?",
+"a": "5 km",
+"w": "It is a triangle with a right angle: 3² + 4² = 5²."
+},
+{
+"q": "Vikram and Anu start at the same point. Vikram walks 2 km north. Anu walks 1 km south and then 4 km east. How far are they from each other?",
+"a": "5 km",
+"w": "North and south together: 2 + 1 = 3 km. East: 4 km. 3² + 4² = 25 = 5². So 5 km."
+}
+],
+"Reasoning: order and ranking": [
+{
+"q": "In a row, Zara is number 12 from the left and number 9 from the right. How many people are in the row?",
+"a": "20",
+"w": "12 + 9 counts Zara twice. So 21 − 1 = 20."
+},
+{
+"q": "In a row Sara is 9th from the left and 8th from the right. How many people are in the row?",
+"a": "16",
+"w": "9 + 8 = 17. But Sara is counted two times. So 16."
+},
+{
+"q": "In a row Anu is 5th from the left and Arun is 13th from the right. They change places. Now Anu is 9th from the left. How many people are in the row?",
+"a": "21",
+"w": "Anu now stands where Arun was: 9th from the left and 13th from the right. 9 + 13 − 1 = 21."
+}
+],
+"Reasoning: analogies": [
+{
+"q": "4 is to 16 like 9 is to ... ?",
+"a": "81",
+"w": "The rule is: times itself. For 9 this gives 81."
+},
+{
+"q": "PAW is to SZU like AOE is to ... ?",
+"a": "DNC",
+"w": "The letters move by +3, −1, −2. The same for AOE: DNC."
+},
+{
+"q": "12 is to 144 like 7 is to ... ?",
+"a": "49",
+"w": "The rule is: times itself. For 7 this gives 49."
+}
+],
+"Reasoning: odd one out": [
+{
+"q": "Three numbers have something in common. Which one is different? (64, 125, 729, 732)",
+"a": "732",
+"w": "The others are n × n × n."
+},
+{
+"q": "Which group is different? (WXY, RSU, GHJ, NOQ)",
+"a": "WXY",
+"w": "In the others the steps are +1 and +2. In WXY the last step is not +2."
+},
+{
+"q": "Three numbers have something in common. Which one is different? (8, 125, 216, 217)",
+"a": "217",
+"w": "The others are n × n × n."
+}
+],
+"Reasoning: seating in a row": [
+{
+"q": "Four friends sit in one row and look at you like in a photo: left means left on the picture. Arun sits directly to the left of Ravi. Nila sits directly to the left of Arun. Nila sits at one of the ends. Who sits at the right end?",
+"a": "Divya",
+"w": "Only one order fits, from left to right: Nila, Arun, Ravi, Divya."
+},
+{
+"q": "Five friends sit in one row and look at you like in a photo: left means left on the picture. Ravi sits at one of the ends. Arun sits directly to the left of Joseph. Exactly one person sits between Ravi and Sara. Exactly one person sits between Divya and Joseph. Who sits in the middle?",
+"a": "Sara",
+"w": "Only one order fits, from left to right: Arun, Joseph, Sara, Divya, Ravi."
+},
+{
+"q": "Six friends sit in one row and look at you like in a photo: left means left on the picture. Divya sits at one of the ends. Anu sits directly to the left of Asha. Manoj sits directly to the left of Anu. Divya sits directly to the left of Priya. Exactly one person sits between Divya and Manoj. Who sits directly to the right of Anu?",
+"a": "Asha",
+"w": "Only one order fits, from left to right: Divya, Priya, Manoj, Anu, Asha, Kavya."
+}
+],
+"Reasoning: round table": [
+{
+"q": "Five friends sit at a round table and look at the middle. Ravi sits directly to the left of Divya. Divya and Imran are not neighbours. Kavya is second to the right of Divya. Who sits directly to the right of Imran?",
+"a": "Ravi",
+"w": "Draw a circle. Who looks at the middle has the left hand clockwise. Clockwise the order is Ravi, Imran, Kavya, Sara, Divya. So the answer is Ravi."
+},
+{
+"q": "Six friends sit at a round table and look at the middle. Sara is second to the right of Suresh. Suresh and Ravi are not neighbours. Vikram is second to the right of Sara. Nila and Vikram are not neighbours. Who sits directly to the left of Vikram?",
+"a": "Ravi",
+"w": "Draw a circle. Who looks at the middle has the left hand clockwise. Clockwise the order is Anu, Vikram, Ravi, Sara, Nila, Suresh. So the answer is Ravi."
+},
+{
+"q": "Five friends sit at a round table and look at the middle. Anu is second to the right of Lakshmi. Sara and Anu are not neighbours. Sara and Divya are not neighbours. Who sits directly to the right of Divya?",
+"a": "Anu",
+"w": "Draw a circle. Who looks at the middle has the left hand clockwise. Clockwise the order is Sara, Manoj, Anu, Divya, Lakshmi. So the answer is Anu."
+}
+],
+"Reasoning: puzzles": [
+{
+"q": "Five people live in a house with five floors, one on each floor. Floor 1 is at the bottom. Imran lives directly above Asha. Ravi lives directly above Imran. There is exactly one floor between Sara and Asha. Who lives on floor 4?",
+"a": "Imran",
+"w": "Only one way fits, from floor 1 to floor 5: Sara, Anu, Asha, Imran, Ravi."
+},
+{
+"q": "Five boxes stand on top of each other. There are exactly two boxes between the red box and the green box. The green box is not at the bottom. The red box is directly below the blue box. There are exactly two boxes between the yellow box and the blue box. Which box is in the middle?",
+"a": "white",
+"w": "Only one order fits, from the bottom to the top: red, blue, white, green, yellow."
+},
+{
+"q": "From Monday to Friday there is one class each day. History comes the day after Maths. There are exactly two days between Physics and Music. Art comes the day after Physics. Which class is on Friday?",
+"a": "Art",
+"w": "Only one plan fits: Monday Music, Tuesday Maths, Wednesday History, Thursday Physics, Friday Art."
+}
+],
+"Reasoning: clocks": [
+{
+"q": "In a mirror, a clock seems to show 5:25. What time is it really?",
+"a": "6:35",
+"w": "Take the time away from 12:00 (or 11:60): 11:60 − 5:25 = 6:35."
+},
+{
+"q": "What is the smaller angle between the hands at 2:00?",
+"a": "60°",
+"w": "Small hand: 30 × 2 + 0 = 60°. Big hand: 6 × 0 = 0°. The difference is 60°."
+},
+{
+"q": "A clock runs 4 minutes too slow every hour. It is set right at 10:00. What does it show 4 hours later?",
+"a": "1:44",
+"w": "4 hours later it is really 2:00. The clock is 4 × 4 = 16 minutes too slow: 1:44."
+}
+],
+"Reasoning: calendars": [
+{
+"q": "Today is Friday. Which day is it after 41 days?",
+"a": "Thursday",
+"w": "41 = 5 weeks and 6 days. Go 6 on from Friday."
+},
+{
+"q": "26 January 2027 is a Tuesday. Which day is 26 January 2028?",
+"a": "Wednesday",
+"w": "There are 365 days between them, which is 52 weeks and 1. So go 1 on."
+},
+{
+"q": "The calendar of 2029 can be used again. In which year for the first time?",
+"a": "2035",
+"w": "A normal year moves the day by 1, a leap year by 2. We need full weeks, and the same kind of year. This happens first in 2035."
+}
+],
+"Reasoning: syllogism": [
+{
+"q": "All plants are roses. All leaves are roses. Result I: No leaves are plants. Result II: All leaves are plants. What follows?",
+"a": "None follows",
+"w": "Draw circles. I: you can draw a picture where this is wrong. II: you can draw a picture where this is wrong."
+},
+{
+"q": "All doctors are poets. All singers are poets. Result I: No doctors are singers. Result II: All singers are doctors. What follows?",
+"a": "None follows",
+"w": "Draw circles. I: you can draw a picture where this is wrong. II: you can draw a picture where this is wrong."
+},
+{
+"q": "All plants are roses. Some leaves are plants. Result I: No roses are leaves. Result II: All roses are leaves. What follows?",
+"a": "None follows",
+"w": "Draw circles. I: you can draw a picture where this is wrong. II: you can draw a picture where this is wrong."
+}
+],
+"Reasoning: data sufficiency": [
+{
+"q": "How old is Vikram? Fact I: Imran is older than Vikram. Fact II: Vikram is 4 years younger than Imran. What do we need?",
+"a": "Even both are not enough",
+"w": "Also with both facts there is more than one possible age."
+},
+{
+"q": "How old is Arun? Fact I: Arun and Lakshmi are 17 years old together. Fact II: Lakshmi is older than Arun. What do we need?",
+"a": "Even both are not enough",
+"w": "Also with both facts there is more than one possible age."
+},
+{
+"q": "How old is Joseph? Fact I: Meena is older than Joseph. Fact II: Joseph is older than 6. What do we need?",
+"a": "Even both are not enough",
+"w": "Also with both facts there is more than one possible age."
+}
+],
+"Reasoning: inequalities": [
+{
+"q": "H ≤ C ≤ D < B < G. What is always true, and says the most?",
+"a": "C < B",
+"w": "Walk from C to B: ≤, <. One sharp sign is enough to make it sharp."
+},
+{
+"q": "L > C = N = K. Result I: K < L. Result II: C ≤ K. Which result is always true?",
+"a": "Both results",
+"w": "You can only walk along signs that show the same way. K < L: always true. C ≤ K: always true."
+},
+{
+"q": "N = G < F < C < S. What is always true, and says the most?",
+"a": "F < S",
+"w": "Walk from F to S: <, <. One sharp sign is enough to make it sharp."
+}
+],
+"Reasoning: letters and words": [
+{
+"q": "Put the words in the order of a dictionary: FLASH, FLESH, FLEET, FLAME. Which one is number 2?",
+"a": "FLASH",
+"w": "Compare letter by letter: FLAME, FLASH, FLEET, FLESH."
+},
+{
+"q": "Take two letters in MONDAY. How many pairs have as many letters between them in the word as in the alphabet (forward or backward)?",
+"a": "1",
+"w": "The pairs are ON. So 1."
+},
+{
+"q": "Put the words in the order of a dictionary: PRINT, PRICE, PRIME, PRIDE. Which one is number 4?",
+"a": "PRINT",
+"w": "Compare letter by letter: PRICE, PRIDE, PRIME, PRINT."
+}
+],
+"Reasoning: input and output": [
+{
+"q": "You put in 17, 14 and 13. The machine gives 42, 36 and 34. What does it give for 8?",
+"a": "24",
+"w": "The rule: plus 4, then times 2. For 8 it gives 24."
+},
+{
+"q": "A machine works like this. Input: 71 98 37 11 36. Step 1: 11 71 98 37 36. Step 2: 11 36 71 98 37. Step 3: 11 36 37 71 98. What is step 2 for the input 71 22 31 30 60?",
+"a": "22 30 71 31 60",
+"w": "In each step the machine takes the next smallest number and puts it to the front part. The others keep their order. Step 1: 22 71 31 30 60. Step 2: 22 30 71 31 60."
+},
+{
+"q": "You put in 9, 13 and 16. The machine gives 65, 85 and 100. What does it give for 4?",
+"a": "40",
+"w": "The rule: plus 4, then times 5. For 4 it gives 40."
+}
+],
+"Reasoning: Venn circles": [
+{
+"q": "In a class 26 students like music and 26 like dance. 20 like both and 18 like none of them. How many students are in the class?",
+"a": "50 students",
+"w": "Only music: 6. Only dance: 6. Both: 20. None: 18. Together 50.",
+"fig": {
+"w": 240,
+"h": 130,
+"s": [
+[
+"c",
+90,
+66,
+54,
+"o"
+],
+[
+"c",
+150,
+66,
+54,
+"o"
+],
+[
+"t",
+62,
+71,
+"?",
+18,
+"m"
+],
+[
+"t",
+120,
+71,
+"20",
+18,
+"m"
+],
+[
+"t",
+178,
+71,
+"?",
+18,
+"m"
+],
+[
+"t",
+24,
+122,
+"18",
+16,
+"m"
+]
+]
+}
+},
+{
+"q": "54 people were asked. 32 drink milk, 20 drink tea and 5 drink none of them. How many drink only milk?",
+"a": "29 people",
+"w": "54 − 5 = 49 drink something. 32 + 20 = 52 counts the people with both two times. So both: 3. Only milk: 32 − 3 = 29."
+},
+{
+"q": "In a class 13 students like cricket and 15 like drama. 6 like both and 11 like none of them. How many students are in the class?",
+"a": "33 students",
+"w": "Only cricket: 7. Only drama: 9. Both: 6. None: 11. Together 33.",
+"fig": {
+"w": 240,
+"h": 130,
+"s": [
+[
+"c",
+90,
+66,
+54,
+"o"
+],
+[
+"c",
+150,
+66,
+54,
+"o"
+],
+[
+"t",
+62,
+71,
+"?",
+18,
+"m"
+],
+[
+"t",
+120,
+71,
+"6",
+18,
+"m"
+],
+[
+"t",
+178,
+71,
+"?",
+18,
+"m"
+],
+[
+"t",
+24,
+122,
+"11",
+16,
+"m"
+]
+]
+}
+}
+],
+"Reasoning: mirror and water images": [
+{
+"q": "The picture stands at a lake. What do you see in the water?",
+"a": {
+"w": 100,
+"h": 100,
+"s": [
+[
+"g",
+"translate(2 2)",
+[
+[
+"p",
+"48.0,48.0 48.0,72.0 24.0,72.0",
+"k"
+],
+[
+"p",
+"48.0,48.0 72.0,48.0 72.0,72.0",
+"k"
+],
+[
+"p",
+"72.0,72.0 72.0,96.0 48.0,96.0",
+"k"
+],
+[
+"p",
+"96.0,48.0 96.0,72.0 72.0,72.0",
+"k"
+],
+[
+"p",
+"96.0,96.0 72.0,96.0 72.0,72.0",
+"k"
+],
+[
+"l",
+0.0,
+0,
+0.0,
+96.0,
+"g"
+],
+[
+"l",
+24.0,
+0,
+24.0,
+96.0,
+"g"
+],
+[
+"l",
+48.0,
+0,
+48.0,
+96.0,
+"g"
+],
+[
+"l",
+72.0,
+0,
+72.0,
+96.0,
+"g"
+],
+[
+"l",
+96.0,
+0,
+96.0,
+96.0,
+"g"
+],
+[
+"l",
+0,
+0.0,
+96.0,
+0.0,
+"g"
+],
+[
+"l",
+0,
+24.0,
+96.0,
+24.0,
+"g"
+],
+[
+"l",
+0,
+48.0,
+96.0,
+48.0,
+"g"
+],
+[
+"l",
+0,
+72.0,
+96.0,
+72.0,
+"g"
+],
+[
+"l",
+0,
+96.0,
+96.0,
+96.0,
+"g"
+]
+]
+]
+]
+},
+"w": "In the water, up and down change. Left and right stay. So the lowest line becomes the highest one.",
+"fig": {
+"w": 100,
+"h": 130,
+"s": [
+[
+"g",
+"translate(2 2)",
+[
+[
+"p",
+"24.0,24.0 48.0,24.0 48.0,48.0",
+"k"
+],
+[
+"p",
+"48.0,0.0 72.0,0.0 72.0,24.0",
+"k"
+],
+[
+"p",
+"72.0,24.0 72.0,48.0 48.0,48.0",
+"k"
+],
+[
+"p",
+"72.0,24.0 72.0,0.0 96.0,0.0",
+"k"
+],
+[
+"p",
+"72.0,24.0 96.0,24.0 96.0,48.0",
+"k"
+],
+[
+"l",
+0.0,
+0,
+0.0,
+96.0,
+"g"
+],
+[
+"l",
+24.0,
+0,
+24.0,
+96.0,
+"g"
+],
+[
+"l",
+48.0,
+0,
+48.0,
+96.0,
+"g"
+],
+[
+"l",
+72.0,
+0,
+72.0,
+96.0,
+"g"
+],
+[
+"l",
+96.0,
+0,
+96.0,
+96.0,
+"g"
+],
+[
+"l",
+0,
+0.0,
+96.0,
+0.0,
+"g"
+],
+[
+"l",
+0,
+24.0,
+96.0,
+24.0,
+"g"
+],
+[
+"l",
+0,
+48.0,
+96.0,
+48.0,
+"g"
+],
+[
+"l",
+0,
+72.0,
+96.0,
+72.0,
+"g"
+],
+[
+"l",
+0,
+96.0,
+96.0,
+96.0,
+"g"
+]
+]
+],
+[
+"l",
+0,
+112,
+100,
+112,
+"b"
+]
+]
+}
+},
+{
+"q": "The mirror stands on the right side of the picture. What do you see in the mirror?",
+"a": {
+"w": 100,
+"h": 100,
+"s": [
+[
+"g",
+"translate(2 2)",
+[
+[
+"r",
+0.0,
+32.0,
+32.0,
+32.0,
+"k"
+],
+[
+"p",
+"64.0,64.0 32.0,64.0 32.0,32.0",
+"k"
+],
+[
+"p",
+"64.0,96.0 32.0,96.0 32.0,64.0",
+"k"
+],
+[
+"r",
+64.0,
+0.0,
+32.0,
+32.0,
+"k"
+],
+[
+"r",
+64.0,
+32.0,
+32.0,
+32.0,
+"k"
+],
+[
+"l",
+0.0,
+0,
+0.0,
+96.0,
+"g"
+],
+[
+"l",
+32.0,
+0,
+32.0,
+96.0,
+"g"
+],
+[
+"l",
+64.0,
+0,
+64.0,
+96.0,
+"g"
+],
+[
+"l",
+96.0,
+0,
+96.0,
+96.0,
+"g"
+],
+[
+"l",
+0,
+0.0,
+96.0,
+0.0,
+"g"
+],
+[
+"l",
+0,
+32.0,
+96.0,
+32.0,
+"g"
+],
+[
+"l",
+0,
+64.0,
+96.0,
+64.0,
+"g"
+],
+[
+"l",
+0,
+96.0,
+96.0,
+96.0,
+"g"
+]
+]
+]
+]
+},
+"w": "In a mirror on the side, left and right change. Up and down stay. So the last column becomes the first one.",
+"fig": {
+"w": 130,
+"h": 100,
+"s": [
+[
+"g",
+"translate(2 2)",
+[
+[
+"r",
+0.0,
+0.0,
+32.0,
+32.0,
+"k"
+],
+[
+"r",
+0.0,
+32.0,
+32.0,
+32.0,
+"k"
+],
+[
+"p",
+"64.0,32.0 64.0,64.0 32.0,64.0",
+"k"
+],
+[
+"p",
+"64.0,64.0 64.0,96.0 32.0,96.0",
+"k"
+],
+[
+"r",
+64.0,
+32.0,
+32.0,
+32.0,
+"k"
+],
+[
+"l",
+0.0,
+0,
+0.0,
+96.0,
+"g"
+],
+[
+"l",
+32.0,
+0,
+32.0,
+96.0,
+"g"
+],
+[
+"l",
+64.0,
+0,
+64.0,
+96.0,
+"g"
+],
+[
+"l",
+96.0,
+0,
+96.0,
+96.0,
+"g"
+],
+[
+"l",
+0,
+0.0,
+96.0,
+0.0,
+"g"
+],
+[
+"l",
+0,
+32.0,
+96.0,
+32.0,
+"g"
+],
+[
+"l",
+0,
+64.0,
+96.0,
+64.0,
+"g"
+],
+[
+"l",
+0,
+96.0,
+96.0,
+96.0,
+"g"
+]
+]
+],
+[
+"l",
+112,
+0,
+112,
+100,
+"b"
+]
+]
+}
+},
+{
+"q": "This text stands over water. What do you see in the water?",
+"a": {
+"w": 108,
+"h": 50,
+"s": [
+[
+"g",
+"translate(0 50) scale(1 -1)",
+[
+[
+"t",
+54.0,
+36,
+"FQ24",
+34,
+"M"
+]
+]
+]
+]
+},
+"w": "In the water every letter stands on its head. The order of the letters stays the same.",
+"fig": {
+"w": 108,
+"h": 50,
+"s": [
+[
+"t",
+54.0,
+36,
+"FQ24",
+34,
+"M"
+]
+]
+}
+}
+],
+"Reasoning: figure series": [
+{
+"q": "Which picture comes next?",
+"a": {
+"w": 100,
+"h": 100,
+"s": [
+[
+"g",
+"translate(2 2)",
+[
+[
+"p",
+"32.0,32.0 64.0,32.0 64.0,64.0",
+"k"
+],
+[
+"p",
+"64.0,64.0 64.0,96.0 32.0,96.0",
+"k"
+],
+[
+"p",
+"96.0,32.0 96.0,64.0 64.0,64.0",
+"k"
+],
+[
+"p",
+"96.0,64.0 96.0,96.0 64.0,96.0",
+"k"
+],
+[
+"l",
+0.0,
+0,
+0.0,
+96.0,
+"g"
+],
+[
+"l",
+32.0,
+0,
+32.0,
+96.0,
+"g"
+],
+[
+"l",
+64.0,
+0,
+64.0,
+96.0,
+"g"
+],
+[
+"l",
+96.0,
+0,
+96.0,
+96.0,
+"g"
+],
+[
+"l",
+0,
+0.0,
+96.0,
+0.0,
+"g"
+],
+[
+"l",
+0,
+32.0,
+96.0,
+32.0,
+"g"
+],
+[
+"l",
+0,
+64.0,
+96.0,
+64.0,
+"g"
+],
+[
+"l",
+0,
+96.0,
+96.0,
+96.0,
+"g"
+]
+]
+]
+]
+},
+"w": "Each time the picture makes a quarter turn to the left. Nothing else changes.",
+"fig": {
+"w": 352,
+"h": 78,
+"s": [
+[
+"g",
+"translate(3 3)",
+[
+[
+"p",
+"24.0,0.0 48.0,0.0 48.0,24.0",
+"k"
+],
+[
+"p",
+"24.0,48.0 24.0,24.0 48.0,24.0",
+"k"
+],
+[
+"p",
+"48.0,0.0 72.0,0.0 72.0,24.0",
+"k"
+],
+[
+"p",
+"48.0,24.0 72.0,24.0 72.0,48.0",
+"k"
+],
+[
+"l",
+0.0,
+0,
+0.0,
+72.0,
+"g"
+],
+[
+"l",
+24.0,
+0,
+24.0,
+72.0,
+"g"
+],
+[
+"l",
+48.0,
+0,
+48.0,
+72.0,
+"g"
+],
+[
+"l",
+72.0,
+0,
+72.0,
+72.0,
+"g"
+],
+[
+"l",
+0,
+0.0,
+72.0,
+0.0,
+"g"
+],
+[
+"l",
+0,
+24.0,
+72.0,
+24.0,
+"g"
+],
+[
+"l",
+0,
+48.0,
+72.0,
+48.0,
+"g"
+],
+[
+"l",
+0,
+72.0,
+72.0,
+72.0,
+"g"
+]
+]
+],
+[
+"g",
+"translate(93 3)",
+[
+[
+"p",
+"0.0,24.0 0.0,0.0 24.0,0.0",
+"k"
+],
+[
+"p",
+"0.0,48.0 0.0,24.0 24.0,24.0",
+"k"
+],
+[
+"p",
+"24.0,24.0 24.0,0.0 48.0,0.0",
+"k"
+],
+[
+"p",
+"48.0,48.0 24.0,48.0 24.0,24.0",
+"k"
+],
+[
+"l",
+0.0,
+0,
+0.0,
+72.0,
+"g"
+],
+[
+"l",
+24.0,
+0,
+24.0,
+72.0,
+"g"
+],
+[
+"l",
+48.0,
+0,
+48.0,
+72.0,
+"g"
+],
+[
+"l",
+72.0,
+0,
+72.0,
+72.0,
+"g"
+],
+[
+"l",
+0,
+0.0,
+72.0,
+0.0,
+"g"
+],
+[
+"l",
+0,
+24.0,
+72.0,
+24.0,
+"g"
+],
+[
+"l",
+0,
+48.0,
+72.0,
+48.0,
+"g"
+],
+[
+"l",
+0,
+72.0,
+72.0,
+72.0,
+"g"
+]
+]
+],
+[
+"g",
+"translate(183 3)",
+[
+[
+"p",
+"24.0,48.0 0.0,48.0 0.0,24.0",
+"k"
+],
+[
+"p",
+"24.0,72.0 0.0,72.0 0.0,48.0",
+"k"
+],
+[
+"p",
+"48.0,24.0 48.0,48.0 24.0,48.0",
+"k"
+],
+[
+"p",
+"48.0,72.0 24.0,72.0 24.0,48.0",
+"k"
+],
+[
+"l",
+0.0,
+0,
+0.0,
+72.0,
+"g"
+],
+[
+"l",
+24.0,
+0,
+24.0,
+72.0,
+"g"
+],
+[
+"l",
+48.0,
+0,
+48.0,
+72.0,
+"g"
+],
+[
+"l",
+72.0,
+0,
+72.0,
+72.0,
+"g"
+],
+[
+"l",
+0,
+0.0,
+72.0,
+0.0,
+"g"
+],
+[
+"l",
+0,
+24.0,
+72.0,
+24.0,
+"g"
+],
+[
+"l",
+0,
+48.0,
+72.0,
+48.0,
+"g"
+],
+[
+"l",
+0,
+72.0,
+72.0,
+72.0,
+"g"
+]
+]
+],
+[
+"t",
+309,
+52,
+"?",
+40,
+"m"
+]
+]
+}
+},
+{
+"q": "Put both pictures on top of each other. Where both are black, the place becomes white. What do you get?",
+"a": {
+"w": 100,
+"h": 100,
+"s": [
+[
+"g",
+"translate(2 2)",
+[
+[
+"r",
+0.0,
+32.0,
+32.0,
+32.0,
+"k"
+],
+[
+"r",
+32.0,
+0.0,
+32.0,
+32.0,
+"k"
+],
+[
+"r",
+32.0,
+64.0,
+32.0,
+32.0,
+"k"
+],
+[
+"r",
+64.0,
+32.0,
+32.0,
+32.0,
+"k"
+],
+[
+"r",
+64.0,
+64.0,
+32.0,
+32.0,
+"k"
+],
+[
+"l",
+0.0,
+0,
+0.0,
+96.0,
+"g"
+],
+[
+"l",
+32.0,
+0,
+32.0,
+96.0,
+"g"
+],
+[
+"l",
+64.0,
+0,
+64.0,
+96.0,
+"g"
+],
+[
+"l",
+96.0,
+0,
+96.0,
+96.0,
+"g"
+],
+[
+"l",
+0,
+0.0,
+96.0,
+0.0,
+"g"
+],
+[
+"l",
+0,
+32.0,
+96.0,
+32.0,
+"g"
+],
+[
+"l",
+0,
+64.0,
+96.0,
+64.0,
+"g"
+],
+[
+"l",
+0,
+96.0,
+96.0,
+96.0,
+"g"
+]
+]
+]
+]
+},
+"w": "Black is only where exactly one of them is black. Go cell by cell.",
+"fig": {
+"w": 300,
+"h": 78,
+"s": [
+[
+"g",
+"translate(3 3)",
+[
+[
+"r",
+0.0,
+24.0,
+24.0,
+24.0,
+"k"
+],
+[
+"r",
+24.0,
+0.0,
+24.0,
+24.0,
+"k"
+],
+[
+"r",
+48.0,
+0.0,
+24.0,
+24.0,
+"k"
+],
+[
+"r",
+48.0,
+48.0,
+24.0,
+24.0,
+"k"
+],
+[
+"l",
+0.0,
+0,
+0.0,
+72.0,
+"g"
+],
+[
+"l",
+24.0,
+0,
+24.0,
+72.0,
+"g"
+],
+[
+"l",
+48.0,
+0,
+48.0,
+72.0,
+"g"
+],
+[
+"l",
+72.0,
+0,
+72.0,
+72.0,
+"g"
+],
+[
+"l",
+0,
+0.0,
+72.0,
+0.0,
+"g"
+],
+[
+"l",
+0,
+24.0,
+72.0,
+24.0,
+"g"
+],
+[
+"l",
+0,
+48.0,
+72.0,
+48.0,
+"g"
+],
+[
+"l",
+0,
+72.0,
+72.0,
+72.0,
+"g"
+]
+]
+],
+[
+"t",
+98,
+50,
+"+",
+34,
+"m"
+],
+[
+"g",
+"translate(120 3)",
+[
+[
+"r",
+24.0,
+48.0,
+24.0,
+24.0,
+"k"
+],
+[
+"r",
+48.0,
+0.0,
+24.0,
+24.0,
+"k"
+],
+[
+"r",
+48.0,
+24.0,
+24.0,
+24.0,
+"k"
+],
+[
+"l",
+0.0,
+0,
+0.0,
+72.0,
+"g"
+],
+[
+"l",
+24.0,
+0,
+24.0,
+72.0,
+"g"
+],
+[
+"l",
+48.0,
+0,
+48.0,
+72.0,
+"g"
+],
+[
+"l",
+72.0,
+0,
+72.0,
+72.0,
+"g"
+],
+[
+"l",
+0,
+0.0,
+72.0,
+0.0,
+"g"
+],
+[
+"l",
+0,
+24.0,
+72.0,
+24.0,
+"g"
+],
+[
+"l",
+0,
+48.0,
+72.0,
+48.0,
+"g"
+],
+[
+"l",
+0,
+72.0,
+72.0,
+72.0,
+"g"
+]
+]
+],
+[
+"t",
+215,
+50,
+"=",
+34,
+"m"
+],
+[
+"t",
+262,
+52,
+"?",
+40,
+"m"
+]
+]
+}
+},
+{
+"q": "Which picture comes next?",
+"a": {
+"w": 96,
+"h": 96,
+"s": [
+[
+"r",
+2,
+2,
+92,
+92,
+"n"
+],
+[
+"g",
+"translate(48 48) rotate(90)",
+[
+[
+"p",
+"-14,26 -14,-26 18,-14 -8,-2 -8,26",
+"n"
+]
+]
+],
+[
+"c",
+82,
+82,
+6,
+"a"
+],
+[
+"c",
+30,
+86,
+3,
+"k"
+]
+]
+},
+"w": "Look at one thing at a time. The shape makes half a turn. The blue dot goes one corner back.",
+"fig": {
+"w": 408,
+"h": 100,
+"s": [
+[
+"g",
+"translate(0 2)",
+[
+[
+"r",
+2,
+2,
+92,
+92,
+"n"
+],
+[
+"g",
+"translate(48 48) rotate(270)",
+[
+[
+"p",
+"-14,26 -14,-26 18,-14 -8,-2 -8,26",
+"n"
+]
+]
+],
+[
+"c",
+82,
+14,
+6,
+"a"
+],
+[
+"c",
+30,
+86,
+3,
+"k"
+]
+]
+],
+[
+"g",
+"translate(104 2)",
+[
+[
+"r",
+2,
+2,
+92,
+92,
+"n"
+],
+[
+"g",
+"translate(48 48) rotate(90)",
+[
+[
+"p",
+"-14,26 -14,-26 18,-14 -8,-2 -8,26",
+"n"
+]
+]
+],
+[
+"c",
+14,
+14,
+6,
+"a"
+],
+[
+"c",
+30,
+86,
+3,
+"k"
+]
+]
+],
+[
+"g",
+"translate(208 2)",
+[
+[
+"r",
+2,
+2,
+92,
+92,
+"n"
+],
+[
+"g",
+"translate(48 48) rotate(270)",
+[
+[
+"p",
+"-14,26 -14,-26 18,-14 -8,-2 -8,26",
+"n"
+]
+]
+],
+[
+"c",
+14,
+82,
+6,
+"a"
+],
+[
+"c",
+30,
+86,
+3,
+"k"
+]
+]
+],
+[
+"t",
+358,
+64,
+"?",
+44,
+"m"
+]
+]
+}
+}
+],
+"Reasoning: paper folding": [
+{
+"q": "A square paper is folded at the dotted line. Then it is folded again. Then holes go through all layers. How does the paper look when it is open again?",
+"a": {
+"w": 100,
+"h": 100,
+"s": [
+[
+"r",
+2,
+2,
+96,
+96,
+"n"
+],
+[
+"c",
+42.0,
+42.0,
+5.1,
+"k"
+],
+[
+"c",
+42.0,
+58.0,
+5.1,
+"k"
+],
+[
+"c",
+58.0,
+42.0,
+5.1,
+"k"
+],
+[
+"c",
+58.0,
+58.0,
+5.1,
+"k"
+]
+]
+},
+"w": "Open it step by step, the last fold first. Every hole appears a second time on the other side of the fold, like in a mirror: near the fold stays near the fold. 4 holes in all.",
+"fig": {
+"w": 342,
+"h": 100,
+"s": [
+[
+"g",
+"translate(2 2)",
+[
+[
+"r",
+0,
+0,
+96,
+96,
+"n"
+],
+[
+"d",
+48,
+0,
+48,
+96
+]
+]
+],
+[
+"g",
+"translate(120 2)",
+[
+[
+"r",
+0,
+0,
+96,
+96,
+"e"
+],
+[
+"r",
+0,
+0,
+48,
+96,
+"s"
+],
+[
+"d",
+0,
+48,
+48,
+48
+]
+]
+],
+[
+"g",
+"translate(238 2)",
+[
+[
+"r",
+0,
+0,
+96,
+96,
+"e"
+],
+[
+"r",
+0,
+48,
+48,
+48,
+"s"
+],
+[
+"c",
+40,
+56,
+5,
+"k"
+]
+]
+]
+]
+}
+},
+{
+"q": "A square paper is folded at the dotted line. Then it is folded again. Then holes go through all layers. How does the paper look when it is open again?",
+"a": {
+"w": 100,
+"h": 100,
+"s": [
+[
+"r",
+2,
+2,
+96,
+96,
+"n"
+],
+[
+"c",
+26.0,
+26.0,
+5.1,
+"k"
+],
+[
+"c",
+26.0,
+74.0,
+5.1,
+"k"
+],
+[
+"c",
+42.0,
+26.0,
+5.1,
+"k"
+],
+[
+"c",
+42.0,
+74.0,
+5.1,
+"k"
+],
+[
+"c",
+58.0,
+26.0,
+5.1,
+"k"
+],
+[
+"c",
+58.0,
+74.0,
+5.1,
+"k"
+],
+[
+"c",
+74.0,
+26.0,
+5.1,
+"k"
+],
+[
+"c",
+74.0,
+74.0,
+5.1,
+"k"
+]
+]
+},
+"w": "Open it step by step, the last fold first. Every hole appears a second time on the other side of the fold, like in a mirror: near the fold stays near the fold. 8 holes in all.",
+"fig": {
+"w": 342,
+"h": 100,
+"s": [
+[
+"g",
+"translate(2 2)",
+[
+[
+"r",
+0,
+0,
+96,
+96,
+"n"
+],
+[
+"d",
+48,
+0,
+48,
+96
+]
+]
+],
+[
+"g",
+"translate(120 2)",
+[
+[
+"r",
+0,
+0,
+96,
+96,
+"e"
+],
+[
+"r",
+0,
+0,
+48,
+96,
+"s"
+],
+[
+"d",
+0,
+48,
+48,
+48
+]
+]
+],
+[
+"g",
+"translate(238 2)",
+[
+[
+"r",
+0,
+0,
+96,
+96,
+"e"
+],
+[
+"r",
+0,
+48,
+48,
+48,
+"s"
+],
+[
+"c",
+24,
+72,
+5,
+"k"
+],
+[
+"c",
+40,
+72,
+5,
+"k"
+]
+]
+]
+]
+}
+},
+{
+"q": "A square paper is folded at the dotted line. Then it is folded again. Then holes go through all layers. How does the paper look when it is open again?",
+"a": {
+"w": 100,
+"h": 100,
+"s": [
+[
+"r",
+2,
+2,
+96,
+96,
+"n"
+],
+[
+"c",
+26.0,
+10.0,
+5.1,
+"k"
+],
+[
+"c",
+26.0,
+42.0,
+5.1,
+"k"
+],
+[
+"c",
+26.0,
+58.0,
+5.1,
+"k"
+],
+[
+"c",
+26.0,
+90.0,
+5.1,
+"k"
+],
+[
+"c",
+74.0,
+10.0,
+5.1,
+"k"
+],
+[
+"c",
+74.0,
+42.0,
+5.1,
+"k"
+],
+[
+"c",
+74.0,
+58.0,
+5.1,
+"k"
+],
+[
+"c",
+74.0,
+90.0,
+5.1,
+"k"
+]
+]
+},
+"w": "Open it step by step, the last fold first. Every hole appears a second time on the other side of the fold, like in a mirror: near the fold stays near the fold. 8 holes in all.",
+"fig": {
+"w": 342,
+"h": 100,
+"s": [
+[
+"g",
+"translate(2 2)",
+[
+[
+"r",
+0,
+0,
+96,
+96,
+"n"
+],
+[
+"d",
+48,
+0,
+48,
+96
+]
+]
+],
+[
+"g",
+"translate(120 2)",
+[
+[
+"r",
+0,
+0,
+96,
+96,
+"e"
+],
+[
+"r",
+0,
+0,
+48,
+96,
+"s"
+],
+[
+"d",
+0,
+48,
+48,
+48
+]
+]
+],
+[
+"g",
+"translate(238 2)",
+[
+[
+"r",
+0,
+0,
+96,
+96,
+"e"
+],
+[
+"r",
+0,
+48,
+48,
+48,
+"s"
+],
+[
+"c",
+24,
+56,
+5,
+"k"
+],
+[
+"c",
+24,
+88,
+5,
+"k"
+]
+]
+]
+]
+}
+}
+],
+"Reasoning: cubes and dice": [
+{
+"q": "How many small cubes are in this tower? Under every cube there are more cubes, down to the ground.",
+"a": "8 cubes",
+"w": "Count the columns, not only what you see. The columns have 3 + 1 + 3 + 1 cubes = 8.",
+"fig": {
+"w": 85,
+"h": 118,
+"s": [
+[
+"p",
+"42.3,48.0 61.4,59.0 42.3,70.0 23.1,59.0",
+"q"
+],
+[
+"p",
+"23.1,59.0 42.3,70.0 42.3,92.0 23.1,81.0",
+"n"
+],
+[
+"p",
+"42.3,70.0 61.4,59.0 61.4,81.0 42.3,92.0",
+"s"
+],
+[
+"p",
+"42.3,26.0 61.4,37.0 42.3,48.0 23.1,37.0",
+"q"
+],
+[
+"p",
+"23.1,37.0 42.3,48.0 42.3,70.0 23.1,59.0",
+"n"
+],
+[
+"p",
+"42.3,48.0 61.4,37.0 61.4,59.0 42.3,70.0",
+"s"
+],
+[
+"p",
+"42.3,4.0 61.4,15.0 42.3,26.0 23.1,15.0",
+"q"
+],
+[
+"p",
+"23.1,15.0 42.3,26.0 42.3,48.0 23.1,37.0",
+"n"
+],
+[
+"p",
+"42.3,26.0 61.4,15.0 61.4,37.0 42.3,48.0",
+"s"
+],
+[
+"p",
+"61.4,59.0 80.6,70.0 61.4,81.0 42.3,70.0",
+"q"
+],
+[
+"p",
+"42.3,70.0 61.4,81.0 61.4,103.0 42.3,92.0",
+"n"
+],
+[
+"p",
+"61.4,81.0 80.6,70.0 80.6,92.0 61.4,103.0",
+"s"
+],
+[
+"p",
+"23.1,59.0 42.3,70.0 23.1,81.0 4.0,70.0",
+"q"
+],
+[
+"p",
+"4.0,70.0 23.1,81.0 23.1,103.0 4.0,92.0",
+"n"
+],
+[
+"p",
+"23.1,81.0 42.3,70.0 42.3,92.0 23.1,103.0",
+"s"
+],
+[
+"p",
+"23.1,37.0 42.3,48.0 23.1,59.0 4.0,48.0",
+"q"
+],
+[
+"p",
+"4.0,48.0 23.1,59.0 23.1,81.0 4.0,70.0",
+"n"
+],
+[
+"p",
+"23.1,59.0 42.3,48.0 42.3,70.0 23.1,81.0",
+"s"
+],
+[
+"p",
+"23.1,15.0 42.3,26.0 23.1,37.0 4.0,26.0",
+"q"
+],
+[
+"p",
+"4.0,26.0 23.1,37.0 23.1,59.0 4.0,48.0",
+"n"
+],
+[
+"p",
+"23.1,37.0 42.3,26.0 42.3,48.0 23.1,59.0",
+"s"
+],
+[
+"p",
+"42.3,70.0 61.4,81.0 42.3,92.0 23.1,81.0",
+"q"
+],
+[
+"p",
+"23.1,81.0 42.3,92.0 42.3,114.0 23.1,103.0",
+"n"
+],
+[
+"p",
+"42.3,92.0 61.4,81.0 61.4,103.0 42.3,114.0",
+"s"
+]
+]
+}
+},
+{
+"q": "You see the same die two times. Which number is opposite 2?",
+"a": "4",
+"w": "Both pictures show 5 and 6. The third face is 2 once and 4 once. So they are opposite.",
+"fig": {
+"w": 190,
+"h": 84,
+"s": [
+[
+"g",
+"translate(2 2)",
+[
+[
+"p",
+"34.8,0 69.6,20.0 34.8,40.0 0,20.0",
+"q"
+],
+[
+"p",
+"0,20.0 34.8,40.0 34.8,80.0 0,60.0",
+"n"
+],
+[
+"p",
+"34.8,40.0 69.6,20.0 69.6,60.0 34.8,80.0",
+"s"
+],
+[
+"t",
+34.8,
+27.0,
+"5",
+20,
+"m"
+],
+[
+"t",
+17.4,
+57.0,
+"2",
+20,
+"m"
+],
+[
+"t",
+52.2,
+57.0,
+"6",
+20,
+"m"
+]
+]
+],
+[
+"g",
+"translate(112 2)",
+[
+[
+"p",
+"34.8,0 69.6,20.0 34.8,40.0 0,20.0",
+"q"
+],
+[
+"p",
+"0,20.0 34.8,40.0 34.8,80.0 0,60.0",
+"n"
+],
+[
+"p",
+"34.8,40.0 69.6,20.0 69.6,60.0 34.8,80.0",
+"s"
+],
+[
+"t",
+34.8,
+27.0,
+"6",
+20,
+"m"
+],
+[
+"t",
+17.4,
+57.0,
+"4",
+20,
+"m"
+],
+[
+"t",
+52.2,
+57.0,
+"5",
+20,
+"m"
+]
+]
+]
+]
+}
+},
+{
+"q": "Fold this paper to a cube. Which letter is opposite A?",
+"a": "D",
+"w": "In a straight line of three, the first and the third are opposite. Fold in your head around A: the neighbours touch it, and D ends up on the other side.",
+"fig": {
+"w": 106,
+"h": 140,
+"s": [
+[
+"r",
+2,
+2,
+34,
+34,
+"q"
+],
+[
+"t",
+19.0,
+25.0,
+"E",
+17,
+"m"
+],
+[
+"r",
+36,
+2,
+34,
+34,
+"q"
+],
+[
+"t",
+53.0,
+25.0,
+"B",
+17,
+"m"
+],
+[
+"r",
+36,
+36,
+34,
+34,
+"q"
+],
+[
+"t",
+53.0,
+59.0,
+"D",
+17,
+"m"
+],
+[
+"r",
+36,
+70,
+34,
+34,
+"q"
+],
+[
+"t",
+53.0,
+93.0,
+"C",
+17,
+"m"
+],
+[
+"r",
+70,
+70,
+34,
+34,
+"q"
+],
+[
+"t",
+87.0,
+93.0,
+"F",
+17,
+"m"
+],
+[
+"r",
+70,
+104,
+34,
+34,
+"q"
+],
+[
+"t",
+87.0,
+127.0,
+"A",
+17,
+"m"
+]
+]
+}
+}
+],
+"Reasoning: hidden figures": [
+{
+"q": "How many rectangles are in this picture? Squares count too.",
+"a": "10",
+"w": "A rectangle needs two of the 5 upright lines and two of the 2 flat lines: 10 × 1 = 10.",
+"fig": {
+"w": 124,
+"h": 34,
+"s": [
+[
+"l",
+2,
+2,
+2,
+32,
+"k"
+],
+[
+"l",
+32,
+2,
+32,
+32,
+"k"
+],
+[
+"l",
+62,
+2,
+62,
+32,
+"k"
+],
+[
+"l",
+92,
+2,
+92,
+32,
+"k"
+],
+[
+"l",
+122,
+2,
+122,
+32,
+"k"
+],
+[
+"l",
+2,
+2,
+122,
+2,
+"k"
+],
+[
+"l",
+2,
+32,
+122,
+32,
+"k"
+]
+]
+}
+},
+{
+"q": "How many triangles are in this picture? All sizes count.",
+"a": "4",
+"w": "All triangles have the top corner. On one flat line there are 1 pieces, which make 1 triangles. There are 4 flat lines: 1 × 4 = 4.",
+"fig": {
+"w": 160,
+"h": 128,
+"s": [
+[
+"p",
+"80,4 4,124 156,124",
+"n"
+],
+[
+"l",
+80,
+4,
+4.0,
+124,
+"k"
+],
+[
+"l",
+80,
+4,
+156.0,
+124,
+"k"
+],
+[
+"l",
+61.0,
+34.0,
+99.0,
+34.0,
+"k"
+],
+[
+"l",
+42.0,
+64.0,
+118.0,
+64.0,
+"k"
+],
+[
+"l",
+23.0,
+94.0,
+137.0,
+94.0,
+"k"
+],
+[
+"l",
+4.0,
+124.0,
+156.0,
+124.0,
+"k"
+]
+]
+}
+},
+{
+"q": "One of the four small figures is hidden in this picture, in the same size and not turned. Which one?",
+"a": {
+"w": 102,
+"h": 102,
+"s": [
+[
+"l",
+6,
+6,
+36,
+6,
+"k"
+],
+[
+"l",
+6,
+6,
+36,
+36,
+"k"
+],
+[
+"l",
+36,
+6,
+36,
+36,
+"k"
+],
+[
+"l",
+36,
+36,
+6,
+66,
+"k"
+],
+[
+"l",
+36,
+36,
+36,
+66,
+"k"
+]
+]
+},
+"w": "Look for one corner of the small figure first. Then follow its lines in the big picture. In the other three, at least one line is missing.",
+"fig": {
+"w": 102,
+"h": 102,
+"s": [
+[
+"l",
+6,
+6,
+36,
+36,
+"k"
+],
+[
+"l",
+6,
+66,
+6,
+96,
+"k"
+],
+[
+"l",
+6,
+66,
+36,
+66,
+"k"
+],
+[
+"l",
+6,
+66,
+36,
+96,
+"k"
+],
+[
+"l",
+36,
+6,
+6,
+36,
+"k"
+],
+[
+"l",
+36,
+36,
+66,
+36,
+"k"
+],
+[
+"l",
+36,
+66,
+36,
+96,
+"k"
+],
+[
+"l",
+66,
+6,
+36,
+36,
+"k"
+],
+[
+"l",
+66,
+6,
+96,
+6,
+"k"
+],
+[
+"l",
+66,
+6,
+96,
+36,
+"k"
+],
+[
+"l",
+66,
+66,
+36,
+96,
+"k"
+],
+[
+"l",
+66,
+66,
+96,
+66,
+"k"
+],
+[
+"l",
+96,
+6,
+66,
+36,
+"k"
+],
+[
+"l",
+96,
+6,
+96,
+36,
+"k"
+],
+[
+"l",
+96,
+36,
+66,
+66,
+"k"
+],
+[
+"l",
+96,
+36,
+96,
+66,
+"k"
+]
+]
+}
+}
+]
+}

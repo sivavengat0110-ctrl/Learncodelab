@@ -54,6 +54,8 @@
     '["log","info","warn","error"].forEach(function(k){var o=console[k];console[k]=function(){send(k,[].slice.call(arguments));try{o.apply(console,arguments)}catch(e){}}});' +
     'window.addEventListener("error",function(e){send("error",[e.message+(e.lineno?" (line "+e.lineno+")":"")])});' +
     'window.addEventListener("unhandledrejection",function(e){send("error",[String(e.reason)])});' +
+    // a form is not really sent here. The learner sees what would go to the server
+    'window.addEventListener("submit",function(e){if(e.defaultPrevented)return;e.preventDefault();var a=[];new FormData(e.target).forEach(function(v,k){var f=e.target.elements[k];a.push(k+"="+(f&&f.type==="password"?"***":v&&v.name!==undefined?v.name:v))});send("info",["The form was sent"+(a.length?" with: "+a.join(", "):". No field has a name, so nothing was in it.")])});' +
     '})();<\/script>';
 
   function insertHook(code) {
