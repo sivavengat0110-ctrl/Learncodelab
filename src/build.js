@@ -44,7 +44,7 @@ const ICON = {
   flag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4m0 0h11l-2 4 2 4H5"/></svg>'
 };
 
-const VERSION = '13';
+const VERSION = '14';
 const NUDGE = () => ICON.arrow.replace('<svg', '<svg class="nudge"');
 const badge = (c) => `<span class="badge${c.badge.length > 3 ? ' long' : ''}" aria-hidden="true">${esc(c.badge)}</span>`;
 const has = (id) => COURSES.some((c) => c.id === id);

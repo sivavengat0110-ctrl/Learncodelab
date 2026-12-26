@@ -61,12 +61,13 @@ module.exports = function ({ layout, write, esc, ICON, NUDGE, SITE, crumbsLD, pr
     <div class="pd" aria-hidden="true"><p><b>Solved per student</b><span>Example</span></p>${[['CSE A', .92, 46], ['CSE B', .7, 35], ['IT A', .56, 28], ['ECE A', .38, 19]].map(([n, p, v], i) => `<div><span>${n}</span><i><u style="--p:${p};--i:${i}"></u></i><em>${v}</em></div>`).join('')}</div></div>
   <div class="plans">
     <div class="pl-steps"><h3>How it works for a college</h3>${collegeFilm(short ? '' : '../')}<p class="pl-see"><a class="btn" href="${short ? '' : '../'}college.html#demo">See the trainer dashboard</a></p></div>
-    <form class="pl-form" id="plan-form" novalidate><h3>Ask for a plan</h3><p>Colleges and single students can write to us. We answer by email.</p>
-      <label>Plan<select name="plan"><option value="">I am not sure yet</option>${PLANS.map((p) => `<option value="${p.id}">${p.name}, up to ${p.seats} students</option>`).join('')}<option value="student">One student</option></select></label>
+    <form class="pl-form" id="plan-form" novalidate><h3>Ask for a plan</h3><p>Choose the plan here. We answer by email.</p>
+      <fieldset class="pf-who"><legend>Who is it for?</legend>${[['college', 'A college', 'Many students and trainers'], ['student', 'Only me', 'One student']].map(([v, n, t], i) => `<label><input type="radio" name="who" value="${v}"${i ? '' : ' checked'}><b>${n}</b><span>${t}</span></label>`).join('')}</fieldset>
+      <fieldset class="pf-plan"><legend>Which plan?</legend>${PLANS.map((p) => `<label><input type="radio" name="plan" value="${p.id}"><b>${p.name}</b><span>${p.num} ${p.what}</span></label>`).join('')}</fieldset>
       <label>Your name<input name="name" autocomplete="name" maxlength="80"></label>
-      <label>College<input name="college" autocomplete="organization" maxlength="100"></label>
+      <label data-only="college">College<input name="college" autocomplete="organization" maxlength="100"></label>
       <label>Email<input name="email" type="email" autocomplete="email" maxlength="120"></label>
-      <div class="pl-two"><label><span>Phone <small>if you like</small></span><input name="phone" type="tel" autocomplete="tel" maxlength="20"></label><label>Number of students<input name="students" inputmode="numeric" maxlength="6"></label></div>
+      <div class="pl-two"><label><span>Phone <small>if you like</small></span><input name="phone" type="tel" autocomplete="tel" maxlength="20"></label><label data-only="college">Number of students<input name="students" inputmode="numeric" maxlength="6"></label></div>
       <label><span>Message <small>if you like</small></span><textarea name="message" rows="3" maxlength="900"></textarea></label>
       <label class="pl-trap" aria-hidden="true">Leave this empty<input name="site" tabindex="-1" autocomplete="off"></label>
       <button class="btn primary" type="submit">Send</button><p class="msg" role="status" aria-live="polite"></p>
